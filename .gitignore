@@ -1,0 +1,7 @@
+# Site specific secret, generated from config.php.dist at install time
+/config.php
+
+# Tooling
+/node_modules/
+/vendor/
+/.phpunit.cache/

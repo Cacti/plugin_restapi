@@ -1,0 +1,21 @@
+{
+    "name": "cacti/plugin-restapi",
+    "description": "Read-only REST API (OpenAPI 3.1) plugin for Cacti. Composer is only used for the test suite.",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.8"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "pest"
+    }
+}

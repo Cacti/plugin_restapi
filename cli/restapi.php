@@ -1,0 +1,269 @@
+#!/usr/bin/env php
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+include_once(__DIR__ . '/../includes/root.php');
+chdir(restapi_cacti_root());
+
+include('./include/cli_check.php');
+include_once('./plugins/restapi/setup.php');
+include_once('./plugins/restapi/includes/loader.php');
+
+$parms = $_SERVER['argv'];
+array_shift($parms);
+
+$opts = [];
+
+foreach ($parms as $parameter) {
+	if (strpos($parameter, '=') !== false) {
+		[$arg, $value] = explode('=', $parameter, 2);
+	} else {
+		$arg   = $parameter;
+		$value = true;
+	}
+
+	$opts[ltrim($arg, '-')] = $value;
+}
+
+if (!cacti_sizeof($opts) || isset($opts['help']) || isset($opts['h'])) {
+	restapi_cli_usage();
+
+	exit(0);
+}
+
+if (isset($opts['version']) || isset($opts['V'])) {
+	$info = plugin_restapi_version();
+
+	print 'Cacti REST API plugin ' . ($info['version'] ?? '?') . PHP_EOL;
+
+	exit(0);
+}
+
+if (isset($opts['create-key'])) {
+	$user = restapi_cli_user((string) ($opts['user'] ?? ''));
+
+	if (!restapi_config_ready()) {
+		restapi_cli_fail('config.php is missing or has no pepper');
+	}
+
+	$scopes = restapi_scopes_normalize((string) ($opts['scopes'] ?? '*'));
+	$cidrs  = restapi_cidrs_normalize((string) ($opts['cidrs'] ?? ''));
+
+	if ($cidrs === false) {
+		restapi_cli_fail('--cidrs must be IP addresses or CIDR ranges');
+	}
+
+	$new = restapi_key_create((int) $user['id'], (string) ($opts['name'] ?? 'CLI key'), (int) ($opts['days'] ?? restapi_setting('restapi_key_default_days')), $scopes, $cidrs, 0);
+
+	if ($new === false) {
+		restapi_cli_fail('the key could not be created');
+	}
+
+	if (!restapi_user_can_use_api((int) $user['id'])) {
+		fwrite(STDERR, 'WARNING: user ' . $user['username'] . ' lacks the "REST API Access" realm; the key will be refused until it is granted.' . PHP_EOL);
+	}
+
+	print $new['token'] . PHP_EOL;
+
+	exit(0);
+}
+
+if (isset($opts['list-keys'])) {
+	$where  = '';
+	$params = [];
+
+	if (isset($opts['user'])) {
+		$user   = restapi_cli_user((string) $opts['user']);
+		$where  = 'WHERE k.user_id = ?';
+		$params = [$user['id']];
+	}
+
+	$keys = db_fetch_assoc_prepared("SELECT k.*, ua.username
+		FROM plugin_restapi_keys AS k
+		LEFT JOIN user_auth AS ua
+		ON ua.id = k.user_id
+		$where
+		ORDER BY k.id",
+		$params);
+
+	printf("%-5s %-16s %-24s %-15s %-19s %-19s %-9s %s\n", 'ID', 'USER', 'NAME', 'PREFIX', 'EXPIRES', 'LAST USED', 'STATUS', 'SCOPES');
+
+	foreach ($keys as $key) {
+		printf("%-5d %-16s %-24s %-15s %-19s %-19s %-9s %s\n", $key['id'], mb_substr((string) $key['username'], 0, 16), mb_substr($key['name'], 0, 24), 'cacti_' . $key['prefix'], (string) $key['expires'], (string) $key['last_used'], restapi_key_status($key), $key['scopes']);
+	}
+
+	exit(0);
+}
+
+if (isset($opts['revoke-key'])) {
+	if (!restapi_key_revoke((int) $opts['revoke-key'], 0, (string) ($opts['reason'] ?? 'revoked from the command line'))) {
+		restapi_cli_fail('no active key with that id');
+	}
+
+	print 'Key ' . (int) $opts['revoke-key'] . ' revoked' . PHP_EOL;
+
+	exit(0);
+}
+
+if (isset($opts['validate'])) {
+	$bad = 0;
+
+	foreach (restapi_plugin_resources(true) as $path => $res) {
+		if (cacti_sizeof($res['_errors'])) {
+			$bad++;
+			print 'INVALID  /' . $path . PHP_EOL;
+
+			foreach ($res['_errors'] as $error) {
+				print '         - ' . $error . PHP_EOL;
+			}
+		} else {
+			print ($res['_approved'] ? 'APPROVED ' : 'PENDING  ') . '/' . $path . PHP_EOL;
+		}
+	}
+
+	if (!cacti_sizeof(restapi_plugin_resources(true))) {
+		print 'No plugin publishes resources.' . PHP_EOL;
+	}
+
+	exit($bad > 0 ? 1 : 0);
+}
+
+if (isset($opts['maintenance'])) {
+	restapi_maintenance(true);
+
+	print 'Maintenance complete' . PHP_EOL;
+
+	exit(0);
+}
+
+if (isset($opts['docs'])) {
+	print restapi_cli_markdown();
+
+	exit(0);
+}
+
+restapi_cli_usage();
+
+exit(1);
+
+/**
+ * @return void
+ */
+function restapi_cli_usage(): void {
+	print 'Cacti REST API plugin utility' . PHP_EOL . PHP_EOL;
+	print 'usage: restapi.php --create-key --user=<name|id> [--name=<label>] [--days=<n>] [--scopes=<a,b|*>] [--cidrs=<list>]' . PHP_EOL;
+	print '       restapi.php --list-keys [--user=<name|id>]' . PHP_EOL;
+	print '       restapi.php --revoke-key=<id> [--reason=<text>]' . PHP_EOL;
+	print '       restapi.php --validate        Check resources published by other plugins' . PHP_EOL;
+	print '       restapi.php --maintenance     Run the hourly housekeeping now' . PHP_EOL;
+	print '       restapi.php --docs            Print the column reference as Markdown' . PHP_EOL;
+	print '       restapi.php --version' . PHP_EOL;
+}
+
+/**
+ * @param string $message Error.
+ *
+ * @return never
+ */
+function restapi_cli_fail(string $message): never {
+	fwrite(STDERR, 'ERROR: ' . $message . PHP_EOL);
+
+	exit(1);
+}
+
+/**
+ * @param string $who Username or id.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_cli_user(string $who): array {
+	if ($who === '') {
+		restapi_cli_fail('--user is required');
+	}
+
+	$user = db_fetch_row_prepared('SELECT id, username, enabled
+		FROM user_auth
+		WHERE ' . (ctype_digit($who) ? 'id' : 'username') . ' = ?',
+		[$who]);
+
+	if (!cacti_sizeof($user)) {
+		restapi_cli_fail('no such user: ' . $who);
+	}
+
+	return $user;
+}
+
+/**
+ * Markdown column reference of every core resource (as seen by an account
+ * holding every realm).
+ *
+ * @return string
+ */
+function restapi_cli_markdown(): string {
+	$out  = "# Resource and Column Reference\n\n";
+	$out .= "Generated by `php cli/restapi.php --docs` from the plugin's resource registry. ";
+	$out .= "Paths are relative to `/plugins/restapi/api.php/v1`. A caller only sees the resources and fields their Cacti realms allow; ";
+	$out .= "fields marked with a realm need that realm in addition to the resource realm.\n\n";
+	$out .= "Filter operators: `eq` equals, `ne` not equal, `in` comma list, `like` pattern with `*`, `gt`/`gte`/`lt`/`lte` comparisons. ";
+	$out .= "Use `filter[field]=value` for `eq` or `filter[field][op]=value`.\n\n";
+
+	$registry = [];
+
+	foreach (restapi_core_resources() as $res) {
+		$registry[] = restapi_normalize_resource($res);
+	}
+
+	$out .= "| Resource | Path | Realms (any of) | Default sort | Related |\n|---|---|---|---|---|\n";
+
+	foreach ($registry as $res) {
+		$out .= '| ' . $res['title'] . ' | `/' . $res['path'] . '` | ' . implode(', ', $res['realm']) . ' | `' . $res['default_sort'] . '` | ' . implode(', ', array_map(function ($c) use ($res) {
+			return '`/' . $res['path'] . '/{id}/' . $c . '`';
+		}, array_keys($res['children']))) . " |\n";
+	}
+
+	foreach ($registry as $res) {
+		$out .= "\n## " . $res['title'] . "\n\n`GET /" . $res['path'] . '`, `GET /' . $res['path'] . "/{id}`\n\n" . $res['description'] . "\n\n";
+		$out .= "| Field | Type | Default | Filters | Sort | Search | Description |\n|---|---|---|---|---|---|---|\n";
+
+		foreach ($res['fields'] as $name => $field) {
+			$desc = $field['description'];
+
+			if (!empty($field['enum'])) {
+				$desc .= ' Values: ' . implode(', ', $field['enum']) . '.';
+			}
+
+			if (cacti_sizeof($field['realm'])) {
+				$desc .= ' Realm: ' . implode(', ', $field['realm']) . '.';
+			}
+
+			if (!empty($field['link'])) {
+				$desc .= ' See `/' . $field['link'] . '`.';
+			}
+
+			$out .= '| `' . $name . '` | ' . $field['type'] . ' | ' . (in_array($name, $res['default_fields'], true) ? 'yes' : '') . ' | ' . implode(' ', $field['ops']) . ' | ' . ($field['sort'] ? 'yes' : '') . ' | ' . ($field['search'] ? 'yes' : '') . ' | ' . str_replace('|', '\\|', $desc) . " |\n";
+		}
+	}
+
+	return $out;
+}

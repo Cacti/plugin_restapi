@@ -1,0 +1,216 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Row level permissions. Each function returns a SQL subquery that selects
+ * the ids a user may see, built with the same policy helpers Cacti uses for
+ * its own pages (get_policies(), get_policy_where(), get_allowed_trees()).
+ * Subqueries keep large installs fast: no id lists are built in PHP.
+ */
+
+/**
+ * Base WHERE shared by the device and graph subqueries: skip deleted
+ * devices and honour the user's "hide disabled devices" preference.
+ *
+ * @param int $user_id User id.
+ *
+ * @return string
+ */
+function restapi_acl_base_where(int $user_id): string {
+	$where = "WHERE ((h.id > 0 AND h.deleted = '') OR h.id IS NULL)";
+
+	if (read_user_setting('hide_disabled', false, false, $user_id) == 'on') {
+		$where .= " AND (h.disabled = '' OR h.disabled IS NULL)";
+	}
+
+	return $where;
+}
+
+/**
+ * Subquery returning the device ids the user may see.
+ *
+ * @param int $user_id User id.
+ *
+ * @return string
+ */
+function restapi_acl_device_sql(int $user_id): string {
+	static $cache = [];
+
+	if (isset($cache[$user_id])) {
+		return $cache[$user_id];
+	}
+
+	$where = restapi_acl_base_where($user_id);
+
+	if (!get_simple_device_perms($user_id)) {
+		$where = get_policy_where(read_config_option('graph_auth_method'), get_policies($user_id), $where);
+	}
+
+	return $cache[$user_id] = "SELECT DISTINCT h.id
+		FROM host AS h
+		LEFT JOIN graph_local AS gl
+		ON h.id = gl.host_id
+		LEFT JOIN graph_templates AS gt
+		ON gt.id = gl.graph_template_id
+		LEFT JOIN host_template AS ht
+		ON h.host_template_id = ht.id
+		$where";
+}
+
+/**
+ * Subquery returning the graph ids the user may see.
+ *
+ * @param int $user_id User id.
+ *
+ * @return string
+ */
+function restapi_acl_graph_sql(int $user_id): string {
+	static $cache = [];
+
+	if (isset($cache[$user_id])) {
+		return $cache[$user_id];
+	}
+
+	$where = restapi_acl_base_where($user_id);
+
+	if (isset($_SESSION['sess_simple_perms']) && (!isset($_SESSION['sess_user_id']) || $_SESSION['sess_user_id'] != $user_id)) {
+		unset($_SESSION['sess_simple_perms']);
+	}
+
+	if (!get_simple_graph_perms($user_id)) {
+		$where = get_policy_where(read_config_option('graph_auth_method'), get_policies($user_id), $where);
+	}
+
+	return $cache[$user_id] = "SELECT gl.id
+		FROM graph_templates_graph AS gtg
+		INNER JOIN graph_local AS gl
+		ON gl.id = gtg.local_graph_id
+		LEFT JOIN graph_templates AS gt
+		ON gt.id = gl.graph_template_id
+		LEFT JOIN host AS h
+		ON h.id = gl.host_id
+		$where";
+}
+
+/**
+ * Subquery returning the tree ids the user may see.
+ *
+ * @param int $user_id User id.
+ *
+ * @return string
+ */
+function restapi_acl_tree_sql(int $user_id): string {
+	static $cache = [];
+
+	if (isset($cache[$user_id])) {
+		return $cache[$user_id];
+	}
+
+	$total = 0;
+	$sql   = get_allowed_trees(false, true, '', '', '', $total, $user_id);
+
+	if (!is_string($sql) || $sql === '') {
+		return $cache[$user_id] = 'SELECT 0';
+	}
+
+	return $cache[$user_id] = "SELECT restapi_trees.id
+		FROM ($sql) AS restapi_trees";
+}
+
+/**
+ * Subquery returning the site ids the user may see. Users with full device
+ * access see every site; others see sites holding a permitted device.
+ *
+ * @param int $user_id User id.
+ *
+ * @return string
+ */
+function restapi_acl_site_sql(int $user_id): string {
+	if (get_simple_device_perms($user_id)) {
+		return 'SELECT s.id
+			FROM sites AS s';
+	}
+
+	return 'SELECT DISTINCT hs.site_id
+		FROM host AS hs
+		WHERE hs.id IN (' . restapi_acl_device_sql($user_id) . ')';
+}
+
+/**
+ * Build the WHERE fragments for a resource's acl declaration.
+ *
+ * Supported keys: device, graph, tree, site. Each maps to the SQL column
+ * holding that id. Add '<type>_allow_zero' => true when 0 means "not tied
+ * to an object" and should remain visible (e.g. a tree branch).
+ *
+ * @param array<string,mixed> $acl     The resource acl declaration.
+ * @param int                 $user_id User id.
+ *
+ * @return array<string> SQL fragments to AND together.
+ */
+function restapi_acl_where(array $acl, int $user_id): array {
+	$clauses = [];
+
+	$map = [
+		'device' => 'restapi_acl_device_sql',
+		'graph'  => 'restapi_acl_graph_sql',
+		'tree'   => 'restapi_acl_tree_sql',
+		'site'   => 'restapi_acl_site_sql',
+	];
+
+	foreach ($map as $type => $builder) {
+		if (empty($acl[$type])) {
+			continue;
+		}
+
+		$column = $acl[$type];
+
+		if (!restapi_is_safe_sql_ref($column)) {
+			$clauses[] = '1 = 0';
+
+			continue;
+		}
+
+		$clause = $column . ' IN (' . $builder($user_id) . ')';
+
+		if (!empty($acl[$type . '_allow_zero'])) {
+			$clause = '(' . $column . ' = 0 OR ' . $clause . ')';
+		}
+
+		$clauses[] = $clause;
+	}
+
+	return $clauses;
+}
+
+/**
+ * True for a plain column reference such as h.id or `u`.`host_id`.
+ *
+ * @param string $ref Column reference.
+ *
+ * @return bool
+ */
+function restapi_is_safe_sql_ref(string $ref): bool {
+	return (bool) preg_match('/^`?[a-z_][a-z0-9_]*`?(\.`?[a-z_][a-z0-9_]*`?)?$/i', $ref);
+}

@@ -1,0 +1,90 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+describe('API keys', function () {
+	it('generates tokens that parse back into prefix and secret', function () {
+		$key = restapi_key_generate();
+
+		expect($key['token'])->toMatch(RESTAPI_KEY_REGEX);
+		expect(restapi_key_parse($key['token']))->toBe([$key['prefix'], $key['secret']]);
+	});
+
+	it('rejects malformed tokens', function (string $token) {
+		expect(restapi_key_parse($token))->toBeFalse();
+	})->with([
+		'empty'          => [''],
+		'no prefix'      => ['cacti__' . str_repeat('A', 43)],
+		'short secret'   => ['cacti_0123abcd_' . str_repeat('A', 42)],
+		'upper prefix'   => ['cacti_0123ABCD_' . str_repeat('A', 43)],
+		'trailing junk'  => ['cacti_0123abcd_' . str_repeat('A', 43) . 'x'],
+	]);
+
+	it('hashes with the pepper so a database copy alone cannot verify keys', function () {
+		$a = restapi_key_hash('secret', str_repeat('a', 32));
+		$b = restapi_key_hash('secret', str_repeat('b', 32));
+
+		expect($a)->toHaveLength(64)->not->toBe($b);
+		expect(restapi_key_hash('secret', str_repeat('a', 32)))->toBe($a);
+	});
+
+	it('derives status from revocation, grace and expiry', function (array $key, string $status) {
+		expect(restapi_key_status($key, strtotime('2026-06-01 12:00:00')))->toBe($status);
+	})->with([
+		'revoked'      => [['revoked' => 'on', 'expires' => '2027-01-01 00:00:00'], 'revoked'],
+		'grace'        => [['revoked' => '', 'grace_until' => '2026-06-03 00:00:00', 'expires' => '2026-09-01 00:00:00'], 'grace'],
+		'grace ended'  => [['revoked' => '', 'grace_until' => '2026-05-30 00:00:00', 'expires' => '2026-09-01 00:00:00'], 'expired'],
+		'expired'      => [['revoked' => '', 'expires' => '2026-05-31 00:00:00'], 'expired'],
+		'expiring'     => [['revoked' => '', 'expires' => '2026-06-10 00:00:00'], 'expiring'],
+		'active'       => [['revoked' => '', 'expires' => '2026-09-01 00:00:00'], 'active'],
+	]);
+});
+
+describe('scopes', function () {
+	it('normalises scope lists and keeps the wildcard exclusive', function () {
+		expect(restapi_scopes_normalize(['graphs', 'trees', 'graphs']))->toBe('graphs,trees');
+		expect(restapi_scopes_normalize(['graphs', '*']))->toBe('*');
+		expect(restapi_scopes_normalize(['plugin:apcupsd', 'bad scope!']))->toBe('plugin:apcupsd');
+		expect(restapi_scopes_normalize([]))->toBe('*');
+	});
+
+	it('grants only listed scopes', function () {
+		expect(restapi_scope_allows('*', 'devices'))->toBeTrue();
+		expect(restapi_scope_allows('graphs,trees', 'trees'))->toBeTrue();
+		expect(restapi_scope_allows('graphs,trees', 'devices'))->toBeFalse();
+		expect(restapi_scope_allows('graphs', 'plugin:graphs'))->toBeFalse();
+	});
+});
+
+describe('network allowlists', function () {
+	it('normalises addresses and ranges', function () {
+		expect(restapi_cidrs_normalize("10.0.0.0/8, 192.168.1.20\n2001:db8::/32"))->toBe('10.0.0.0/8,192.168.1.20/32,2001:db8::/32');
+		expect(restapi_cidrs_normalize(''))->toBe('');
+	});
+
+	it('rejects invalid entries', function (string $input) {
+		expect(restapi_cidrs_normalize($input))->toBeFalse();
+	})->with(['10.0.0.0/33', 'not-an-ip', '10.0.0.0/x', '2001:db8::/129']);
+
+	it('matches addresses against ranges', function (string $ip, string $cidrs, bool $allowed) {
+		expect(restapi_ip_allowed($ip, $cidrs))->toBe($allowed);
+	})->with([
+		'empty list allows'     => ['203.0.113.9', '', true],
+		'inside /8'             => ['10.20.30.40', '10.0.0.0/8', true],
+		'outside /8'            => ['11.0.0.1', '10.0.0.0/8', false],
+		'partial byte /20 in'   => ['172.16.15.255', '172.16.0.0/20', true],
+		'partial byte /20 out'  => ['172.16.16.0', '172.16.0.0/20', false],
+		'exact host'            => ['192.168.1.20', '192.168.1.20/32', true],
+		'ipv6 in'               => ['2001:db8:1::5', '2001:db8::/32', true],
+		'ipv4 vs ipv6 list'     => ['10.0.0.1', '2001:db8::/32', false],
+		'garbage address'       => ['nope', '10.0.0.0/8', false],
+	]);
+});

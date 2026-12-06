@@ -1,0 +1,40 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Cacti REST API plugin - site configuration                              |
+ +-------------------------------------------------------------------------+
+ |                                                                         |
+ | This is the template for plugins/restapi/config.php. The installer      |
+ | copies it to config.php and replaces __RESTAPI_PEPPER__ with 32 random  |
+ | bytes (base64). If the web server cannot write that file, the           |
+ | administrator page Utilities > REST API > Status shows the content to   |
+ | paste in by hand. You can also create it yourself:                      |
+ |                                                                         |
+ |   cp config.php.dist config.php                                         |
+ |   sed -i "s|__RESTAPI_PEPPER__|$(openssl rand -base64 32)|" config.php  |
+ |   chown root:apache config.php && chmod 0640 config.php                 |
+ |                                                                         |
+ | The pepper is the HMAC key that API key secrets are hashed with. It is  |
+ | kept out of the database on purpose: a database dump or backup alone    |
+ | cannot be used to test guessed keys.                                    |
+ |                                                                         |
+ |  * Back this file up separately from the database.                      |
+ |  * Keep it when upgrading the plugin; it is not part of the release.    |
+ |  * Every web server in a multi-server setup needs the same file.        |
+ |  * Losing it invalidates every issued API key.                          |
+ |                                                                         |
+ | Rotating the pepper: add a new numbered entry and point 'current' at    |
+ | it. New and renewed keys use the new pepper; existing keys keep         |
+ | verifying with the pepper they were created with, so never remove an    |
+ | entry while keys created with it may still be in use.                   |
+ |                                                                         |
+ | This file returns an array and prints nothing.                          |
+ +-------------------------------------------------------------------------+
+*/
+
+return [
+	'current' => 1,
+	'peppers' => [
+		1 => '__RESTAPI_PEPPER__',
+	],
+];

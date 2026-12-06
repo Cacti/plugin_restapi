@@ -1,0 +1,137 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+/* Colours come from the active Cacti theme; only layout is set here. */
+
+.restapiInline {
+	display: inline-block;
+	margin: 0 4px 2px 0;
+}
+
+.restapiMono,
+.restapiToken,
+.restapiExample {
+	font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.restapiMuted {
+	opacity: 0.7;
+	font-size: 0.9em;
+}
+
+.restapiNewKey p {
+	margin: 4px 0;
+}
+
+.restapiTokenRow {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.restapiToken {
+	min-width: 40em;
+	max-width: 100%;
+	padding: 4px;
+}
+
+.restapiExample {
+	white-space: pre-wrap;
+	word-break: break-all;
+	padding: 6px;
+	margin: 4px 0;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 3px;
+}
+
+.restapiForm td {
+	padding: 3px 6px;
+	vertical-align: top;
+}
+
+.restapiScopes {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+	gap: 2px 12px;
+	max-width: 60em;
+}
+
+.restapiScopes label {
+	white-space: nowrap;
+}
+
+.restapiBadge {
+	display: inline-block;
+	padding: 1px 6px;
+	border-radius: 8px;
+	font-size: 0.85em;
+	border: 1px solid rgba(128, 128, 128, 0.5);
+	white-space: nowrap;
+}
+
+.restapiBadge-active {
+	background: rgba(46, 160, 67, 0.2);
+}
+
+.restapiBadge-expiring,
+.restapiBadge-grace {
+	background: rgba(210, 153, 34, 0.25);
+}
+
+.restapiBadge-expired {
+	background: rgba(128, 128, 128, 0.2);
+}
+
+.restapiBadge-revoked {
+	background: rgba(218, 54, 51, 0.25);
+}
+
+.restapiDanger {
+	border-color: rgba(218, 54, 51, 0.7) !important;
+}
+
+.restapiHot {
+	font-weight: bold;
+	color: #d73a49;
+}
+
+.restapiMetrics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.restapiMetric {
+	min-width: 9em;
+	padding: 6px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 4px;
+}
+
+.restapiMetricValue {
+	font-size: 1.4em;
+	font-weight: bold;
+}
+
+.restapiMetricLabel {
+	opacity: 0.75;
+	font-size: 0.85em;
+}
+
+.restapiHelp li {
+	margin: 3px 0;
+}
+
+#restapi-docs {
+	margin-top: 6px;
+	min-height: 200px;
+}

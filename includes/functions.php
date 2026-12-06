@@ -1,0 +1,897 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+if (!defined('RESTAPI_API_VERSION')) {
+	define('RESTAPI_API_VERSION', 'v1');
+	define('RESTAPI_PLUGIN_CONTRACT', 1);
+	define('RESTAPI_KEY_REGEX', '/^cacti_([a-f0-9]{8})_([A-Za-z0-9_-]{43})$/');
+
+	/* Any public field name or SQL expression matching this is refused. It
+	 * is a backstop to the per-resource allowlists, not a replacement. */
+	define('RESTAPI_DENY_PATTERN', '/(pass(word|phrase|wd)?|secret|communit|priv_|_priv|token|cookie|salt|credential|api_?key|dbuser|dbpass|dbhost|dbssl|engine_id|snmp_context|snmp_username|auth_proto|[a-z]+_username)/i');
+}
+
+/**
+ * Default values for every plugin setting. They are written to the settings
+ * table on install so that read_config_option() sees real values, and are
+ * used as a fallback when a numeric setting is blank.
+ *
+ * @return array<string,string>
+ */
+function restapi_defaults(): array {
+	return [
+		'restapi_enabled'             => 'on',
+		'restapi_require_https'       => 'on',
+		'restapi_key_default_days'    => '90',
+		'restapi_key_max_days'        => '365',
+		'restapi_key_max_per_user'    => '5',
+		'restapi_key_grace_days'      => '7',
+		'restapi_key_reminder_days'   => '14',
+		'restapi_page_size_default'   => '50',
+		'restapi_page_size_max'       => '500',
+		'restapi_rate_user_rpm'       => '600',
+		'restapi_rate_user_burst'     => '120',
+		'restapi_rate_system_rpm'     => '6000',
+		'restapi_rate_system_burst'   => '1000',
+		'restapi_auth_fail_limit'     => '20',
+		'restapi_usage_retention'     => '14',
+		'restapi_plugin_auto_approve' => '',
+	];
+}
+
+/**
+ * Read a plugin setting, falling back to the default for blank numeric
+ * values. Checkbox settings are returned verbatim because '' means off.
+ *
+ * @param string $name Setting name.
+ *
+ * @return string
+ */
+function restapi_setting(string $name): string {
+	$defaults = restapi_defaults();
+	$value    = read_config_option($name);
+
+	if (($value === '' || $value === null || $value === false) && isset($defaults[$name]) && is_numeric($defaults[$name])) {
+		return $defaults[$name];
+	}
+
+	return (string) $value;
+}
+
+/**
+ * Integer setting clamped to a sane range.
+ *
+ * @param string $name Setting name.
+ * @param int    $min  Lower bound.
+ * @param int    $max  Upper bound.
+ *
+ * @return int
+ */
+function restapi_setting_int(string $name, int $min, int $max): int {
+	$value = (int) restapi_setting($name);
+
+	return max($min, min($max, $value));
+}
+
+/**
+ * Absolute path of the plugin directory.
+ *
+ * @return string
+ */
+function restapi_plugin_path(): string {
+	return dirname(__DIR__);
+}
+
+/**
+ * Load the plugin's config.php (peppers). The file returns an array and
+ * prints nothing, so a direct web request reveals nothing.
+ *
+ * @param bool $reload Force a reread.
+ *
+ * @return array{current:int,peppers:array<int,string>}
+ */
+function restapi_config(bool $reload = false): array {
+	static $cfg = null;
+
+	if ($cfg === null || $reload) {
+		$cfg  = ['current' => 0, 'peppers' => []];
+		$file = restapi_plugin_path() . '/config.php';
+
+		if (is_readable($file)) {
+			$data = include($file);
+
+			if (is_array($data)) {
+				$cfg['current'] = isset($data['current']) ? (int) $data['current'] : 0;
+				$cfg['peppers'] = isset($data['peppers']) && is_array($data['peppers']) ? $data['peppers'] : [];
+			}
+		}
+	}
+
+	return $cfg;
+}
+
+/**
+ * Return the raw pepper bytes for an id, or the current pepper.
+ *
+ * @param int|null $id Pepper id, null for the current pepper.
+ *
+ * @return string|false Raw pepper (at least 32 bytes), or false when missing/invalid.
+ */
+function restapi_pepper(?int $id = null): string|false {
+	$cfg = restapi_config();
+
+	if ($id === null) {
+		$id = $cfg['current'];
+	}
+
+	if (empty($cfg['peppers'][$id])) {
+		return false;
+	}
+
+	$raw = base64_decode((string) $cfg['peppers'][$id], true);
+
+	if ($raw === false || strlen($raw) < 32) {
+		return false;
+	}
+
+	return $raw;
+}
+
+/**
+ * True when config.php exists and holds a usable current pepper.
+ *
+ * @return bool
+ */
+function restapi_config_ready(): bool {
+	return restapi_pepper() !== false;
+}
+
+/**
+ * Build config.php contents from config.php.dist with a fresh pepper.
+ *
+ * @return string|false
+ */
+function restapi_config_render(): string|false {
+	$dist = restapi_plugin_path() . '/config.php.dist';
+
+	if (!is_readable($dist)) {
+		return false;
+	}
+
+	$template = file_get_contents($dist);
+
+	if ($template === false || strpos($template, '__RESTAPI_PEPPER__') === false) {
+		return false;
+	}
+
+	return str_replace('__RESTAPI_PEPPER__', base64_encode(random_bytes(32)), $template);
+}
+
+/**
+ * Create config.php from config.php.dist when it does not exist yet. An
+ * existing file is never overwritten, because that would invalidate every
+ * issued key.
+ *
+ * @return bool True when a usable config.php exists afterwards.
+ */
+function restapi_config_generate(): bool {
+	$file = restapi_plugin_path() . '/config.php';
+
+	if (file_exists($file)) {
+		return restapi_config_ready();
+	}
+
+	$contents = restapi_config_render();
+
+	if ($contents === false) {
+		cacti_log('ERROR: RESTAPI could not read config.php.dist to generate config.php', false, 'RESTAPI');
+
+		return false;
+	}
+
+	if (!is_writable(dirname($file)) || @file_put_contents($file, $contents, LOCK_EX) === false) {
+		cacti_log('WARNING: RESTAPI could not write ' . $file . '. Copy config.php.dist to config.php and set a pepper; see README.md', false, 'RESTAPI');
+
+		return false;
+	}
+
+	@chmod($file, 0640);
+
+	restapi_config(true);
+
+	return restapi_config_ready();
+}
+
+/**
+ * Resolve a realm file name (core or plugin) to its realm id.
+ *
+ * @param string $file Realm file name, e.g. host.php or upses.php.
+ *
+ * @return int|null
+ */
+function restapi_realm_id(string $file): ?int {
+	global $user_auth_realm_filenames;
+
+	static $cache = [];
+
+	if (array_key_exists($file, $cache)) {
+		return $cache[$file];
+	}
+
+	if (isset($user_auth_realm_filenames[$file])) {
+		return $cache[$file] = (int) $user_auth_realm_filenames[$file];
+	}
+
+	$id = db_fetch_cell_prepared('SELECT id
+		FROM plugin_realms
+		WHERE FIND_IN_SET(?, REPLACE(file, " ", "")) > 0
+		LIMIT 1',
+		[$file]);
+
+	return $cache[$file] = ($id === false || $id === null || $id === '' ? null : (int) $id + 100);
+}
+
+/**
+ * True when the user holds at least one of the listed realms.
+ *
+ * @param int                  $user_id User id.
+ * @param array<string>|string $files   Realm file name(s), any-of.
+ *
+ * @return bool
+ */
+function restapi_user_has_realm(int $user_id, array|string $files): bool {
+	static $cache = [];
+
+	foreach ((array) $files as $file) {
+		$key = $user_id . ':' . $file;
+
+		if (!isset($cache[$key])) {
+			$realm_id    = restapi_realm_id($file);
+			$cache[$key] = ($realm_id !== null && is_realm_allowed($realm_id, $user_id));
+		}
+
+		if ($cache[$key]) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * The user may hold API keys and call the API.
+ *
+ * @param int $user_id User id.
+ *
+ * @return bool
+ */
+function restapi_user_can_use_api(int $user_id): bool {
+	return restapi_user_has_realm($user_id, 'restapi_keys.php');
+}
+
+/**
+ * The user may administer the API (all keys, usage, limits, approvals).
+ *
+ * @param int $user_id User id.
+ *
+ * @return bool
+ */
+function restapi_user_is_admin(int $user_id): bool {
+	return restapi_user_has_realm($user_id, 'restapi_admin.php');
+}
+
+/**
+ * Generate a new key. The token is only ever returned to the caller once.
+ *
+ * @return array{prefix:string,secret:string,token:string}
+ */
+function restapi_key_generate(): array {
+	$prefix = bin2hex(random_bytes(4));
+	$secret = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+
+	return [
+		'prefix' => $prefix,
+		'secret' => $secret,
+		'token'  => 'cacti_' . $prefix . '_' . $secret,
+	];
+}
+
+/**
+ * Split a presented token into prefix and secret.
+ *
+ * @param string $token Token from the Authorization header.
+ *
+ * @return array{0:string,1:string}|false
+ */
+function restapi_key_parse(string $token): array|false {
+	if (!preg_match(RESTAPI_KEY_REGEX, $token, $matches)) {
+		return false;
+	}
+
+	return [$matches[1], $matches[2]];
+}
+
+/**
+ * HMAC-SHA256 of the secret with the given pepper.
+ *
+ * @param string $secret Key secret.
+ * @param string $pepper Raw pepper bytes.
+ *
+ * @return string Lower case hex digest.
+ */
+function restapi_key_hash(string $secret, string $pepper): string {
+	return hash_hmac('sha256', $secret, $pepper);
+}
+
+/**
+ * Normalise a scope list. '*' means every resource the user may see.
+ *
+ * @param array<string>|string $scopes Scope names.
+ *
+ * @return string Comma separated list stored on the key.
+ */
+function restapi_scopes_normalize(array|string $scopes): string {
+	if (is_string($scopes)) {
+		$scopes = explode(',', $scopes);
+	}
+
+	$clean = [];
+
+	foreach ($scopes as $scope) {
+		$scope = trim((string) $scope);
+
+		if ($scope === '*') {
+			return '*';
+		}
+
+		if (preg_match('/^(plugin:)?[a-z0-9][a-z0-9_-]{0,63}$/', $scope)) {
+			$clean[$scope] = $scope;
+		}
+	}
+
+	return count($clean) ? implode(',', $clean) : '*';
+}
+
+/**
+ * True when a key's scope list grants a resource.
+ *
+ * @param string $scopes Stored scope list.
+ * @param string $scope  Resource scope, e.g. devices or plugin:apcupsd.
+ *
+ * @return bool
+ */
+function restapi_scope_allows(string $scopes, string $scope): bool {
+	if ($scopes === '' || $scopes === '*') {
+		return true;
+	}
+
+	return in_array($scope, explode(',', $scopes), true);
+}
+
+/**
+ * Validate a newline or comma separated CIDR allowlist.
+ *
+ * @param string $cidrs Raw input.
+ *
+ * @return string|false Normalised list, or false when an entry is invalid.
+ */
+function restapi_cidrs_normalize(string $cidrs): string|false {
+	$out = [];
+
+	foreach (preg_split('/[\s,]+/', trim($cidrs)) as $cidr) {
+		if ($cidr === '') {
+			continue;
+		}
+
+		if (strpos($cidr, '/') === false) {
+			$cidr .= (strpos($cidr, ':') !== false ? '/128' : '/32');
+		}
+
+		[$net, $bits] = explode('/', $cidr, 2);
+
+		$packed = @inet_pton($net);
+
+		if ($packed === false || !ctype_digit($bits) || (int) $bits > strlen($packed) * 8) {
+			return false;
+		}
+
+		$out[] = $net . '/' . (int) $bits;
+	}
+
+	return implode(',', $out);
+}
+
+/**
+ * True when the IP matches one of the CIDRs, or the list is empty.
+ *
+ * @param string $ip    Client address.
+ * @param string $cidrs Normalised comma separated list.
+ *
+ * @return bool
+ */
+function restapi_ip_allowed(string $ip, string $cidrs): bool {
+	if (trim($cidrs) === '') {
+		return true;
+	}
+
+	$addr = @inet_pton($ip);
+
+	if ($addr === false) {
+		return false;
+	}
+
+	foreach (explode(',', $cidrs) as $cidr) {
+		[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+
+		$net = @inet_pton($net);
+
+		if ($net === false || strlen($net) !== strlen($addr)) {
+			continue;
+		}
+
+		$bits  = (int) $bits;
+		$bytes = intdiv($bits, 8);
+		$rem   = $bits % 8;
+
+		if ($bytes > 0 && substr($addr, 0, $bytes) !== substr($net, 0, $bytes)) {
+			continue;
+		}
+
+		if ($rem > 0) {
+			$mask = (0xff << (8 - $rem)) & 0xff;
+
+			if ((ord($addr[$bytes]) & $mask) !== (ord($net[$bytes]) & $mask)) {
+				continue;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Create and store a new key for a user.
+ *
+ * @param int    $user_id      Owner.
+ * @param string $name         Label.
+ * @param int    $days         Lifetime in days.
+ * @param string $scopes       Normalised scopes.
+ * @param string $cidrs        Normalised CIDR allowlist.
+ * @param int    $created_by   Acting user.
+ * @param int    $rotated_from Previous key id when renewing.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0): array|false {
+	$cfg    = restapi_config();
+	$pepper = restapi_pepper();
+
+	if ($pepper === false) {
+		return false;
+	}
+
+	$max_days = restapi_setting_int('restapi_key_max_days', 1, 3650);
+	$days     = max(1, min($max_days, $days));
+	$key      = null;
+
+	for ($attempt = 0; $attempt < 5; $attempt++) {
+		$candidate = restapi_key_generate();
+
+		$exists = db_fetch_cell_prepared('SELECT id
+			FROM plugin_restapi_keys
+			WHERE prefix = ?',
+			[$candidate['prefix']]);
+
+		if (empty($exists)) {
+			$key = $candidate;
+
+			break;
+		}
+	}
+
+	if ($key === null) {
+		return false;
+	}
+
+	$name = trim(mb_substr($name, 0, 64));
+
+	if ($name === '') {
+		$name = __('API Key', 'restapi');
+	}
+
+	db_execute_prepared('INSERT INTO plugin_restapi_keys
+		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from)
+		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, DATE_ADD(NOW(), INTERVAL ? DAY), ?)',
+		[$user_id, $name, $key['prefix'], restapi_key_hash($key['secret'], $pepper), $cfg['current'], $scopes, $cidrs, $created_by, $days, $rotated_from]);
+
+	$id = (int) db_fetch_insert_id();
+
+	if ($id <= 0) {
+		return false;
+	}
+
+	restapi_audit('key.create', $user_id, $id, $created_by);
+
+	return ['id' => $id, 'token' => $key['token']];
+}
+
+/**
+ * Renew a key: issue a replacement with the same name, scopes and CIDRs, and
+ * let the old key keep working until the grace period ends.
+ *
+ * @param int $key_id Key to renew.
+ * @param int $by     Acting user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_rotate(int $key_id, int $by): array|false {
+	$old = db_fetch_row_prepared('SELECT *
+		FROM plugin_restapi_keys
+		WHERE id = ?
+		AND revoked = ""',
+		[$key_id]);
+
+	if (!cacti_sizeof($old) || !empty($old['rotated_to'])) {
+		return false;
+	}
+
+	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
+	$new  = restapi_key_create((int) $old['user_id'], $old['name'], $days, $old['scopes'], $old['allowed_cidrs'], $by, $key_id);
+
+	if ($new === false) {
+		return false;
+	}
+
+	$grace = restapi_setting_int('restapi_key_grace_days', 0, 90);
+
+	if ($grace > 0) {
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET rotated_to = ?, grace_until = LEAST(COALESCE(expires, DATE_ADD(NOW(), INTERVAL ? DAY)), DATE_ADD(NOW(), INTERVAL ? DAY))
+			WHERE id = ?',
+			[$new['id'], $grace, $grace, $key_id]);
+	} else {
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
+			WHERE id = ?',
+			[$new['id'], $by, 'renewed', $key_id]);
+	}
+
+	restapi_audit('key.renew', (int) $old['user_id'], $key_id, $by, ['new_key_id' => $new['id']]);
+
+	return $new;
+}
+
+/**
+ * Revoke a key immediately.
+ *
+ * @param int    $key_id Key id.
+ * @param int    $by     Acting user.
+ * @param string $reason Free text reason.
+ *
+ * @return bool
+ */
+function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
+	$owner = db_fetch_cell_prepared('SELECT user_id
+		FROM plugin_restapi_keys
+		WHERE id = ?
+		AND revoked = ""',
+		[$key_id]);
+
+	if (empty($owner)) {
+		return false;
+	}
+
+	db_execute_prepared('UPDATE plugin_restapi_keys
+		SET revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
+		WHERE id = ?',
+		[$by, mb_substr($reason, 0, 255), $key_id]);
+
+	restapi_audit('key.revoke', (int) $owner, $key_id, $by, ['reason' => $reason]);
+
+	return true;
+}
+
+/**
+ * Lifecycle status of a key row.
+ *
+ * @param array<string,mixed> $key Key row.
+ * @param int|null            $now Unix time, for tests.
+ *
+ * @return string active|expiring|grace|expired|revoked
+ */
+function restapi_key_status(array $key, ?int $now = null): string {
+	$now = $now ?? time();
+
+	if (!empty($key['revoked'])) {
+		return 'revoked';
+	}
+
+	if (!empty($key['grace_until'])) {
+		return strtotime($key['grace_until']) > $now ? 'grace' : 'expired';
+	}
+
+	if (!empty($key['expires']) && strtotime($key['expires']) <= $now) {
+		return 'expired';
+	}
+
+	$reminder = restapi_setting_int('restapi_key_reminder_days', 0, 365);
+
+	if (!empty($key['expires']) && strtotime($key['expires']) <= $now + $reminder * 86400) {
+		return 'expiring';
+	}
+
+	return 'active';
+}
+
+/**
+ * Translated label for a key status.
+ *
+ * @param string $status Status from restapi_key_status().
+ *
+ * @return string
+ */
+function restapi_key_status_label(string $status): string {
+	return match ($status) {
+		'active'   => __('Active', 'restapi'),
+		'expiring' => __('Expiring Soon', 'restapi'),
+		'grace'    => __('Renewed (Grace Period)', 'restapi'),
+		'expired'  => __('Expired', 'restapi'),
+		'revoked'  => __('Revoked', 'restapi'),
+		default    => $status,
+	};
+}
+
+/**
+ * Authenticate a bearer token.
+ *
+ * @param string $token Presented token.
+ * @param string $ip    Client address.
+ *
+ * @return array{key:array<string,mixed>,user:array<string,mixed>}|string Key and user rows, or a failure code.
+ */
+function restapi_key_authenticate(string $token, string $ip): array|string {
+	$parts = restapi_key_parse($token);
+
+	if ($parts === false) {
+		return 'malformed';
+	}
+
+	[$prefix, $secret] = $parts;
+
+	$key = db_fetch_row_prepared('SELECT *
+		FROM plugin_restapi_keys
+		WHERE prefix = ?',
+		[$prefix]);
+
+	/* hash even when the prefix is unknown so timing does not reveal it */
+	$pepper = restapi_pepper(cacti_sizeof($key) ? (int) $key['pepper_id'] : null);
+
+	if ($pepper === false) {
+		return 'unconfigured';
+	}
+
+	$calc = restapi_key_hash($secret, $pepper);
+
+	if (!cacti_sizeof($key) || !hash_equals((string) $key['secret_hash'], $calc)) {
+		return 'invalid';
+	}
+
+	$status = restapi_key_status($key);
+
+	if ($status === 'revoked' || $status === 'expired') {
+		return $status;
+	}
+
+	if (!restapi_ip_allowed($ip, (string) $key['allowed_cidrs'])) {
+		return 'cidr';
+	}
+
+	$user = db_fetch_row_prepared('SELECT id, username, full_name, email_address, enabled
+		FROM user_auth
+		WHERE id = ?',
+		[$key['user_id']]);
+
+	if (!cacti_sizeof($user) || $user['enabled'] != 'on') {
+		return 'user_disabled';
+	}
+
+	$blocked = db_fetch_cell_prepared('SELECT blocked
+		FROM plugin_restapi_user_limits
+		WHERE user_id = ?',
+		[$user['id']]);
+
+	if ($blocked == 'on') {
+		return 'blocked';
+	}
+
+	if (!restapi_user_can_use_api((int) $user['id'])) {
+		return 'no_realm';
+	}
+
+	return ['key' => $key, 'user' => $user];
+}
+
+/**
+ * Record key usage, throttled to one write per key every 10 seconds.
+ *
+ * @param array<string,mixed> $key  Key row.
+ * @param string              $ip   Client address.
+ * @param string              $path Request path.
+ *
+ * @return void
+ */
+function restapi_key_touch(array $key, string $ip, string $path): void {
+	if (!empty($key['last_used']) && strtotime($key['last_used']) > time() - 10 && $key['last_ip'] === $ip) {
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET use_count = use_count + 1
+			WHERE id = ?',
+			[$key['id']]);
+
+		return;
+	}
+
+	db_execute_prepared('UPDATE plugin_restapi_keys
+		SET last_used = NOW(), last_ip = ?, last_path = ?, use_count = use_count + 1
+		WHERE id = ?',
+		[$ip, mb_substr($path, 0, 255), $key['id']]);
+}
+
+/**
+ * Write a key lifecycle event to the Cacti log.
+ *
+ * @param string              $event   Event name.
+ * @param int                 $user_id Key owner.
+ * @param int                 $key_id  Key id.
+ * @param int                 $by      Acting user.
+ * @param array<string,mixed> $extra   Extra context.
+ *
+ * @return void
+ */
+function restapi_audit(string $event, int $user_id, int $key_id, int $by, array $extra = []): void {
+	$parts = [
+		'event=' . $event,
+		'key_id=' . $key_id,
+		'owner=' . $user_id,
+		'by=' . $by,
+	];
+
+	foreach ($extra as $name => $value) {
+		$parts[] = $name . '=' . str_replace(["\r", "\n"], ' ', (string) $value);
+	}
+
+	cacti_log(implode(' ', $parts), false, 'RESTAPI');
+}
+
+/**
+ * True when the current request arrived over TLS, honouring trusted proxy
+ * headers the same way Cacti does.
+ *
+ * @return bool
+ */
+function restapi_request_is_https(): bool {
+	global $config;
+
+	if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') {
+		return true;
+	}
+
+	if (!empty($config['proxy_headers'])) {
+		$proto = strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
+		$ssl   = strtolower($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '');
+
+		return ($proto === 'https' || $ssl === 'on');
+	}
+
+	return false;
+}
+
+/**
+ * Base URL of the API (ending in /v1) for links and the OpenAPI servers list.
+ *
+ * @return string
+ */
+function restapi_base_url(): string {
+	global $config;
+
+	return rtrim($config['url_path'], '/') . '/plugins/restapi/api.php/' . RESTAPI_API_VERSION;
+}
+
+/**
+ * Remove expired data, finish grace periods and send expiry reminders. Runs
+ * from poller_bottom at most once an hour.
+ *
+ * @param bool $force Ignore the hourly guard.
+ *
+ * @return void
+ */
+function restapi_maintenance(bool $force = false): void {
+	$last = (int) read_config_option('restapi_last_maintenance', true);
+
+	if (!$force && $last > time() - 3600) {
+		return;
+	}
+
+	set_config_option('restapi_last_maintenance', time());
+
+	$retention = restapi_setting_int('restapi_usage_retention', 1, 365);
+
+	db_execute_prepared('DELETE FROM plugin_restapi_usage
+		WHERE ts_minute < DATE_SUB(NOW(), INTERVAL ? DAY)',
+		[$retention]);
+
+	db_execute('DELETE FROM plugin_restapi_buckets
+		WHERE updated < UNIX_TIMESTAMP() - 86400');
+
+	db_execute('UPDATE plugin_restapi_keys
+		SET revoked = "on", revoked_at = NOW(), revoked_reason = "renewed, grace period ended"
+		WHERE revoked = ""
+		AND grace_until IS NOT NULL
+		AND grace_until < NOW()');
+
+	/* keep revoked and expired keys for 90 days for the audit trail */
+	db_execute('DELETE FROM plugin_restapi_keys
+		WHERE (revoked = "on" AND revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
+		OR (expires IS NOT NULL AND expires < DATE_SUB(NOW(), INTERVAL 90 DAY))');
+
+	restapi_send_reminders();
+}
+
+/**
+ * Email key owners once when a key enters the reminder window.
+ *
+ * @return void
+ */
+function restapi_send_reminders(): void {
+	$days = restapi_setting_int('restapi_key_reminder_days', 0, 365);
+
+	if ($days <= 0 || !function_exists('send_mail')) {
+		return;
+	}
+
+	$keys = db_fetch_assoc_prepared('SELECT k.id, k.name, k.prefix, k.expires, ua.email_address
+		FROM plugin_restapi_keys AS k
+		INNER JOIN user_auth AS ua
+		ON ua.id = k.user_id
+		WHERE k.revoked = ""
+		AND k.reminded = 0
+		AND k.rotated_to = 0
+		AND k.expires IS NOT NULL
+		AND k.expires BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ? DAY)
+		AND ua.email_address != ""',
+		[$days]);
+
+	foreach ($keys as $key) {
+		$subject = __('Cacti API key "%s" expires on %s', $key['name'], $key['expires'], 'restapi');
+		$body    = __('Your Cacti API key "%s" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement.', $key['name'], $key['prefix'], $key['expires'], 'restapi');
+
+		send_mail($key['email_address'], '', $subject, $body);
+
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET reminded = 1
+			WHERE id = ?',
+			[$key['id']]);
+	}
+}

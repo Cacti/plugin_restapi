@@ -1,0 +1,408 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/**
+ * Install: hooks, realms, tables, default settings and config.php.
+ *
+ * @return void
+ */
+function plugin_restapi_install(): void {
+	include_once(__DIR__ . '/includes/functions.php');
+	include_once(__DIR__ . '/includes/database.php');
+
+	api_plugin_register_hook('restapi', 'config_arrays',           'restapi_config_arrays',           'setup.php');
+	api_plugin_register_hook('restapi', 'config_settings',         'restapi_config_settings',         'setup.php');
+	api_plugin_register_hook('restapi', 'draw_navigation_text',    'restapi_draw_navigation_text',    'setup.php');
+	api_plugin_register_hook('restapi', 'poller_bottom',           'restapi_poller_bottom',           'setup.php');
+	api_plugin_register_hook('restapi', 'auth_profile_tabs',       'restapi_auth_profile_tabs',       'setup.php');
+	api_plugin_register_hook('restapi', 'auth_profile_run_action', 'restapi_auth_profile_run_action', 'setup.php');
+
+	api_plugin_register_realm('restapi', 'restapi_keys.php,docs.php', __('REST API Access (API keys and documentation)', 'restapi'), 1);
+	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Administration', 'restapi'), 1);
+
+	restapi_setup_tables();
+	restapi_setup_settings();
+
+	if (!restapi_config_generate()) {
+		cacti_log('WARNING: RESTAPI installed without config.php; the API stays unavailable until it exists. See Utilities > REST API.', false, 'RESTAPI');
+	}
+}
+
+/**
+ * Uninstall. Cacti drops the tables recorded in plugin_db_changes; the
+ * settings are removed here. config.php is left in place on purpose so a
+ * reinstall keeps working keys (there are none after uninstall, but the
+ * pepper is cheap to keep and the admin may want it).
+ *
+ * @return bool
+ */
+function plugin_restapi_uninstall(): bool {
+	db_execute('DELETE FROM settings
+		WHERE name LIKE "restapi\_%"');
+
+	return true;
+}
+
+/**
+ * @return bool
+ */
+function plugin_restapi_check_config(): bool {
+	return true;
+}
+
+/**
+ * @return bool
+ */
+function plugin_restapi_upgrade(): bool {
+	return true;
+}
+
+/**
+ * Plugin metadata from INFO.
+ *
+ * @return array<string,string>
+ */
+function plugin_restapi_version(): array {
+	$info = parse_ini_file(__DIR__ . '/INFO', true);
+
+	return (is_array($info) && isset($info['info'])) ? $info['info'] : [];
+}
+
+/**
+ * Reconcile tables, settings and hooks when the INFO version changes. Runs
+ * only on plugin pages to keep other page loads cheap.
+ *
+ * @return void
+ */
+function restapi_check_upgrade(): void {
+	$pages = ['plugins.php', 'restapi_admin.php', 'restapi_keys.php', 'docs.php'];
+
+	if (!isset($_SERVER['PHP_SELF']) || !in_array(basename($_SERVER['PHP_SELF']), $pages, true)) {
+		return;
+	}
+
+	$info    = plugin_restapi_version();
+	$current = $info['version'] ?? '';
+	$old     = db_fetch_cell_prepared('SELECT version
+		FROM plugin_config
+		WHERE directory = ?',
+		['restapi']);
+
+	if ($current === '' || $current == $old) {
+		return;
+	}
+
+	include_once(__DIR__ . '/includes/functions.php');
+	include_once(__DIR__ . '/includes/database.php');
+
+	if (api_plugin_is_enabled('restapi')) {
+		api_plugin_enable_hooks('restapi');
+	}
+
+	if (!restapi_setup_tables()) {
+		cacti_log('WARNING: RESTAPI schema reconciliation failed; will retry', false, 'RESTAPI');
+
+		return;
+	}
+
+	restapi_setup_settings();
+
+	db_execute_prepared('UPDATE plugin_config
+		SET version = ?, name = ?, author = ?, webpage = ?
+		WHERE directory = ?',
+		[$current, $info['longname'] ?? 'restapi', $info['author'] ?? '', $info['homepage'] ?? '', 'restapi']);
+}
+
+/**
+ * Menu entries and upgrade check.
+ *
+ * @return void
+ */
+function restapi_config_arrays(): void {
+	global $menu;
+
+	$menu[__('Utilities')]['plugins/restapi/restapi_admin.php'] = __('REST API', 'restapi');
+	$menu[__('Utilities')]['plugins/restapi/docs.php']          = __('API Documentation', 'restapi');
+
+	if (function_exists('auth_augment_roles')) {
+		auth_augment_roles(__('System Administration'), ['restapi_admin.php']);
+		auth_augment_roles(__('Normal User'), ['restapi_keys.php', 'docs.php']);
+	}
+
+	restapi_check_upgrade();
+}
+
+/**
+ * Settings > REST API tab.
+ *
+ * @return void
+ */
+function restapi_config_settings(): void {
+	global $tabs, $settings;
+
+	if (get_current_page() != 'settings.php') {
+		return;
+	}
+
+	include_once(__DIR__ . '/includes/functions.php');
+
+	$days = [30 => __('%d Days', 30), 60 => __('%d Days', 60), 90 => __('%d Days', 90), 180 => __('%d Days', 180), 365 => __('1 Year'), 730 => __('%d Years', 2)];
+
+	$tabs['restapi'] = __('REST API', 'restapi');
+
+	$settings['restapi'] = [
+		'restapi_general_header' => [
+			'friendly_name' => __('General', 'restapi'),
+			'method'        => 'spacer',
+		],
+		'restapi_enabled' => [
+			'friendly_name' => __('Enable the REST API', 'restapi'),
+			'description'   => __('When unchecked every API request returns 503. Keys and settings are kept.', 'restapi'),
+			'method'        => 'checkbox',
+			'default'       => 'on',
+		],
+		'restapi_require_https' => [
+			'friendly_name' => __('Require HTTPS', 'restapi'),
+			'description'   => __('Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing.', 'restapi'),
+			'method'        => 'checkbox',
+			'default'       => 'on',
+		],
+		'restapi_page_size_default' => [
+			'friendly_name' => __('Default Page Size', 'restapi'),
+			'description'   => __('Rows returned when a request does not set per_page.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '50',
+			'max_length'    => '5',
+			'size'          => '6',
+		],
+		'restapi_page_size_max' => [
+			'friendly_name' => __('Maximum Page Size', 'restapi'),
+			'description'   => __('Largest per_page a client may request.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '500',
+			'max_length'    => '5',
+			'size'          => '6',
+		],
+		'restapi_keys_header' => [
+			'friendly_name' => __('API Keys', 'restapi'),
+			'method'        => 'spacer',
+		],
+		'restapi_key_default_days' => [
+			'friendly_name' => __('Default Key Lifetime', 'restapi'),
+			'description'   => __('Lifetime of new and renewed keys.', 'restapi'),
+			'method'        => 'drop_array',
+			'default'       => '90',
+			'array'         => $days,
+		],
+		'restapi_key_max_days' => [
+			'friendly_name' => __('Maximum Key Lifetime', 'restapi'),
+			'description'   => __('Users cannot choose a longer lifetime.', 'restapi'),
+			'method'        => 'drop_array',
+			'default'       => '365',
+			'array'         => $days,
+		],
+		'restapi_key_max_per_user' => [
+			'friendly_name' => __('Maximum Keys per User', 'restapi'),
+			'description'   => __('Active keys a user may hold at once.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '5',
+			'max_length'    => '3',
+			'size'          => '4',
+		],
+		'restapi_key_grace_days' => [
+			'friendly_name' => __('Renewal Grace Period (Days)', 'restapi'),
+			'description'   => __('After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '7',
+			'max_length'    => '2',
+			'size'          => '4',
+		],
+		'restapi_key_reminder_days' => [
+			'friendly_name' => __('Expiry Reminder (Days)', 'restapi'),
+			'description'   => __('Email the key owner this many days before a key expires. 0 disables reminders.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '14',
+			'max_length'    => '3',
+			'size'          => '4',
+		],
+		'restapi_limits_header' => [
+			'friendly_name' => __('Rate Limits', 'restapi'),
+			'method'        => 'spacer',
+		],
+		'restapi_rate_user_rpm' => [
+			'friendly_name' => __('Per User Requests per Minute', 'restapi'),
+			'description'   => __('Sustained rate for each user. Administrators can override it per user under Utilities > REST API > Limits.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '600',
+			'max_length'    => '7',
+			'size'          => '8',
+		],
+		'restapi_rate_user_burst' => [
+			'friendly_name' => __('Per User Burst', 'restapi'),
+			'description'   => __('Requests a user may make back to back before the sustained rate applies.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '120',
+			'max_length'    => '7',
+			'size'          => '8',
+		],
+		'restapi_rate_system_rpm' => [
+			'friendly_name' => __('System Requests per Minute', 'restapi'),
+			'description'   => __('Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '6000',
+			'max_length'    => '8',
+			'size'          => '8',
+		],
+		'restapi_rate_system_burst' => [
+			'friendly_name' => __('System Burst', 'restapi'),
+			'description'   => __('Requests all users together may make back to back.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '1000',
+			'max_length'    => '8',
+			'size'          => '8',
+		],
+		'restapi_auth_fail_limit' => [
+			'friendly_name' => __('Failed Authentications per IP (5 Minutes)', 'restapi'),
+			'description'   => __('After this many bad keys from one address within 5 minutes, that address is refused until the budget refills.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '20',
+			'max_length'    => '5',
+			'size'          => '6',
+		],
+		'restapi_usage_retention' => [
+			'friendly_name' => __('Usage History (Days)', 'restapi'),
+			'description'   => __('How long per minute usage statistics are kept.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '14',
+			'max_length'    => '3',
+			'size'          => '4',
+		],
+		'restapi_plugins_header' => [
+			'friendly_name' => __('Plugin Resources', 'restapi'),
+			'method'        => 'spacer',
+		],
+		'restapi_plugin_auto_approve' => [
+			'friendly_name' => __('Automatically Approve Plugin Resources', 'restapi'),
+			'description'   => __('When unchecked, resources published by other plugins stay hidden until approved under Utilities > REST API > Plugin Resources. Changed definitions always need approval again unless this is checked.', 'restapi'),
+			'method'        => 'checkbox',
+			'default'       => '',
+		],
+	];
+}
+
+/**
+ * Breadcrumbs.
+ *
+ * @param array<string,array<string,string>> $nav Navigation map.
+ *
+ * @return array<string,array<string,string>>
+ */
+function restapi_draw_navigation_text($nav) {
+	$nav['restapi_admin.php:'] = [
+		'title'   => __('REST API', 'restapi'),
+		'mapping' => 'index.php:',
+		'url'     => 'restapi_admin.php',
+		'level'   => '1',
+	];
+
+	$nav['docs.php:'] = [
+		'title'   => __('API Documentation', 'restapi'),
+		'mapping' => 'index.php:',
+		'url'     => 'docs.php',
+		'level'   => '1',
+	];
+
+	$nav['docs.php:columns'] = [
+		'title'   => __('Column Reference', 'restapi'),
+		'mapping' => 'index.php:,docs.php:',
+		'url'     => 'docs.php?action=columns',
+		'level'   => '2',
+	];
+
+	$nav['restapi_keys.php:'] = [
+		'title'   => __('API Keys', 'restapi'),
+		'mapping' => '',
+		'url'     => 'restapi_keys.php',
+		'level'   => '0',
+	];
+
+	return $nav;
+}
+
+/**
+ * Hourly housekeeping.
+ *
+ * @return void
+ */
+function restapi_poller_bottom(): void {
+	include_once(__DIR__ . '/includes/functions.php');
+
+	try {
+		restapi_maintenance();
+	} catch (Throwable $e) {
+		cacti_log('WARNING: RESTAPI maintenance failed: ' . $e->getMessage(), false, 'RESTAPI');
+	}
+}
+
+/**
+ * Add the API Keys tab to the user profile for users with API Access.
+ *
+ * @param array<string,array<string,string>> $tabs Profile tabs.
+ *
+ * @return array<string,array<string,string>>
+ */
+function restapi_auth_profile_tabs($tabs) {
+	global $config;
+
+	include_once(__DIR__ . '/includes/functions.php');
+
+	if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api((int) $_SESSION['sess_user_id'])) {
+		$tabs['restapi'] = [
+			'display' => __('API Keys', 'restapi'),
+			'url'     => $config['url_path'] . 'auth_profile.php?tab=restapi&header=false',
+		];
+	}
+
+	return $tabs;
+}
+
+/**
+ * Render the API Keys profile tab.
+ *
+ * @param string $tab Current tab.
+ *
+ * @return string
+ */
+function restapi_auth_profile_run_action($tab) {
+	if ($tab === 'restapi') {
+		include_once(__DIR__ . '/includes/loader.php');
+		include_once(__DIR__ . '/includes/ui.php');
+
+		if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api((int) $_SESSION['sess_user_id'])) {
+			restapi_ui_keys_panel((int) $_SESSION['sess_user_id'], 'auth_profile.php?tab=restapi');
+		}
+	}
+
+	return $tab;
+}

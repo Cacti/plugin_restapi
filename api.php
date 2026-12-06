@@ -1,0 +1,111 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Read-only REST API front controller.
+ *
+ *   GET /plugins/restapi/api.php/v1/<resource>[/<id>[/<child>]]
+ *
+ * Servers without PATH_INFO support can use ?route=/v1/<resource>.
+ */
+
+$restapi_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+/* Writes are rejected before Cacti is even loaded. */
+if (!in_array($restapi_method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+	header('Allow: GET, HEAD, OPTIONS');
+	header('Content-Type: application/problem+json');
+	http_response_code(405);
+
+	print json_encode([
+		'type'   => 'about:blank',
+		'title'  => 'Method Not Allowed',
+		'status' => 405,
+		'detail' => 'This API is read-only. Only GET, HEAD and OPTIONS are supported.',
+	]);
+
+	exit;
+}
+
+if ($restapi_method === 'OPTIONS') {
+	header('Allow: GET, HEAD, OPTIONS');
+	http_response_code(204);
+
+	exit;
+}
+
+/**
+ * Session handler that stores nothing. API calls authenticate with a key on
+ * every request, so they must never create a Cacti session or cookie.
+ */
+final class RestApiNullSession implements SessionHandlerInterface {
+	public function open(string $path, string $name): bool {
+		return true;
+	}
+
+	public function close(): bool {
+		return true;
+	}
+
+	public function read(string $id): string|false {
+		return '';
+	}
+
+	public function write(string $id, string $data): bool {
+		return true;
+	}
+
+	public function destroy(string $id): bool {
+		return true;
+	}
+
+	public function gc(int $max_lifetime): int|false {
+		return 0;
+	}
+}
+
+ini_set('session.use_cookies', '0');
+ini_set('session.use_trans_sid', '0');
+ini_set('session.gc_probability', '0');
+session_cache_limiter('');
+session_set_save_handler(new RestApiNullSession(), true);
+
+include_once(__DIR__ . '/includes/root.php');
+chdir(restapi_cacti_root());
+
+include('./include/global.php');
+
+if (session_status() === PHP_SESSION_ACTIVE) {
+	session_abort();
+}
+
+$_SESSION = [];
+
+header_remove('Set-Cookie');
+header_remove('Last-Modified');
+
+include_once('./plugins/restapi/setup.php');
+include_once('./plugins/restapi/includes/loader.php');
+
+restapi_api_main();

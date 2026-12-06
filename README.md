@@ -1,0 +1,268 @@
+# Cacti REST API Plugin (`restapi`)
+
+A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3.1** document and browsable through interactive documentation that follows the active Cacti theme.
+
+* `GET`, `HEAD` and `OPTIONS` only. `POST`, `PUT`, `PATCH` and `DELETE` are refused with `405` before Cacti is even loaded.
+* Every request runs as a real Cacti user. Realm permissions decide which resources a caller sees, and Cacti's graph, device, template and tree policies decide which rows.
+* Each resource publishes an explicit list of columns. Secrets such as SNMP communities and passwords, database credentials and data input values are never selectable, filterable or returned.
+* Users create, renew and revoke their own API keys under **Profile > API Keys**.
+* Rate limits work at two levels, per user and system wide, plus a failed authentication budget per client address.
+* Administrators get a console showing who is querying and how fast (**Utilities > REST API**).
+* Other plugins can publish their own resources without changing this plugin (see [docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)).
+
+## Contents
+
+* [Requirements](#requirements)
+* [Installation](#installation)
+* [The pepper file: config.php](#the-pepper-file-configphp)
+* [Web server notes](#web-server-notes)
+* [Permissions](#permissions)
+* [API keys](#api-keys)
+* [Querying](#querying)
+* [Resources and columns](#resources-and-columns)
+* [Rate limits](#rate-limits)
+* [Administration](#administration)
+* [Documentation pages](#documentation-pages)
+* [Command line](#command-line)
+* [Security model](#security-model)
+* [Extending the API from other plugins](#extending-the-api-from-other-plugins)
+* [Development](#development)
+
+## Requirements
+
+* Cacti 1.2.32 or later (the `compat` floor in `INFO`)
+* PHP 8.1 or later (the test suite needs PHP 8.2 or later)
+* MySQL or MariaDB with InnoDB
+
+## Installation
+
+1. Copy or clone the plugin to `<cacti>/plugins/restapi` (the directory must be named `restapi`).
+2. Open **Console > Configuration > Plugins**, then **Install** and **Enable** *REST API*.
+   Or from the shell: `php cli/plugin_manage.php --plugin=restapi --install --enable`
+3. Installation creates `plugins/restapi/config.php` from `config.php.dist` with a random pepper. If the web server cannot write it, see [the next section](#the-pepper-file-configphp).
+4. Grant the **REST API Access (API keys and documentation)** realm to every user or group that should use the API. Grant **REST API Administration** to administrators. The admin account receives both on install.
+5. Review **Console > Configuration > Settings > REST API**. HTTPS is required by default.
+
+Upgrades: replace the plugin files and **keep `config.php`**. It is not part of the release and losing it invalidates every key. Schema changes are applied automatically when the version in `INFO` changes.
+
+## The pepper file: config.php
+
+API keys are never stored. Only an HMAC-SHA256 of each key's secret is stored, keyed with a *pepper* that lives in `plugins/restapi/config.php` rather than in the database. A database dump or backup on its own therefore cannot be used to check guessed keys.
+
+```php
+<?php
+return [
+	'current' => 1,
+	'peppers' => [
+		1 => 'base64 of 32 random bytes',
+	],
+];
+```
+
+* The file returns an array and prints nothing, and `.htaccess` also denies it.
+* Create it by hand when the web server cannot write the plugin directory:
+  ```sh
+  cp config.php.dist config.php
+  sed -i "s|__RESTAPI_PEPPER__|$(openssl rand -base64 32)|" config.php
+  chown root:apache config.php && chmod 0640 config.php
+  ```
+  **Utilities > REST API > Status** also shows ready-made content to paste.
+* Back it up separately from the database. Every web server in a multi-server setup needs the same file.
+* **Rotation:** add a new numbered pepper and point `current` at it. New and renewed keys use the new pepper. Existing keys keep verifying with the pepper they were created with, so do not remove an entry while keys created with it may still be in use.
+
+Why not Cacti's `cacti_encrypt_secret()`? Keys only ever need to be *verified*, not decrypted. That helper's AES key lives in the same database as the data. It also uses a random IV, which makes stored values impossible to look up by index. A peppered HMAC avoids all three problems.
+
+## Web server notes
+
+* The API endpoint is `/<cacti>/plugins/restapi/api.php/v1/...` and relies on `PATH_INFO`. Without `PATH_INFO`, use `api.php?route=/v1/...`.
+* **Apache with PHP-FPM** does not pass the `Authorization` header by default. Add one of:
+  ```apache
+  CGIPassAuth On
+  # or
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+  ```
+* **nginx**:
+  ```nginx
+  location ~ ^(?<script>.+\.php)(?<pathinfo>/.*)?$ {
+      fastcgi_split_path_info ^(.+\.php)(/.*)$;
+      fastcgi_param PATH_INFO $fastcgi_path_info;
+      fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+      include fastcgi_params;
+      fastcgi_pass php-fpm;
+  }
+  location ~ ^/cacti/plugins/restapi/(config\.php|includes/|cli/|docs/|scripts/|examples/) { deny all; }
+  ```
+* Behind a TLS-terminating proxy, enable `$proxy_headers` in Cacti's `include/config.php` so the *Require HTTPS* check trusts `X-Forwarded-Proto`.
+
+## Permissions
+
+The API never grants more than the Cacti UI does:
+
+| Check | Source | Result when it fails |
+|---|---|---|
+| Key valid, not expired, not revoked, allowed from this address | `plugin_restapi_keys` | `401` |
+| Owner enabled, not blocked, holds *REST API Access* | `user_auth`, realms, Limits tab | `401` |
+| Resource realm (any of the listed realms) | `user_auth_realm`, group realms | `404` (the resource is hidden) |
+| Key scope covers the resource | key scopes | `404` |
+| Row permissions (devices, graphs, trees, sites) | `get_policies()`, `get_policy_where()`, `get_allowed_trees()`, the user's *hide disabled* setting | the row is not returned and not counted |
+| Field realm (for example device `notes` needs the Devices realm) | resource definition | `400 Unknown field` |
+
+The interactive documentation and `/v1/openapi.json` use the same checks, so each user's documentation lists only what that user can call.
+
+## API keys
+
+Keys look like `cacti_<8 hex prefix>_<43 character secret>` and are sent as a bearer token:
+
+```sh
+curl -H "Authorization: Bearer cacti_1a2b3c4d_..." https://cacti.example.com/cacti/plugins/restapi/api.php/v1/me
+```
+
+Under **Profile > API Keys** (or **Utilities > API Documentation > API Keys**) a user can:
+
+* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**.
+* **Renew** a key. This issues a replacement with the same name, scopes and networks. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
+* **Revoke** a key immediately.
+
+Owners get an email reminder before a key expires (*Expiry Reminder*, default 14 days) if their account has an email address. Administrators can revoke any key, and can create keys from the command line (useful for service accounts).
+
+## Querying
+
+All paths are below `.../plugins/restapi/api.php/v1`.
+
+| Parameter | Example | Meaning |
+|---|---|---|
+| `fields` | `fields=id,description,status` | Columns to return. `fields=*` returns every column you may see. `id` is always included. |
+| `filter[f]` | `filter[host_template_id]=5` | Equality. For integer fields a comma list means *any of*: `filter[id]=1,2,3`. |
+| `filter[f][op]` | `filter[last_updated][gte]=2026-12-01` | Operators: `eq`, `ne`, `in`, `like` (`*` wildcard), `gt`, `gte`, `lt`, `lte`. The operators each field accepts are listed in the column reference. |
+| `search` | `search=core` | Case-insensitive substring across the resource's searchable fields. |
+| `sort` | `sort=-availability,description` | Comma list; prefix `-` for descending. |
+| `page`, `per_page` | `page=2&per_page=100` | Paging (default 50, maximum 500; both configurable). |
+| `pretty` | `pretty=1` | Indented JSON. |
+
+Filters can be combined freely:
+
+```sh
+curl -g -H "Authorization: Bearer $KEY" \
+  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices?fields=id,description,site,location,status_text&filter[site_id]=3&filter[location][like]=NYC*&filter[status][in]=1,2&sort=description"
+```
+
+(`curl -g` stops curl from treating `[` and `]` as globbing characters.)
+
+Responses:
+
+```json
+{
+  "data": [ { "id": 12, "description": "core-sw1", "status_text": "up", "_links": { "self": ".../devices/12", "graphs": ".../devices/12/graphs" } } ],
+  "meta": { "total": 1, "page": 1, "per_page": 50, "pages": 1 },
+  "links": { "self": "...", "first": "...", "last": "..." }
+}
+```
+
+* Errors use RFC 7807 `application/problem+json`. A `400` for an unknown field or filter lists the valid fields.
+* Every `200` carries an `ETag`. Send `If-None-Match` to get a cheap `304`.
+* `HEAD` returns the headers only.
+
+Special endpoints:
+
+| Path | Purpose |
+|---|---|
+| `/` | Resources available to the caller |
+| `/me` | Caller, key, scopes and rate limits |
+| `/version` | API, plugin and Cacti versions |
+| `/health` | API and database health, plus poller status for users with the Data Collectors realm |
+| `/resources`, `/resources/{name}` | Machine-readable column reference |
+| `/openapi.json` | OpenAPI 3.1 document for the caller |
+| `/graphs/{id}/image` | Rendered graph. `format=png\|svg`, `start`, `end` (unix time, `now`, or relative such as `-1d`, `-6h`, `-30m`, `-2w`), `width`, `height`, `legend=false`, `rra_id`. Costs 10 tokens. |
+| `/graphs/{id}/data` | The graph's data series as JSON (`columns` plus timestamped `rows`). Costs 5 tokens. |
+
+Related collections follow the pattern `/{resource}/{id}/{child}`, for example `/devices/12/graphs`, `/sites/3/devices`, `/trees/1/items` and `/data-sources/40/items`. The parent must be visible to the caller first.
+
+## Resources and columns
+
+Core resources: devices, sites, device templates, graphs, graph templates, data sources, data source items, data templates, data source profiles, data queries, trees, tree items, data collectors (pollers) and aggregate graphs.
+
+The columns available in each view are documented in three places, all generated from the same registry the API uses:
+
+* **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every column with type, default, filter operators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs`.
+* **Utilities > API Documentation > Column Reference** shows the same reference for the signed-in user, limited to what that user may see, including plugin resources.
+* **`GET /v1/resources`** returns the same information as JSON for scripts.
+
+## Rate limits
+
+Every request takes tokens from two buckets in turn:
+
+1. **Per user** (*Per User Requests per Minute*, default 600, burst 120). Administrators can override it per user, or block a user's API access, under **Utilities > REST API > Limits**.
+2. **System wide** (*System Requests per Minute*, default 6000, burst 1000), shared by all users. It protects Cacti when many clients are busy at once.
+
+A user who exhausts their own bucket does not drain the system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 (plugins may set a higher cost). Buckets are stored in the database with single atomic updates, so several web servers share them.
+
+Separately, each client address may make *Failed Authentications per IP* bad attempts (default 20) per 5 minutes. After that it gets `429` until the budget refills.
+
+Every response carries `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A `429` adds `Retry-After` and says which level was hit (`"limit": "user"` or `"system"`).
+
+## Administration
+
+**Utilities > REST API** (realm *REST API Administration*):
+
+| Tab | Shows |
+|---|---|
+| **Usage** | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
+| **Keys** | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
+| **Limits** | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
+| **Plugin Resources** | Resources published by other plugins: approve, hide, or see why one was rejected. |
+| **Status** | Configuration check (pepper present, HTTPS requirement, base URL), active keys, and a button to run maintenance now. |
+
+Settings live under **Configuration > Settings > REST API**.
+
+Usage is aggregated per minute in `plugin_restapi_usage` and kept for *Usage History (Days)*. Maintenance runs hourly from the poller. It purges old usage, ends grace periods, deletes keys that were revoked or expired more than 90 days ago, and sends expiry reminders.
+
+## Documentation pages
+
+**Utilities > API Documentation** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
+
+To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
+
+## Command line
+
+```text
+php plugins/restapi/cli/restapi.php --create-key --user=<name|id> [--name=<label>] [--days=<n>] [--scopes=<a,b|*>] [--cidrs=<list>]
+php plugins/restapi/cli/restapi.php --list-keys [--user=<name|id>]
+php plugins/restapi/cli/restapi.php --revoke-key=<id> [--reason=<text>]
+php plugins/restapi/cli/restapi.php --validate        # check resources published by other plugins
+php plugins/restapi/cli/restapi.php --maintenance     # run the hourly housekeeping now
+php plugins/restapi/cli/restapi.php --docs            # print the column reference as Markdown
+```
+
+## Security model
+
+* **Read only.** Writes are refused before Cacti is bootstrapped. No code path changes Cacti data. The only tables the API writes to are its own usage, bucket and key bookkeeping.
+* **No sessions.** API requests use a no-op session handler and never create a Cacti session or cookie. A Cacti session cookie alone is rejected, so the API cannot be driven by cross-site requests.
+* **Allowlisted output.** Each resource lists its columns explicitly. Nothing is selected with `*`. Field names and SQL are checked against a sensitive-name pattern (passwords, passphrases, communities, tokens, secrets, privacy and auth protocol settings, SNMPv3 users and contexts, engine ids, database credentials, and similar). The response serializer also removes any member matching that pattern as a last line of defence.
+* **Injection safe.** Clients never supply SQL fragments. Field, operator and sort names are validated against the registry, and values are bound as prepared statement parameters.
+* **Hashed keys.** Keys are hashed with HMAC-SHA256 and a pepper kept outside the database, compared in constant time. Prefixes allow indexed lookups, and a hash is computed even for unknown prefixes.
+* **HTTPS by default**, with `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-cache` on responses.
+* **Audit trail.** Key creation, renewal and revocation, limit changes and approvals are written to the Cacti log with the acting user.
+
+## Extending the API from other plugins
+
+Any plugin can publish read-only resources by registering one hook:
+
+```php
+api_plugin_register_hook('myplugin', 'restapi_resources', 'myplugin_restapi_resources', 'setup.php');
+```
+
+The resource definition, validation rules, the permission helpers available to handler functions, and the approval workflow are documented in **[docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)**. A complete working plugin is in [examples/restapiexample](examples/restapiexample).
+
+## Development
+
+```sh
+composer install           # Pest, for the unit tests only
+vendor/bin/pest            # unit tests
+pnpm install && pnpm run vendor   # refresh the vendored RapiDoc after changing its version in package.json
+```
+
+CI lints every PHP file on supported PHP versions, runs the unit tests, and installs the plugin into a real Cacti 1.2.x to exercise the API end to end.
+
+## License
+
+GPL-2.0-or-later. RapiDoc is MIT licensed; see `assets/rapidoc/LICENSE.txt`.

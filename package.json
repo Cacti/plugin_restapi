@@ -1,0 +1,14 @@
+{
+  "name": "cacti-plugin-restapi",
+  "private": true,
+  "description": "Build tooling for the Cacti REST API plugin. Only used to vendor RapiDoc into assets/rapidoc; not needed at runtime.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "rapidoc": "15.0.0"
+  }
+}
