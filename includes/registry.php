@@ -175,8 +175,9 @@ function restapi_core_resources(): array {
 		'default_fields' => ['id', 'title', 'host_id', 'device', 'graph_template_id'],
 		'default_sort'   => 'title',
 		'links'          => [
-			'image' => 'graphs/{id}/image',
-			'data'  => 'graphs/{id}/data',
+			'image'   => 'graphs/{id}/image',
+			'data'    => 'graphs/{id}/data',
+			'columns' => 'graphs/{id}/columns',
 		],
 	];
 
@@ -194,6 +195,9 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'name'],
 		'default_sort'   => 'name',
+		'links'          => [
+			'columns' => 'graph-templates/{id}/columns',
+		],
 		'children'       => [
 			'graphs' => ['resource' => 'graphs', 'field' => 'graph_template_id'],
 		],

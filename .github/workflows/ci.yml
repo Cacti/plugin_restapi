@@ -194,6 +194,8 @@ jobs:
           expect 'devices'            "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=id,description")" 200
           expect 'credential field'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=snmp_community")" 400
           expect 'openapi'            "$(code -H "Authorization: Bearer $KEY" "$B/openapi.json")" 200
+          expect 'timespans'          "$(code -H "Authorization: Bearer $KEY" "$B/timespans")" 200
+          expect 'template columns'   "$(code -H "Authorization: Bearer $KEY" "$B/graph-templates/999999/columns")" 404
           expect 'bad key'            "$(code -H "Authorization: Bearer cacti_00000000_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" "$B/me")" 401
           curl -s -H "Authorization: Bearer $KEY" "$B/openapi.json" | php -r '$d = json_decode(stream_get_contents(STDIN), true); exit(($d["openapi"] ?? "") === "3.1.0" ? 0 : 1);'
           if curl -s -H "Authorization: Bearer $KEY" "$B/devices?fields=*" | grep -Eiq 'snmp_community|snmp_password|passphrase'; then echo 'FAIL credentials leaked'; exit 1; fi

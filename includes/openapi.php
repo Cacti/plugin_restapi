@@ -173,6 +173,30 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 }
 
 /**
+ * Time window parameters shared by the graph image and data endpoints.
+ *
+ * @param array<string,mixed> $id_param The path id parameter.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function restapi_openapi_time_params(array $id_param): array {
+	$spans = [];
+
+	foreach (restapi_timespans() as $span) {
+		$spans[] = $span['slug'];
+	}
+
+	return [
+		$id_param,
+		['name' => 'timespan', 'in' => 'query', 'description' => 'A Cacti time span, as on the graph page time selector: name or id (see /timespans). Anchored at the last poller run like the graph pages unless anchor=now. Default: your Cacti default time span. Cannot be combined with start/end.', 'schema' => ['type' => 'string', 'enum' => $spans]],
+		['name' => 'anchor', 'in' => 'query', 'description' => 'Reference time for timespan: poller (last poller run, like Cacti) or now.', 'schema' => ['type' => 'string', 'enum' => ['poller', 'now'], 'default' => 'poller']],
+		['name' => 'start', 'in' => 'query', 'description' => 'Start: unix time, relative (-1d, -6h, -30m, -2w) or a date (2026-12-01, 2026-12-01T08:00:00Z).', 'schema' => ['type' => 'string']],
+		['name' => 'end', 'in' => 'query', 'description' => 'End: unix time, now, relative or a date. Default now.', 'schema' => ['type' => 'string']],
+		['name' => 'rra_id', 'in' => 'query', 'description' => 'Optional RRA (consolidation) id.', 'schema' => ['type' => 'integer']],
+	];
+}
+
+/**
  * Build the OpenAPI 3.1 document for a user.
  *
  * @param int    $user_id User id.
@@ -226,6 +250,42 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 						'pages'    => ['type' => 'integer'],
 					],
 				],
+				'ExportColumn' => [
+					'type'       => 'object',
+					'properties' => [
+						'name'                   => ['type' => 'string', 'description' => 'Column id used in columns= and in rows (col1, col2, ...).'],
+						'legend'                 => ['type' => 'string', 'description' => 'Legend text, the CSV column header.'],
+						'item_type'              => ['type' => 'string', 'description' => 'Graph item type (AREA, AREA:STACK, LINE1, ...).'],
+						'stacked'                => ['type' => 'boolean'],
+						'data_source'            => ['type' => 'string', 'description' => 'RRD data source name.'],
+						'consolidation_function' => ['type' => 'string'],
+						'cdef'                   => ['type' => ['string', 'null']],
+						'graph_item_id'          => ['type' => 'integer'],
+					],
+				],
+				'GraphExport' => [
+					'type'       => 'object',
+					'properties' => [
+						'title'          => ['type' => 'string'],
+						'vertical_label' => ['type' => 'string'],
+						'start_date'     => ['type' => 'string', 'description' => 'Y-m-d H:i:s in the server time zone, as in the CSV.'],
+						'end_date'       => ['type' => 'string'],
+						'start'          => ['type' => 'integer'],
+						'end'            => ['type' => 'integer'],
+						'step'           => ['type' => 'integer'],
+						'total_rows'     => ['type' => 'integer'],
+						'expected_rows'  => ['type' => 'integer'],
+						'missing_rows'   => ['type' => 'integer'],
+						'graph_id'       => ['type' => 'integer'],
+						'host_id'        => ['type' => 'integer'],
+						'timezone'       => ['type' => 'string'],
+						'timespan'       => ['type' => ['object', 'null'], 'description' => 'The Cacti time span used, null for an explicit start/end.'],
+						'nth_percentile' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
+						'summation'      => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
+						'columns'        => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
+						'rows'           => ['type' => 'array', 'items' => ['type' => 'object', 'description' => 'date, timestamp and one member per selected column (number or null).']],
+					],
+				],
 				'Links' => [
 					'type'                 => 'object',
 					'additionalProperties' => ['type' => 'string', 'format' => 'uri-reference'],
@@ -259,6 +319,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		'/health'      => 'API and poller health.',
 		'/resources'   => 'Every resource and its columns (fields, types, filters).',
 		'/openapi.json' => 'This document.',
+		'/timespans'    => 'Cacti time spans usable as timespan= on graph data and images, with their current start and end.',
 	];
 
 	foreach ($meta_paths as $path => $summary) {
@@ -362,12 +423,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 
 		if ($res['path'] === 'graphs') {
-			$time_params = [
-				$id_param,
-				['name' => 'start', 'in' => 'query', 'description' => 'Start: unix time, or relative such as -1d, -6h, -30m, -2w. Default -1d.', 'schema' => ['type' => 'string']],
-				['name' => 'end', 'in' => 'query', 'description' => 'End: unix time, now, or relative. Default now.', 'schema' => ['type' => 'string']],
-				['name' => 'rra_id', 'in' => 'query', 'description' => 'Optional RRA (consolidation) id.', 'schema' => ['type' => 'integer']],
-			];
+			$time_params = restapi_openapi_time_params($id_param);
 
 			$spec['paths']['/graphs/{id}/image'] = [
 				'get' => [
@@ -389,10 +445,48 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			$spec['paths']['/graphs/{id}/data'] = [
 				'get' => [
 					'tags'        => [$tag],
-					'summary'     => 'Graph data series (xport)',
+					'summary'     => 'Graph data export (same content as Cacti\'s graph export)',
+					'description' => "Exports the data behind the graph for a time range or a Cacti time span. The summary members match the CSV from Cacti's graph export (Title, Vertical Label, Start/End Date, Step, Total/Expected/Missing Rows, Graph ID, Host ID, Nth Percentile, Summation). Columns are named col1, col2, ... in graph item order; list them with /graphs/{id}/columns or, for every graph of a template, /graph-templates/{id}/columns. Unknown values (NaN) are null.",
 					'operationId' => 'getGraphData',
-					'parameters'  => $time_params,
-					'responses'   => array_merge(['200' => ['description' => 'Series', 'content' => ['application/json' => ['schema' => ['type' => 'object']]]]], $errors),
+					'parameters'  => array_merge($time_params, [
+						['name' => 'columns', 'in' => 'query', 'description' => 'Comma separated export columns to return, for example col1,col3. Default: all.', 'schema' => ['type' => 'string'], 'example' => 'col1,col2'],
+						['name' => 'format', 'in' => 'query', 'description' => 'json, or csv for the same layout as Cacti\'s graph export.', 'schema' => ['type' => 'string', 'enum' => ['json', 'csv'], 'default' => 'json']],
+					]),
+					'responses'   => array_merge([
+						'200' => ['description' => 'Export', 'content' => [
+							'application/json' => ['schema' => ['type' => 'object', 'properties' => ['data' => ['$ref' => '#/components/schemas/GraphExport']]]],
+							'text/csv'         => ['schema' => ['type' => 'string']],
+						]],
+					], $errors),
+				],
+			];
+
+			$spec['paths']['/graphs/{id}/columns'] = [
+				'get' => [
+					'tags'        => [$tag],
+					'summary'     => 'Export columns of one graph',
+					'operationId' => 'getGraphColumns',
+					'parameters'  => [$id_param],
+					'responses'   => array_merge(['200' => ['description' => 'Columns', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
+						'graph_id' => ['type' => 'integer'],
+						'columns'  => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
+					]]]]]], $errors),
+				],
+			];
+		}
+
+		if ($res['path'] === 'graph-templates') {
+			$spec['paths']['/graph-templates/{id}/columns'] = [
+				'get' => [
+					'tags'        => [$tag],
+					'summary'     => 'Export columns every graph of this template returns from /graphs/{id}/data',
+					'operationId' => 'getGraphTemplateColumns',
+					'parameters'  => [$id_param],
+					'responses'   => array_merge(['200' => ['description' => 'Columns', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
+						'graph_template_id' => ['type' => 'integer'],
+						'note'              => ['type' => 'string'],
+						'columns'           => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
+					]]]]]], $errors),
 				],
 			];
 		}

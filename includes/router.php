@@ -82,7 +82,7 @@ function restapi_route(array $segments): array {
 
 	$first = $segments[0];
 
-	$meta = ['me' => 'me', 'version' => 'version', 'health' => 'health', 'openapi.json' => 'openapi'];
+	$meta = ['me' => 'me', 'version' => 'version', 'health' => 'health', 'openapi.json' => 'openapi', 'timespans' => 'timespans'];
 
 	if (isset($meta[$first]) && count($segments) === 1) {
 		return array_merge($route, ['type' => $meta[$first], 'label' => '/' . $first]);
@@ -140,10 +140,17 @@ function restapi_route(array $segments): array {
 	if (count($rest) === 2) {
 		$child = $rest[1];
 
-		if ($res['path'] === 'graphs' && ($child === 'image' || $child === 'data')) {
+		if ($res['path'] === 'graphs' && in_array($child, ['image', 'data', 'columns'], true)) {
 			$route['type']  = 'graph-' . $child;
-			$route['cost']  = $child === 'image' ? 10 : 5;
+			$route['cost']  = ['image' => 10, 'data' => 5, 'columns' => 1][$child];
 			$route['label'] = '/graphs/{id}/' . $child;
+
+			return $route;
+		}
+
+		if ($res['path'] === 'graph-templates' && $child === 'columns') {
+			$route['type']  = 'template-columns';
+			$route['label'] = '/graph-templates/{id}/columns';
 
 			return $route;
 		}
@@ -167,7 +174,8 @@ function restapi_route(array $segments): array {
 }
 
 /**
- * Parse a time parameter: unix time, now, or relative (-1d, -6h, -30m, -2w, -90s).
+ * Parse a time parameter: unix time, now, relative (-1d, -6h, -30m, -2w, -90s),
+ * or an ISO 8601 date/time (2026-12-01, 2026-12-01T08:00:00Z).
  *
  * @param mixed $value   Raw value.
  * @param int   $default Default unix time.
@@ -183,7 +191,7 @@ function restapi_parse_time(mixed $value, int $default, int $now): int {
 	}
 
 	if (!is_scalar($value)) {
-		throw new RestApiError(400, 'Invalid time', 'Times must be unix time, now, or relative like -1d');
+		throw new RestApiError(400, 'Invalid time', 'Times must be unix time, now, relative like -1d, or a date');
 	}
 
 	$value = strtolower(trim((string) $value));
@@ -202,21 +210,32 @@ function restapi_parse_time(mixed $value, int $default, int $now): int {
 		return $now - (int) $m[1] * $mult[$m[2]];
 	}
 
-	throw new RestApiError(400, 'Invalid time', 'Times must be unix time, now, or relative like -1d');
+	if (preg_match('/^\d{4}-\d{2}-\d{2}([ t]\d{2}:\d{2}(:\d{2})?)?(z|[+-]\d{2}:?\d{2})?$/', $value)) {
+		$ts = strtotime(strtoupper($value));
+
+		if ($ts !== false) {
+			return $ts;
+		}
+	}
+
+	throw new RestApiError(400, 'Invalid time', 'Times must be unix time, now, relative like -1d, or a date like 2026-12-01 or 2026-12-01T08:00:00Z');
 }
 
 /**
- * Validate the time window shared by the image and data endpoints.
+ * Validate the parameters shared by the image and data endpoints and work
+ * out the time window: start/end, or a Cacti time span (timespan=last_day),
+ * or the user's default time span.
  *
- * @param array<string,mixed> $params Query parameters.
- * @param array<string>       $extra  Additional allowed parameter names.
+ * @param array<string,mixed> $params  Query parameters.
+ * @param int                 $user_id Caller.
+ * @param array<string>       $extra   Additional allowed parameter names.
  *
- * @return array{0:int,1:int,2:int|null}
+ * @return array{0:int,1:int,2:int|null,3:array<string,mixed>|null}
  *
  * @throws RestApiError
  */
-function restapi_graph_window(array $params, array $extra): array {
-	$allowed = array_merge(['start', 'end', 'rra_id', 'pretty'], $extra);
+function restapi_graph_window(array $params, int $user_id, array $extra): array {
+	$allowed = array_merge(['start', 'end', 'timespan', 'anchor', 'rra_id', 'pretty'], $extra);
 
 	foreach (array_keys($params) as $param) {
 		if (!in_array($param, $allowed, true)) {
@@ -224,13 +243,7 @@ function restapi_graph_window(array $params, array $extra): array {
 		}
 	}
 
-	$now   = time();
-	$start = restapi_parse_time($params['start'] ?? null, $now - 86400, $now);
-	$end   = restapi_parse_time($params['end'] ?? null, $now, $now);
-
-	if ($start >= $end) {
-		throw new RestApiError(400, 'Invalid time', 'start must be before end');
-	}
+	[$start, $end, $span] = restapi_export_window($params, $user_id);
 
 	$rra_id = null;
 
@@ -242,7 +255,7 @@ function restapi_graph_window(array $params, array $extra): array {
 		$rra_id = (int) $params['rra_id'];
 	}
 
-	return [$start, $end, $rra_id];
+	return [$start, $end, $rra_id, $span];
 }
 
 /**
@@ -299,7 +312,7 @@ function restapi_graph_image(array $route, int $user_id): never {
 	restapi_require_local_rrd();
 	restapi_require_graph($route['id'], $user_id);
 
-	[$start, $end, $rra_id] = restapi_graph_window($_GET, ['format', 'width', 'height', 'legend']);
+	[$start, $end, $rra_id] = restapi_graph_window($_GET, $user_id, ['format', 'width', 'height', 'legend']);
 
 	$format = strtolower((string) ($_GET['format'] ?? 'png'));
 
@@ -347,10 +360,11 @@ function restapi_graph_image(array $route, int $user_id): never {
 }
 
 /**
- * Export the data series behind a graph.
+ * Export the data series behind a graph, as JSON or as the same CSV that
+ * Cacti's graph_xport.php produces.
  *
- * @param array<string,mixed> $route   Route.
- * @param int                 $user_id Caller.
+ * @param array<string,mixed>  $route   Route.
+ * @param int                  $user_id Caller.
  * @param array<string,string> $headers Rate limit headers.
  *
  * @return never
@@ -361,52 +375,39 @@ function restapi_graph_data(array $route, int $user_id, array $headers): never {
 	restapi_require_local_rrd();
 	restapi_require_graph($route['id'], $user_id);
 
-	[$start, $end, $rra_id] = restapi_graph_window($_GET, []);
+	[$start, $end, $rra_id, $span] = restapi_graph_window($_GET, $user_id, ['columns', 'format']);
 
-	$meta  = [];
-	$xport = rrdtool_function_xport($route['id'], $rra_id, ['graph_start' => $start, 'graph_end' => $end, 'export_csv' => true], $meta, $user_id);
+	$format = strtolower((string) ($_GET['format'] ?? 'json'));
+
+	if (!in_array($format, ['json', 'csv'], true)) {
+		throw new RestApiError(400, 'Invalid format', 'format must be json or csv');
+	}
+
+	$columns = restapi_graph_export_columns($route['id']);
+	$wanted  = restapi_export_selection($_GET['columns'] ?? null, $columns);
+
+	$xmeta = [];
+	$xport = rrdtool_function_xport($route['id'], $rra_id, ['graph_start' => $start, 'graph_end' => $end, 'export_csv' => true], $xmeta, $user_id);
 
 	if (!is_array($xport) || !isset($xport['meta'])) {
-		throw new RestApiError(500, 'Export failed', 'RRDtool did not return data. See the Cacti log for details.');
+		throw new RestApiError(500, 'Export failed', 'RRDtool did not return data. The RRD files of this graph may not exist yet; see the Cacti log.');
 	}
 
-	$columns = [];
-	$legend  = (array) ($xport['meta']['legend'] ?? []);
+	$doc = restapi_export_document($xport, $xmeta, $columns, $wanted, $span);
 
-	foreach ($legend as $col => $label) {
-		$columns[] = ['name' => (string) $col, 'legend' => trim((string) $label)];
-	}
+	if ($format === 'csv') {
+		$name = preg_replace('/[^A-Za-z0-9._ -]/', '', $doc['title']) ?: 'graph_export';
 
-	$rows      = [];
-	$row_start = (int) ($xport['meta']['start'] ?? $start);
-	$row_step  = (int) ($xport['meta']['step'] ?? 0);
-	$j         = 0;
+		header('Content-Disposition: attachment; filename="' . $name . '.csv"');
 
-	foreach ((array) ($xport['data'] ?? []) as $values) {
-		$row = ['timestamp' => isset($values['timestamp']) ? (int) $values['timestamp'] : $row_start + $j * $row_step];
-
-		foreach ($columns as $column) {
-			$value = $values[$column['name']] ?? null;
-
-			$row[$column['name']] = (is_numeric($value) && is_finite((float) $value)) ? (float) $value : null;
+		foreach ($headers as $header => $value) {
+			header($header . ': ' . $value);
 		}
 
-		$rows[] = $row;
-		$j++;
+		restapi_send_raw(restapi_export_csv($doc), 'text/csv; charset=utf-8');
 	}
 
-	restapi_send(200, [
-		'data' => [
-			'graph_id'       => $route['id'],
-			'title'          => (string) ($xport['meta']['title_cache'] ?? ''),
-			'vertical_label' => (string) ($xport['meta']['vertical_label'] ?? ''),
-			'start'          => (int) ($xport['meta']['start'] ?? $start),
-			'end'            => (int) ($xport['meta']['end'] ?? $end),
-			'step'           => (int) ($xport['meta']['step'] ?? 0),
-			'columns'        => $columns,
-			'rows'           => $rows,
-		],
-	], $headers);
+	restapi_send(200, ['data' => $doc], $headers);
 }
 
 /**
@@ -457,6 +458,10 @@ function restapi_api_main(): never {
 		}
 
 		$path = (string) ($_SERVER['PATH_INFO'] ?? '');
+
+		if ($path !== '') {
+			restapi_detect_request_base($path);
+		}
 
 		if ($path === '' && isset($_GET['route']) && is_string($_GET['route'])) {
 			$path = $_GET['route'];
@@ -682,6 +687,31 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 			restapi_graph_image($route, $user_id);
 		case 'graph-data':
 			restapi_graph_data($route, $user_id, $headers);
+		case 'graph-columns':
+			restapi_require_graph($route['id'], $user_id);
+
+			restapi_send(200, ['data' => [
+				'graph_id' => $route['id'],
+				'columns'  => restapi_graph_export_columns($route['id']),
+			]], $headers);
+		case 'template-columns':
+			restapi_run_query($route['res'], $user_id, ['fields' => 'id'], [['id', 'eq', [$route['id']]]], true);
+
+			restapi_send(200, ['data' => [
+				'graph_template_id' => $route['id'],
+				'note'              => 'Every graph created from this template exports these columns (col1, col2, ...) in this order. Legend variables such as |host_description| or |query_ifName| are filled in per graph; use /graphs/{id}/columns for the exact legends of one graph.',
+				'columns'           => restapi_template_export_columns($route['id']),
+			]], $headers);
+		case 'timespans':
+			$list = [];
+
+			foreach (restapi_timespans() as $span) {
+				[$start, $end] = restapi_timespan_window($span['id'], 'poller', $user_id);
+
+				$list[] = $span + ['start' => $start, 'end' => $end, 'start_date' => date('Y-m-d H:i:s', $start), 'end_date' => date('Y-m-d H:i:s', $end)];
+			}
+
+			restapi_send(200, ['data' => $list], $headers);
 	}
 
 	throw new RestApiError(404, 'Not Found');

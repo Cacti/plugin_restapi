@@ -57,6 +57,7 @@ function restapi_defaults(): array {
 		'restapi_auth_fail_limit'     => '20',
 		'restapi_usage_retention'     => '14',
 		'restapi_plugin_auto_approve' => '',
+		'restapi_public_path'         => '',
 	];
 }
 
@@ -809,14 +810,95 @@ function restapi_request_is_https(): bool {
 }
 
 /**
+ * Remember the public path prefix of the current API request, so links in
+ * responses use the same short URL the client called (for example /cacti/api
+ * when the web server rewrites it to plugins/restapi/api.php).
+ *
+ * @param string $path_info PATH_INFO of the request (/v1/...).
+ *
+ * @return void
+ */
+function restapi_detect_request_base(string $path_info): void {
+	$uri  = rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+	$len  = strlen($path_info);
+
+	if ($len === 0 || strlen($uri) < $len || substr($uri, -$len) !== $path_info) {
+		return;
+	}
+
+	$prefix = rtrim(substr($uri, 0, -$len), '/');
+
+	/* '' is an API served from the root of its own host name */
+	if ($prefix === '' || restapi_is_valid_path($prefix)) {
+		restapi_request_base($prefix);
+	}
+}
+
+/**
+ * Get or set the detected request prefix.
+ *
+ * @param string|null $prefix Prefix to store, null to read.
+ *
+ * @return string|null
+ */
+function restapi_request_base(?string $prefix = null): ?string {
+	static $base = null;
+
+	if ($prefix !== null) {
+		$base = $prefix;
+	}
+
+	return $base;
+}
+
+/**
+ * A URL path made of safe characters only, starting with /.
+ *
+ * @param string $path Path.
+ *
+ * @return bool
+ */
+function restapi_is_valid_path(string $path): bool {
+	return (bool) preg_match('#^(/[A-Za-z0-9._~-]+)+$#', $path) && strpos($path, '..') === false;
+}
+
+/**
+ * Public API path without the version: the prefix of the current API
+ * request, else the Short API Path setting, else the plugin path.
+ *
+ * @return string
+ */
+function restapi_public_path(): string {
+	global $config;
+
+	$detected = restapi_request_base();
+
+	if ($detected !== null) {
+		return $detected;
+	}
+
+	$setting = trim((string) read_config_option('restapi_public_path'));
+
+	if ($setting === '/') {
+		return '';
+	}
+
+	$setting = rtrim($setting, '/');
+
+	if ($setting !== '' && restapi_is_valid_path($setting)) {
+		return $setting;
+	}
+
+	return rtrim($config['url_path'], '/') . '/plugins/restapi/api.php';
+}
+
+/**
  * Base URL of the API (ending in /v1) for links and the OpenAPI servers list.
  *
  * @return string
  */
 function restapi_base_url(): string {
-	global $config;
-
-	return rtrim($config['url_path'], '/') . '/plugins/restapi/api.php/' . RESTAPI_API_VERSION;
+	return restapi_public_path() . '/' . RESTAPI_API_VERSION;
 }
 
 /**

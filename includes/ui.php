@@ -160,14 +160,17 @@ function restapi_ui_new_key_notice(): void {
  * @return string
  */
 function restapi_ui_absolute_base(): string {
-	$scheme = restapi_request_is_https() ? 'https' : 'http';
-	$host   = $_SERVER['HTTP_HOST'] ?? 'cacti.example.com';
+	$base_url = (string) read_config_option('base_url');
 
-	if (read_config_option('base_url') != '') {
-		return rtrim(read_config_option('base_url'), '/') . '/plugins/restapi/api.php/' . RESTAPI_API_VERSION;
+	if ($base_url !== '' && ($parts = parse_url($base_url)) && !empty($parts['host'])) {
+		$origin = ($parts['scheme'] ?? 'https') . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+	} else {
+		$scheme = restapi_request_is_https() ? 'https' : 'http';
+		$host   = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'cacti.example.com');
+		$origin = $scheme . '://' . $host;
 	}
 
-	return $scheme . '://' . preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $host) . restapi_base_url();
+	return $origin . restapi_base_url();
 }
 
 /**

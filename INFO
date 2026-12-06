@@ -1,6 +1,6 @@
 [info]
 name = restapi
-version = 1.0.0
+version = 1.1.0
 longname = "REST API (read-only, OpenAPI 3.1)"
 author = The Cacti Group
 email =

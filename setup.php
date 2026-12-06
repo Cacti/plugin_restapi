@@ -188,6 +188,14 @@ function restapi_config_settings(): void {
 			'method'        => 'checkbox',
 			'default'       => 'on',
 		],
+		'restapi_public_path' => [
+			'friendly_name' => __('Short API Path', 'restapi'),
+			'description'   => __('Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php.', 'restapi'),
+			'method'        => 'textbox',
+			'default'       => '',
+			'max_length'    => '128',
+			'size'          => '30',
+		],
 		'restapi_page_size_default' => [
 			'friendly_name' => __('Default Page Size', 'restapi'),
 			'description'   => __('Rows returned when a request does not set per_page.', 'restapi'),
@@ -337,6 +345,13 @@ function restapi_draw_navigation_text($nav) {
 		'title'   => __('Column Reference', 'restapi'),
 		'mapping' => 'index.php:,docs.php:',
 		'url'     => 'docs.php?action=columns',
+		'level'   => '2',
+	];
+
+	$nav['docs.php:export'] = [
+		'title'   => __('Graph Export', 'restapi'),
+		'mapping' => 'index.php:,docs.php:',
+		'url'     => 'docs.php?action=export',
 		'level'   => '2',
 	];
 

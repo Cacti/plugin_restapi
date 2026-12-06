@@ -19,6 +19,7 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * [Permissions](#permissions)
 * [API keys](#api-keys)
 * [Querying](#querying)
+  * [Graph data export](#graph-data-export)
 * [Resources and columns](#resources-and-columns)
 * [Rate limits](#rate-limits)
 * [Administration](#administration)
@@ -90,9 +91,35 @@ Why not Cacti's `cacti_encrypt_secret()`? Keys only ever need to be *verified*, 
       include fastcgi_params;
       fastcgi_pass php-fpm;
   }
-  location ~ ^/cacti/plugins/restapi/(config\.php|includes/|cli/|docs/|scripts/|examples/) { deny all; }
+  location ~ ^/cacti/plugins/restapi/(config\.php|includes/|cli/|docs/|scripts/|examples/|contrib/) { deny all; }
   ```
 * Behind a TLS-terminating proxy, enable `$proxy_headers` in Cacti's `include/config.php` so the *Require HTTPS* check trusts `X-Forwarded-Proto`.
+
+### Short URLs (`/cacti/api/v1/...`)
+
+The plugin's real path is long: `/cacti/plugins/restapi/api.php/v1/devices`. Map a short public path to it with a **web server rewrite**:
+
+```text
+https://cacti.example.com/cacti/api/v1/devices        (rewrite inside the Cacti host)
+https://api.cacti.example.com/v1/devices              (dedicated host name)
+```
+
+Ready-to-use snippets: [contrib/apache-restapi.conf](contrib/apache-restapi.conf) and [contrib/nginx-restapi.conf](contrib/nginx-restapi.conf). For Apache the core is one line in the Cacti `<VirtualHost>`:
+
+```apache
+RewriteRule ^/cacti/api(/.*)?$ /cacti/plugins/restapi/api.php$1 [PT,L]
+```
+
+Links in API responses (`_links`, paging, the OpenAPI `servers` entry) automatically use whichever path the client called, so nothing else needs to change for the API itself. Set **Settings > REST API > Short API Path** (`/cacti/api`, or `/` for a dedicated host name) so key examples and the documentation pages show the short URL as well. Both paths keep working.
+
+**Why a rewrite and not a symlink?** A symlink such as `<cacti>/api -> plugins/restapi` was considered and rejected:
+
+* It lives inside Cacti's own directory, so a Cacti upgrade or package update can remove it, and it is invisible to anyone reading the web server config.
+* It cannot drop the `api.php` from the URL; at best you get `/cacti/api/api.php/v1/...`.
+* It publishes the whole plugin directory a second time under a new path, so every protection written for `plugins/restapi/` (the nginx `deny` list above, path based WAF rules) has to be repeated.
+* It needs `FollowSymLinks`, which many hardened setups disable.
+
+A rewrite changes nothing on disk, survives upgrades, works the same for Apache and nginx, can drop `api.php` entirely, and can put the API on its own host name (handy for separate TLS certificates, firewalling or rate limiting at a proxy).
 
 ## Permissions
 
@@ -172,10 +199,57 @@ Special endpoints:
 | `/health` | API and database health, plus poller status for users with the Data Collectors realm |
 | `/resources`, `/resources/{name}` | Machine-readable column reference |
 | `/openapi.json` | OpenAPI 3.1 document for the caller |
-| `/graphs/{id}/image` | Rendered graph. `format=png\|svg`, `start`, `end` (unix time, `now`, or relative such as `-1d`, `-6h`, `-30m`, `-2w`), `width`, `height`, `legend=false`, `rra_id`. Costs 10 tokens. |
-| `/graphs/{id}/data` | The graph's data series as JSON (`columns` plus timestamped `rows`). Costs 5 tokens. |
+| `/timespans` | Cacti's predefined time spans (the graph page time selector) with their current start and end |
+| `/graphs/{id}/image` | Rendered graph. `format=png\|svg`, the time parameters below, `width`, `height`, `legend=false`, `rra_id`. Costs 10 tokens. |
+| `/graphs/{id}/data` | Graph data export, the same content as Cacti's *Export Graph CSV*. See [Graph data export](#graph-data-export). Costs 5 tokens. |
+| `/graphs/{id}/columns` | The export columns of one graph, with legends filled in |
+| `/graph-templates/{id}/columns` | The export columns every graph of a template returns |
 
 Related collections follow the pattern `/{resource}/{id}/{child}`, for example `/devices/12/graphs`, `/sites/3/devices`, `/trees/1/items` and `/data-sources/40/items`. The parent must be visible to the caller first.
+
+### Graph data export
+
+`GET /graphs/{id}/data` runs the same RRDtool export as Cacti's *Export Graph CSV* (`graph_xport.php`) and returns its content as JSON, or as the identical CSV with `format=csv`.
+
+**Time range**, one of:
+
+| Parameters | Meaning |
+|---|---|
+| `timespan=last_day` (or `timespan=7`) | A Cacti time span, exactly as on the graph page time selector: `last_half_hour`, `last_hour`, `last_2_hours` ... `last_2_years`, `day_shift`, `this_day`, `this_week`, `this_month`, `this_year`, `prev_day`, `prev_week`, `prev_month`, `prev_year`. `GET /timespans` lists ids, names and the current window. Like Cacti, the window ends at the last poller run; add `anchor=now` to end it now. |
+| `start=...&end=...` | Unix time, relative (`-1d`, `-6h`, `-30m`, `-2w`), `now`, or an ISO 8601 date (`2026-12-01`, `2026-12-01T08:00:00Z`). `end` defaults to now. |
+| neither | The user's Cacti default time span (*Graph Settings > Default Time Span*). |
+
+**Columns:** each exported graph item (AREA, STACK and LINE items without a VDEF, in graph order) becomes a column named `col1`, `col2`, ... Ask for some of them with `columns=col1,col3`. To see which columns a graph returns, call `/graphs/{id}/columns`. To see which columns every graph of a **graph template** returns, call `/graph-templates/{id}/columns` or open **Utilities > API Documentation > Graph Export** and pick the template. Each column lists its legend (the CSV header), item type, RRD data source, consolidation function and CDEF.
+
+```sh
+curl -g -H "Authorization: Bearer $KEY" \
+  "https://cacti.example.com/cacti/api/v1/graphs/6/data?timespan=last_day&columns=col1,col2"
+```
+
+```json
+{
+  "data": {
+    "title": "core-sw1 - Traffic - Gi0/1",
+    "vertical_label": "bits per second",
+    "start_date": "2026-12-05 22:46:00", "end_date": "2026-12-06 22:46:00",
+    "start": 1796510760, "end": 1796597160, "step": 300,
+    "total_rows": 289, "expected_rows": 289, "missing_rows": 0,
+    "graph_id": 6, "host_id": 1, "timezone": "UTC",
+    "timespan": { "id": 7, "slug": "last_day", "name": "Last Day", "anchor": "poller", "anchor_time": 1796597105 },
+    "nth_percentile": [ { "value": "95th Percentile 1.52 M", "format": "|95:bits:0:max:2|" } ],
+    "summation": [],
+    "columns": [
+      { "name": "col1", "legend": "Inbound", "item_type": "AREA", "stacked": false, "data_source": "traffic_in", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1741 },
+      { "name": "col2", "legend": "Outbound", "item_type": "LINE1", "stacked": false, "data_source": "traffic_out", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1745 }
+    ],
+    "rows": [
+      { "date": "2026-12-05 22:46:00", "timestamp": 1796510760, "col1": 1533022.5, "col2": 820114.0 }
+    ]
+  }
+}
+```
+
+The summary members correspond one to one to the CSV header lines (Title, Vertical Label, Start Date, End Date, Step, Total Rows, Expected Rows, Missing Rows, Graph ID, Host ID, Nth Percentile, Summation). `date` uses the CSV's `Y-m-d H:i:s` format in the server time zone (`timezone`); `timestamp` is unix time. Unknown values (`NaN` in the CSV) are `null`. Legends are trimmed of RRDtool's alignment padding.
 
 ## Resources and columns
 
@@ -185,7 +259,8 @@ The columns available in each view are documented in three places, all generated
 
 * **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every column with type, default, filter operators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs`.
 * **Utilities > API Documentation > Column Reference** shows the same reference for the signed-in user, limited to what that user may see, including plugin resources.
-* **`GET /v1/resources`** returns the same information as JSON for scripts.
+* **Utilities > API Documentation > Graph Export** shows, for a chosen graph template, the columns every graph of that template returns from `/graphs/{id}/data`, with example requests and the available time spans.
+* **`GET /v1/resources`** returns the same information as JSON for scripts; `GET /v1/graph-templates/{id}/columns` does the same for graph export columns.
 
 ## Rate limits
 

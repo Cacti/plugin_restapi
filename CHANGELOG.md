@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+* Graph data export matching Cacti's *Export Graph CSV* (`graph_xport.php`): `GET /graphs/{id}/data` returns the same summary (title, vertical label, start and end date, step, total, expected and missing rows, graph and host ids, Nth percentile and summation lines) and rows, as JSON or as the identical CSV with `format=csv`.
+* Time selection by Cacti time span (`timespan=last_day`, `prev_week`, ... anchored at the last poller run like the graph pages, or `anchor=now`), by explicit `start`/`end` (unix, relative or ISO 8601 dates), or the user's default time span. `GET /timespans` lists them. Graph images accept the same parameters.
+* Column selection with `columns=col1,col3`. `GET /graphs/{id}/columns` and `GET /graph-templates/{id}/columns` list the export columns with legend, item type, data source, consolidation function and CDEF; the new **Graph Export** documentation page shows them per graph template.
+* Short URLs: links and the OpenAPI servers entry follow the path the client called, so a web server rewrite such as `/cacti/api/v1/...` works without other changes. New **Short API Path** setting for key examples and documentation. Apache and nginx snippets in `contrib/`.
+
 ## 1.0.0
 
 Initial release.
