@@ -125,6 +125,10 @@ function restapi_route(array $segments): array {
 		return $route;
 	}
 
+	if (($res['item'] ?? true) === false) {
+		throw new RestApiError(404, 'Not Found', $res['title'] . ' has no item endpoint; filter the collection instead, for example ?filter[host_id]=12');
+	}
+
 	if (!ctype_digit($rest[0]) || strlen($rest[0]) > 10) {
 		throw new RestApiError(404, 'Not Found', 'Item ids are positive integers');
 	}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+* New **API** top tab. All REST API pages are sub-tabs of it: API Documentation, Column Reference, Graph Export and My API Keys for every API user, and Usage, All Keys, Limits, Plugin Resources and Status for administrators. The Utilities menu entries are gone; `docs.php`, `restapi_keys.php` and `restapi_admin.php` redirect to the matching sub-tab.
+* **Built-in plugin support** for 27 Cacti plugins (alarmmanager, apcupsd, audit, backup, evidence, flowview, gexport, gpsmap, hmib, intropage, mactrack, maint, mikrotik, monitor, npc, reportit, routerconfigs, servcheck, slowlog, stream, syslog, tags, thold, topx, weathermap, webseer, wmi). Their data is served as soon as the plugin is enabled. Definitions are fitted to the installed schema on every request, keep credentials and payloads out, follow each plugin's realms and per-user rules, and use the plugin's own database connection for syslog and flowview. New setting *Built-in Plugin Support*; resources can be hidden one by one under **API > Plugin Resources**; `cli/restapi.php --validate` reports them.
+* Resource definitions may set `item => false` (collection only, for tables without a single integer key) and `key` (extra stable sort columns).
+* Apache and nginx short URL rules in the README and on **API > Status**, filled in for the installation.
+
 ## 1.1.0
 
 * Graph data export matching Cacti's *Export Graph CSV* (`graph_xport.php`): `GET /graphs/{id}/data` returns the same summary (title, vertical label, start and end date, step, total, expected and missing rows, graph and host ids, Nth percentile and summation lines) and rows, as JSON or as the identical CSV with `format=csv`.

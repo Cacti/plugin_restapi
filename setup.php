@@ -31,22 +31,57 @@ function plugin_restapi_install(): void {
 	include_once(__DIR__ . '/includes/functions.php');
 	include_once(__DIR__ . '/includes/database.php');
 
+	restapi_setup_registration();
+	restapi_setup_tables();
+	restapi_setup_settings();
+
+	if (!restapi_config_generate()) {
+		cacti_log('WARNING: RESTAPI installed without config.php; the API stays unavailable until it exists. See the REST API tab > Status.', false, 'RESTAPI');
+	}
+}
+
+/**
+ * Hooks and realms. Safe to run again on upgrade: hooks are only added
+ * once and the access realm's file list is brought up to date.
+ *
+ * @return void
+ */
+function restapi_setup_registration(): void {
 	api_plugin_register_hook('restapi', 'config_arrays',           'restapi_config_arrays',           'setup.php');
 	api_plugin_register_hook('restapi', 'config_settings',         'restapi_config_settings',         'setup.php');
 	api_plugin_register_hook('restapi', 'draw_navigation_text',    'restapi_draw_navigation_text',    'setup.php');
 	api_plugin_register_hook('restapi', 'poller_bottom',           'restapi_poller_bottom',           'setup.php');
 	api_plugin_register_hook('restapi', 'auth_profile_tabs',       'restapi_auth_profile_tabs',       'setup.php');
 	api_plugin_register_hook('restapi', 'auth_profile_run_action', 'restapi_auth_profile_run_action', 'setup.php');
+	api_plugin_register_hook('restapi', 'top_header_tabs',         'restapi_show_tab',                'setup.php');
+	api_plugin_register_hook('restapi', 'top_graph_header_tabs',   'restapi_show_tab',                'setup.php');
 
-	api_plugin_register_realm('restapi', 'restapi_keys.php,docs.php', __('REST API Access (API keys and documentation)', 'restapi'), 1);
+	// 1.2.0 moved every page under restapi.php; keep the old names so their redirects stay reachable.
+	db_execute_prepared('UPDATE plugin_realms
+		SET file = ?
+		WHERE plugin = ?
+		AND file = ?',
+		['restapi.php,restapi_keys.php,docs.php', 'restapi', 'restapi_keys.php,docs.php']);
+
+	api_plugin_register_realm('restapi', 'restapi.php,restapi_keys.php,docs.php', __('REST API Access (API keys and documentation)', 'restapi'), 1);
 	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Administration', 'restapi'), 1);
+}
 
-	restapi_setup_tables();
-	restapi_setup_settings();
+/**
+ * REST API top tab, shown to users with the REST API Access realm.
+ *
+ * @return void
+ */
+function restapi_show_tab(): void {
+	global $config;
 
-	if (!restapi_config_generate()) {
-		cacti_log('WARNING: RESTAPI installed without config.php; the API stays unavailable until it exists. See Utilities > REST API.', false, 'RESTAPI');
+	if (!api_user_realm_auth('restapi.php')) {
+		return;
 	}
+
+	$current = (get_current_page() === 'restapi.php');
+
+	print '<a id="restapi" href="' . html_escape($config['url_path'] . 'plugins/restapi/restapi.php') . '"><img src="' . html_escape($config['url_path'] . 'plugins/restapi/images/tab_restapi' . ($current ? '_down' : '') . '.gif') . '" alt="' . __esc('API', 'restapi') . '"></a>';
 }
 
 /**
@@ -96,7 +131,7 @@ function plugin_restapi_version(): array {
  * @return void
  */
 function restapi_check_upgrade(): void {
-	$pages = ['plugins.php', 'restapi_admin.php', 'restapi_keys.php', 'docs.php'];
+	$pages = ['plugins.php', 'index.php', 'restapi.php', 'restapi_admin.php', 'restapi_keys.php', 'docs.php'];
 
 	if (!isset($_SERVER['PHP_SELF']) || !in_array(basename($_SERVER['PHP_SELF']), $pages, true)) {
 		return;
@@ -115,6 +150,8 @@ function restapi_check_upgrade(): void {
 
 	include_once(__DIR__ . '/includes/functions.php');
 	include_once(__DIR__ . '/includes/database.php');
+
+	restapi_setup_registration();
 
 	if (api_plugin_is_enabled('restapi')) {
 		api_plugin_enable_hooks('restapi');
@@ -135,19 +172,15 @@ function restapi_check_upgrade(): void {
 }
 
 /**
- * Menu entries and upgrade check.
+ * Role defaults and upgrade check. The REST API lives in its own top tab
+ * (see restapi_show_tab), not in the Console menu.
  *
  * @return void
  */
 function restapi_config_arrays(): void {
-	global $menu;
-
-	$menu[__('Utilities')]['plugins/restapi/restapi_admin.php'] = __('REST API', 'restapi');
-	$menu[__('Utilities')]['plugins/restapi/docs.php']          = __('API Documentation', 'restapi');
-
 	if (function_exists('auth_augment_roles')) {
 		auth_augment_roles(__('System Administration'), ['restapi_admin.php']);
-		auth_augment_roles(__('Normal User'), ['restapi_keys.php', 'docs.php']);
+		auth_augment_roles(__('Normal User'), ['restapi.php', 'restapi_keys.php', 'docs.php']);
 	}
 
 	restapi_check_upgrade();
@@ -260,7 +293,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_rate_user_rpm' => [
 			'friendly_name' => __('Per User Requests per Minute', 'restapi'),
-			'description'   => __('Sustained rate for each user. Administrators can override it per user under Utilities > REST API > Limits.', 'restapi'),
+			'description'   => __('Sustained rate for each user. Administrators can override it per user under API > Limits.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '600',
 			'max_length'    => '7',
@@ -312,9 +345,15 @@ function restapi_config_settings(): void {
 		],
 		'restapi_plugin_auto_approve' => [
 			'friendly_name' => __('Automatically Approve Plugin Resources', 'restapi'),
-			'description'   => __('When unchecked, resources published by other plugins stay hidden until approved under Utilities > REST API > Plugin Resources. Changed definitions always need approval again unless this is checked.', 'restapi'),
+			'description'   => __('When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked.', 'restapi'),
 			'method'        => 'checkbox',
 			'default'       => '',
+		],
+		'restapi_builtin_plugins' => [
+			'friendly_name' => __('Built-in Plugin Support', 'restapi'),
+			'description'   => __('Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources.', 'restapi'),
+			'method'        => 'checkbox',
+			'default'       => 'on',
 		],
 	];
 }
@@ -327,38 +366,10 @@ function restapi_config_settings(): void {
  * @return array<string,array<string,string>>
  */
 function restapi_draw_navigation_text($nav) {
-	$nav['restapi_admin.php:'] = [
-		'title'   => __('REST API', 'restapi'),
-		'mapping' => 'index.php:',
-		'url'     => 'restapi_admin.php',
-		'level'   => '1',
-	];
-
-	$nav['docs.php:'] = [
-		'title'   => __('API Documentation', 'restapi'),
-		'mapping' => 'index.php:',
-		'url'     => 'docs.php',
-		'level'   => '1',
-	];
-
-	$nav['docs.php:columns'] = [
-		'title'   => __('Column Reference', 'restapi'),
-		'mapping' => 'index.php:,docs.php:',
-		'url'     => 'docs.php?action=columns',
-		'level'   => '2',
-	];
-
-	$nav['docs.php:export'] = [
-		'title'   => __('Graph Export', 'restapi'),
-		'mapping' => 'index.php:,docs.php:',
-		'url'     => 'docs.php?action=export',
-		'level'   => '2',
-	];
-
-	$nav['restapi_keys.php:'] = [
-		'title'   => __('API Keys', 'restapi'),
+	$nav['restapi.php:'] = [
+		'title'   => __('API', 'restapi'),
 		'mapping' => '',
-		'url'     => 'restapi_keys.php',
+		'url'     => 'restapi.php',
 		'level'   => '0',
 	];
 

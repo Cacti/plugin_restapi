@@ -344,7 +344,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			$tags[$tag] = ['name' => $tag];
 
 			if ($res['plugin'] !== '') {
-				$tags[$tag]['description'] = 'Provided by the ' . $res['plugin'] . ' plugin.';
+				$tags[$tag]['description'] = !empty($res['_builtin']) ? 'Data of the ' . $res['plugin'] . ' plugin (built-in support).' : 'Provided by the ' . $res['plugin'] . ' plugin.';
 				$tags[$tag]['x-cacti-plugin'] = $res['plugin'];
 			}
 		}
@@ -389,6 +389,10 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 
 		$spec['paths']['/' . $res['path']] = $list;
+
+		if (!$res['item']) {
+			continue;
+		}
 
 		$id_param = ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']];
 
@@ -531,6 +535,8 @@ function restapi_column_reference(int $user_id, string $scopes = '*'): array {
 			'path'         => '/' . $res['path'],
 			'title'        => $res['title'],
 			'plugin'       => $res['plugin'] === '' ? null : $res['plugin'],
+			'builtin'      => !empty($res['_builtin']),
+			'item'         => (bool) $res['item'],
 			'description'  => $res['description'],
 			'scope'        => $res['scope'],
 			'cost'         => $res['cost'],

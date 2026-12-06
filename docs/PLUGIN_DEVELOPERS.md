@@ -35,6 +35,17 @@ of its resources                    serves it only once an administrator approve
 * If your plugin is disabled, Cacti does not call its hooks, so its resources disappear from the API and the documentation immediately.
 * Your resources are served under `/v1/plugins/<your plugin>/<resource>`. A plugin cannot replace a core path or another plugin's path.
 
+### Built-in definitions
+
+Many Cacti plugins (thold, syslog, monitor, hmib, mactrack, weathermap and more, see the README) do not need to do anything: `restapi` ships definitions for them in [`includes/plugins/<plugin>.php`](../includes/plugins/). Each file holds one function, `restapi_builtin_<plugin>()`, returning the same descriptor your hook would return. Built-in definitions:
+
+* are served as soon as the plugin is enabled, without approval, and can be hidden by an administrator under **API > Plugin Resources**;
+* pass the same validator as hook resources, except that their tables need not be recorded in `plugin_db_changes`;
+* are checked against the live schema on every request. Missing tables disable the resource and missing columns are dropped, so they keep working across plugin versions;
+* may set a plugin level `connection` (`syslog` or `flowview`) to run on that plugin's own database connection.
+
+If your plugin publishes a resource with the same name through the hook, **your definition wins** once it is approved. Use that to take over from the built-in definition when your schema changes, or send a pull request updating `includes/plugins/<plugin>.php`. To add built-in support for another plugin, add a file there; `tests/Unit/BuiltinTest.php` validates every file automatically.
+
 ## Step 1: register the hook
 
 In your install routine (and in your upgrade routine, so existing installs pick it up):
@@ -101,7 +112,9 @@ The resource above is served at `GET /v1/plugins/myplugin/ups` and `GET /v1/plug
 | `where` | no | Static condition always applied, for example `u.deleted = ''`. |
 | `acl` | recommended | Row permissions, see [Permissions](#permissions). |
 | `acl_callback` | no | Name of a function `fn(int $user_id): string` returning extra SQL to AND in. Return `'1 = 0'` to show nothing. |
-| `fields` | **yes** | Published columns, see [Field keys](#field-keys). An `id` field is required. |
+| `fields` | **yes** | Published columns, see [Field keys](#field-keys). An `id` field is required unless `item` is `false`. |
+| `item` | no | Set to `false` for tables with several rows per object and no single integer key (per device processes, interfaces, ...). The collection and its parent's child path are served, but there is no `/{id}` endpoint and no `self` link. |
+| `key` | no | Extra plain column references (`['t.name']`) appended to `ORDER BY` after `id` so paging is stable when `id` is not unique. |
 | `default_fields` | no | Fields returned when the request has no `fields` parameter. Defaults to all fields. |
 | `default_sort` | no | Comma list, `-` prefix for descending. Defaults to `id`. |
 | `children` | no | Related collections: `'readings' => ['resource' => 'ups-readings', 'field' => 'ups_id']` serves `/plugins/myplugin/ups/{id}/readings`. The child must be one of your own resources. |
@@ -193,7 +206,7 @@ Return an array of associative arrays. restapi then casts every value to its dec
 
 ## What restapi enforces
 
-Every definition is validated whenever the registry is built. **Any error rejects the whole resource**; the reason is shown under **Utilities > REST API > Plugin Resources**, logged, and printed by `cli/restapi.php --validate`.
+Every definition is validated whenever the registry is built. **Any error rejects the whole resource**; the reason is shown under **API > Plugin Resources**, logged, and printed by `cli/restapi.php --validate`.
 
 * The resource name matches `^[a-z][a-z0-9-]{0,63}$`, and the descriptor declares `contract => 1`.
 * Every realm resolves to a registered realm.
@@ -212,7 +225,7 @@ When serving:
 
 ## Approval workflow
 
-New resources are **pending** until an administrator approves them under **Utilities > REST API > Plugin Resources**. That page shows each resource's path, realm and complete field list.
+New resources are **pending** until an administrator approves them under **API > Plugin Resources**. That page shows each resource's path, realm and complete field list.
 
 restapi fingerprints the security-relevant parts of each definition: realms, `from`, `where`, `id`, `acl`, `acl_callback`, `handler`, and each field's SQL, type and realm. If an upgrade of your plugin changes any of them, the resource is hidden again until it is re-approved. Descriptions and titles can change freely.
 
@@ -221,7 +234,7 @@ Sites that trust their plugins can enable **Settings > REST API > Automatically 
 ## How it appears to API users
 
 * `GET /v1/` and `GET /v1/me` list your resources for callers who may use them.
-* `GET /v1/resources/plugins/myplugin/ups` and **Utilities > API Documentation > Column Reference** describe every field.
+* `GET /v1/resources/plugins/myplugin/ups` and **API > Column Reference** describe every field.
 * `GET /v1/openapi.json` and the interactive documentation show them under your `tag`, marked with `x-cacti-plugin: myplugin`.
 * Users can create keys scoped to your plugin only (`plugin:myplugin`).
 

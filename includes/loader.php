@@ -30,6 +30,7 @@ require_once($restapi_include . '/acl.php');
 require_once($restapi_include . '/response.php');
 require_once($restapi_include . '/context.php');
 require_once($restapi_include . '/registry.php');
+require_once($restapi_include . '/builtin.php');
 require_once($restapi_include . '/query.php');
 require_once($restapi_include . '/ratelimit.php');
 require_once($restapi_include . '/openapi.php');

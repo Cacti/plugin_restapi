@@ -7,7 +7,7 @@
  | This is the template for plugins/restapi/config.php. The installer      |
  | copies it to config.php and replaces __RESTAPI_PEPPER__ with 32 random  |
  | bytes (base64). If the web server cannot write that file, the           |
- | administrator page Utilities > REST API > Status shows the content to   |
+ | administrator page API > Status shows the content to                    |
  | paste in by hand. You can also create it yourself:                      |
  |                                                                         |
  |   cp config.php.dist config.php                                         |

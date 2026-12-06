@@ -226,11 +226,11 @@ function restapi_ui_lifetimes(): array {
 function restapi_ui_keys_panel(int $user_id, string $return): void {
 	restapi_ui_assets();
 
-	$action_url = restapi_ui_url('restapi_keys.php');
+	$action_url = restapi_ui_url('restapi.php?tab=mykeys');
 
 	if (!restapi_config_ready()) {
 		html_start_box(__('REST API', 'restapi'), '100%', '', '3', 'center', '');
-		print "<tr class='even'><td class='textError'>" . __('The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open Utilities > REST API.', 'restapi') . '</td></tr>';
+		print "<tr class='even'><td class='textError'>" . __('The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab.', 'restapi') . '</td></tr>';
 		html_end_box();
 
 		return;
@@ -349,8 +349,8 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 	print "<tr class='even'><td>";
 	print '<p>' . __('Base URL:', 'restapi') . " <code class='restapiMono'>" . html_escape(restapi_ui_absolute_base()) . '</code></p>';
 	print '<p>' . __('Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes.', 'restapi') . '</p>';
-	print "<p><a class='linkEditMain' href='" . html_escape(restapi_ui_url('docs.php')) . "'>" . __('API Documentation', 'restapi') . '</a> &middot; ';
-	print "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('docs.php?action=columns')) . "'>" . __('Column Reference', 'restapi') . '</a></p>';
+	print "<p><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=docs')) . "'>" . __('API Documentation', 'restapi') . '</a> &middot; ';
+	print "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=columns')) . "'>" . __('Column Reference', 'restapi') . '</a></p>';
 	print '</td></tr>';
 
 	html_end_box();

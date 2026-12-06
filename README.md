@@ -5,9 +5,10 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * `GET`, `HEAD` and `OPTIONS` only. `POST`, `PUT`, `PATCH` and `DELETE` are refused with `405` before Cacti is even loaded.
 * Every request runs as a real Cacti user. Realm permissions decide which resources a caller sees, and Cacti's graph, device, template and tree policies decide which rows.
 * Each resource publishes an explicit list of columns. Secrets such as SNMP communities and passwords, database credentials and data input values are never selectable, filterable or returned.
-* Users create, renew and revoke their own API keys under **Profile > API Keys**.
+* Users create, renew and revoke their own API keys under **API > My API Keys** (also on **Profile > API Keys**).
 * Rate limits work at two levels, per user and system wide, plus a failed authentication budget per client address.
-* Administrators get a console showing who is querying and how fast (**Utilities > REST API**).
+* Everything lives in its own **API** top tab: documentation, column reference and graph export help for every API user, plus usage, keys, limits, plugin resources and status for administrators.
+* **Built-in support for 27 Cacti plugins** (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap, NPC and more): their data is served as soon as the plugin is enabled, with no change to that plugin. See [Built-in plugin support](#built-in-plugin-support).
 * Other plugins can publish their own resources without changing this plugin (see [docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)).
 
 ## Contents
@@ -16,13 +17,15 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * [Installation](#installation)
 * [The pepper file: config.php](#the-pepper-file-configphp)
 * [Web server notes](#web-server-notes)
+  * [Short URLs: Apache and nginx rewrite rules](#short-urls-cactiapiv1)
 * [Permissions](#permissions)
 * [API keys](#api-keys)
 * [Querying](#querying)
   * [Graph data export](#graph-data-export)
 * [Resources and columns](#resources-and-columns)
+* [Built-in plugin support](#built-in-plugin-support)
 * [Rate limits](#rate-limits)
-* [Administration](#administration)
+* [The API tab](#the-api-tab)
 * [Documentation pages](#documentation-pages)
 * [Command line](#command-line)
 * [Security model](#security-model)
@@ -67,7 +70,7 @@ return [
   sed -i "s|__RESTAPI_PEPPER__|$(openssl rand -base64 32)|" config.php
   chown root:apache config.php && chmod 0640 config.php
   ```
-  **Utilities > REST API > Status** also shows ready-made content to paste.
+  **API > Status** also shows ready-made content to paste.
 * Back it up separately from the database. Every web server in a multi-server setup needs the same file.
 * **Rotation:** add a new numbered pepper and point `current` at it. New and renewed keys use the new pepper. Existing keys keep verifying with the pepper they were created with, so do not remove an entry while keys created with it may still be in use.
 
@@ -104,11 +107,83 @@ https://cacti.example.com/cacti/api/v1/devices        (rewrite inside the Cacti 
 https://api.cacti.example.com/v1/devices              (dedicated host name)
 ```
 
-Ready-to-use snippets: [contrib/apache-restapi.conf](contrib/apache-restapi.conf) and [contrib/nginx-restapi.conf](contrib/nginx-restapi.conf). For Apache the core is one line in the Cacti `<VirtualHost>`:
+The complete, commented files are [contrib/apache-restapi.conf](contrib/apache-restapi.conf) and [contrib/nginx-restapi.conf](contrib/nginx-restapi.conf). If Cacti is not installed at `/cacti`, change that prefix; for nginx also adjust the Cacti directory and the PHP-FPM socket.
+
+**Apache httpd 2.4** (needs `mod_rewrite`), in the `<VirtualHost>` that serves Cacti, not in `.htaccess`:
 
 ```apache
+RewriteEngine On
 RewriteRule ^/cacti/api(/.*)?$ /cacti/plugins/restapi/api.php$1 [PT,L]
+
+# PHP-FPM only: pass the Authorization header to PHP.
+<Location "/cacti/plugins/restapi/api.php">
+    CGIPassAuth On
+</Location>
 ```
+
+Dedicated host name with Apache:
+
+```apache
+<VirtualHost *:443>
+    ServerName api.cacti.example.com
+    DocumentRoot /var/www/html
+    # SSL directives ...
+    RewriteEngine On
+    RewriteRule ^/(v1/.*)$ /cacti/plugins/restapi/api.php/$1 [PT,L]
+    RewriteRule ^ - [F]
+    <Location "/cacti/plugins/restapi/api.php">
+        CGIPassAuth On
+    </Location>
+</VirtualHost>
+```
+
+**nginx with PHP-FPM**, in the `server {}` block that serves Cacti, before the generic `location ~ \.php$` block:
+
+```nginx
+location ~ ^/cacti/api(?<restapi_path>/.*)?$ {
+    include       fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME    /var/www/html/cacti/plugins/restapi/api.php;
+    fastcgi_param SCRIPT_NAME        /cacti/plugins/restapi/api.php;
+    fastcgi_param PATH_INFO          $restapi_path;
+    fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+    fastcgi_pass  unix:/run/php-fpm/www.sock;
+}
+
+# The long path keeps working; it needs PATH_INFO as well.
+location ~ ^/cacti/plugins/restapi/api\.php(?<restapi_long>/.*)?$ {
+    include       fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME    /var/www/html/cacti/plugins/restapi/api.php;
+    fastcgi_param SCRIPT_NAME        /cacti/plugins/restapi/api.php;
+    fastcgi_param PATH_INFO          $restapi_long;
+    fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+    fastcgi_pass  unix:/run/php-fpm/www.sock;
+}
+
+location ~ ^/cacti/plugins/restapi/(config\.php|config\.php\.dist|includes/|cli/|docs/|scripts/|examples/|contrib/|tests/) {
+    deny all;
+}
+```
+
+Dedicated host name with nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name api.cacti.example.com;
+    # ssl_certificate ...
+    location ~ ^(?<restapi_path>/v1/.*)$ {
+        include       fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME    /var/www/html/cacti/plugins/restapi/api.php;
+        fastcgi_param SCRIPT_NAME        /cacti/plugins/restapi/api.php;
+        fastcgi_param PATH_INFO          $restapi_path;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+        fastcgi_pass  unix:/run/php-fpm/www.sock;
+    }
+    location / { return 404; }
+}
+```
+
+Check it with `curl -H "Authorization: Bearer $KEY" https://cacti.example.com/cacti/api/v1/version`.
 
 Links in API responses (`_links`, paging, the OpenAPI `servers` entry) automatically use whichever path the client called, so nothing else needs to change for the API itself. Set **Settings > REST API > Short API Path** (`/cacti/api`, or `/` for a dedicated host name) so key examples and the documentation pages show the short URL as well. Both paths keep working.
 
@@ -144,7 +219,7 @@ Keys look like `cacti_<8 hex prefix>_<43 character secret>` and are sent as a be
 curl -H "Authorization: Bearer cacti_1a2b3c4d_..." https://cacti.example.com/cacti/plugins/restapi/api.php/v1/me
 ```
 
-Under **Profile > API Keys** (or **Utilities > API Documentation > API Keys**) a user can:
+Under **Profile > API Keys** (or **API > My API Keys**) a user can:
 
 * **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**.
 * **Renew** a key. This issues a replacement with the same name, scopes and networks. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
@@ -219,7 +294,7 @@ Related collections follow the pattern `/{resource}/{id}/{child}`, for example `
 | `start=...&end=...` | Unix time, relative (`-1d`, `-6h`, `-30m`, `-2w`), `now`, or an ISO 8601 date (`2026-12-01`, `2026-12-01T08:00:00Z`). `end` defaults to now. |
 | neither | The user's Cacti default time span (*Graph Settings > Default Time Span*). |
 
-**Columns:** each exported graph item (AREA, STACK and LINE items without a VDEF, in graph order) becomes a column named `col1`, `col2`, ... Ask for some of them with `columns=col1,col3`. To see which columns a graph returns, call `/graphs/{id}/columns`. To see which columns every graph of a **graph template** returns, call `/graph-templates/{id}/columns` or open **Utilities > API Documentation > Graph Export** and pick the template. Each column lists its legend (the CSV header), item type, RRD data source, consolidation function and CDEF.
+**Columns:** each exported graph item (AREA, STACK and LINE items without a VDEF, in graph order) becomes a column named `col1`, `col2`, ... Ask for some of them with `columns=col1,col3`. To see which columns a graph returns, call `/graphs/{id}/columns`. To see which columns every graph of a **graph template** returns, call `/graph-templates/{id}/columns` or open **API > Graph Export** and pick the template. Each column lists its legend (the CSV header), item type, RRD data source, consolidation function and CDEF.
 
 ```sh
 curl -g -H "Authorization: Bearer $KEY" \
@@ -257,16 +332,60 @@ Core resources: devices, sites, device templates, graphs, graph templates, data 
 
 The columns available in each view are documented in three places, all generated from the same registry the API uses:
 
-* **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every column with type, default, filter operators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs`.
-* **Utilities > API Documentation > Column Reference** shows the same reference for the signed-in user, limited to what that user may see, including plugin resources.
-* **Utilities > API Documentation > Graph Export** shows, for a chosen graph template, the columns every graph of that template returns from `/graphs/{id}/data`, with example requests and the available time spans.
+* **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every built-in plugin resource, with each column's type, default, filter operators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs > plugins/restapi/docs/RESOURCES.md`.
+* **API > Column Reference** shows the same reference for the signed-in user, limited to what that user may see, including plugin resources.
+* **API > Graph Export** shows, for a chosen graph template, the columns every graph of that template returns from `/graphs/{id}/data`, with example requests and the available time spans.
 * **`GET /v1/resources`** returns the same information as JSON for scripts; `GET /v1/graph-templates/{id}/columns` does the same for graph export columns.
+
+## Built-in plugin support
+
+The REST API ships definitions for the data of many Cacti plugins in [includes/plugins/](includes/plugins/). When one of these plugins is installed and enabled, its data appears under `/v1/plugins/<plugin>/...`, in the OpenAPI document and in the Column Reference. The plugin itself does not need to change.
+
+* **Follows the installed version.** Each request checks the definitions against the live schema: a resource whose tables are missing is skipped, and columns the installed plugin version does not have are left out. `php plugins/restapi/cli/restapi.php --validate` and **API > Plugin Resources** show what is served, hidden or unavailable and why.
+* **Same permissions as the plugin's own pages.** Each resource requires the plugin's realm. Rows follow Cacti device or graph permissions where the data belongs to a device or graph. Weathermap honours its map permissions, ReportIt shows public reports and the caller's own, and Intropage shows global trends and the caller's own.
+* **No secrets.** Credentials, SNMP and NUT secrets, login accounts, notification commands and e-mail addresses, trigger commands, raw payloads, configuration contents and anything matching the sensitive-name pattern are never published. Webseer URLs have any `user:password@` removed. Every definition passes the same validator used for third-party plugin resources.
+* **Separate databases.** Syslog and Flowview can keep their tables in their own database; their resources use that plugin's own connection.
+* **Administrator control.** Turn the whole feature off with **Settings > REST API > Built-in Plugin Support**, or hide single resources under **API > Plugin Resources**. If a plugin publishes the same resource itself through the `restapi_resources` hook, its own definition takes precedence once approved.
+
+| Plugin | Resources (`/v1/plugins/<plugin>/...`) |
+|---|---|
+| alarmmanager | `events`, `states`, `episodes` |
+| apcupsd | `ups` (device, status and the latest readings) |
+| audit | `events` (metadata only) |
+| backup | `backups` |
+| evidence | `snmp-info`, `entities`, `macs`, `ips`, `vendor-specific` |
+| flowview | `listeners` (with `streams`), `queries`, `schedules` |
+| gexport | `exports` |
+| gpsmap | `devices` (coordinates and coverage) |
+| hmib | `systems` with `processes`, `storage`, `hardware`, `software`, `processors` |
+| intropage | `trends` |
+| mactrack | `sites`, `devices`, `macs`, `ips` |
+| maint | `schedules` with `members` |
+| mikrotik | `systems` with `interfaces`, `queues`, `users`, `wireless-aps`, `wireless-registrations`, `dhcp-leases`, `health-sensors` |
+| monitor | `devices` with `notifications`, `reboots` |
+| npc | `hosts` with `services`, `state-history` |
+| reportit | `reports`, `templates` |
+| routerconfigs | `devices` with `backups` (metadata only) |
+| servcheck | `tests` with `results` |
+| slowlog | `logs` with `queries` |
+| stream | `providers`, `receivers`, `hosts`, `metrics` (latest values), `collector-events` |
+| syslog | `messages`, `hosts`, `alert-log`, `alert-rules`, `removal-rules` |
+| tags | `events` |
+| thold | `thresholds` with `log`, `templates`, `notification-lists` |
+| topx | `sources`, `rankings` |
+| weathermap | `maps` |
+| webseer | `urls` with `log` |
+| wmi | `queries` |
+
+Resources such as `hmib/processes` or `mikrotik/interfaces` hold several rows per device and have no single item endpoint: list them through the parent (`/plugins/hmib/systems/12/processes`) or filter the collection (`/plugins/hmib/processes?filter[host_id]=12`).
+
+The LSF RTM plugins (analytics, cjobs, exlist, pstat, lsflog) are not included: their data lives in the RTM grid tables, which are outside standard Cacti.
 
 ## Rate limits
 
 Every request takes tokens from two buckets in turn:
 
-1. **Per user** (*Per User Requests per Minute*, default 600, burst 120). Administrators can override it per user, or block a user's API access, under **Utilities > REST API > Limits**.
+1. **Per user** (*Per User Requests per Minute*, default 600, burst 120). Administrators can override it per user, or block a user's API access, under **API > Limits**.
 2. **System wide** (*System Requests per Minute*, default 6000, burst 1000), shared by all users. It protects Cacti when many clients are busy at once.
 
 A user who exhausts their own bucket does not drain the system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 (plugins may set a higher cost). Buckets are stored in the database with single atomic updates, so several web servers share them.
@@ -275,17 +394,23 @@ Separately, each client address may make *Failed Authentications per IP* bad att
 
 Every response carries `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A `429` adds `Retry-After` and says which level was hit (`"limit": "user"` or `"system"`).
 
-## Administration
+## The API tab
 
-**Utilities > REST API** (realm *REST API Administration*):
+Everything lives under the **API** top tab, shown to users with the *REST API Access* realm:
 
-| Tab | Shows |
-|---|---|
-| **Usage** | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
-| **Keys** | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
-| **Limits** | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
-| **Plugin Resources** | Resources published by other plugins: approve, hide, or see why one was rejected. |
-| **Status** | Configuration check (pepper present, HTTPS requirement, base URL), active keys, and a button to run maintenance now. |
+| Sub-tab | Who | Shows |
+|---|---|---|
+| **API Documentation** | everyone | The caller's OpenAPI document rendered with RapiDoc (see [Documentation pages](#documentation-pages)), plus the base URL and an OpenAPI JSON download. |
+| **Column Reference** | everyone | Every resource and column the caller may query. |
+| **Graph Export** | everyone | Export columns per graph template, examples and time spans. |
+| **My API Keys** | everyone | Create, renew and revoke your own keys. |
+| **Usage** | administrators | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
+| **All Keys** | administrators | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
+| **Limits** | administrators | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
+| **Plugin Resources** | administrators | Resources published by other plugins (approve, hide, or see why one was rejected) and built-in plugin support (hide or show each resource, see what is unavailable). |
+| **Status** | administrators | Configuration check (pepper present, HTTPS requirement, base URL), active keys, and a button to run maintenance now. |
+
+Administrators are users with the *REST API Administration* realm. The old page addresses (`docs.php`, `restapi_keys.php`, `restapi_admin.php`) redirect to the matching sub-tab.
 
 Settings live under **Configuration > Settings > REST API**.
 
@@ -293,7 +418,7 @@ Usage is aggregated per minute in `plugin_restapi_usage` and kept for *Usage His
 
 ## Documentation pages
 
-**Utilities > API Documentation** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
+**API > API Documentation** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
 
 To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
 
@@ -303,7 +428,7 @@ To try requests, click **Authenticate** and paste one of your keys. The page nev
 php plugins/restapi/cli/restapi.php --create-key --user=<name|id> [--name=<label>] [--days=<n>] [--scopes=<a,b|*>] [--cidrs=<list>]
 php plugins/restapi/cli/restapi.php --list-keys [--user=<name|id>]
 php plugins/restapi/cli/restapi.php --revoke-key=<id> [--reason=<text>]
-php plugins/restapi/cli/restapi.php --validate        # check resources published by other plugins
+php plugins/restapi/cli/restapi.php --validate        # plugin resources: hook published and built-in
 php plugins/restapi/cli/restapi.php --maintenance     # run the hourly housekeeping now
 php plugins/restapi/cli/restapi.php --docs            # print the column reference as Markdown
 ```

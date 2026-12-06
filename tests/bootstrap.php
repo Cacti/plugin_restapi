@@ -113,6 +113,7 @@ require_once $includes . '/functions.php';
 require_once $includes . '/response.php';
 require_once $includes . '/acl.php';
 require_once $includes . '/registry.php';
+require_once $includes . '/builtin.php';
 require_once $includes . '/query.php';
 require_once $includes . '/ratelimit.php';
 require_once $includes . '/router.php';

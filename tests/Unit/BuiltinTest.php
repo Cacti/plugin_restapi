@@ -1,0 +1,161 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/**
+ * Every built-in definition, loaded without touching a database.
+ *
+ * @return array<string,array<string,mixed>> plugin => descriptor
+ */
+function builtin_test_descriptors(): array {
+	$out = [];
+
+	foreach (array_keys(restapi_builtin_catalog()) as $plugin) {
+		$out[$plugin] = restapi_builtin_descriptor($plugin);
+	}
+
+	return $out;
+}
+
+test('from clauses map aliases to tables', function () {
+	$from = 'plugin_hmib_hrSystem AS hs
+		INNER JOIN host AS h
+		ON h.id = hs.host_id
+		LEFT JOIN plugin_hmib_hrSystemTypes AS ht
+		ON ht.id = hs.host_type';
+
+	expect(restapi_from_tables($from))->toBe(['hs' => 'plugin_hmib_hrSystem', 'h' => 'host', 'ht' => 'plugin_hmib_hrSystemTypes']);
+	expect(restapi_from_tables('backups AS b'))->toBe(['b' => 'backups']);
+});
+
+test('column references ignore string literals and accept backticks', function () {
+	expect(restapi_sql_column_refs("CASE WHEN x.a = 'y.z' THEN r.`index` END"))->toBe([['x', 'a'], ['r', 'index']]);
+});
+
+test('fitting drops columns the installed version lacks', function () {
+	$res = [
+		'from'           => 't AS t',
+		'id'             => 't.id',
+		'fields'         => [
+			'id'  => ['sql' => 't.id'],
+			'old' => ['sql' => 't.old_col'],
+			'new' => ['sql' => 't.new_col'],
+		],
+		'default_fields' => ['id', 'new'],
+		'default_sort'   => '-new',
+	];
+
+	[$fitted, $reason] = restapi_builtin_fit($res, ['t' => ['id' => true, 'old_col' => true]]);
+
+	expect($reason)->toBe('');
+	expect(array_keys($fitted['fields']))->toBe(['id', 'old']);
+	expect($fitted['default_fields'])->toBe(['id']);
+	expect($fitted)->not->toHaveKey('default_sort');
+	expect($fitted['_dropped'])->toBe(['new']);
+});
+
+test('fitting rejects a resource whose table or id is missing', function () {
+	$res = ['from' => 't AS t LEFT JOIN u AS u ON u.id = t.uid', 'id' => 't.id', 'fields' => ['id' => ['sql' => 't.id']]];
+
+	expect(restapi_builtin_fit($res, ['t' => ['id' => true], 'u' => []])[1])->toContain('table u not found');
+	expect(restapi_builtin_fit($res, ['t' => ['other' => true], 'u' => ['id' => true]])[1])->not->toBe('');
+});
+
+test('collection only resources need no id field', function () {
+	$res = ['from' => 't AS t', 'id' => 't.host_id', 'item' => false, 'fields' => ['host_id' => ['sql' => 't.host_id']]];
+
+	expect(restapi_builtin_fit($res, ['t' => ['host_id' => true]])[1])->toBe('');
+});
+
+test('every built-in definition passes the plugin resource validator', function () {
+	$descriptors = builtin_test_descriptors();
+
+	expect(count($descriptors))->toBeGreaterThanOrEqual(25);
+
+	$realms = [];
+
+	foreach ($descriptors as $descriptor) {
+		foreach ($descriptor['resources'] as $res) {
+			foreach ((array) ($res['realm'] ?? $descriptor['realm'] ?? []) as $file) {
+				$realms[$file] = 200 + count($realms);
+			}
+
+			foreach ($res['fields'] as $field) {
+				foreach ((array) ($field['realm'] ?? []) as $file) {
+					$realms[$file] = 200 + count($realms);
+				}
+			}
+		}
+	}
+
+	$GLOBALS['user_auth_realm_filenames'] += $realms;
+
+	foreach ($descriptors as $plugin => $descriptor) {
+		expect($descriptor)->not->toBeNull();
+
+		foreach ($descriptor['resources'] as $name => $res) {
+			$res['realm'] = $res['realm'] ?? $descriptor['realm'];
+
+			expect(restapi_validate_plugin_resource($plugin, $name, $res, true))->toBe([], $plugin . '/' . $name);
+		}
+	}
+});
+
+test('built-in field expressions only use aliases from their FROM clause', function () {
+	foreach (builtin_test_descriptors() as $plugin => $descriptor) {
+		foreach ($descriptor['resources'] as $name => $res) {
+			$aliases = restapi_from_tables($res['from']);
+
+			foreach ($res['fields'] as $fname => $field) {
+				foreach (restapi_sql_column_refs($field['sql']) as [$alias]) {
+					expect(isset($aliases[$alias]))->toBeTrue($plugin . '/' . $name . '.' . $fname . ' uses unknown alias ' . $alias);
+				}
+			}
+
+			foreach ($res['children'] ?? [] as $rel) {
+				expect($descriptor['resources'])->toHaveKey($rel['resource']);
+				expect($descriptor['resources'][$rel['resource']]['fields'])->toHaveKey($rel['field']);
+			}
+		}
+	}
+});
+
+test('credential columns never appear in built-in definitions', function () {
+	$secret = '/\.(snmp_community|snmp_password|snmp_priv_passphrase|snmp_readstrings?|password|nut_password|enablepw|user_password|private_key_path|export_password|ingestion_token|payload|post|object_data|oquery|parameters|command|trigger_cmd_\w+|email\w*|notify_extra|emails|debug)\b/';
+
+	foreach (builtin_test_descriptors() as $plugin => $descriptor) {
+		foreach ($descriptor['resources'] as $name => $res) {
+			foreach ($res['fields'] as $fname => $field) {
+				expect(preg_match($secret, $field['sql']))->toBe(0, $plugin . '/' . $name . '.' . $fname);
+			}
+		}
+	}
+});
+
+test('per user row filters are scoped to the caller', function () {
+	restapi_builtin_descriptor('weathermap');
+	restapi_builtin_descriptor('intropage');
+
+	expect(restapi_builtin_weathermap_acl(7))->toContain('IN (0, 7)');
+	expect(restapi_builtin_intropage_acl(7))->toBe('t.user_id IN (0, 7)');
+});

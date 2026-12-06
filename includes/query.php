@@ -388,7 +388,7 @@ function restapi_format_row(array $row, array $fields, array $want): array {
  * @return array<string,mixed>
  */
 function restapi_add_links(array $row, array $res): array {
-	if (!isset($row['id'])) {
+	if (!isset($row['id']) || ($res['item'] ?? true) === false) {
 		return $row;
 	}
 
@@ -545,14 +545,21 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 
 		$order[] = $res['id'] . ' ASC';
 
+		foreach ((array) ($res['key'] ?? []) as $ref) {
+			if ($ref !== $res['id']) {
+				$order[] = $ref . ' ASC';
+			}
+		}
+
 		$offset = ($query['page'] - 1) * $query['per_page'];
+		$cnn    = restapi_resource_connection($res);
 
 		$rows = db_fetch_assoc_prepared('SELECT ' . implode(', ', $select) . '
 			FROM ' . $res['from'] . '
 			' . $where . '
 			ORDER BY ' . implode(', ', $order) . '
 			LIMIT ' . (int) $offset . ', ' . (int) $query['per_page'],
-			$sql_params);
+			$sql_params, true, $cnn);
 
 		if ($rows === false) {
 			throw new RestApiError(500, 'Query failed', 'The query could not be completed. See the Cacti log for details.');
@@ -564,7 +571,7 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 			$total = (int) db_fetch_cell_prepared('SELECT COUNT(*)
 				FROM ' . $res['from'] . '
 				' . $where,
-				$sql_params);
+				$sql_params, '', true, $cnn);
 		}
 
 		$data = [];

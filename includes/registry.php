@@ -498,6 +498,8 @@ function restapi_normalize_resource(array $res): array {
 	$res['children']       = $res['children'] ?? [];
 	$res['links']          = $res['links'] ?? [];
 	$res['cost']           = max(1, min(50, (int) ($res['cost'] ?? 1)));
+	$res['item']           = ($res['item'] ?? true) !== false;
+	$res['connection']     = (string) ($res['connection'] ?? '');
 	$res['description']    = $res['description'] ?? '';
 	$res['title']          = $res['title'] ?? ucwords(str_replace('-', ' ', $res['name']));
 
@@ -527,13 +529,14 @@ function restapi_normalize_resource(array $res): array {
  * Validate a plugin supplied resource. Plugin definitions are checked much
  * more strictly than core ones; any error rejects the whole resource.
  *
- * @param string              $plugin Plugin directory name.
- * @param string              $name   Resource name.
- * @param array<string,mixed> $res    Resource definition.
+ * @param string              $plugin  Plugin directory name.
+ * @param string              $name    Resource name.
+ * @param array<string,mixed> $res     Resource definition.
+ * @param bool                $builtin Definition ships with restapi (tables need not be registered as owned by the plugin).
  *
  * @return array<string> Error messages, empty when valid.
  */
-function restapi_validate_plugin_resource(string $plugin, string $name, array $res): array {
+function restapi_validate_plugin_resource(string $plugin, string $name, array $res, bool $builtin = false): array {
 	$errors = [];
 	$unsafe = '/(;|--|\/\*|\*\/|#|\b(select|union|insert|update|delete|drop|alter|create|grant|sleep|benchmark|load_file|outfile|dumpfile|information_schema|performance_schema)\b|\bmysql\.)/i';
 
@@ -551,10 +554,18 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 		}
 	}
 
+	$collection_only = (($res['item'] ?? true) === false);
+
 	if (empty($res['fields']) || !is_array($res['fields'])) {
 		$errors[] = 'at least one field is required';
-	} elseif (!isset($res['fields']['id'])) {
-		$errors[] = 'an "id" field is required';
+	} elseif (!$collection_only && !isset($res['fields']['id'])) {
+		$errors[] = 'an "id" field is required (or set item => false for a collection without item endpoints)';
+	}
+
+	foreach ((array) ($res['key'] ?? []) as $ref) {
+		if (!is_string($ref) || !restapi_is_safe_sql_ref($ref)) {
+			$errors[] = 'key entries must be plain column references';
+		}
 	}
 
 	$is_handler = !empty($res['handler']);
@@ -576,7 +587,7 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 			$allowed = restapi_plugin_join_tables();
 
 			foreach (array_unique($tables[1]) as $table) {
-				if (in_array($table, $allowed, true)) {
+				if ($builtin || in_array($table, $allowed, true)) {
 					continue;
 				}
 
@@ -805,6 +816,13 @@ function restapi_registry(): array {
 		}
 
 		foreach (restapi_plugin_resources() as $path => $res) {
+			if (!isset($registry[$path])) {
+				$registry[$path] = $res;
+			}
+		}
+
+		// A plugin's own approved definition takes precedence over the built-in one.
+		foreach (restapi_builtin_resources() as $path => $res) {
 			if (!isset($registry[$path])) {
 				$registry[$path] = $res;
 			}

@@ -57,6 +57,7 @@ function restapi_defaults(): array {
 		'restapi_auth_fail_limit'     => '20',
 		'restapi_usage_retention'     => '14',
 		'restapi_plugin_auto_approve' => '',
+		'restapi_builtin_plugins'     => 'on',
 		'restapi_public_path'         => '',
 	];
 }
