@@ -367,15 +367,15 @@ function restapi_core_resources(): array {
 			'device_allow_zero' => true,
 		],
 		'fields'      => [
-			'id'             => ['sql' => 'gti.id',                 'type' => 'int',    'description' => 'Item id.'],
-			'tree_id'        => ['sql' => 'gti.graph_tree_id',      'type' => 'int',    'description' => 'Tree id.', 'link' => 'trees'],
-			'parent_id'      => ['sql' => 'gti.parent',             'type' => 'int',    'description' => 'Parent branch id, 0 for the tree root.'],
-			'position'       => ['sql' => 'gti.position',           'type' => 'int',    'description' => 'Position within the parent.'],
-			'type'           => ['sql' => $item_type,               'type' => 'string', 'description' => 'Item type.', 'enum' => ['branch', 'device', 'site', 'graph'], 'ops' => ['eq', 'in']],
-			'title'          => ['sql' => "COALESCE(NULLIF(gti.title, ''), gtg.title_cache, h.description, s.name, '')", 'type' => 'string', 'description' => 'Display title.', 'search' => true],
-			'local_graph_id' => ['sql' => 'gti.local_graph_id',     'type' => 'int',    'description' => 'Graph id for graph items.', 'link' => 'graphs'],
-			'host_id'        => ['sql' => 'gti.host_id',            'type' => 'int',    'description' => 'Device id for device items.', 'link' => 'devices'],
-			'site_id'        => ['sql' => 'gti.site_id',            'type' => 'int',    'description' => 'Site id for site items.', 'link' => 'sites'],
+			'id'                 => ['sql' => 'gti.id',                 'type' => 'int',    'description' => 'Item id.'],
+			'tree_id'            => ['sql' => 'gti.graph_tree_id',      'type' => 'int',    'description' => 'Tree id.', 'link' => 'trees'],
+			'parent_id'          => ['sql' => 'gti.parent',             'type' => 'int',    'description' => 'Parent branch id, 0 for the tree root.'],
+			'position'           => ['sql' => 'gti.position',           'type' => 'int',    'description' => 'Position within the parent.'],
+			'type'               => ['sql' => $item_type,               'type' => 'string', 'description' => 'Item type.', 'enum' => ['branch', 'device', 'site', 'graph'], 'ops' => ['eq', 'in']],
+			'title'              => ['sql' => "COALESCE(NULLIF(gti.title, ''), gtg.title_cache, h.description, s.name, '')", 'type' => 'string', 'description' => 'Display title.', 'search' => true],
+			'local_graph_id'     => ['sql' => 'gti.local_graph_id',     'type' => 'int',    'description' => 'Graph id for graph items.', 'link' => 'graphs'],
+			'host_id'            => ['sql' => 'gti.host_id',            'type' => 'int',    'description' => 'Device id for device items.', 'link' => 'devices'],
+			'site_id'            => ['sql' => 'gti.site_id',            'type' => 'int',    'description' => 'Site id for site items.', 'link' => 'sites'],
 			'host_grouping_type' => ['sql' => 'gti.host_grouping_type', 'type' => 'int', 'description' => 'Device grouping (1 graph template, 2 data query index).'],
 			'sort_children_type' => ['sql' => 'gti.sort_children_type', 'type' => 'int', 'description' => 'Child sort type code.'],
 		],
@@ -682,7 +682,7 @@ function restapi_resource_fingerprint(array $res): string {
 		$parts['fields'][$fname] = [$field['sql'] ?? '', $field['type'] ?? '', $field['realm'] ?? []];
 	}
 
-	return hash('sha256', json_encode($parts));
+	return hash('sha256', (string) json_encode($parts));
 }
 
 /**
@@ -707,8 +707,8 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 
 		$approvals = [];
 
-		$rows = db_fetch_assoc('SELECT plugin, resource, fingerprint, approved, approved_fp, last_error
-			FROM plugin_restapi_plugin_resources');
+		$rows = restapi_rows(db_fetch_assoc('SELECT plugin, resource, fingerprint, approved, approved_fp, last_error
+			FROM plugin_restapi_plugin_resources'));
 
 		foreach ((array) $rows as $row) {
 			$approvals[$row['plugin'] . '/' . $row['resource']] = $row;
@@ -770,14 +770,14 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 					continue;
 				}
 
-				$res['name']      = $name;
-				$res['plugin']    = $plugin;
-				$res['path']      = 'plugins/' . $plugin . '/' . $name;
-				$res['scope']     = 'plugin:' . $plugin;
-				$res['tag']       = $descriptor['tag'] ?? $plugin;
-				$res['schema']    = $res['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));
-				$res['_approved'] = $approved;
-				$res['_errors']   = $errors;
+				$res['name']         = $name;
+				$res['plugin']       = $plugin;
+				$res['path']         = 'plugins/' . $plugin . '/' . $name;
+				$res['scope']        = 'plugin:' . $plugin;
+				$res['tag']          = $descriptor['tag'] ?? $plugin;
+				$res['schema']       = $res['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));
+				$res['_approved']    = $approved;
+				$res['_errors']      = $errors;
 				$res['_fingerprint'] = $fingerprint;
 
 				if (!cacti_sizeof($errors)) {
@@ -793,7 +793,7 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 		return $cache;
 	}
 
-	return array_filter($cache, function ($res) {
+	return array_filter($cache, function (array $res): bool {
 		return !empty($res['_approved']);
 	});
 }

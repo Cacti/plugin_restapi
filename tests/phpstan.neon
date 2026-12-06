@@ -1,0 +1,54 @@
+# +-------------------------------------------------------------------------+
+# | Copyright (C) 2004-2026 The Cacti Group                                 |
+# |                                                                         |
+# | This program is free software; you can redistribute it and/or           |
+# | modify it under the terms of the GNU General Public License             |
+# | as published by the Free Software Foundation; either version 2          |
+# | of the License, or (at your option) any later version.                  |
+# +-------------------------------------------------------------------------+
+#
+# PHPStan level 8 for this plugin, using Cacti core's settings
+# (.phpstan.neon on develop). The plugin is checked out at
+# <cacti>/plugins/restapi; Cacti's include/ and lib/ are scanned for
+# symbols but not analysed. Run from the Cacti root:
+#
+#   phpstan analyse -c plugins/restapi/tests/phpstan.neon
+
+parameters:
+    level: 8
+
+    paths:
+        - ..
+    excludePaths:
+        analyseAndScan:
+            - ../tests/*
+            - ../vendor/*
+            - ../node_modules/*
+            - ../assets/*
+            - ../examples/*
+
+    scanDirectories:
+        - ../../../include
+        - ../../../lib
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        # Same set as Cacti core: PHPStan gets confused about dynamic constants
+        - identifier: if.alwaysFalse
+        - identifier: notEqual.alwaysFalse
+        - identifier: notEqual.alwaysTrue
+        - identifier: notIdentical.alwaysTrue
+        - identifier: equal.alwaysTrue
+        - identifier: if.alwaysTrue
+        - identifier: while.alwaysTrue
+        - identifier: greater.alwaysFalse
+        - identifier: greaterOrEqual.alwaysFalse
+        - identifier: identical.alwaysTrue
+        - identifier: identical.alwaysFalse
+        - identifier: booleanAnd.leftAlwaysTrue
+        - identifier: booleanAnd.leftAlwaysFalse
+        - identifier: booleanAnd.alwaysFalse
+        - identifier: function.alreadyNarrowedType

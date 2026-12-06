@@ -64,7 +64,7 @@ function restapi_acl_device_sql(int $user_id): string {
 	$where = restapi_acl_base_where($user_id);
 
 	if (!get_simple_device_perms($user_id)) {
-		$where = get_policy_where(read_config_option('graph_auth_method'), get_policies($user_id), $where);
+		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
 	return $cache[$user_id] = "SELECT DISTINCT h.id
@@ -99,7 +99,7 @@ function restapi_acl_graph_sql(int $user_id): string {
 	}
 
 	if (!get_simple_graph_perms($user_id)) {
-		$where = get_policy_where(read_config_option('graph_auth_method'), get_policies($user_id), $where);
+		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
 	return $cache[$user_id] = "SELECT gl.id
@@ -128,7 +128,8 @@ function restapi_acl_tree_sql(int $user_id): string {
 	}
 
 	$total = 0;
-	$sql   = get_allowed_trees(false, true, '', '', '', $total, $user_id);
+	// Cacti's PHPDoc types $sql_order as int; it is an ORDER BY fragment and '' means none. -1 means no LIMIT.
+	$sql   = get_allowed_trees(false, true, '', '', -1, $total, $user_id); // @phpstan-ignore argument.type
 
 	if (!is_string($sql) || $sql === '') {
 		return $cache[$user_id] = 'SELECT 0';

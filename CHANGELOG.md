@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+* Development: aligned with the Cacti plugin CI conventions. A single `plugin-ci-workflow.yml` replaces `ci.yml`. It runs the Cacti core PSR (php-cs-fixer), PHPStan level 8, and checks for typed signatures with PHPDoc and for SQL indentation. It also runs Pest through Cacti's shared harness with 100% patch coverage, and validates the manifest and the translation template. The plugin-local `composer.json` is gone.
+* Every function, method and closure now has typed parameters, a typed return and PHPDoc.
+* Database fetch errors are handled explicitly rather than cast to arrays.
+* `manifest.json` and upgrade pruning of files that are no longer shipped (`composer.json`, `composer.lock`, `vendor/`, and the `tests/` tree). Pruning never runs in a Git checkout.
+* Translation template `locales/po/cacti.pot`.
+
 ## 1.2.0
 
 * New **API** top tab. All REST API pages are sub-tabs of it: API Documentation, Column Reference, Graph Export and My API Keys for every API user, and Usage, All Keys, Limits, Plugin Resources and Status for administrators. The Utilities menu entries are gone; `docs.php`, `restapi_keys.php` and `restapi_admin.php` redirect to the matching sub-tab.

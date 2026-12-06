@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * Documentation sub-tabs: interactive documentation, Column Reference and Graph Export.
- */
+// Documentation sub-tabs: interactive documentation, Column Reference and Graph Export.
 
 /**
  * Base URL and authentication summary shown above the documentation
@@ -33,7 +31,7 @@
  * @return void
  */
 function restapi_docs_header(): void {
-	html_start_box(__('Cacti REST API', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Cacti REST API', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('Base URL', 'restapi'), __('Authentication', 'restapi'), __('OpenAPI', 'restapi')]);
 
@@ -77,7 +75,7 @@ function restapi_docs_page(): void {
 function restapi_docs_columns(int $user_id): void {
 	restapi_docs_header();
 
-	html_start_box(__('How to Query', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('How to Query', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print '<ul class="restapiHelp">';
@@ -111,19 +109,19 @@ function restapi_docs_export(int $user_id): void {
 	$res = restapi_resource('graph-templates');
 
 	if ($res === null || !restapi_resource_allowed($res, $user_id) || !restapi_user_has_realm($user_id, restapi_resource('graphs')['realm'] ?? [])) {
-		html_start_box(__('Graph Export', 'restapi'), '100%', '', '3', 'center', '');
+		html_start_box(__('Graph Export', 'restapi'), '100%', false, 3, 'center', '');
 		print "<tr class='even'><td>" . __('Your account cannot view graphs or graph templates.', 'restapi') . '</td></tr>';
 		html_end_box();
 
 		return;
 	}
 
-	$templates = db_fetch_assoc('SELECT gt.id, gt.name, COUNT(gl.id) AS graphs
+	$templates = restapi_rows(db_fetch_assoc('SELECT gt.id, gt.name, COUNT(gl.id) AS graphs
 		FROM graph_templates AS gt
 		LEFT JOIN graph_local AS gl
 		ON gl.graph_template_id = gt.id
 		GROUP BY gt.id, gt.name
-		ORDER BY gt.name');
+		ORDER BY gt.name'));
 
 	$selected = (int) get_filter_request_var('template_id');
 
@@ -139,7 +137,7 @@ function restapi_docs_export(int $user_id): void {
 
 	$base = restapi_ui_absolute_base();
 
-	html_start_box(__('Graph Data Export', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Graph Data Export', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print '<p>' . __('%s returns the same content as Cacti\'s graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item.', '<code>GET /graphs/{id}/data</code>', 'restapi') . '</p>';
@@ -155,7 +153,7 @@ function restapi_docs_export(int $user_id): void {
 
 	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='export'>";
 
-	html_start_box(__('Export Columns by Graph Template', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Export Columns by Graph Template', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Graph Template', 'restapi') . "</td><td><select name='template_id' class='restapiAutoSubmit'>";
 
@@ -179,7 +177,7 @@ function restapi_docs_export(int $user_id): void {
 			LIMIT 1',
 			[$selected]);
 
-		html_start_box(__('Columns Returned by /graphs/{id}/data', 'restapi'), '100%', '', '3', 'center', '');
+		html_start_box(__('Columns Returned by /graphs/{id}/data', 'restapi'), '100%', false, 3, 'center', '');
 
 		restapi_ui_header([
 			['display' => __('Column', 'restapi'), 'nohide' => true],
@@ -213,19 +211,19 @@ function restapi_docs_export(int $user_id): void {
 		$example = $graph ? (int) $graph : '{id}';
 		$sample  = implode(',', array_slice($names, 0, 2));
 
-		html_start_box(__('Examples', 'restapi'), '100%', '', '3', 'center', '');
+		html_start_box(__('Examples', 'restapi'), '100%', false, 3, 'center', '');
 
 		print "<tr class='even'><td>";
-		print '<p>' . __('Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:', 'restapi') . " <code>" . html_escape(restapi_base_url() . '/graph-templates/' . $selected . '/graphs?fields=id,title') . '</code></p>';
+		print '<p>' . __('Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:', 'restapi') . ' <code>' . html_escape(restapi_base_url() . '/graph-templates/' . $selected . '/graphs?fields=id,title') . '</code></p>';
 		print "<pre class='restapiExample'>";
-		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . "/data?timespan=last_day" . ($sample !== '' ? '&columns=' . $sample : '') . "'") . "\n\n";
+		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . '/data?timespan=last_day' . ($sample !== '' ? '&columns=' . $sample : '') . "'") . "\n\n";
 		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . "/data?start=2026-12-01T00:00:00Z&end=2026-12-02T00:00:00Z&format=csv'");
 		print '</pre></td></tr>';
 
 		html_end_box();
 	}
 
-	html_start_box(__('Time Spans (timespan=)', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Time Spans (timespan=)', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('Id', 'restapi'), __('Name', 'restapi'), __('timespan=', 'restapi'), __('Current Start', 'restapi'), __('Current End', 'restapi')]);
 

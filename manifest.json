@@ -1,0 +1,39 @@
+{
+    "tombstones": [
+        "composer.json",
+        "composer.lock",
+        "vendor/"
+    ],
+    "expected": [
+        ".htaccess",
+        "CHANGELOG.md",
+        "INFO",
+        "LICENSE",
+        "README.md",
+        "api.php",
+        "assets/",
+        "cli/",
+        "config.php.dist",
+        "contrib/",
+        "css/",
+        "docs/",
+        "docs.php",
+        "examples/",
+        "images/",
+        "includes/",
+        "index.php",
+        "js/",
+        "locales/",
+        "manifest.json",
+        "package.json",
+        "pnpm-lock.yaml",
+        "restapi.php",
+        "restapi_admin.php",
+        "restapi_keys.php",
+        "scripts/",
+        "setup.php"
+    ],
+    "whitelist": [
+        "config.php"
+    ]
+}

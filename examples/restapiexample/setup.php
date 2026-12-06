@@ -34,13 +34,13 @@
  * @return void
  */
 function plugin_restapiexample_install(): void {
-	/* the only line a plugin needs to take part in the REST API */
+	// the only line a plugin needs to take part in the REST API
 	api_plugin_register_hook('restapiexample', 'restapi_resources', 'restapiexample_restapi_resources', 'setup.php');
 
-	/* the realm that guards the data, in the UI and in the API alike */
+	// the realm that guards the data, in the UI and in the API alike
 	api_plugin_register_realm('restapiexample', 'restapiexample.php', __('View REST API Example Sensors', 'restapiexample'), 1);
 
-	$data = [];
+	$data              = [];
 	$data['columns'][] = ['name' => 'id',          'type' => 'int(10)',      'unsigned' => true, 'NULL' => false, 'auto_increment' => true];
 	$data['columns'][] = ['name' => 'host_id',     'type' => 'int(10)',      'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][] = ['name' => 'name',        'type' => 'varchar(64)',  'NULL' => false, 'default' => ''];
@@ -100,7 +100,7 @@ function plugin_restapiexample_version(): array {
  *
  * @return array<string,mixed>
  */
-function restapiexample_restapi_resources($data) {
+function restapiexample_restapi_resources(array $data): array {
 	$data['restapiexample'] = [
 		'contract'  => 1,
 		'tag'       => 'Example Sensors',

@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * Moved to restapi.php?tab=mykeys. Kept so old links and bookmarks keep working.
- */
+// Moved to restapi.php?tab=mykeys. Kept so old links and bookmarks keep working.
 
 $target = 'restapi.php?tab=mykeys';
 

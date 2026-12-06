@@ -10,12 +10,10 @@
  +-------------------------------------------------------------------------+
 */
 
-uses()->beforeEach(function () {
-	$GLOBALS['restapi_test_settings'] = [
-		'restapi_key_reminder_days' => '14',
-		'restapi_page_size_default' => '50',
-		'restapi_page_size_max'     => '500',
-	];
-	$GLOBALS['restapi_test_db']  = [];
-	$GLOBALS['restapi_test_log'] = [];
-})->in(__DIR__);
+/*
+ * Pest configuration file. Pest runs from the Cacti root (see
+ * .github/workflows/plugin-ci-workflow.yml), so it loads Cacti's
+ * tests/Pest.php, not this one. The bootstrap is loaded through
+ * phpunit.xml (tests/bootstrap-unit.php) and every test file resets the
+ * stubs with beforeEach(restapi_test_reset(...)).
+ */

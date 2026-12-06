@@ -218,11 +218,11 @@ function restapi_builtin_schema(array $tables, string $cname): array {
 
 	if (cacti_sizeof($missing)) {
 		$cnn  = restapi_builtin_connection($cname);
-		$rows = db_fetch_assoc_prepared('SELECT TABLE_NAME AS t, COLUMN_NAME AS c
+		$rows = restapi_rows(db_fetch_assoc_prepared('SELECT TABLE_NAME AS t, COLUMN_NAME AS c
 			FROM information_schema.COLUMNS
 			WHERE TABLE_SCHEMA = DATABASE()
 			AND TABLE_NAME IN (' . implode(', ', array_fill(0, count($missing), '?')) . ')',
-			$missing, true, $cnn);
+			$missing, true, $cnn));
 
 		foreach ($missing as $table) {
 			$cache[$cname][$table] = [];
@@ -239,8 +239,8 @@ function restapi_builtin_schema(array $tables, string $cname): array {
 /**
  * Fit a built-in resource to the installed schema.
  *
- * @param array<string,mixed>               $res    Resource definition.
- * @param array<string,array<string,bool>>  $schema table => columns (empty array when the table is missing).
+ * @param array<string,mixed>              $res    Resource definition.
+ * @param array<string,array<string,bool>> $schema table => columns (empty array when the table is missing).
  *
  * @return array{0:array<string,mixed>|null,1:string} [resource or null, reason when unavailable]
  */
@@ -398,7 +398,7 @@ function restapi_builtin_resources(bool $include_unavailable = false): array {
 		return $cache;
 	}
 
-	return array_filter($cache, function ($res) {
+	return array_filter($cache, function (array $res): bool {
 		return !empty($res['_approved']);
 	});
 }

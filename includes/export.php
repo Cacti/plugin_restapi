@@ -128,7 +128,7 @@ function restapi_export_window(array $params, int $user_id): array {
 			throw new RestApiError(400, 'Invalid timespan', 'Unknown timespan. See /v1/timespans for the ids and names');
 		}
 	} else {
-		$span = restapi_timespan_lookup(read_user_setting('default_timespan', GT_LAST_DAY, false, $user_id)) ?? restapi_timespan_lookup(GT_LAST_DAY);
+		$span = restapi_timespan_lookup(read_user_setting('default_timespan', GT_LAST_DAY, false, $user_id)) ?? restapi_timespan_lookup(GT_LAST_DAY) ?? throw new RestApiError(500, 'No time spans', 'Cacti defines no graph time spans');
 	}
 
 	$anchor = strtolower((string) ($params['anchor'] ?? 'poller'));
@@ -202,7 +202,7 @@ function restapi_export_items(string $column, int $id): array {
 		? 'gti.local_graph_id = ?'
 		: 'gti.graph_template_id = ? AND gti.local_graph_id = 0';
 
-	$items = db_fetch_assoc_prepared("SELECT gti.id, gti.graph_type_id, gti.vdef_id, gti.cdef_id,
+	$items = restapi_rows(db_fetch_assoc_prepared("SELECT gti.id, gti.graph_type_id, gti.vdef_id, gti.cdef_id,
 		gti.consolidation_function_id, gti.text_format, gti.task_item_id,
 		dtr.data_source_name, dtr.local_data_id, cdef.name AS cdef_name
 		FROM graph_templates_item AS gti
@@ -212,9 +212,9 @@ function restapi_export_items(string $column, int $id): array {
 		ON cdef.id = gti.cdef_id
 		WHERE $where
 		ORDER BY gti.sequence",
-		[$id]);
+		[$id]));
 
-	return is_array($items) ? $items : [];
+	return $items;
 }
 
 /**
@@ -269,12 +269,12 @@ function restapi_graph_export_columns(int $graph_id): array {
 
 	include_once($config['library_path'] . '/rrd.php');
 
-	$graph = db_fetch_row_prepared('SELECT gl.id AS local_graph_id, gl.host_id, gl.snmp_query_id, gl.snmp_index
+	$graph = restapi_row(db_fetch_row_prepared('SELECT gl.id AS local_graph_id, gl.host_id, gl.snmp_query_id, gl.snmp_index
 		FROM graph_local AS gl
 		WHERE gl.id = ?',
-		[$graph_id]);
+		[$graph_id]));
 
-	return restapi_export_columns_from_items(restapi_export_items('local_graph_id', $graph_id), function ($item) use ($graph) {
+	return restapi_export_columns_from_items(restapi_export_items('local_graph_id', $graph_id), function (array $item) use ($graph): string {
 		$text = (string) $item['text_format'];
 
 		if (strpos($text, '|data_source_title|') !== false && !empty($item['local_data_id'])) {
@@ -319,7 +319,7 @@ function restapi_export_selection(mixed $raw, array $columns): ?array {
 	$valid  = array_column($columns, 'name');
 	$wanted = [];
 
-	foreach (array_filter(array_map('trim', explode(',', $raw)), 'strlen') as $name) {
+	foreach (array_filter(array_map('trim', explode(',', $raw)), 'restapi_is_nonempty_string') as $name) {
 		if (!in_array($name, $valid, true)) {
 			throw new RestApiError(400, 'Unknown column', 'Unknown export column "' . $name . '". Valid columns: ' . implode(', ', $valid), ['valid_columns' => $columns]);
 		}
@@ -365,7 +365,7 @@ function restapi_export_document(array $xport, array $xmeta, array $columns, ?ar
 		$by_name[$column['name']] = $column;
 	}
 
-	/* the legend RRDtool returned is authoritative */
+	// the legend RRDtool returned is authoritative
 	$out_columns = [];
 	$total_cols  = (int) ($meta['columns'] ?? count((array) ($meta['legend'] ?? [])));
 
@@ -403,7 +403,7 @@ function restapi_export_document(array $xport, array $xmeta, array $columns, ?ar
 		$j++;
 	}
 
-	$lines = function (string $key) use ($xmeta) {
+	$lines = function (string $key) use ($xmeta): array {
 		$out = [];
 
 		foreach ((array) ($xmeta[$key] ?? []) as $item) {
@@ -443,9 +443,9 @@ function restapi_export_document(array $xport, array $xmeta, array $columns, ?ar
  * @return string
  */
 function restapi_export_csv(array $doc): string {
-	$fh = fopen('php://temp', 'r+');
+	$fh = fopen('php://temp', 'r+') ?: throw new RestApiError(500, 'Export failed', 'Could not open a temporary stream for the CSV');
 
-	$write = function (array $fields) use ($fh) {
+	$write = function (array $fields) use ($fh): void {
 		if (function_exists('cacti_csv_write_row')) {
 			cacti_csv_write_row($fh, $fields);
 		} else {

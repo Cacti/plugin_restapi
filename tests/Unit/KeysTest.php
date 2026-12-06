@@ -10,6 +10,10 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 describe('API keys', function () {
 	it('generates tokens that parse back into prefix and secret', function () {
 		$key = restapi_key_generate();

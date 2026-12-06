@@ -139,7 +139,7 @@ function restapi_ui_new_key_notice(): void {
 
 	unset($_SESSION['restapi_new_key']);
 
-	html_start_box(__('New API Key: %s', html_escape($new['name']), 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('New API Key: %s', html_escape($new['name']), 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print "<div class='restapiNewKey'>";
@@ -229,7 +229,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 	$action_url = restapi_ui_url('restapi.php?tab=mykeys');
 
 	if (!restapi_config_ready()) {
-		html_start_box(__('REST API', 'restapi'), '100%', '', '3', 'center', '');
+		html_start_box(__('REST API', 'restapi'), '100%', false, 3, 'center', '');
 		print "<tr class='even'><td class='textError'>" . __('The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab.', 'restapi') . '</td></tr>';
 		html_end_box();
 
@@ -238,14 +238,14 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	restapi_ui_new_key_notice();
 
-	$keys = db_fetch_assoc_prepared('SELECT *
+	$keys = restapi_rows(db_fetch_assoc_prepared('SELECT *
 		FROM plugin_restapi_keys
 		WHERE user_id = ?
 		AND (revoked = "" OR revoked_at > DATE_SUB(NOW(), INTERVAL 30 DAY))
 		ORDER BY revoked ASC, created DESC',
-		[$user_id]);
+		[$user_id]));
 
-	html_start_box(__('My API Keys', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('My API Keys', 'restapi'), '100%', false, 3, 'center', '');
 
 	$header = [
 		['display' => __('Name', 'restapi'), 'nohide' => true],
@@ -300,7 +300,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 	$max    = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
 	$active = restapi_ui_active_key_count($user_id);
 
-	html_start_box(__('Create an API Key', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Create an API Key', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 
@@ -344,7 +344,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	html_end_box();
 
-	html_start_box(__('Using the API', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Using the API', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print '<p>' . __('Base URL:', 'restapi') . " <code class='restapiMono'>" . html_escape(restapi_ui_absolute_base()) . '</code></p>';
@@ -366,7 +366,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 function restapi_ui_column_table(array $entry): void {
 	$title = $entry['title'] . ' — ' . restapi_base_url() . $entry['path'];
 
-	html_start_box(html_escape($title), '100%', '', '3', 'center', '');
+	html_start_box(html_escape($title), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td colspan='7'>" . html_escape($entry['description']);
 

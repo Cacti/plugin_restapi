@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * Moved to restapi.php (the REST API tab). Kept so old links and bookmarks keep working.
- */
+// Moved to restapi.php (the REST API tab). Kept so old links and bookmarks keep working.
 
 $tab    = (string) ($_GET['tab'] ?? 'usage');
 $target = 'restapi.php?tab=' . (in_array($tab, ['usage', 'keys', 'limits', 'resources', 'status'], true) ? $tab : 'usage');

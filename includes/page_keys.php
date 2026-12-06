@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * My API Keys sub-tab and the key create, renew and revoke actions.
- */
+// My API Keys sub-tab and the key create, renew and revoke actions.
 
 /**
  * Handle a key action and redirect back.
@@ -44,7 +42,11 @@ function restapi_keys_post(string $action, int $user_id): never {
 		exit;
 	}
 
-	if (!csrf_check(false)) {
+	// csrf-magic documents csrf_check() as returning true; it returns false for a bad token.
+	/** @var bool $csrf_ok */
+	$csrf_ok = csrf_check(false);
+
+	if (!$csrf_ok) {
 		http_response_code(403);
 
 		exit;
