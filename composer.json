@@ -7,7 +7,7 @@
         "php": ">=8.1"
     },
     "require-dev": {
-        "pestphp/pest": "^3.8"
+        "pestphp/pest": "^5.3"
     },
     "config": {
         "allow-plugins": {
