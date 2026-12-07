@@ -31,7 +31,7 @@
  * @return void
  */
 function restapi_docs_header(): void {
-	html_start_box(__('Cacti REST API', 'restapi'), '100%', false, 3, 'center', '');
+	restapi_ui_help_start('connect', __('Cacti REST API', 'restapi'), true);
 
 	restapi_ui_header([__('Base URL', 'restapi'), __('Authentication', 'restapi'), __('OpenAPI', 'restapi')]);
 
@@ -43,7 +43,7 @@ function restapi_docs_header(): void {
 
 	form_end_row();
 
-	html_end_box();
+	restapi_ui_help_end(true);
 }
 
 /**
@@ -66,7 +66,8 @@ function restapi_docs_page(): void {
 }
 
 /**
- * Column Reference: every view the user can query, with its columns.
+ * Column Reference: the columns of the view chosen in the Object dropdown,
+ * or of every view the user can query.
  *
  * @param int $user_id User id.
  *
@@ -75,9 +76,33 @@ function restapi_docs_page(): void {
 function restapi_docs_columns(int $user_id): void {
 	restapi_docs_header();
 
-	html_start_box(__('How to Query', 'restapi'), '100%', false, 3, 'center', '');
+	$entries  = restapi_column_reference($user_id);
+	$paths    = array_column($entries, 'path');
+	$selected = (string) get_nfilter_request_var('resource');
 
-	print "<tr class='even'><td>";
+	if ($selected !== 'all' && !in_array($selected, $paths, true)) {
+		$selected = (string) ($paths[0] ?? 'all');
+	}
+
+	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='columns'>";
+
+	html_start_box(__('Columns', 'restapi'), '100%', false, 3, 'center', '');
+
+	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Object', 'restapi') . "</td><td><select name='resource' class='restapiAutoSubmit'>";
+	print "<option value='all'" . ($selected === 'all' ? ' selected' : '') . '>' . __esc('All Objects', 'restapi') . '</option>';
+
+	foreach ($entries as $entry) {
+		print "<option value='" . html_escape($entry['path']) . "'" . ($entry['path'] === $selected ? ' selected' : '') . '>' . html_escape($entry['title'] . ' (' . $entry['path'] . ')') . '</option>';
+	}
+
+	print "</select></td><td><button type='submit' class='ui-button ui-corner-all ui-widget'>" . __esc('Show', 'restapi') . '</button></td></tr></table></td></tr>';
+
+	html_end_box();
+
+	print '</form>';
+
+	restapi_ui_help_start('columns', __('How to Query', 'restapi'));
+
 	print '<ul class="restapiHelp">';
 	print '<li>' . __('Choose columns with %s (or %s for every column you may see).', '<code>fields=id,description,status</code>', '<code>fields=*</code>', 'restapi') . '</li>';
 	print '<li>' . __('Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte).', '<code>filter[host_template_id]=5</code>', '<code>filter[last_updated][gte]=2026-12-01</code>', 'restapi') . '</li>';
@@ -85,12 +110,13 @@ function restapi_docs_columns(int $user_id): void {
 	print '<li>' . __('Sort with %s (minus for descending), search with %s, page with %s and %s.', '<code>sort=-availability,description</code>', '<code>search=core</code>', '<code>page</code>', '<code>per_page</code>', 'restapi') . '</li>';
 	print '<li>' . __('Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available.', 'restapi') . '</li>';
 	print '</ul>';
-	print '</td></tr>';
 
-	html_end_box();
+	restapi_ui_help_end();
 
-	foreach (restapi_column_reference($user_id) as $entry) {
-		restapi_ui_column_table($entry);
+	foreach ($entries as $entry) {
+		if ($selected === 'all' || $entry['path'] === $selected) {
+			restapi_ui_column_table($entry);
+		}
 	}
 }
 
@@ -137,20 +163,6 @@ function restapi_docs_export(int $user_id): void {
 
 	$base = restapi_ui_absolute_base();
 
-	html_start_box(__('Graph Data Export', 'restapi'), '100%', false, 3, 'center', '');
-
-	print "<tr class='even'><td>";
-	print '<p>' . __('%s returns the same content as Cacti\'s graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item.', '<code>GET /graphs/{id}/data</code>', 'restapi') . '</p>';
-	print '<ul class="restapiHelp">';
-	print '<li>' . __('Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used.', '<code>timespan=last_day</code>', '<code>anchor=now</code>', '<code>start</code>', '<code>end</code>', '<code>-6h</code>', '<code>2026-12-01T08:00:00Z</code>', 'restapi') . '</li>';
-	print '<li>' . __('Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template.', '<code>columns=col1,col3</code>', 'restapi') . '</li>';
-	print '<li>' . __('%s returns the CSV layout of Cacti\'s export instead of JSON.', '<code>format=csv</code>', 'restapi') . '</li>';
-	print '<li>' . __('Per graph, %s gives the columns with the legends filled in; per template, %s.', '<code>/graphs/{id}/columns</code>', '<code>/graph-templates/{id}/columns</code>', 'restapi') . '</li>';
-	print '</ul>';
-	print '</td></tr>';
-
-	html_end_box();
-
 	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='export'>";
 
 	html_start_box(__('Export Columns by Graph Template', 'restapi'), '100%', false, 3, 'center', '');
@@ -166,6 +178,18 @@ function restapi_docs_export(int $user_id): void {
 	html_end_box();
 
 	print '</form>';
+
+	restapi_ui_help_start('export', __('Graph Data Export', 'restapi'));
+
+	print '<p>' . __('%s returns the same content as Cacti\'s graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item.', '<code>GET /graphs/{id}/data</code>', 'restapi') . '</p>';
+	print '<ul class="restapiHelp">';
+	print '<li>' . __('Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used.', '<code>timespan=last_day</code>', '<code>anchor=now</code>', '<code>start</code>', '<code>end</code>', '<code>-6h</code>', '<code>2026-12-01T08:00:00Z</code>', 'restapi') . '</li>';
+	print '<li>' . __('Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template.', '<code>columns=col1,col3</code>', 'restapi') . '</li>';
+	print '<li>' . __('%s returns the CSV layout of Cacti\'s export instead of JSON.', '<code>format=csv</code>', 'restapi') . '</li>';
+	print '<li>' . __('Per graph, %s gives the columns with the legends filled in; per template, %s.', '<code>/graphs/{id}/columns</code>', '<code>/graph-templates/{id}/columns</code>', 'restapi') . '</li>';
+	print '</ul>';
+
+	restapi_ui_help_end();
 
 	if ($selected > 0) {
 		$columns = restapi_template_export_columns($selected);
@@ -223,16 +247,16 @@ function restapi_docs_export(int $user_id): void {
 		html_end_box();
 	}
 
-	html_start_box(__('Time Spans (timespan=)', 'restapi'), '100%', false, 3, 'center', '');
+	restapi_ui_help_start('timespans', __('Time Spans (timespan=)', 'restapi'), true);
 
-	restapi_ui_header([__('Id', 'restapi'), __('Name', 'restapi'), __('timespan=', 'restapi'), __('Current Start', 'restapi'), __('Current End', 'restapi')]);
+	restapi_ui_header([restapi_ui_num(__('Id', 'restapi')), __('Name', 'restapi'), __('timespan=', 'restapi'), __('Current Start', 'restapi'), __('Current End', 'restapi')]);
 
 	foreach (restapi_timespans() as $span) {
 		[$start, $end] = restapi_timespan_window($span['id'], 'poller', $user_id);
 
 		form_alternate_row('', true);
 
-		print '<td>' . (int) $span['id'] . '</td>';
+		print "<td class='right'>" . (int) $span['id'] . '</td>';
 		print '<td>' . html_escape($span['name']) . '</td>';
 		print "<td class='restapiMono'>" . html_escape($span['slug']) . '</td>';
 		print '<td>' . date('Y-m-d H:i:s', $start) . '</td>';
@@ -241,5 +265,5 @@ function restapi_docs_export(int $user_id): void {
 		form_end_row();
 	}
 
-	html_end_box();
+	restapi_ui_help_end(true);
 }

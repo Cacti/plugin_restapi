@@ -57,6 +57,8 @@ function restapi_ui_assets(): void {
  * Table header row. Items given as ['display' => ..., 'nohide' => true] keep
  * their column when Cacti narrows a table; tuneTable() looks for the noHide
  * class, which html_header() in 1.2.x does not emit with that spelling.
+ * 'align' => 'right' right aligns the header over a numeric column, so it
+ * lines up with the right aligned cells below it.
  *
  * @param array<int,string|array<string,mixed>> $items Header items.
  *
@@ -66,14 +68,76 @@ function restapi_ui_header(array $items): void {
 	print "<tr class='tableHeader'>";
 
 	foreach ($items as $item) {
-		if (is_array($item)) {
-			print '<th' . (!empty($item['nohide']) ? " class='noHide'" : '') . '>' . html_escape($item['display']) . '</th>';
-		} else {
-			print '<th>' . html_escape($item) . '</th>';
+		if (!is_array($item)) {
+			$item = ['display' => $item];
 		}
+
+		$classes = [];
+
+		if (!empty($item['nohide'])) {
+			$classes[] = 'noHide';
+		}
+
+		if (($item['align'] ?? '') === 'right') {
+			$classes[] = 'right';
+		}
+
+		print '<th' . (cacti_sizeof($classes) ? " class='" . implode(' ', $classes) . "'" : '') . '>' . html_escape($item['display']) . '</th>';
 	}
 
 	print '</tr>';
+}
+
+/**
+ * Header item for a right aligned, numeric column.
+ *
+ * @param string $display Header text.
+ *
+ * @return array<string,string>
+ */
+function restapi_ui_num(string $display): array {
+	return ['display' => $display, 'align' => 'right'];
+}
+
+/**
+ * Start a help box that folds away. It starts folded; clicking its title
+ * opens it, and js/restapi.js remembers the choice per box in the browser,
+ * like the syslog filters, so experienced users keep a compact page.
+ *
+ * @param string $key   Stable name of the box, for the remembered state.
+ * @param string $title Title, plain text.
+ * @param bool   $rows  The caller prints table rows itself instead of text.
+ *
+ * @return void
+ */
+function restapi_ui_help_start(string $key, string $title, bool $rows = false): void {
+	print "<div class='restapiHelpBox restapiFolded' data-help='" . html_escape($key) . "'>";
+
+	html_start_box(html_escape($title), '100%', false, 3, 'center', [[
+		'class' => 'fa fa-chevron-down restapiHelpIcon',
+		'title' => __('Show or hide help', 'restapi'),
+	]]);
+
+	if (!$rows) {
+		print "<tr class='even'><td>";
+	}
+}
+
+/**
+ * End a help box started by restapi_ui_help_start().
+ *
+ * @param bool $rows The box was started with $rows.
+ *
+ * @return void
+ */
+function restapi_ui_help_end(bool $rows = false): void {
+	if (!$rows) {
+		print '</td></tr>';
+	}
+
+	html_end_box();
+
+	print '</div>';
 }
 
 /**
@@ -123,6 +187,26 @@ function restapi_ui_date(mixed $value): string {
 	}
 
 	return html_escape(substr((string) $value, 0, 16));
+}
+
+/**
+ * When a key was last used, on one line; the client address (and path)
+ * is in the tooltip.
+ *
+ * @param mixed  $value Last use.
+ * @param string $ip    Client address.
+ * @param string $path  Last path, '' to leave out.
+ *
+ * @return string
+ */
+function restapi_ui_last_used(mixed $value, string $ip, string $path = ''): string {
+	$detail = trim($ip . ' ' . $path);
+
+	if ($detail === '') {
+		return restapi_ui_date($value);
+	}
+
+	return "<span class='restapiHint' title='" . html_escape($detail) . "'>" . restapi_ui_date($value) . '</span>';
 }
 
 /**
@@ -249,13 +333,12 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	$header = [
 		['display' => __('Name', 'restapi'), 'nohide' => true],
-		['display' => __('Key', 'restapi'), 'nohide' => true],
 		__('Scopes', 'restapi'),
 		__('Allowed From', 'restapi'),
 		__('Created', 'restapi'),
 		__('Expires', 'restapi'),
 		__('Last Used', 'restapi'),
-		__('Requests', 'restapi'),
+		restapi_ui_num(__('Requests', 'restapi')),
 		['display' => __('Status', 'restapi'), 'nohide' => true],
 		['display' => __('Actions', 'restapi'), 'nohide' => true],
 	];
@@ -268,13 +351,12 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 			form_alternate_row('key' . $key['id'], true);
 
-			print '<td>' . html_escape($key['name']) . '</td>';
-			print "<td class='restapiMono'>cacti_" . html_escape($key['prefix']) . '_…</td>';
+			print "<td class='nowrap'>" . html_escape($key['name']) . '</td>';
 			print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', $key['scopes'])) . '</td>';
 			print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', $key['allowed_cidrs'])) . '</td>';
-			print '<td>' . restapi_ui_date($key['created']) . '</td>';
-			print '<td>' . restapi_ui_date($status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
-			print '<td>' . restapi_ui_date($key['last_used']) . ($key['last_ip'] !== '' ? '<br><span class="restapiMuted">' . html_escape($key['last_ip']) . '</span>' : '') . '</td>';
+			print "<td class='nowrap'>" . restapi_ui_date($key['created']) . '</td>';
+			print "<td class='nowrap'>" . restapi_ui_date($status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
+			print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], $key['last_ip']) . '</td>';
 			print "<td class='right'>" . number_format_i18n((int) $key['use_count']) . '</td>';
 			print '<td>' . restapi_ui_status_badge($status) . '</td>';
 			print "<td class='nowrap'>";
@@ -344,16 +426,14 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	html_end_box();
 
-	html_start_box(__('Using the API', 'restapi'), '100%', false, 3, 'center', '');
+	restapi_ui_help_start('mykeys', __('Using the API', 'restapi'));
 
-	print "<tr class='even'><td>";
 	print '<p>' . __('Base URL:', 'restapi') . " <code class='restapiMono'>" . html_escape(restapi_ui_absolute_base()) . '</code></p>';
 	print '<p>' . __('Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes.', 'restapi') . '</p>';
 	print "<p><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=docs')) . "'>" . __('API Documentation', 'restapi') . '</a> &middot; ';
 	print "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=columns')) . "'>" . __('Column Reference', 'restapi') . '</a></p>';
-	print '</td></tr>';
 
-	html_end_box();
+	restapi_ui_help_end();
 }
 
 /**

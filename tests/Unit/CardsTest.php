@@ -1,0 +1,196 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
+describe('severity against a limit', function () {
+	it('is up below the warning share, warn from it and down at the limit', function () {
+		expect(restapi_card_severity(79, 100))->toBe('up');
+		expect(restapi_card_severity(80, 100))->toBe('warn');
+		expect(restapi_card_severity(99.9, 100))->toBe('warn');
+		expect(restapi_card_severity(100, 100))->toBe('down');
+		expect(restapi_card_severity(5, 0))->toBe('none');
+	});
+
+	it('clamps the percentage of a limit to 0-100', function () {
+		expect(restapi_card_percent(30, 60))->toBe(50.0);
+		expect(restapi_card_percent(90, 60))->toBe(100.0);
+		expect(restapi_card_percent(-5, 60))->toBe(0.0);
+		expect(restapi_card_percent(5, 0))->toBe(0.0);
+	});
+
+	it('reports the worst severity', function () {
+		expect(restapi_card_worst(['up', 'warn', 'none']))->toBe('warn');
+		expect(restapi_card_worst(['up', 'down', 'warn']))->toBe('down');
+		expect(restapi_card_worst(['up']))->toBe('up');
+		expect(restapi_card_worst([]))->toBe('none');
+	});
+});
+
+describe('card layout', function () {
+	$catalog = ['summary' => 'Summary', 'peak' => 'Peak', 'trend' => 'Trend'];
+
+	it('keeps the saved order, drops unknown and repeated cards and appends new ones', function () use ($catalog) {
+		$layout = restapi_cards_normalize(['order' => ['trend', 'gone', 'trend', 7], 'hidden' => ['peak', 'peak', 'gone']], $catalog);
+
+		expect($layout)->toBe(['order' => ['trend', 'summary'], 'hidden' => ['peak']]);
+		expect(restapi_cards_normalize('not a layout', $catalog))->toBe(['order' => ['summary', 'peak', 'trend'], 'hidden' => []]);
+	});
+
+	it('reads the layout saved for the user', function () use ($catalog) {
+		expect(restapi_cards_layout('usage', $catalog)['order'])->toBe(['summary', 'peak', 'trend']);
+
+		$GLOBALS['restapi_test_settings']['user:' . restapi_cards_setting('usage')] = json_encode(['order' => ['peak'], 'hidden' => ['trend']]);
+
+		expect(restapi_cards_layout('usage', $catalog))->toBe(['order' => ['peak', 'summary'], 'hidden' => ['trend']]);
+	});
+
+	it('treats every card missing from the reported order as removed', function () use ($catalog) {
+		expect(restapi_cards_parse('{"order":["trend","summary","evil"]}', $catalog))->toBe(['order' => ['trend', 'summary'], 'hidden' => ['peak']]);
+	});
+
+	it('rejects a malformed layout', function () use ($catalog) {
+		expect(restapi_cards_parse('nonsense', $catalog))->toBeNull();
+		expect(restapi_cards_parse('{"hidden":[]}', $catalog))->toBeNull();
+		expect(restapi_cards_parse('{"order":"summary"}', $catalog))->toBeNull();
+	});
+});
+
+describe('card markup', function () {
+	it('wraps a body in the shared card chrome', function () {
+		$html = restapi_card_chrome('peak', 'Peak <Rate>', 2, 'warn', '<b>body</b>');
+
+		expect($html)->toStartWith("<section class='ccCard ccW2' data-card='peak' data-severity='warn'");
+		expect($html)->toContain("<h2 class='ccTitle'>Peak &lt;Rate&gt;</h2>");
+		expect($html)->toContain("data-tool='maximize'")->toContain("data-tool='refresh'")->toContain("data-tool='remove'");
+		expect($html)->toContain("<div class='ccCardBody'><b>body</b></div>");
+	});
+
+	it('keeps the span on the grid and the severity to known values', function () {
+		expect(restapi_card_chrome('a', 'A', 12, 'bogus', ''))->toContain("class='ccCard ccW8' data-card='a' data-severity='none'");
+		expect(restapi_card_chrome('a', 'A', 0, 'up', ''))->toContain("class='ccCard ccW1' data-card='a' data-severity='up'");
+	});
+
+	it('renders the cards in layout order and offers the removed ones', function () {
+		$catalog = ['summary' => 'Summary', 'peak' => 'Peak <1>', 'trend' => 'Trend'];
+		$html    = restapi_cards_grid('usage', $catalog, ['order' => ['trend', 'summary'], 'hidden' => ['peak']], fn (string $key): string => '[' . $key . ']', ['window' => 15]);
+
+		expect($html)->toContain("<option value='peak'>Peak &lt;1&gt;</option>");
+		expect($html)->not->toContain("<option value='trend'>");
+		expect($html)->toContain("data-dash='usage'");
+		expect($html)->toContain("data-params='{&quot;window&quot;:15}'");
+		expect($html)->toContain('[trend][summary]</div>');
+	});
+});
+
+describe('requests per minute', function () {
+	it('places each minute in its own column for short windows', function () {
+		$now    = 1_800_000_000;
+		$series = restapi_card_series([$now - 15 * 60 => 4, $now - 60 => 9, $now + 600 => 2, $now - 20 * 60 => 99], 15, $now);
+
+		expect($series)->toHaveCount(15);
+		expect($series[0])->toBe(4.0);
+		expect($series[14])->toBe(11.0);
+		expect(array_sum($series))->toBe(15.0);
+	});
+
+	it('averages per minute over wider columns for long windows', function () {
+		$now    = 1_800_000_000;
+		$series = restapi_card_series([$now - 1440 * 60 => 48, $now - 1440 * 60 + 60 => 24], 1440, $now);
+
+		expect($series)->toHaveCount(60);
+		expect($series[0])->toBe(3.0);
+	});
+});
+
+describe('status figures', function () {
+	it('counts keys by status and the users holding a usable key', function () {
+		$now  = 1_800_000_000;
+		$keys = [
+			['user_id' => 1, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now + 90 * 86400), 'grace_until' => null],
+			['user_id' => 1, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now + 86400), 'grace_until' => null],
+			['user_id' => 2, 'revoked' => '', 'expires' => null, 'grace_until' => date('Y-m-d H:i:s', $now + 3600)],
+			['user_id' => 3, 'revoked' => 'on', 'expires' => null, 'grace_until' => null],
+			['user_id' => 4, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now - 60), 'grace_until' => null],
+		];
+
+		expect(restapi_card_key_counts($keys, $now))->toBe(['active' => 1, 'expiring' => 1, 'grace' => 1, 'expired' => 1, 'revoked' => 1, 'users' => 2]);
+	});
+
+	it('gives a short age', function () {
+		expect(restapi_card_age(-5))->toBe('0 min');
+		expect(restapi_card_age(754))->toBe('12 min');
+		expect(restapi_card_age(3 * 3600 + 10))->toBe('3 h');
+		expect(restapi_card_age(2 * 86400 + 10))->toBe('2 d');
+	});
+});
+
+describe('user picker callback', function () {
+	it('searches enabled users by name with the LIKE wildcards escaped', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [
+			['id' => '4', 'username' => 'api<user>', 'full_name' => 'API User'],
+			['id' => '9', 'username' => 'bob', 'full_name' => ''],
+		];
+
+		expect(restapi_user_search('50%_a', 500))->toBe([
+			['id' => 4, 'label' => 'api&lt;user&gt; (API User)'],
+			['id' => 9, 'label' => 'bob'],
+		]);
+
+		[$sql, $params] = end($GLOBALS['restapi_test_sql']);
+
+		expect($params)->toBe(['%50\%\_a%', '%50\%\_a%']);
+		expect($sql)->toContain('enabled = "on"')->toContain('LIMIT 100');
+	});
+});
+
+describe('OpenAPI filter parameter', function () {
+	$res    = ['default_fields' => ['id'], 'default_sort' => 'id'];
+	$fields = [
+		'id'     => ['type' => 'int', 'ops' => ['eq', 'in'], 'sort' => true, 'search' => false],
+		'note'   => ['type' => 'string', 'ops' => [], 'sort' => false, 'search' => true],
+		'status' => ['type' => 'int', 'ops' => ['eq'], 'sort' => false, 'search' => false],
+	];
+
+	it('describes every filter as one deepObject parameter', function () use ($res, $fields) {
+		$params = array_column(restapi_openapi_list_params($res, $fields), null, 'name');
+		$filter = $params['filter'];
+
+		expect(array_keys($params))->toBe(['fields', 'sort', 'page', 'per_page', 'search', 'filter']);
+		expect($filter['style'])->toBe('deepObject');
+		expect($filter['explode'])->toBeTrue();
+		expect(array_keys($filter['schema']['properties']))->toBe(['id', 'status']);
+		expect($filter['schema']['properties']['id']['type'])->toBe('integer');
+		expect($filter['schema']['properties']['id']['description'])->toContain('`filter[id][in]`');
+		expect(json_encode($filter['example']))->toBe('{}');
+	});
+
+	it('has no filter parameter when no field can be filtered', function () use ($res) {
+		$names = array_column(restapi_openapi_list_params($res, ['id' => ['type' => 'int', 'ops' => [], 'sort' => false, 'search' => false]]), 'name');
+
+		expect($names)->not->toContain('filter');
+	});
+});

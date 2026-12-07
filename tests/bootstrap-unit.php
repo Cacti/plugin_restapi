@@ -91,6 +91,12 @@ if (!function_exists('html_escape')) {
 	}
 }
 
+if (!function_exists('__esc')) {
+	function __esc(...$args) {
+		return html_escape(__(...$args));
+	}
+}
+
 if (!function_exists('restapi_test_db_answer')) {
 	/**
 	 * Answer a stubbed query from $GLOBALS['restapi_test_db'][$kind]: a fixed
@@ -393,4 +399,5 @@ require_once $includes . '/openapi.php';
 require_once $includes . '/router.php';
 require_once $includes . '/export.php';
 require_once $includes . '/manifest.php';
+require_once $includes . '/cards.php';
 require_once dirname(__DIR__) . '/setup.php';

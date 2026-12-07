@@ -25,7 +25,7 @@
 /*
  * The REST API top tab. Every REST API page is a sub-tab of this script:
  * documentation, column reference, graph export help and the caller's own
- * keys for everyone with the REST API Access realm, plus usage, keys,
+ * keys for everyone with the REST API User realm, plus usage, keys,
  * limits, plugin resources and status for REST API administrators.
  */
 
@@ -35,6 +35,7 @@ include('./include/auth.php');
 include_once('./plugins/restapi/setup.php');
 include_once('./plugins/restapi/includes/loader.php');
 include_once('./plugins/restapi/includes/ui.php');
+include_once('./plugins/restapi/includes/cards.php');
 include_once('./plugins/restapi/includes/page_docs.php');
 include_once('./plugins/restapi/includes/page_keys.php');
 include_once('./plugins/restapi/includes/page_admin.php');
@@ -50,9 +51,22 @@ if (in_array($restapi_action, ['create', 'renew', 'revoke'], true)) {
 	restapi_keys_post($restapi_action, $restapi_user);
 }
 
-if (in_array($restapi_action, ['revoke_key', 'save_limit', 'delete_limit', 'approve', 'unapprove', 'builtin_hide', 'builtin_show', 'run_maintenance'], true)) {
+if (in_array($restapi_action, ['revoke_key', 'save_limit', 'delete_limit', 'approve', 'unapprove', 'builtin_hide', 'builtin_show', 'run_maintenance', 'card', 'cards_layout', 'ajax_users'], true)) {
 	if (!$restapi_admin) {
 		http_response_code(403);
+
+		exit;
+	}
+
+	if ($restapi_action === 'card' || $restapi_action === 'cards_layout') {
+		restapi_admin_cards_ajax($restapi_action, $restapi_user);
+	}
+
+	if ($restapi_action === 'ajax_users') {
+		header('Content-Type: application/json; charset=utf-8');
+		header('Cache-Control: private, no-cache');
+
+		print json_encode(restapi_user_search((string) get_nfilter_request_var('term')));
 
 		exit;
 	}
@@ -131,7 +145,7 @@ bottom_footer();
 /**
  * Sub-tabs of the REST API tab the user may open.
  *
- * @param bool $admin User holds the REST API Administration realm.
+ * @param bool $admin User holds the REST API Admin realm.
  *
  * @return array<string,string> tab => label
  */

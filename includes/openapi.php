@@ -156,16 +156,25 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 		];
 	}
 
-	foreach ($fields as $name => $field) {
-		if (!cacti_sizeof($field['ops'])) {
-			continue;
-		}
+	// One deepObject parameter instead of one per column, so the interactive
+	// documentation shows the Try button right below a handful of inputs.
+	$filters = [];
 
+	foreach ($fields as $name => $field) {
+		if (cacti_sizeof($field['ops'])) {
+			$filters[$name] = restapi_openapi_param_schema($field['type']) + ['description' => restapi_openapi_ops_text($name, $field['ops'])];
+		}
+	}
+
+	if (cacti_sizeof($filters)) {
 		$params[] = [
-			'name'        => 'filter[' . $name . ']',
+			'name'        => 'filter',
 			'in'          => 'query',
-			'description' => 'Filter on ' . $name . '. Also: ' . restapi_openapi_ops_text($name, $field['ops']),
-			'schema'      => restapi_openapi_param_schema($field['type']),
+			'description' => 'Filters on the listed fields: `filter[field]=value` for equality, or `filter[field][op]=value` with an operator (eq, ne, in, like, gt, gte, lt, lte). In the Try form, enter them as an object, e.g. {"' . array_key_first($filters) . '": "..."}.',
+			'style'       => 'deepObject',
+			'explode'     => true,
+			'schema'      => ['type' => 'object', 'properties' => $filters],
+			'example'     => new stdClass(),
 		];
 	}
 
