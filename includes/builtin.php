@@ -402,3 +402,79 @@ function restapi_builtin_resources(bool $include_unavailable = false): array {
 		return !empty($res['_approved']);
 	});
 }
+
+/**
+ * One row per plugin resource, whoever publishes it: restapi's built-in
+ * definitions (publisher "api") and resources other plugins publish through
+ * the restapi_resources hook (publisher "plugin"), sorted by plugin and path.
+ *
+ * @param array<int,array<string,mixed>>    $hook_rows Rows of plugin_restapi_plugin_resources, with the approver's username.
+ * @param array<string,array<string,mixed>> $published Hook resources from restapi_plugin_resources(true), keyed by path.
+ * @param array<string,array<string,mixed>> $builtin   Built-in resources from restapi_builtin_resources(true), keyed by path.
+ * @param string                            $plugin    Plugin to keep, '' for all.
+ * @param string                            $publisher api or plugin to keep, '' for both.
+ *
+ * @return array<int,array<string,mixed>> Rows with plugin, path, publisher, realm, fields, status, detail and the source row.
+ */
+function restapi_resource_rows(array $hook_rows, array $published, array $builtin, string $plugin = '', string $publisher = ''): array {
+	$rows = [];
+
+	foreach ($builtin as $path => $res) {
+		if ($res['_reason'] !== '') {
+			$status = 'unavailable';
+			$detail = (string) $res['_reason'];
+		} else {
+			$status = $res['_hidden'] ? 'hidden' : 'served';
+			$detail = cacti_sizeof($res['_dropped']) ? __('Not in this plugin version: %s', implode(', ', $res['_dropped']), 'restapi') : '';
+		}
+
+		$rows[] = [
+			'plugin'    => (string) $res['plugin'],
+			'path'      => (string) $path,
+			'publisher' => 'api',
+			'realm'     => implode(', ', (array) $res['realm']),
+			'fields'    => implode(', ', array_keys((array) ($res['fields'] ?? []))),
+			'status'    => $status,
+			'detail'    => $detail,
+			'source'    => $res,
+		];
+	}
+
+	foreach ($hook_rows as $row) {
+		$path = 'plugins/' . $row['plugin'] . '/' . $row['resource'];
+		$res  = $published[$path] ?? null;
+
+		if ($res === null || !api_plugin_is_enabled($row['plugin'])) {
+			$status = 'disabled';
+		} elseif ($row['last_error'] !== '') {
+			$status = 'invalid';
+		} elseif ($row['approved'] === 'on' && $row['approved_fp'] === $row['fingerprint']) {
+			$status = 'approved';
+		} elseif ($row['approved'] === 'on') {
+			$status = 'changed';
+		} else {
+			$status = 'pending';
+		}
+
+		$rows[] = [
+			'plugin'    => (string) $row['plugin'],
+			'path'      => $path,
+			'publisher' => 'plugin',
+			'realm'     => $res !== null ? implode(', ', (array) $res['realm']) : '',
+			'fields'    => $res !== null && isset($res['fields']) ? implode(', ', array_keys($res['fields'])) : '',
+			'status'    => $status,
+			'detail'    => $status === 'invalid' ? (string) $row['last_error'] : '',
+			'source'    => $row,
+		];
+	}
+
+	$rows = array_values(array_filter($rows, function (array $row) use ($plugin, $publisher): bool {
+		return ($plugin === '' || $row['plugin'] === $plugin) && ($publisher === '' || $row['publisher'] === $publisher);
+	}));
+
+	usort($rows, function (array $a, array $b): int {
+		return [$a['plugin'], $a['path'], $a['publisher']] <=> [$b['plugin'], $b['path'], $b['publisher']];
+	});
+
+	return $rows;
+}

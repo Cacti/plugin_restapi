@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Kinyarwanda\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Ntibiri muri iyi verisiyo ya plugin: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "Byakuweho"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Urufunguzo rwawe rwa API rwa Cacti \"%s\" (cacti_%s_...) ruzarangira ku wa %s. Fungura umwirondoro wawe wa Cacti, igice cy'Imfunguzo za API, uhitemo Vugurura kugira ngo uhabwe urufunguzo rusimbura."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Urufunguzo rwawe rwa API rwa Cacti \"%s\" (cacti_%s_...) ruzarangira ku wa "
+"%s. Fungura umwirondoro wawe wa Cacti, igice cy'Imfunguzo za API, uhitemo "
+"Vugurura kugira ngo uhabwe urufunguzo rusimbura."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(utemejwe)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* ukoresha afite isimbura ry'umuyobozi. Hejuru cyane hangana cyangwa harenga %d%% y'umupaka hagaragazwa."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* ukoresha afite isimbura ry'umuyobozi. Hejuru cyane hangana cyangwa harenga"
+" %d%% y'umupaka hagaragazwa."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 ikoresha ibisanzwe"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Byose"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Plugin Zose"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Abatangaza bose"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,13 +240,10 @@ msgstr "Byahagaritswe"
 msgid "Blocked Users"
 msgstr "Abakoresha Bahagaritswe"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Ubufasha bwa Plugin Bwubatswemo"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "Ubufasha bwa Plugin Bwubatswemo bwazimijwe muri Igenamiterere > REST API."
+msgstr ""
+"Ubufasha bwa Plugin Bwubatswemo bwazimijwe muri Igenamiterere > REST API."
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -235,8 +254,18 @@ msgid "Built-in Unavailable"
 msgstr "Ibyubatswemo Bitaboneka"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Imitungo yubatswemo izanwa na REST API kandi itangwa ako kanya plugin yayo imaze gukora. Inkingi verisiyo ya plugin yashyizweho idafite zisigwa ku buryo bwikora; ibyangombwa byo kwinjira n'amabanga ntibitangazwa na rimwe. Plugin itangaza ubwayo umutungo umwe binyuze kuri hook ya restapi_resources ihabwa umwanya wa mbere nimara kwemezwa."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Imitungo yubatswemo izanwa na REST API kandi itangwa ako kanya plugin yayo "
+"imaze gukora. Inkingi verisiyo ya plugin yashyizweho idafite zisigwa ku "
+"buryo bwikora; ibyangombwa byo kwinjira n'amabanga ntibitangazwa na rimwe. "
+"Plugin itangaza ubwayo umutungo umwe binyuze kuri hook ya restapi_resources "
+"ihabwa umwanya wa mbere nimara kwemezwa."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +337,15 @@ msgid "Errors: %s of requests"
 msgstr "Amakosa: %s by'ibisabwa"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Buri gisabwa kibanza kubarirwa mu ndobo y'ukoresha usaba hanyuma mu ndobo ihuriweho ya sisitemu. Amashusho y'ibishushanyo atwara tokeni 10, amakuru y'igishushanyo 5, ibindi byose 1 keretse plugin ishyizeho igiciro kiri hejuru."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Buri gisabwa kibanza kubarirwa mu ndobo y'ukoresha usaba hanyuma mu ndobo "
+"ihuriweho ya sisitemu. Amashusho y'ibishushanyo atwara tokeni 10, amakuru "
+"y'igishushanyo 5, ibindi byose 1 keretse plugin ishyizeho igiciro kiri "
+"hejuru."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +474,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Nta simbura. Buri ukoresha afite imipaka isanzwe."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Nta plugin iratangaza umutungo."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Nta mitungo yatangajwe n'iyi plugin."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Nta na plugin imwe ifite ubufasha bwubatswemo ikora."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Ntibiri muri iyi verisiyo ya plugin: %s"
+msgid "No plugin resources match."
+msgstr "Nta bikoresho bya plugin bihuye."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Ibisobanuro"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Izindi plugin zishobora gutangaza imitungo isomwa gusa binyuze kuri hook ya restapi_resources. Umutungo utangwa gusa nyuma y'uko umuyobozi awemeje hano, kandi ukeneye kongera kwemezwa igihe cyose ibisobanuro byawo bihindutse. Reba docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Izindi plugin zishobora gutangaza imitungo isomwa gusa binyuze kuri hook ya "
+"restapi_resources. Umutungo utangwa gusa nyuma y'uko umuyobozi awemeje hano,"
+" kandi ukeneye kongera kwemezwa igihe cyose ibisobanuro byawo bihindutse. "
+"Reba docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +547,8 @@ msgid "Publish this resource through the API?"
 msgstr "Tangaza uyu mutungo binyuze muri API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Byatangajwe na Plugin"
+msgid "Publisher"
+msgstr "Uwatangaje"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +583,6 @@ msgid "Requests per minute"
 msgstr "Ibisabwa ku munota"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Umutungo"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Umutungo wemejwe."
 
@@ -566,6 +593,10 @@ msgstr "Umutungo wahishwe muri API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Umutungo watangajwe."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Ibikoresho"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +615,13 @@ msgid "Run Now"
 msgstr "Koresha Ubu"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Ikora buri saha iturutse kuri poller: isiba imikoreshereze ishaje, irangiza ibihe by'imbabazi, isiba imfunguzo zakuweho cyangwa zarangiye mu minsi irenga 90 ishize kandi yohereza imeyili zibutsa irangira."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Ikora buri saha iturutse kuri poller: isiba imikoreshereze ishaje, irangiza "
+"ibihe by'imbabazi, isiba imfunguzo zakuweho cyangwa zarangiye mu minsi "
+"irenga 90 ishize kandi yohereza imeyili zibutsa irangira."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +681,13 @@ msgstr "Incamake ya Sisitemu"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Sisitemu: ibisabwa %s/umunota, burst %s. Bisanzwe kuri buri ukoresha: ibisabwa %s/umunota, burst %s. Hindura ibisanzwe muri Igenamiterere > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Sisitemu: ibisabwa %s/umunota, burst %s. Bisanzwe kuri buri ukoresha: "
+"ibisabwa %s/umunota, burst %s. Hindura ibisanzwe muri Igenamiterere > REST "
+"API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +703,16 @@ msgstr "Ukoresha ubu akoresha imipaka isanzwe."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Seriveri y'urubuga ntiyashoboye kwandika %s. Rikore ukoresheje ibiri hasi (pepper nshya y'impfabusa ikorwa buri gihe urupapuro rurebwe), rifitwe na root kandi risomwa n'itsinda rya seriveri y'urubuga (mode 0640). Bika kopi y'ingoboka: kuribura bituma buri rufunguzo rwa API rutakora."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Seriveri y'urubuga ntiyashoboye kwandika %s. Rikore ukoresheje ibiri hasi "
+"(pepper nshya y'impfabusa ikorwa buri gihe urupapuro rurebwe), rifitwe na "
+"root kandi risomwa n'itsinda rya seriveri y'urubuga (mode 0640). Bika kopi "
+"y'ingoboka: kuribura bituma buri rufunguzo rwa API rutakora."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +733,17 @@ msgstr "Kugabanya n'Amakosa"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Kugira ngo API itangwe kuri %s aho kuba %s, ongeraho rimwe muri aya mategeko mu igenamiterere rya seriveri y'urubuga ya Cacti, hanyuma ushyire Igenamiterere > REST API > Inzira Ngufi ya API kuri %s. Inzira ndende ikomeza gukora. Indi miterere, harimo izina rya host ryihariye, iri muri contrib/ na README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Kugira ngo API itangwe kuri %s aho kuba %s, ongeraho rimwe muri aya mategeko"
+" mu igenamiterere rya seriveri y'urubuga ya Cacti, hanyuma ushyire "
+"Igenamiterere > REST API > Inzira Ngufi ya API kuri %s. Inzira ndende "
+"ikomeza gukora. Indi miterere, harimo izina rya host ryihariye, iri muri "
+"contrib/ na README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +784,9 @@ msgstr "Imipaka Yihariye y'Abakoresha"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Ukoresha, izina ry'urufunguzo, aderesi y'umukiriya, cyangwa intangiriro y'urufunguzo rwasohotse"
+msgstr ""
+"Ukoresha, izina ry'urufunguzo, aderesi y'umukiriya, cyangwa intangiriro "
+"y'urufunguzo rwasohotse"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +851,17 @@ msgstr "%s igarura imiterere ya CSV y'ibyoherezwa bya Cacti aho kuba JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s igarura ibintu bimwe n'ibyoherezwa by'igishushanyo bya Cacti (Export Graph CSV): Umutwe, Ikirango Gihagaze, Itariki yo Gutangira n'iyo Kurangira, Intambwe, Igiteranyo, Imirongo Itegerejwe n'Ibura, Graph ID, Host ID, imirongo ya Nth Percentile na Summation, hanyuma umurongo umwe kuri buri ntambwe ufite agaciro kuri buri kintu cy'igishushanyo cyoherejwe."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s igarura ibintu bimwe n'ibyoherezwa by'igishushanyo bya Cacti (Export "
+"Graph CSV): Umutwe, Ikirango Gihagaze, Itariki yo Gutangira n'iyo Kurangira,"
+" Intambwe, Igiteranyo, Imirongo Itegerejwe n'Ibura, Graph ID, Host ID, "
+"imirongo ya Nth Percentile na Summation, hanyuma umurongo umwe kuri buri "
+"ntambwe ufite agaciro kuri buri kintu cy'igishushanyo cyoherejwe."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -817,7 +886,8 @@ msgstr "Cacti REST API"
 #: includes/page_docs.php
 #, php-format
 msgid "Choose columns with %s (or %s for every column you may see)."
-msgstr "Hitamo inkingi ukoresheje %s (cyangwa %s ku nkingi zose ushobora kubona)."
+msgstr ""
+"Hitamo inkingi ukoresheje %s (cyangwa %s ku nkingi zose ushobora kubona)."
 
 #: includes/page_docs.php
 msgid "Column"
@@ -833,8 +903,14 @@ msgstr "Inkingi Zigarurwa na /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Inkingi: %s igarura izo nkingi gusa. Inkingi zihabwa nimero ukurikije uko ibintu by'igishushanyo bikurikirana; imbonerahamwe iri hasi izigaragaza kuri buri gishushanyo cy'inyandikorugero yatoranyijwe."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Inkingi: %s igarura izo nkingi gusa. Inkingi zihabwa nimero ukurikije uko "
+"ibintu by'igishushanyo bikurikirana; imbonerahamwe iri hasi izigaragaza kuri"
+" buri gishushanyo cy'inyandikorugero yatoranyijwe."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +947,12 @@ msgstr "Inkingi zo Kohereza ukurikije Inyandikorugero y'Igishushanyo"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Yungurura ukoresheje %s ku buringanire, cyangwa %s hamwe n'ikimenyetso kiva mu nkingi y'Iyungurura (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Yungurura ukoresheje %s ku buringanire, cyangwa %s hamwe n'ikimenyetso kiva "
+"mu nkingi y'Iyungurura (eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +983,13 @@ msgid "Legend (CSV header)"
 msgstr "Ibisobanuro (umutwe wa CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Ibihinduka by'ibisobanuro nka |host_description| cyangwa |query_ifName| byuzuzwa kuri buri gishushanyo. Ibishushanyo by'iyi nyandikorugero ushobora kubona:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Ibihinduka by'ibisobanuro nka |host_description| cyangwa |query_ifName| "
+"byuzuzwa kuri buri gishushanyo. Ibishushanyo by'iyi nyandikorugero ushobora "
+"kubona:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +1004,14 @@ msgid "Object"
 msgstr "Ikintu"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Inkingi n'imirongo uburenganzira bwawe bwa Cacti bwemera ni byo byonyine bigaragazwa kandi bigarurwa. Ibyangombwa byo kwinjira nk'imiryango ya SNMP n'ijambo ry'ibanga ntibiboneka na rimwe."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Inkingi n'imirongo uburenganzira bwawe bwa Cacti bwemera ni byo byonyine "
+"bigaragazwa kandi bigarurwa. Ibyangombwa byo kwinjira nk'imiryango ya SNMP "
+"n'ijambo ry'ibanga ntibiboneka na rimwe."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1019,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Kuri buri gishushanyo, %s itanga inkingi zifite ibisobanuro byuzuye; kuri buri nyandikorugero, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Kuri buri gishushanyo, %s itanga inkingi zifite ibisobanuro byuzuye; kuri "
+"buri nyandikorugero, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Tondeka ukoresheje %s (minus ku kumanuka), shakisha ukoresheje %s, impapuro ukoresheje %s na %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Tondeka ukoresheje %s (minus ku kumanuka), shakisha ukoresheje %s, impapuro "
+"ukoresheje %s na %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "Inyandiko za API ntizashoboye gutangizwa."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Iyi nyandikorugero nta bintu byoherezwa ifite (ibintu bya AREA, STACK na LINE bidafite VDEF ni byo byonyine byoherezwa)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Iyi nyandikorugero nta bintu byoherezwa ifite (ibintu bya AREA, STACK na "
+"LINE bidafite VDEF ni byo byonyine byoherezwa)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,12 +1052,23 @@ msgstr "Ibihe (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Igihe: %s hamwe n'izina cyangwa id y'igihe cya Cacti (uhitamo igihe ku rupapuro rw'igishushanyo, gishingiye ku iheruka rya poller nka Cacti, cyangwa %s), cyangwa %s na %s nk'igihe cya unix, igereranywa (%s) cyangwa itariki (%s). Hatabayeho na kimwe, igihe gisanzwe cyawe cya Cacti ni cyo gikoreshwa."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Igihe: %s hamwe n'izina cyangwa id y'igihe cya Cacti (uhitamo igihe ku "
+"rupapuro rw'igishushanyo, gishingiye ku iheruka rya poller nka Cacti, "
+"cyangwa %s), cyangwa %s na %s nk'igihe cya unix, igereranywa (%s) cyangwa "
+"itariki (%s). Hatabayeho na kimwe, igihe gisanzwe cyawe cya Cacti ni cyo "
+"gikoreshwa."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
-msgstr "Konti yawe ntishobora kureba ibishushanyo cyangwa inyandikorugero z'ibishushanyo."
+msgstr ""
+"Konti yawe ntishobora kureba ibishushanyo cyangwa inyandikorugero "
+"z'ibishushanyo."
 
 #: includes/page_docs.php
 msgid "timespan="
@@ -964,7 +1077,9 @@ msgstr "timespan="
 #: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
-msgstr "Urufunguzo rusimbura rwatanzwe. Urufunguzo rwa kera rukomeza gukora iminsi %d."
+msgstr ""
+"Urufunguzo rusimbura rwatanzwe. Urufunguzo rwa kera rukomeza gukora iminsi "
+"%d."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1043,8 +1158,11 @@ msgid "Copy"
 msgstr "Koporora"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Koporora uru rufunguzo ubu. Rwerekanwa rimwe gusa kandi ntirushobora kongera kuboneka nyuma."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Koporora uru rufunguzo ubu. Rwerekanwa rimwe gusa kandi ntirushobora kongera"
+" kuboneka nyuma."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1198,11 @@ msgid "Filters"
 msgstr "Iyungurura"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Gutanga urufunguzo rusimbura? Urufunguzo ruriho rukomeza gukora mu gihe cy'imbabazi."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Gutanga urufunguzo rusimbura? Urufunguzo ruriho rukomeza gukora mu gihe "
+"cy'imbabazi."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1235,16 @@ msgstr "Vugurura"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Kuraho uru rufunguzo ubu? Abakiriya barukoresha bazahita bahagarara gukora."
+msgstr ""
+"Kuraho uru rufunguzo ubu? Abakiriya barukoresha bazahita bahagarara gukora."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Ohereza urufunguzo mu mutwe wa Authorization nka bearer token. Imfunguzo ziragwa neza uburenganzira bwawe bwa Cacti, bugabanyijwe n'ingano zazo."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Ohereza urufunguzo mu mutwe wa Authorization nka bearer token. Imfunguzo "
+"ziragwa neza uburenganzira bwawe bwa Cacti, bugabanyijwe n'ingano zazo."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1255,12 @@ msgid "Sort"
 msgstr "Tondeka"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API ntiragenwa (plugins/restapi/config.php ntiriho). Saba umuyobozi wawe wa Cacti gufungura igice cya API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API ntiragenwa (plugins/restapi/config.php ntiriho). Saba umuyobozi "
+"wawe wa Cacti gufungura igice cya API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1272,12 @@ msgstr "Gukoresha API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Usanzwe ufite umubare ntarengwa w'imfunguzo %d zikora. Kuraho rumwe kugira ngo ukore urundi."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Usanzwe ufite umubare ntarengwa w'imfunguzo %d zikora. Kuraho rumwe kugira "
+"ngo ukore urundi."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1309,32 @@ msgid "1 Year"
 msgstr "Umwaka 1"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Imfunguzo zikora ukoresha ashobora kugira icyarimwe."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Nyuma y'uko urufunguzo ruvuguruwe, urufunguzo rwa kera rukomeza gukora iyi minsi kugira ngo abakiriya bashobore guhindura. 0 irukuraho ako kanya."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Nyuma y'uko urufunguzo ruvuguruwe, urufunguzo rwa kera rukomeza gukora iyi "
+"minsi kugira ngo abakiriya bashobore guhindura. 0 irukuraho ako kanya."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Nyuma y'imfunguzo mbi zingana gutya ziturutse kuri aderesi imwe mu minota 5, iyo aderesi yangirwa kugeza ingengo yongeye kuzura."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Nyuma y'imfunguzo mbi zingana gutya ziturutse kuri aderesi imwe mu minota 5,"
+" iyo aderesi yangirwa kugeza ingengo yongeye kuzura."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Emeza Imitungo ya Plugin mu Buryo Bwikora"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Ubufasha bwa Plugin Bwubatswemo"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1345,12 @@ msgid "Default Page Size"
 msgstr "Ingano Isanzwe y'Urupapuro"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Oherereza nyir'urufunguzo imeri iyi minsi mbere y'uko urufunguzo rurangira. 0 ihagarika urwibutso."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Oherereza nyir'urufunguzo imeri iyi minsi mbere y'uko urufunguzo rurangira. "
+"0 ihagarika urwibutso."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1397,19 @@ msgid "Normal User"
 msgstr "Ukoresha Usanzwe"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Inzira rusange itari ngombwa ya API idafite verisiyo, urugero /cacti/api. Igomba kuyoborwa kuri plugins/restapi/api.php binyuze kuri rewrite ya seriveri y'urubuga (reba README). Ikoreshwa mu ngero z'imfunguzo, mu nyandiko no ku rutonde rwa seriveri za OpenAPI; ibisubizo bya API bihora bikoresha inzira umukiriya yahamagaye. Siga ubusa kuri /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Inzira rusange itari ngombwa ya API idafite verisiyo, urugero /cacti/api. "
+"Igomba kuyoborwa kuri plugins/restapi/api.php binyuze kuri rewrite ya "
+"seriveri y'urubuga (reba README). Ikoreshwa mu ngero z'imfunguzo, mu "
+"nyandiko no ku rutonde rwa seriveri za OpenAPI; ibisubizo bya API bihora "
+"bikoresha inzira umukiriya yahamagaye. Siga ubusa kuri "
+"/plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1428,23 @@ msgid "REST API User"
 msgstr "Ukoresha REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Anga ibisabwa bya API bitaje binyuze kuri HTTPS (byubahiriza imitwe ya proxy yizewe). Bizimye ku igerageza gusa."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Anga ibisabwa bya API bitaje binyuze kuri HTTPS (byubahiriza imitwe ya proxy"
+" yizewe). Bizimye ku igerageza gusa."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Igihe cy'Imbabazi cyo Kuvugurura (Iminsi)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Ibisabwa ukoresha ashobora gukora bikurikiranye mbere y'uko umuvuduko uhoraho utangira gukurikizwa."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Ibisabwa ukoresha ashobora gukora bikurikiranye mbere y'uko umuvuduko "
+"uhoraho utangira gukurikizwa."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1459,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Imirongo igarurwa iyo igisabwa kidashyizeho per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Tanga amakuru ya plugin za Cacti zizwi (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap n'izindi nyinshi) ako kanya zimaze gukora, hakoreshejwe ibisobanuro bizanwa n'iyi plugin. Imitungo yihariye ishobora guhishwa muri API > Imitungo ya Plugin."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Tanga amakuru ya plugin za Cacti zizwi (Thold, Syslog, Monitor, Apcupsd, "
+"HMIB, MacTrack, Weathermap n'izindi nyinshi) ako kanya zimaze gukora, "
+"hakoreshejwe ibisobanuro bizanwa n'iyi plugin. Imitungo yihariye ishobora "
+"guhishwa muri API > Imitungo ya Plugin."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Inzira Ngufi ya API"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Umuvuduko uhoraho ku bakoresha bose hamwe. Urinda Cacti umutwaro ukabije igihe abakiriya benshi bahugiye icyarimwe."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Umuvuduko uhoraho ku bakoresha bose hamwe. Urinda Cacti umutwaro ukabije "
+"igihe abakiriya benshi bahugiye icyarimwe."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Umuvuduko uhoraho kuri buri ukoresha. Abayobozi bashobora kuwusimbura kuri buri ukoresha muri API > Imipaka."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Umuvuduko uhoraho kuri buri ukoresha. Abayobozi bashobora kuwusimbura kuri "
+"buri ukoresha muri API > Imipaka."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1507,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Abakoresha ntibashobora guhitamo igihe kirekire kurushaho."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Iyo bidatoranyijwe buri gisabwa cya API kigarura 503. Imfunguzo n'igenamiterere birabikwa."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Iyo bidatoranyijwe buri gisabwa cya API kigarura 503. Imfunguzo "
+"n'igenamiterere birabikwa."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Iyo bidatoranyijwe, imitungo yatangajwe n'izindi plugin iguma ihishwe kugeza yemejwe muri API > Imitungo ya Plugin. Ibisobanuro byahinduwe bihora bikeneye kongera kwemezwa keretse ibi bitoranyijwe."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Iyo bidatoranyijwe, imitungo yatangajwe n'izindi plugin iguma ihishwe kugeza"
+" yemejwe muri API > Imitungo ya Plugin. Ibisobanuro byahinduwe bihora "
+"bikeneye kongera kwemezwa keretse ibi bitoranyijwe."

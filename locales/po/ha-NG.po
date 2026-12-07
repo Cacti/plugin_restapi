@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hausa\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Ba a cikin wannan sigar plugin ba: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "An soke"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Maɓallin API ɗinka na Cacti \"%s\" (cacti_%s_...) zai ƙare a ranar %s. Buɗe bayanan martabarka na Cacti, shafin Maɓallan API, sannan ka zaɓi Sabunta don samun maɓallin maye gurbi."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Maɓallin API ɗinka na Cacti \"%s\" (cacti_%s_...) zai ƙare a ranar %s. Buɗe "
+"bayanan martabarka na Cacti, shafin Maɓallan API, sannan ka zaɓi Sabunta don"
+" samun maɓallin maye gurbi."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(ba a tabbatar ba)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* mai amfani yana da sauyin mai gudanarwa. Ana haskaka mafi girma da suka kai ko suka wuce %d%% na iyakar."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* mai amfani yana da sauyin mai gudanarwa. Ana haskaka mafi girma da suka "
+"kai ko suka wuce %d%% na iyakar."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 yana amfani da tsoho"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Duka"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Duk Plugins"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Duk Masu Wallafa"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +240,6 @@ msgstr "An Toshe"
 msgid "Blocked Users"
 msgstr "Masu Amfani da aka Toshe"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Tallafin Plugin na Ciki"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "An kashe Tallafin Plugin na Ciki a ƙarƙashin Saituna > REST API."
@@ -235,8 +253,18 @@ msgid "Built-in Unavailable"
 msgstr "Na Ciki Babu"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Albarkatun na ciki suna zuwa tare da REST API kuma ana bayar da su da zarar an kunna plugin ɗinsu. Ginshiƙan da sigar plugin da aka shigar ba ta da su ana barin su ta atomatik; ba a taɓa wallafa bayanan shiga da sirri ba. Plugin da ya wallafa albarkatun guda da kansa ta hanyar restapi_resources hook yana da fifiko da zarar an amince da shi."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Albarkatun na ciki suna zuwa tare da REST API kuma ana bayar da su da zarar "
+"an kunna plugin ɗinsu. Ginshiƙan da sigar plugin da aka shigar ba ta da su "
+"ana barin su ta atomatik; ba a taɓa wallafa bayanan shiga da sirri ba. "
+"Plugin da ya wallafa albarkatun guda da kansa ta hanyar restapi_resources "
+"hook yana da fifiko da zarar an amince da shi."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +336,14 @@ msgid "Errors: %s of requests"
 msgstr "Kurakurai: %s na buƙatu"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Kowace buƙata ana fara cajin ta ne daga bokitin mai kira sannan daga bokitin tsari na gama-gari. Hotunan jadawali suna cin alamomi 10, bayanan jadawali 5, sauran duka 1 sai dai idan plugin ya saita farashi mafi girma."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Kowace buƙata ana fara cajin ta ne daga bokitin mai kira sannan daga bokitin"
+" tsari na gama-gari. Hotunan jadawali suna cin alamomi 10, bayanan jadawali "
+"5, sauran duka 1 sai dai idan plugin ya saita farashi mafi girma."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +472,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Babu sauye-sauye. Kowane mai amfani yana da tsoffin iyakoki."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Babu plugin da ya wallafa albarkatu tukuna."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Babu albarkatun da wannan plugin ya wallafa."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Babu ɗaya daga cikin plugins masu tallafin ciki da aka kunna."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Ba a cikin wannan sigar plugin ba: %s"
+msgid "No plugin resources match."
+msgstr "Babu albarkatun plugin da suka dace."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Bayanan Kula"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Sauran plugins na iya wallafa albarkatun karatu kawai ta hanyar ƙugiyar restapi_resources. Ana ba da albarkatu ne kawai bayan mai gudanarwa ya amince da shi a nan, kuma yana buƙatar sake amincewa duk lokacin da ma'anarsa ta canza. Duba docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Sauran plugins na iya wallafa albarkatun karatu kawai ta hanyar ƙugiyar "
+"restapi_resources. Ana ba da albarkatu ne kawai bayan mai gudanarwa ya "
+"amince da shi a nan, kuma yana buƙatar sake amincewa duk lokacin da "
+"ma'anarsa ta canza. Duba docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +545,8 @@ msgid "Publish this resource through the API?"
 msgstr "Wallafa wannan albarkatu ta hanyar API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Waɗanda Plugins suka Wallafa"
+msgid "Publisher"
+msgstr "Mai Wallafa"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +581,6 @@ msgid "Requests per minute"
 msgstr "Buƙatu a kowane minti"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Albarkatu"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "An amince da albarkatu."
 
@@ -566,6 +591,10 @@ msgstr "An ɓoye albarkatu daga API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "An wallafa albarkatu."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Albarkatu"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +613,13 @@ msgid "Run Now"
 msgstr "Gudanar Yanzu"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Yana gudana kowace sa'a daga poller: yana share tsohon amfani, yana kawo ƙarshen lokutan alheri, yana goge maɓallan da aka soke ko suka ƙare fiye da kwanaki 90 da suka wuce kuma yana aika imel na tunatarwar ƙarewa."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Yana gudana kowace sa'a daga poller: yana share tsohon amfani, yana kawo "
+"ƙarshen lokutan alheri, yana goge maɓallan da aka soke ko suka ƙare fiye da "
+"kwanaki 90 da suka wuce kuma yana aika imel na tunatarwar ƙarewa."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +679,12 @@ msgstr "Taƙaitawar Tsari"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Tsari: buƙatu %s/minti, fashewa %s. Tsoho ga kowane mai amfani: buƙatu %s/minti, fashewa %s. Canza tsoffin a ƙarƙashin Saituna > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Tsari: buƙatu %s/minti, fashewa %s. Tsoho ga kowane mai amfani: buƙatu "
+"%s/minti, fashewa %s. Canza tsoffin a ƙarƙashin Saituna > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +700,16 @@ msgstr "Mai amfani yanzu yana amfani da tsoffin iyakoki."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Sabar yanar gizo ba ta iya rubuta %s ba. Ƙirƙire shi da abubuwan da ke ƙasa (ana samar da sabon pepper bazuwar a kowane kallon shafi), mallakar root kuma ƙungiyar sabar yanar gizo za ta iya karanta shi (yanayin 0640). Ajiye kwafi: rasa shi yana ɓata kowane maɓallin API."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Sabar yanar gizo ba ta iya rubuta %s ba. Ƙirƙire shi da abubuwan da ke ƙasa "
+"(ana samar da sabon pepper bazuwar a kowane kallon shafi), mallakar root "
+"kuma ƙungiyar sabar yanar gizo za ta iya karanta shi (yanayin 0640). Ajiye "
+"kwafi: rasa shi yana ɓata kowane maɓallin API."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +730,16 @@ msgstr "Taƙaita Sauri da Kurakurai"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Don ba da API a %s maimakon %s, ƙara ɗaya daga cikin waɗannan dokokin ga saitin sabar yanar gizo na Cacti, sannan saita Saituna > REST API > Gajeren Hanyar API zuwa %s. Dogon hanya yana ci gaba da aiki. Ƙarin tsare-tsare, gami da sunan mai masauki na musamman, suna cikin contrib/ da README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Don ba da API a %s maimakon %s, ƙara ɗaya daga cikin waɗannan dokokin ga "
+"saitin sabar yanar gizo na Cacti, sannan saita Saituna > REST API > Gajeren "
+"Hanyar API zuwa %s. Dogon hanya yana ci gaba da aiki. Ƙarin tsare-tsare, "
+"gami da sunan mai masauki na musamman, suna cikin contrib/ da README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +780,9 @@ msgstr "Keɓancewar Masu Amfani"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Mai amfani, sunan maɓalli, adireshin abokin ciniki, ko prefix na maɓallin da ya fallasa"
+msgstr ""
+"Mai amfani, sunan maɓalli, adireshin abokin ciniki, ko prefix na maɓallin da"
+" ya fallasa"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +847,17 @@ msgstr "%s yana dawo da tsarin CSV na fitarwar Cacti maimakon JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s yana dawo da abun ciki iri ɗaya da fitar da jadawali na Cacti (Export Graph CSV): Take, Lakabin Tsaye, Ranar Farawa da Ƙarshe, Mataki, Jimla, Layukan da ake Tsammani da waɗanda suka ɓace, ID na Jadawali, ID na Mai Masauki, layukan Nth Percentile da Summation, sannan layi ɗaya a kowane mataki tare da ƙima ga kowane abun jadawali da aka fitar."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s yana dawo da abun ciki iri ɗaya da fitar da jadawali na Cacti (Export "
+"Graph CSV): Take, Lakabin Tsaye, Ranar Farawa da Ƙarshe, Mataki, Jimla, "
+"Layukan da ake Tsammani da waɗanda suka ɓace, ID na Jadawali, ID na Mai "
+"Masauki, layukan Nth Percentile da Summation, sannan layi ɗaya a kowane "
+"mataki tare da ƙima ga kowane abun jadawali da aka fitar."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -804,7 +869,8 @@ msgstr "Tabbatarwa"
 
 #: includes/page_docs.php
 msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
-msgstr "Authorization: Bearer &lt;key&gt; &mdash; sarrafa maɓallai a ƙarƙashin"
+msgstr ""
+"Authorization: Bearer &lt;key&gt; &mdash; sarrafa maɓallai a ƙarƙashin"
 
 #: includes/page_docs.php
 msgid "CDEF"
@@ -833,8 +899,14 @@ msgstr "Ginshiƙan da /graphs/{id}/data ke Dawowa"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Ginshiƙai: %s yana dawo da waɗannan ginshiƙan kawai. Ana lissafa ginshiƙan bisa tsarin abubuwan jadawali; teburin da ke ƙasa yana jera su ga kowane jadawali na samfurin da aka zaɓa."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Ginshiƙai: %s yana dawo da waɗannan ginshiƙan kawai. Ana lissafa ginshiƙan "
+"bisa tsarin abubuwan jadawali; teburin da ke ƙasa yana jera su ga kowane "
+"jadawali na samfurin da aka zaɓa."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +943,12 @@ msgstr "Fitar da Ginshiƙai ta Samfurin Jadawali"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Tace da %s don daidaito, ko %s tare da mai aiki daga ginshiƙin Matattara (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Tace da %s don daidaito, ko %s tare da mai aiki daga ginshiƙin Matattara "
+"(eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +979,12 @@ msgid "Legend (CSV header)"
 msgstr "Almara (kan CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Ana cike masu canjin almara kamar |host_description| ko |query_ifName| a kowane jadawali. Jadawalan wannan samfurin da za ka iya gani:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Ana cike masu canjin almara kamar |host_description| ko |query_ifName| a "
+"kowane jadawali. Jadawalan wannan samfurin da za ka iya gani:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +999,14 @@ msgid "Object"
 msgstr "Abu"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Ginshiƙai da layukan da izinin Cacti ɗinka ya ba da damar kawai ake jerowa da dawowa. Bayanan shaida kamar al'ummomin SNMP da kalmomin sirri ba a taɓa samun su ba."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Ginshiƙai da layukan da izinin Cacti ɗinka ya ba da damar kawai ake jerowa "
+"da dawowa. Bayanan shaida kamar al'ummomin SNMP da kalmomin sirri ba a taɓa "
+"samun su ba."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,12 +1014,17 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "A kowane jadawali, %s yana ba da ginshiƙai tare da cike almara; a kowane samfuri, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"A kowane jadawali, %s yana ba da ginshiƙai tare da cike almara; a kowane "
+"samfuri, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
 msgstr "Jera da %s (debe don saukowa), bincika da %s, shafi da %s da %s."
 
 #: includes/page_docs.php
@@ -941,8 +1032,12 @@ msgid "The API documentation could not be loaded."
 msgstr "Ba a iya loda takardun API ba."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Wannan samfurin ba shi da abubuwan da za a iya fitarwa (abubuwan AREA, STACK da LINE ba tare da VDEF ba ne kawai ake fitarwa)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Wannan samfurin ba shi da abubuwan da za a iya fitarwa (abubuwan AREA, STACK"
+" da LINE ba tare da VDEF ba ne kawai ake fitarwa)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1045,17 @@ msgstr "Tazarar Lokaci (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Tazarar lokaci: %s tare da suna ko id na tazarar lokaci na Cacti (mai zaɓar lokaci na shafin jadawali, an ɗaure shi a gudun poller na ƙarshe kamar Cacti, ko %s), ko %s da %s a matsayin lokacin unix, dangi (%s) ko kwanan wata (%s). Ba tare da ko ɗaya ba, ana amfani da tsohuwar tazarar lokacin Cacti ɗinka."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Tazarar lokaci: %s tare da suna ko id na tazarar lokaci na Cacti (mai zaɓar "
+"lokaci na shafin jadawali, an ɗaure shi a gudun poller na ƙarshe kamar "
+"Cacti, ko %s), ko %s da %s a matsayin lokacin unix, dangi (%s) ko kwanan "
+"wata (%s). Ba tare da ko ɗaya ba, ana amfani da tsohuwar tazarar lokacin "
+"Cacti ɗinka."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -964,11 +1068,14 @@ msgstr "timespan="
 #: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
-msgstr "An bayar da maɓallin maye gurbi. Tsohon maɓallin yana ci gaba da aiki na kwanaki %d."
+msgstr ""
+"An bayar da maɓallin maye gurbi. Tsohon maɓallin yana ci gaba da aiki na "
+"kwanaki %d."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
-msgstr "Hanyoyin Sadarwa da aka Yarda dole su zama adiresoshin IP ko kewayon CIDR."
+msgstr ""
+"Hanyoyin Sadarwa da aka Yarda dole su zama adiresoshin IP ko kewayon CIDR."
 
 #: includes/page_keys.php
 msgid "Choose a valid lifetime."
@@ -1043,8 +1150,11 @@ msgid "Copy"
 msgstr "Kwafi"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Kwafi wannan maɓallin yanzu. Ana nuna shi sau ɗaya kawai kuma ba za a iya dawo da shi daga baya ba."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Kwafi wannan maɓallin yanzu. Ana nuna shi sau ɗaya kawai kuma ba za a iya "
+"dawo da shi daga baya ba."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1190,11 @@ msgid "Filters"
 msgstr "Matattara"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Bayar da maɓallin maye gurbi? Maɓallin na yanzu yana ci gaba da aiki har tsawon lokacin alheri."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Bayar da maɓallin maye gurbi? Maɓallin na yanzu yana ci gaba da aiki har "
+"tsawon lokacin alheri."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1227,17 @@ msgstr "Sabunta"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Soke wannan maɓallin yanzu? Abokan cinikin da ke amfani da shi za su daina aiki nan take."
+msgstr ""
+"Soke wannan maɓallin yanzu? Abokan cinikin da ke amfani da shi za su daina "
+"aiki nan take."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Aika maɓallin a cikin kan Authorization a matsayin alamar bearer. Maɓallai suna gadon izinin Cacti ɗinka daidai, an taƙaita su ta iyakokin izininsu."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Aika maɓallin a cikin kan Authorization a matsayin alamar bearer. Maɓallai "
+"suna gadon izinin Cacti ɗinka daidai, an taƙaita su ta iyakokin izininsu."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1248,12 @@ msgid "Sort"
 msgstr "Jerawa"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "Ba a saita REST API ba tukuna (plugins/restapi/config.php ya ɓace). Nemi mai gudanar da Cacti ɗinka ya buɗe shafin API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"Ba a saita REST API ba tukuna (plugins/restapi/config.php ya ɓace). Nemi mai"
+" gudanar da Cacti ɗinka ya buɗe shafin API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1265,11 @@ msgstr "Amfani da API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Kana da iyakar maɓallai masu aiki %d tuni. Soke ɗaya don ƙirƙirar wani."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Kana da iyakar maɓallai masu aiki %d tuni. Soke ɗaya don ƙirƙirar wani."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1301,32 @@ msgid "1 Year"
 msgstr "Shekara 1"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Maɓallai masu aiki da mai amfani zai iya riƙe a lokaci ɗaya."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Bayan an sabunta maɓalli tsohon maɓallin yana ci gaba da aiki na waɗannan kwanaki domin abokan ciniki su iya canjawa. 0 yana soke shi nan take."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Bayan an sabunta maɓalli tsohon maɓallin yana ci gaba da aiki na waɗannan "
+"kwanaki domin abokan ciniki su iya canjawa. 0 yana soke shi nan take."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Bayan waɗannan adadin munanan maɓallai daga adireshi ɗaya cikin mintuna 5, ana ƙin wannan adireshin har sai kasafin ya cika."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Bayan waɗannan adadin munanan maɓallai daga adireshi ɗaya cikin mintuna 5, "
+"ana ƙin wannan adireshin har sai kasafin ya cika."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Amince da Albarkatun Plugin ta Atomatik"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Tallafin Plugin na Ciki"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1337,12 @@ msgid "Default Page Size"
 msgstr "Tsohon Girman Shafi"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Aika imel ga mai maɓallin waɗannan kwanaki kafin maɓalli ya ƙare. 0 yana kashe tunatarwa."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Aika imel ga mai maɓallin waɗannan kwanaki kafin maɓalli ya ƙare. 0 yana "
+"kashe tunatarwa."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1389,18 @@ msgid "Normal User"
 msgstr "Mai Amfani na Yau da Kullum"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Hanyar jama'a ta zaɓi ta API ba tare da sigar ba, misali /cacti/api. Dole ne a haɗa ta da plugins/restapi/api.php ta hanyar sake rubutun sabar yanar gizo (duba README). Ana amfani da ita a misalan maɓalli, takardun da jerin sabobin OpenAPI; martanin API koyaushe suna amfani da hanyar da abokin ciniki ya kira. Bar shi babu komai don /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Hanyar jama'a ta zaɓi ta API ba tare da sigar ba, misali /cacti/api. Dole ne"
+" a haɗa ta da plugins/restapi/api.php ta hanyar sake rubutun sabar yanar "
+"gizo (duba README). Ana amfani da ita a misalan maɓalli, takardun da jerin "
+"sabobin OpenAPI; martanin API koyaushe suna amfani da hanyar da abokin "
+"ciniki ya kira. Bar shi babu komai don /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1419,22 @@ msgid "REST API User"
 msgstr "Mai amfani da REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Ƙi buƙatun API da ba su zo ta HTTPS ba (yana mutunta kan proxy da aka amince da su). Kashe wannan don gwaji kawai."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Ƙi buƙatun API da ba su zo ta HTTPS ba (yana mutunta kan proxy da aka amince"
+" da su). Kashe wannan don gwaji kawai."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Lokacin Alheri na Sabuntawa (Kwanaki)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Buƙatun da mai amfani zai iya yi a jere kafin saurin dindindin ya fara aiki."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Buƙatun da mai amfani zai iya yi a jere kafin saurin dindindin ya fara aiki."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1449,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Layukan da ake dawowa idan buƙata ba ta saita per_page ba."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Ba da bayanan sanannun plugins na Cacti (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap da wasu da yawa) da zarar an kunna su, ta amfani da ma'anoni da ke zuwa tare da wannan plugin. Ana iya ɓoye albarkatu ɗaya-ɗaya a ƙarƙashin API > Albarkatun Plugin."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Ba da bayanan sanannun plugins na Cacti (Thold, Syslog, Monitor, Apcupsd, "
+"HMIB, MacTrack, Weathermap da wasu da yawa) da zarar an kunna su, ta amfani "
+"da ma'anoni da ke zuwa tare da wannan plugin. Ana iya ɓoye albarkatu ɗaya-"
+"ɗaya a ƙarƙashin API > Albarkatun Plugin."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Gajeren Hanyar API"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Saurin dindindin ga dukkan masu amfani tare. Yana kare Cacti daga yawan nauyi lokacin da abokan ciniki da yawa ke aiki a lokaci ɗaya."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Saurin dindindin ga dukkan masu amfani tare. Yana kare Cacti daga yawan "
+"nauyi lokacin da abokan ciniki da yawa ke aiki a lokaci ɗaya."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Saurin dindindin ga kowane mai amfani. Masu gudanarwa na iya sauya shi ga kowane mai amfani a ƙarƙashin API > Iyakoki."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Saurin dindindin ga kowane mai amfani. Masu gudanarwa na iya sauya shi ga "
+"kowane mai amfani a ƙarƙashin API > Iyakoki."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1497,19 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Masu amfani ba za su iya zaɓar tsawon rayuwa mafi tsayi ba."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Idan ba a duba ba kowace buƙatar API tana dawo da 503. Ana adana maɓallai da saituna."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Idan ba a duba ba kowace buƙatar API tana dawo da 503. Ana adana maɓallai da"
+" saituna."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Idan ba a duba ba, albarkatun da wasu plugins suka wallafa suna kasancewa a ɓoye har sai an amince da su a ƙarƙashin API > Albarkatun Plugin. Ma'anoni da aka canza koyaushe suna buƙatar sake amincewa sai dai idan an duba wannan."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Idan ba a duba ba, albarkatun da wasu plugins suka wallafa suna kasancewa a "
+"ɓoye har sai an amince da su a ƙarƙashin API > Albarkatun Plugin. Ma'anoni "
+"da aka canza koyaushe suna buƙatar sake amincewa sai dai idan an duba "
+"wannan."

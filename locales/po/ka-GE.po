@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Georgian\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "არ არის დამატების ამ ვერსიაში: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "გაუქმებული"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "თქვენს Cacti-ის API გასაღებს \"%s\" (cacti_%s_...) ვადა გასდის %s. ახალი გასაღების მისაღებად გახსენით თქვენი Cacti-ის პროფილი, ჩანართი API გასაღებები და აირჩიეთ განახლება."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"თქვენს Cacti-ის API გასაღებს \"%s\" (cacti_%s_...) ვადა გასდის %s. ახალი "
+"გასაღების მისაღებად გახსენით თქვენი Cacti-ის პროფილი, ჩანართი API გასაღებები"
+" და აირჩიეთ განახლება."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(ავთენტიკაციის გარეშე)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* მომხმარებელს აქვს ადმინისტრატორის მიერ დაწესებული გადაფარვა. მონიშნულია პიკები, რომლებიც ლიმიტის %d%%-ს აღწევს ან აჭარბებს."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* მომხმარებელს აქვს ადმინისტრატორის მიერ დაწესებული გადაფარვა. მონიშნულია "
+"პიკები, რომლებიც ლიმიტის %d%%-ს აღწევს ან აჭარბებს."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 იყენებს ნაგულისხმევს"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "ყველა"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "ყველა დამატება"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "ყველა გამომცემელი"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,13 +240,10 @@ msgstr "დაბლოკილი"
 msgid "Blocked Users"
 msgstr "დაბლოკილი მომხმარებლები"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "დამატებების ჩაშენებული მხარდაჭერა"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "დამატებების ჩაშენებული მხარდაჭერა გამორთულია აქ: პარამეტრები > REST API."
+msgstr ""
+"დამატებების ჩაშენებული მხარდაჭერა გამორთულია აქ: პარამეტრები > REST API."
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -235,8 +254,18 @@ msgid "Built-in Unavailable"
 msgstr "მიუწვდომელი ჩაშენებული"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "ჩაშენებული რესურსები REST API-სთან ერთად მოდის და მიეწოდება, როგორც კი მათი დამატება ჩაირთვება. სვეტები, რომლებიც დამატების დაინსტალირებულ ვერსიას არ აქვს, ავტომატურად გამოიტოვება; ავტორიზაციის მონაცემები და საიდუმლოებები არასოდეს ქვეყნდება. დამატებას, რომელიც იმავე რესურსს თავად აქვეყნებს restapi_resources hook-ის მეშვეობით, დამტკიცების შემდეგ უპირატესობა ენიჭება."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"ჩაშენებული რესურსები REST API-სთან ერთად მოდის და მიეწოდება, როგორც კი მათი "
+"დამატება ჩაირთვება. სვეტები, რომლებიც დამატების დაინსტალირებულ ვერსიას არ "
+"აქვს, ავტომატურად გამოიტოვება; ავტორიზაციის მონაცემები და საიდუმლოებები "
+"არასოდეს ქვეყნდება. დამატებას, რომელიც იმავე რესურსს თავად აქვეყნებს "
+"restapi_resources hook-ის მეშვეობით, დამტკიცების შემდეგ უპირატესობა ენიჭება."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +337,15 @@ msgid "Errors: %s of requests"
 msgstr "შეცდომები: მოთხოვნების %s"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "ყოველი მოთხოვნა ჯერ გამომძახებლის მომხმარებლის კალათიდან იხარჯება, შემდეგ კი სისტემის საერთო კალათიდან. გრაფიკის სურათი ღირს 10 ტოკენი, გრაფიკის მონაცემები 5, ყველაფერი დანარჩენი 1, თუ დამატება უფრო მაღალ ღირებულებას არ დააწესებს."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"ყოველი მოთხოვნა ჯერ გამომძახებლის მომხმარებლის კალათიდან იხარჯება, შემდეგ კი"
+" სისტემის საერთო კალათიდან. გრაფიკის სურათი ღირს 10 ტოკენი, გრაფიკის "
+"მონაცემები 5, ყველაფერი დანარჩენი 1, თუ დამატება უფრო მაღალ ღირებულებას არ "
+"დააწესებს."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +474,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "გადაფარვები არ არის. ყველა მომხმარებელს ნაგულისხმევი ლიმიტები აქვს."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "ჯერ არცერთ დამატებას არ გამოუქვეყნებია რესურსი."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "ამ დამატებას რესურსები არ გამოუქვეყნებია."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "ჩაშენებული მხარდაჭერის მქონე არცერთი დამატება არ არის ჩართული."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "არ არის დამატების ამ ვერსიაში: %s"
+msgid "No plugin resources match."
+msgstr "დამატების შესაბამისი რესურსები არ არის."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "შენიშვნები"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "სხვა დამატებებს შეუძლიათ მხოლოდ წაკითხვადი რესურსების გამოქვეყნება restapi_resources hook-ის მეშვეობით. რესურსი მხოლოდ მას შემდეგ მიეწოდება, რაც ადმინისტრატორი აქ დაამტკიცებს, და ხელახალ დამტკიცებას საჭიროებს ყოველი განსაზღვრების შეცვლისას. იხილეთ docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"სხვა დამატებებს შეუძლიათ მხოლოდ წაკითხვადი რესურსების გამოქვეყნება "
+"restapi_resources hook-ის მეშვეობით. რესურსი მხოლოდ მას შემდეგ მიეწოდება, "
+"რაც ადმინისტრატორი აქ დაამტკიცებს, და ხელახალ დამტკიცებას საჭიროებს ყოველი "
+"განსაზღვრების შეცვლისას. იხილეთ docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +547,8 @@ msgid "Publish this resource through the API?"
 msgstr "გამოვაქვეყნოთ ეს რესურსი API-ის მეშვეობით?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "დამატებების მიერ გამოქვეყნებული"
+msgid "Publisher"
+msgstr "გამომცემელი"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +583,6 @@ msgid "Requests per minute"
 msgstr "მოთხოვნები წუთში"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "რესურსი"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "რესურსი დამტკიცდა."
 
@@ -566,6 +593,10 @@ msgstr "რესურსი დაიმალა API-დან."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "რესურსი გამოქვეყნდა."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "რესურსები"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +615,13 @@ msgid "Run Now"
 msgstr "ახლავე გაშვება"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "ეშვება ყოველ საათში poller-იდან: შლის ძველ გამოყენების მონაცემებს, ასრულებს საშეღავათო პერიოდებს, შლის 90 დღეზე მეტი ხნის წინ გაუქმებულ ან ვადაგასულ გასაღებებს და აგზავნის ვადის ამოწურვის შეხსენებებს ელფოსტით."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"ეშვება ყოველ საათში poller-იდან: შლის ძველ გამოყენების მონაცემებს, ასრულებს "
+"საშეღავათო პერიოდებს, შლის 90 დღეზე მეტი ხნის წინ გაუქმებულ ან ვადაგასულ "
+"გასაღებებს და აგზავნის ვადის ამოწურვის შეხსენებებს ელფოსტით."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +681,13 @@ msgstr "სისტემის შეჯამება"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "სისტემა: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი თითო მომხმარებელზე: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი მნიშვნელობები შეცვალეთ აქ: პარამეტრები > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"სისტემა: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი თითო მომხმარებელზე: %s "
+"მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი მნიშვნელობები შეცვალეთ აქ: "
+"პარამეტრები > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +703,16 @@ msgstr "მომხმარებელი ახლა ნაგულის�
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "ვებსერვერმა ვერ ჩაწერა %s. შექმენით ის ქვემოთ მოცემული შიგთავსით (ახალი შემთხვევითი pepper გენერირდება გვერდის ყოველი ნახვისას), მფლობელით root და ვებსერვერის ჯგუფისთვის წაკითხვადი (mode 0640). შეინახეთ სარეზერვო ასლი: მისი დაკარგვა ყველა API გასაღებს აუქმებს."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"ვებსერვერმა ვერ ჩაწერა %s. შექმენით ის ქვემოთ მოცემული შიგთავსით (ახალი "
+"შემთხვევითი pepper გენერირდება გვერდის ყოველი ნახვისას), მფლობელით root და "
+"ვებსერვერის ჯგუფისთვის წაკითხვადი (mode 0640). შეინახეთ სარეზერვო ასლი: მისი"
+" დაკარგვა ყველა API გასაღებს აუქმებს."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +733,17 @@ msgstr "შეზღუდვა და შეცდომები"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "API-ის მისაწოდებლად მისამართზე %s, ნაცვლად %s-ისა, დაამატეთ ერთ-ერთი ეს წესი Cacti-ის ვებსერვერის კონფიგურაციაში, შემდეგ დააყენეთ პარამეტრები > REST API > API-ის მოკლე ბილიკი მნიშვნელობაზე %s. გრძელი ბილიკი კვლავ იმუშავებს. სხვა ვარიანტები, მათ შორის ცალკე ჰოსტის სახელით, იხილეთ contrib/-სა და README-ში."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"API-ის მისაწოდებლად მისამართზე %s, ნაცვლად %s-ისა, დაამატეთ ერთ-ერთი ეს წესი"
+" Cacti-ის ვებსერვერის კონფიგურაციაში, შემდეგ დააყენეთ პარამეტრები > REST API"
+" > API-ის მოკლე ბილიკი მნიშვნელობაზე %s. გრძელი ბილიკი კვლავ იმუშავებს. სხვა"
+" ვარიანტები, მათ შორის ცალკე ჰოსტის სახელით, იხილეთ contrib/-სა და README-"
+"ში."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +784,9 @@ msgstr "მომხმარებლის გადაფარვები"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "მომხმარებელი, გასაღების სახელი, კლიენტის მისამართი ან გაჟონილი გასაღების პრეფიქსი"
+msgstr ""
+"მომხმარებელი, გასაღების სახელი, კლიენტის მისამართი ან გაჟონილი გასაღების "
+"პრეფიქსი"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +851,17 @@ msgstr "%s აბრუნებს Cacti-ის ექსპორტის CSV
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s აბრუნებს იმავე შიგთავსს, რასაც Cacti-ის გრაფიკის ექსპორტი (Export Graph CSV): სათაური, ვერტიკალური წარწერა, დაწყების და დასრულების თარიღი, ბიჯი, ჯამი, მოსალოდნელი და გამოტოვებული სტრიქონები, გრაფიკის ID, ჰოსტის ID, Nth Percentile და Summation სტრიქონები, შემდეგ კი თითო სტრიქონი ყოველ ბიჯზე, მნიშვნელობით გრაფიკის თითოეული ექსპორტირებული ელემენტისთვის."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s აბრუნებს იმავე შიგთავსს, რასაც Cacti-ის გრაფიკის ექსპორტი (Export Graph "
+"CSV): სათაური, ვერტიკალური წარწერა, დაწყების და დასრულების თარიღი, ბიჯი, "
+"ჯამი, მოსალოდნელი და გამოტოვებული სტრიქონები, გრაფიკის ID, ჰოსტის ID, Nth "
+"Percentile და Summation სტრიქონები, შემდეგ კი თითო სტრიქონი ყოველ ბიჯზე, "
+"მნიშვნელობით გრაფიკის თითოეული ექსპორტირებული ელემენტისთვის."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +902,14 @@ msgstr "სვეტები, რომლებსაც აბრუნებ
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "სვეტები: %s აბრუნებს მხოლოდ ამ სვეტებს. სვეტები დანომრილია გრაფიკის ელემენტების რიგით; ქვემოთ მოცემული ცხრილი მათ ჩამოთვლის არჩეული შაბლონის ყველა გრაფიკისთვის."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"სვეტები: %s აბრუნებს მხოლოდ ამ სვეტებს. სვეტები დანომრილია გრაფიკის "
+"ელემენტების რიგით; ქვემოთ მოცემული ცხრილი მათ ჩამოთვლის არჩეული შაბლონის "
+"ყველა გრაფიკისთვის."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +946,12 @@ msgstr "ექსპორტის სვეტები გრაფიკი�
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "გაფილტრეთ %s-ით ტოლობისთვის, ან %s-ით ოპერატორით სვეტიდან ფილტრები (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"გაფილტრეთ %s-ით ტოლობისთვის, ან %s-ით ოპერატორით სვეტიდან ფილტრები (eq, ne, "
+"in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +982,12 @@ msgid "Legend (CSV header)"
 msgstr "ლეგენდა (CSV სათაური)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "ლეგენდის ცვლადები, როგორიცაა |host_description| ან |query_ifName|, ივსება თითოეული გრაფიკისთვის. ამ შაბლონის გრაფიკები, რომელთა ნახვაც შეგიძლიათ:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"ლეგენდის ცვლადები, როგორიცაა |host_description| ან |query_ifName|, ივსება "
+"თითოეული გრაფიკისთვის. ამ შაბლონის გრაფიკები, რომელთა ნახვაც შეგიძლიათ:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +1002,14 @@ msgid "Object"
 msgstr "ობიექტი"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "ჩამოითვლება და ბრუნდება მხოლოდ ის სვეტები და სტრიქონები, რომლებსაც თქვენი Cacti-ის უფლებები იძლევა. ავტორიზაციის მონაცემები, როგორიცაა SNMP community-ები და პაროლები, არასოდეს არის ხელმისაწვდომი."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"ჩამოითვლება და ბრუნდება მხოლოდ ის სვეტები და სტრიქონები, რომლებსაც თქვენი "
+"Cacti-ის უფლებები იძლევა. ავტორიზაციის მონაცემები, როგორიცაა SNMP community-"
+"ები და პაროლები, არასოდეს არის ხელმისაწვდომი."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1017,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "გრაფიკის მიხედვით %s გვაძლევს სვეტებს შევსებული ლეგენდებით; შაბლონის მიხედვით — %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"გრაფიკის მიხედვით %s გვაძლევს სვეტებს შევსებული ლეგენდებით; შაბლონის "
+"მიხედვით — %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "დალაგება %s-ით (მინუსი კლებადობისთვის), ძებნა %s-ით, გვერდები %s-ით და %s-ით."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"დალაგება %s-ით (მინუსი კლებადობისთვის), ძებნა %s-ით, გვერდები %s-ით და "
+"%s-ით."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "API დოკუმენტაციის ჩატვირთვა ვერ მოხერხდა."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "ამ შაბლონს არ აქვს ექსპორტირებადი ელემენტები (ექსპორტირდება მხოლოდ AREA, STACK და LINE ელემენტები VDEF-ის გარეშე)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"ამ შაბლონს არ აქვს ექსპორტირებადი ელემენტები (ექსპორტირდება მხოლოდ AREA, "
+"STACK და LINE ელემენტები VDEF-ის გარეშე)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1050,17 @@ msgstr "დროის მონაკვეთები (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "დროის დიაპაზონი: %s Cacti-ის დროის მონაკვეთის სახელით ან id-ით (გრაფიკის გვერდის დროის ამრჩევი, მიბმული poller-ის ბოლო გაშვებაზე, როგორც Cacti-ში, ან %s), ან %s და %s unix დროის სახით, ფარდობითი (%s) ან თარიღი (%s). თუ არცერთი არ არის მითითებული, გამოიყენება თქვენი Cacti-ის ნაგულისხმევი დროის მონაკვეთი."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"დროის დიაპაზონი: %s Cacti-ის დროის მონაკვეთის სახელით ან id-ით (გრაფიკის "
+"გვერდის დროის ამრჩევი, მიბმული poller-ის ბოლო გაშვებაზე, როგორც Cacti-ში, ან"
+" %s), ან %s და %s unix დროის სახით, ფარდობითი (%s) ან თარიღი (%s). თუ "
+"არცერთი არ არის მითითებული, გამოიყენება თქვენი Cacti-ის ნაგულისხმევი დროის "
+"მონაკვეთი."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1152,11 @@ msgid "Copy"
 msgstr "კოპირება"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "დააკოპირეთ ეს გასაღები ახლავე. ის მხოლოდ ერთხელ ჩანს და მოგვიანებით მისი მიღება შეუძლებელია."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"დააკოპირეთ ეს გასაღები ახლავე. ის მხოლოდ ერთხელ ჩანს და მოგვიანებით მისი "
+"მიღება შეუძლებელია."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1192,11 @@ msgid "Filters"
 msgstr "ფილტრები"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "გავცეთ შემცვლელი გასაღები? მიმდინარე გასაღები საშეღავათო პერიოდის განმავლობაში კვლავ იმუშავებს."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"გავცეთ შემცვლელი გასაღები? მიმდინარე გასაღები საშეღავათო პერიოდის "
+"განმავლობაში კვლავ იმუშავებს."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1229,17 @@ msgstr "განახლება"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "გავაუქმოთ ეს გასაღები ახლავე? მისი გამომყენებელი კლიენტები მაშინვე შეწყვეტენ მუშაობას."
+msgstr ""
+"გავაუქმოთ ეს გასაღები ახლავე? მისი გამომყენებელი კლიენტები მაშინვე შეწყვეტენ"
+" მუშაობას."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "გაგზავნეთ გასაღები Authorization სათაურში, როგორც bearer token. გასაღებები ზუსტად თქვენს Cacti-ის უფლებებს იღებენ, შეზღუდულს მათი არეალებით."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"გაგზავნეთ გასაღები Authorization სათაურში, როგორც bearer token. გასაღებები "
+"ზუსტად თქვენს Cacti-ის უფლებებს იღებენ, შეზღუდულს მათი არეალებით."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1250,12 @@ msgid "Sort"
 msgstr "დალაგება"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API ჯერ არ არის კონფიგურირებული (plugins/restapi/config.php აკლია). სთხოვეთ Cacti-ის ადმინისტრატორს, გახსნას API ჩანართი."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API ჯერ არ არის კონფიგურირებული (plugins/restapi/config.php აკლია). "
+"სთხოვეთ Cacti-ის ადმინისტრატორს, გახსნას API ჩანართი."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1267,12 @@ msgstr "API-ის გამოყენება"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "უკვე გაქვთ მაქსიმუმ %d აქტიური გასაღები. ახლის შესაქმნელად გააუქმეთ ერთ-ერთი."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"უკვე გაქვთ მაქსიმუმ %d აქტიური გასაღები. ახლის შესაქმნელად გააუქმეთ ერთ-"
+"ერთი."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1304,33 @@ msgid "1 Year"
 msgstr "1 წელი"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
-msgstr "აქტიური გასაღებები, რომლებიც მომხმარებელს ერთდროულად შეიძლება ჰქონდეს."
+msgstr ""
+"აქტიური გასაღებები, რომლებიც მომხმარებელს ერთდროულად შეიძლება ჰქონდეს."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "გასაღების განახლების შემდეგ ძველი გასაღები ამდენი დღე კიდევ იმუშავებს, რათა კლიენტებმა გადართვა მოასწრონ. 0 მას მაშინვე აუქმებს."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"გასაღების განახლების შემდეგ ძველი გასაღები ამდენი დღე კიდევ იმუშავებს, რათა "
+"კლიენტებმა გადართვა მოასწრონ. 0 მას მაშინვე აუქმებს."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "ერთი მისამართიდან 5 წუთში ამდენი არასწორი გასაღების შემდეგ ეს მისამართი უარყოფილი იქნება, სანამ ლიმიტი არ აღდგება."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"ერთი მისამართიდან 5 წუთში ამდენი არასწორი გასაღების შემდეგ ეს მისამართი "
+"უარყოფილი იქნება, სანამ ლიმიტი არ აღდგება."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "დამატებების რესურსების ავტომატური დამტკიცება"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "დამატებების ჩაშენებული მხარდაჭერა"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1341,12 @@ msgid "Default Page Size"
 msgstr "გვერდის ნაგულისხმევი ზომა"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "ელფოსტის გაგზავნა გასაღების მფლობელისთვის გასაღების ვადის ამოწურვამდე ამდენი დღით ადრე. 0 შეხსენებებს გამორთავს."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"ელფოსტის გაგზავნა გასაღების მფლობელისთვის გასაღების ვადის ამოწურვამდე ამდენი"
+" დღით ადრე. 0 შეხსენებებს გამორთავს."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1393,18 @@ msgid "Normal User"
 msgstr "ჩვეულებრივი მომხმარებელი"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "API-ის არასავალდებულო საჯარო ბილიკი ვერსიის გარეშე, მაგალითად /cacti/api. ის უნდა იყოს მიბმული plugins/restapi/api.php-ზე ვებსერვერის rewrite-ით (იხილეთ README). გამოიყენება გასაღების მაგალითებში, დოკუმენტაციასა და OpenAPI-ის სერვერების სიაში; API პასუხები ყოველთვის იყენებს ბილიკს, რომელსაც კლიენტმა მიმართა. /plugins/restapi/api.php-ისთვის დატოვეთ ცარიელი."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"API-ის არასავალდებულო საჯარო ბილიკი ვერსიის გარეშე, მაგალითად /cacti/api. ის"
+" უნდა იყოს მიბმული plugins/restapi/api.php-ზე ვებსერვერის rewrite-ით (იხილეთ"
+" README). გამოიყენება გასაღების მაგალითებში, დოკუმენტაციასა და OpenAPI-ის "
+"სერვერების სიაში; API პასუხები ყოველთვის იყენებს ბილიკს, რომელსაც კლიენტმა "
+"მიმართა. /plugins/restapi/api.php-ისთვის დატოვეთ ცარიელი."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,20 +1423,28 @@ msgid "REST API User"
 msgstr "REST API მომხმარებელი"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "უარყავით API მოთხოვნები, რომლებიც HTTPS-ით არ მოვიდა (ითვალისწინებს სანდო proxy-ს სათაურებს). გამორთეთ მხოლოდ ტესტირებისთვის."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"უარყავით API მოთხოვნები, რომლებიც HTTPS-ით არ მოვიდა (ითვალისწინებს სანდო "
+"proxy-ს სათაურებს). გამორთეთ მხოლოდ ტესტირებისთვის."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "განახლების საშეღავათო პერიოდი (დღე)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "მოთხოვნები, რომლებიც მომხმარებელს შეუძლია ზედიზედ გააგზავნოს, სანამ მდგრადი სიჩქარე ამოქმედდება."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"მოთხოვნები, რომლებიც მომხმარებელს შეუძლია ზედიზედ გააგზავნოს, სანამ მდგრადი "
+"სიჩქარე ამოქმედდება."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
-msgstr "მოთხოვნები, რომლებიც ყველა მომხმარებელს ერთად შეუძლია ზედიზედ გააგზავნოს."
+msgstr ""
+"მოთხოვნები, რომლებიც ყველა მომხმარებელს ერთად შეუძლია ზედიზედ გააგზავნოს."
 
 #: setup.php
 msgid "Require HTTPS"
@@ -1295,20 +1455,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "დაბრუნებული სტრიქონები, როცა მოთხოვნა per_page-ს არ აყენებს."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "ცნობილი Cacti-ის დამატებების (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap და მრავალი სხვა) მონაცემების მიწოდება, როგორც კი ისინი ჩაირთვება, ამ დამატებასთან ერთად მოწოდებული განსაზღვრებების გამოყენებით. ცალკეული რესურსების დამალვა შესაძლებელია აქ: API > დამატებების რესურსები."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"ცნობილი Cacti-ის დამატებების (Thold, Syslog, Monitor, Apcupsd, HMIB, "
+"MacTrack, Weathermap და მრავალი სხვა) მონაცემების მიწოდება, როგორც კი ისინი "
+"ჩაირთვება, ამ დამატებასთან ერთად მოწოდებული განსაზღვრებების გამოყენებით. "
+"ცალკეული რესურსების დამალვა შესაძლებელია აქ: API > დამატებების რესურსები."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "API-ის მოკლე ბილიკი"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "მდგრადი სიჩქარე ყველა მომხმარებლისთვის ერთად. იცავს Cacti-ს გადატვირთვისგან, როცა ბევრი კლიენტი ერთდროულად არის დაკავებული."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"მდგრადი სიჩქარე ყველა მომხმარებლისთვის ერთად. იცავს Cacti-ს გადატვირთვისგან,"
+" როცა ბევრი კლიენტი ერთდროულად არის დაკავებული."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "მდგრადი სიჩქარე თითოეული მომხმარებლისთვის. ადმინისტრატორებს შეუძლიათ მისი გადაფარვა მომხმარებლის მიხედვით აქ: API > ლიმიტები."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"მდგრადი სიჩქარე თითოეული მომხმარებლისთვის. ადმინისტრატორებს შეუძლიათ მისი "
+"გადაფარვა მომხმარებლის მიხედვით აქ: API > ლიმიტები."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1503,19 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "მომხმარებლებს არ შეუძლიათ უფრო ხანგრძლივი ვადის არჩევა."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "როცა მონიშნული არ არის, ყოველი API მოთხოვნა აბრუნებს 503-ს. გასაღებები და პარამეტრები შენარჩუნდება."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"როცა მონიშნული არ არის, ყოველი API მოთხოვნა აბრუნებს 503-ს. გასაღებები და "
+"პარამეტრები შენარჩუნდება."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "როცა მონიშნული არ არის, სხვა დამატებების მიერ გამოქვეყნებული რესურსები დამალული რჩება, სანამ არ დამტკიცდება აქ: API > დამატებების რესურსები. შეცვლილი განსაზღვრებები ყოველთვის ხელახალ დამტკიცებას საჭიროებს, თუ ეს არ არის მონიშნული."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"როცა მონიშნული არ არის, სხვა დამატებების მიერ გამოქვეყნებული რესურსები "
+"დამალული რჩება, სანამ არ დამტკიცდება აქ: API > დამატებების რესურსები. "
+"შეცვლილი განსაზღვრებები ყოველთვის ხელახალ დამტკიცებას საჭიროებს, თუ ეს არ "
+"არის მონიშნული."

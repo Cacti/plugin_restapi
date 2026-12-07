@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Amharic\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "በዚህ የተሰኪ ስሪት ውስጥ የለም፦ %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "የተሻረ"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "የእርስዎ የCacti API ቁልፍ \"%s\" (cacti_%s_...) በ%s ጊዜው ያበቃል። የCacti መገለጫዎን ይክፈቱ፣ ወደ API ቁልፎች ትር ይሂዱ እና ምትክ ቁልፍ ለማውጣት አድስን ይምረጡ።"
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"የእርስዎ የCacti API ቁልፍ \"%s\" (cacti_%s_...) በ%s ጊዜው ያበቃል። የCacti መገለጫዎን ይክፈቱ፣"
+" ወደ API ቁልፎች ትር ይሂዱ እና ምትክ ቁልፍ ለማውጣት አድስን ይምረጡ።"
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,19 @@ msgstr "(ያልተረጋገጠ)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* ተጠቃሚው የአስተዳዳሪ መሻሪያ አለው። ከገደቡ %d%% ወይም ከዚያ በላይ የሆኑ ከፍተኛ እሴቶች ጎልተው ይታያሉ።"
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* ተጠቃሚው የአስተዳዳሪ መሻሪያ አለው። ከገደቡ %d%% ወይም ከዚያ በላይ የሆኑ ከፍተኛ እሴቶች ጎልተው ይታያሉ።"
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 ነባሪውን ይጠቀማል"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +173,10 @@ msgstr "ሁሉም"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "ሁሉም ተሰኪዎች"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "ሁሉም አታሚዎች"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +238,6 @@ msgstr "የታገደ"
 msgid "Blocked Users"
 msgstr "የታገዱ ተጠቃሚዎች"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "አብሮ የተሰራ የተሰኪ ድጋፍ"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "አብሮ የተሰራ የተሰኪ ድጋፍ በቅንብሮች > REST API ስር ጠፍቷል።"
@@ -235,8 +251,16 @@ msgid "Built-in Unavailable"
 msgstr "አብሮ የተሰሩ የማይገኙ"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "አብሮ የተሰሩ ሀብቶች ከREST API ጋር አብረው ይመጣሉ እና ተሰኪያቸው እንደነቃ ይቀርባሉ። በተጫነው የተሰኪ ስሪት ውስጥ የሌሉ አምዶች በራስ-ሰር ይቀራሉ፤ ምስክርነቶች እና ሚስጥሮች በጭራሽ አይታተሙም። ተመሳሳዩን ሀብት ራሱ በrestapi_resources hook በኩል የሚያትም ተሰኪ ከጸደቀ በኋላ ቅድሚያ ያገኛል።"
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"አብሮ የተሰሩ ሀብቶች ከREST API ጋር አብረው ይመጣሉ እና ተሰኪያቸው እንደነቃ ይቀርባሉ። በተጫነው የተሰኪ ስሪት "
+"ውስጥ የሌሉ አምዶች በራስ-ሰር ይቀራሉ፤ ምስክርነቶች እና ሚስጥሮች በጭራሽ አይታተሙም። ተመሳሳዩን ሀብት ራሱ "
+"በrestapi_resources hook በኩል የሚያትም ተሰኪ ከጸደቀ በኋላ ቅድሚያ ያገኛል።"
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +332,13 @@ msgid "Errors: %s of requests"
 msgstr "ስህተቶች: %s ከጥያቄዎች"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "እያንዳንዱ ጥያቄ መጀመሪያ ከጠሪው የተጠቃሚ ባልዲ ከዚያም ከጋራ የስርዓት ባልዲ ይከፈላል። የግራፍ ምስሎች 10 ቶከኖች፣ የግራፍ ውሂብ 5፣ ሌሎች ሁሉ ደግሞ 1 ያስከፍላሉ፣ አንድ ተሰኪ ከፍ ያለ ዋጋ ካላዘጋጀ በስተቀር።"
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"እያንዳንዱ ጥያቄ መጀመሪያ ከጠሪው የተጠቃሚ ባልዲ ከዚያም ከጋራ የስርዓት ባልዲ ይከፈላል። የግራፍ ምስሎች 10 ቶከኖች፣"
+" የግራፍ ውሂብ 5፣ ሌሎች ሁሉ ደግሞ 1 ያስከፍላሉ፣ አንድ ተሰኪ ከፍ ያለ ዋጋ ካላዘጋጀ በስተቀር።"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +467,23 @@ msgid "No overrides. Every user has the default limits."
 msgstr "ምንም መሻሪያዎች የሉም። እያንዳንዱ ተጠቃሚ ነባሪ ገደቦች አሉት።"
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "እስካሁን ምንም ተሰኪ ሀብት አላተመም።"
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "በዚህ ተሰኪ የታተሙ ሀብቶች የሉም።"
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "አብሮ የተሰራ ድጋፍ ካላቸው ተሰኪዎች አንዳቸውም አልነቁም።"
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "በዚህ የተሰኪ ስሪት ውስጥ የለም፦ %s"
+msgid "No plugin resources match."
+msgstr "ምንም የተሰኪ ሀብቶች አይዛመዱም።"
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "ማስታወሻዎች"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "ሌሎች ተሰኪዎች በrestapi_resources hook በኩል ለንባብ ብቻ የሆኑ ሀብቶችን ማተም ይችላሉ። አንድ ሀብት የሚቀርበው አስተዳዳሪ እዚህ ካጸደቀው በኋላ ብቻ ነው፣ እና ፍቺው በተቀየረ ቁጥር እንደገና ማጽደቅ ያስፈልገዋል። docs/PLUGIN_DEVELOPERS.md ይመልከቱ።"
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"ሌሎች ተሰኪዎች በrestapi_resources hook በኩል ለንባብ ብቻ የሆኑ ሀብቶችን ማተም ይችላሉ። አንድ ሀብት "
+"የሚቀርበው አስተዳዳሪ እዚህ ካጸደቀው በኋላ ብቻ ነው፣ እና ፍቺው በተቀየረ ቁጥር እንደገና ማጽደቅ ያስፈልገዋል። "
+"docs/PLUGIN_DEVELOPERS.md ይመልከቱ።"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +539,8 @@ msgid "Publish this resource through the API?"
 msgstr "ይህን ሀብት በAPI በኩል ያትሙት?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "በተሰኪዎች የታተሙ"
+msgid "Publisher"
+msgstr "አታሚ"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +575,6 @@ msgid "Requests per minute"
 msgstr "ጥያቄዎች በደቂቃ"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "ሀብት"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "ሀብቱ ጸድቋል።"
 
@@ -566,6 +585,10 @@ msgstr "ሀብቱ ከAPI ተደብቋል።"
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "ሀብቱ ታትሟል።"
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "ሀብቶች"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +607,12 @@ msgid "Run Now"
 msgstr "አሁን አሂድ"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "ከpoller በየሰዓቱ ይሰራል፦ የቆየ አጠቃቀምን ያጸዳል፣ የእፎይታ ጊዜዎችን ያበቃል፣ ከ90 ቀናት በፊት የተሻሩ ወይም ጊዜያቸው ያለፈ ቁልፎችን ይሰርዛል እና የማብቂያ ማሳሰቢያዎችን በኢሜይል ይልካል።"
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"ከpoller በየሰዓቱ ይሰራል፦ የቆየ አጠቃቀምን ያጸዳል፣ የእፎይታ ጊዜዎችን ያበቃል፣ ከ90 ቀናት በፊት የተሻሩ ወይም "
+"ጊዜያቸው ያለፈ ቁልፎችን ይሰርዛል እና የማብቂያ ማሳሰቢያዎችን በኢሜይል ይልካል።"
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +672,12 @@ msgstr "የስርዓት ማጠቃለያ"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "ስርዓት፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ለእያንዳንዱ ተጠቃሚ ነባሪ፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ነባሪዎቹን በቅንብሮች > REST API ስር ይቀይሩ።"
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"ስርዓት፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ለእያንዳንዱ ተጠቃሚ ነባሪ፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ነባሪዎቹን"
+" በቅንብሮች > REST API ስር ይቀይሩ።"
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +693,15 @@ msgstr "ተጠቃሚው አሁን ነባሪ ገደቦችን ይጠቀማል።"
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "የድር አገልጋዩ %s መጻፍ አልቻለም። ከዚህ በታች ባለው ይዘት ይፍጠሩት (በእያንዳንዱ ገጽ እይታ አዲስ የዘፈቀደ pepper ይፈጠራል)፣ ባለቤቱ root ሆኖ በድር አገልጋዩ ቡድን ሊነበብ የሚችል (mode 0640)። ምትኬ ያስቀምጡ፦ ከጠፋ እያንዳንዱ API ቁልፍ ዋጋ ያጣል።"
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"የድር አገልጋዩ %s መጻፍ አልቻለም። ከዚህ በታች ባለው ይዘት ይፍጠሩት (በእያንዳንዱ ገጽ እይታ አዲስ የዘፈቀደ "
+"pepper ይፈጠራል)፣ ባለቤቱ root ሆኖ በድር አገልጋዩ ቡድን ሊነበብ የሚችል (mode 0640)። ምትኬ ያስቀምጡ፦ "
+"ከጠፋ እያንዳንዱ API ቁልፍ ዋጋ ያጣል።"
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +722,15 @@ msgstr "ገደብ እና ስህተቶች"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "APIውን በ%s ለማቅረብ (በ%s ፋንታ)፣ ለCacti የድር አገልጋይ ውቅር ከእነዚህ ደንቦች አንዱን ያክሉ፣ ከዚያም ቅንብሮች > REST API > አጭር የAPI ዱካ ወደ %s ያዘጋጁ። ረጅሙ ዱካ መስራቱን ይቀጥላል። የተለየ የአስተናጋጅ ስም ጨምሮ ተጨማሪ አቀማመጦች በcontrib/ እና በREADME ውስጥ ይገኛሉ።"
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"APIውን በ%s ለማቅረብ (በ%s ፋንታ)፣ ለCacti የድር አገልጋይ ውቅር ከእነዚህ ደንቦች አንዱን ያክሉ፣ ከዚያም "
+"ቅንብሮች > REST API > አጭር የAPI ዱካ ወደ %s ያዘጋጁ። ረጅሙ ዱካ መስራቱን ይቀጥላል። የተለየ የአስተናጋጅ "
+"ስም ጨምሮ ተጨማሪ አቀማመጦች በcontrib/ እና በREADME ውስጥ ይገኛሉ።"
 
 #: includes/page_admin.php
 #, php-format
@@ -791,8 +836,16 @@ msgstr "%s ከJSON ይልቅ የCacti ወደ ውጭ መላኪያን የCSV አ�
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s ከCacti የግራፍ ወደ ውጭ መላክ (Export Graph CSV) ጋር ተመሳሳይ ይዘት ይመልሳል፦ ርዕስ፣ ቋሚ መለያ፣ የመጀመሪያ እና የመጨረሻ ቀን፣ ደረጃ፣ ጠቅላላ፣ የሚጠበቁ እና የጎደሉ ረድፎች፣ የግራፍ ID፣ የአስተናጋጅ ID፣ Nth Percentile እና የድምር መስመሮች፣ ከዚያም ለእያንዳንዱ ደረጃ አንድ ረድፍ ለእያንዳንዱ ወደ ውጭ የተላከ የግራፍ ንጥል እሴት ያለው።"
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s ከCacti የግራፍ ወደ ውጭ መላክ (Export Graph CSV) ጋር ተመሳሳይ ይዘት ይመልሳል፦ ርዕስ፣ ቋሚ መለያ፣"
+" የመጀመሪያ እና የመጨረሻ ቀን፣ ደረጃ፣ ጠቅላላ፣ የሚጠበቁ እና የጎደሉ ረድፎች፣ የግራፍ ID፣ የአስተናጋጅ ID፣ Nth"
+" Percentile እና የድምር መስመሮች፣ ከዚያም ለእያንዳንዱ ደረጃ አንድ ረድፍ ለእያንዳንዱ ወደ ውጭ የተላከ የግራፍ "
+"ንጥል እሴት ያለው።"
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +886,13 @@ msgstr "በ/graphs/{id}/data የሚመለሱ አምዶች"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "አምዶች፦ %s እነዚያን አምዶች ብቻ ይመልሳል። አምዶቹ በግራፍ ንጥል ቅደም ተከተል የተቆጠሩ ናቸው፤ ከታች ያለው ሰንጠረዥ ለተመረጠው አብነት ለእያንዳንዱ ግራፍ ይዘረዝራቸዋል።"
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"አምዶች፦ %s እነዚያን አምዶች ብቻ ይመልሳል። አምዶቹ በግራፍ ንጥል ቅደም ተከተል የተቆጠሩ ናቸው፤ ከታች ያለው "
+"ሰንጠረዥ ለተመረጠው አብነት ለእያንዳንዱ ግራፍ ይዘረዝራቸዋል።"
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +929,12 @@ msgstr "በግራፍ አብነት ወደ ውጭ የሚላኩ አምዶች"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "ለእኩልነት በ%s ያጣሩ፣ ወይም %s ከFilters አምድ ካለ ኦፕሬተር ጋር ይጠቀሙ (eq, ne, in, like, gt, gte, lt, lte)።"
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"ለእኩልነት በ%s ያጣሩ፣ ወይም %s ከFilters አምድ ካለ ኦፕሬተር ጋር ይጠቀሙ (eq, ne, in, like, gt, "
+"gte, lt, lte)።"
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +965,12 @@ msgid "Legend (CSV header)"
 msgstr "አፈ ታሪክ (የCSV ራስጌ)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "እንደ |host_description| ወይም |query_ifName| ያሉ የአፈ ታሪክ ተለዋዋጮች በግራፍ ይሞላሉ። ማየት የሚችሏቸው የዚህ አብነት ግራፎች፦"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"እንደ |host_description| ወይም |query_ifName| ያሉ የአፈ ታሪክ ተለዋዋጮች በግራፍ ይሞላሉ። ማየት "
+"የሚችሏቸው የዚህ አብነት ግራፎች፦"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +985,13 @@ msgid "Object"
 msgstr "ነገር"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "የCacti ፈቃዶችዎ የሚፈቅዱት አምዶች እና ረድፎች ብቻ ይዘረዘራሉ እና ይመለሳሉ። እንደ SNMP communities እና የይለፍ ቃላት ያሉ ምስክርነቶች በጭራሽ አይገኙም።"
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"የCacti ፈቃዶችዎ የሚፈቅዱት አምዶች እና ረድፎች ብቻ ይዘረዘራሉ እና ይመለሳሉ። እንደ SNMP communities እና"
+" የይለፍ ቃላት ያሉ ምስክርነቶች በጭራሽ አይገኙም።"
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,12 +999,15 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "በግራፍ፣ %s አፈ ታሪኮቹ የተሞሉ አምዶችን ይሰጣል፤ በአብነት፣ %s።"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
 msgstr "በ%s ይደርድሩ (ለቁልቁል ቅደም ተከተል መቀነሻ)፣ በ%s ይፈልጉ፣ በ%s እና %s ገጽ ይቀይሩ።"
 
 #: includes/page_docs.php
@@ -941,8 +1015,12 @@ msgid "The API documentation could not be loaded."
 msgstr "የAPI ሰነዶቹ ሊጫኑ አልቻሉም።"
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "ይህ አብነት ወደ ውጭ ሊላኩ የሚችሉ ንጥሎች የሉትም (VDEF የሌላቸው AREA፣ STACK እና LINE ንጥሎች ብቻ ወደ ውጭ ይላካሉ)።"
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"ይህ አብነት ወደ ውጭ ሊላኩ የሚችሉ ንጥሎች የሉትም (VDEF የሌላቸው AREA፣ STACK እና LINE ንጥሎች ብቻ ወደ "
+"ውጭ ይላካሉ)።"
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1028,15 @@ msgstr "የጊዜ ክልሎች (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "የጊዜ ክልል፦ %s ከCacti የጊዜ ክልል ስም ወይም id ጋር (የግራፍ ገጹ የጊዜ መራጭ፣ እንደ Cacti በመጨረሻው የpoller ሩጫ ላይ የተመሰረተ፣ ወይም %s)፣ ወይም %s እና %s እንደ unix ጊዜ፣ አንጻራዊ (%s) ወይም ቀን (%s)። ሁለቱም ከሌሉ፣ የእርስዎ የCacti ነባሪ የጊዜ ክልል ጥቅም ላይ ይውላል።"
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"የጊዜ ክልል፦ %s ከCacti የጊዜ ክልል ስም ወይም id ጋር (የግራፍ ገጹ የጊዜ መራጭ፣ እንደ Cacti በመጨረሻው "
+"የpoller ሩጫ ላይ የተመሰረተ፣ ወይም %s)፣ ወይም %s እና %s እንደ unix ጊዜ፣ አንጻራዊ (%s) ወይም ቀን "
+"(%s)። ሁለቱም ከሌሉ፣ የእርስዎ የCacti ነባሪ የጊዜ ክልል ጥቅም ላይ ይውላል።"
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,7 +1128,8 @@ msgid "Copy"
 msgstr "ቅዳ"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
 msgstr "ይህን ቁልፍ አሁን ይቅዱ። የሚታየው አንድ ጊዜ ብቻ ነው እና በኋላ ሊመለስ አይችልም።"
 
 #: includes/ui.php
@@ -1080,7 +1166,8 @@ msgid "Filters"
 msgstr "ማጣሪያዎች"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
 msgstr "ምትክ ቁልፍ ይውጣ? የአሁኑ ቁልፍ በእፎይታ ጊዜው መስራቱን ይቀጥላል።"
 
 #: includes/ui.php
@@ -1117,8 +1204,12 @@ msgid "Revoke this key now? Clients using it will stop working immediately."
 msgstr "ይህን ቁልፍ አሁን ይሻሩት? የሚጠቀሙበት ደንበኞች ወዲያውኑ መስራት ያቆማሉ።"
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "ቁልፉን በAuthorization ራስጌ ውስጥ እንደ bearer ቶከን ይላኩ። ቁልፎች የእርስዎን የCacti ፈቃዶች በትክክል ይወርሳሉ፣ በወሰኖቻቸው ይጠባሉ።"
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"ቁልፉን በAuthorization ራስጌ ውስጥ እንደ bearer ቶከን ይላኩ። ቁልፎች የእርስዎን የCacti ፈቃዶች "
+"በትክክል ይወርሳሉ፣ በወሰኖቻቸው ይጠባሉ።"
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1220,12 @@ msgid "Sort"
 msgstr "ደርድር"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API ገና አልተዋቀረም (plugins/restapi/config.php ይጎድላል)። የCacti አስተዳዳሪዎን የAPI ትርን እንዲከፍት ይጠይቁ።"
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API ገና አልተዋቀረም (plugins/restapi/config.php ይጎድላል)። የCacti አስተዳዳሪዎን የAPI"
+" ትርን እንዲከፍት ይጠይቁ።"
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,7 +1237,9 @@ msgstr "APIን መጠቀም"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
 msgstr "ከፍተኛውን %d ንቁ ቁልፎች አስቀድመው ይዘዋል። ሌላ ለመፍጠር አንዱን ይሻሩ።"
 
 #: includes/ui.php
@@ -1175,24 +1272,32 @@ msgid "1 Year"
 msgstr "1 ዓመት"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "አንድ ተጠቃሚ በአንድ ጊዜ ሊይዛቸው የሚችላቸው ንቁ ቁልፎች።"
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "አንድ ቁልፍ ከታደሰ በኋላ ደንበኞች እንዲቀይሩ አሮጌው ቁልፍ ለዚህ ያህል ቀናት መስራቱን ይቀጥላል። 0 ወዲያውኑ ይሽረዋል።"
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"አንድ ቁልፍ ከታደሰ በኋላ ደንበኞች እንዲቀይሩ አሮጌው ቁልፍ ለዚህ ያህል ቀናት መስራቱን ይቀጥላል። 0 ወዲያውኑ "
+"ይሽረዋል።"
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "በ5 ደቂቃዎች ውስጥ ከአንድ አድራሻ ይህን ያህል መጥፎ ቁልፎች ከመጡ በኋላ፣ በጀቱ እስኪሞላ ድረስ ያ አድራሻ ውድቅ ይደረጋል።"
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"በ5 ደቂቃዎች ውስጥ ከአንድ አድራሻ ይህን ያህል መጥፎ ቁልፎች ከመጡ በኋላ፣ በጀቱ እስኪሞላ ድረስ ያ አድራሻ ውድቅ "
+"ይደረጋል።"
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "የተሰኪ ሀብቶችን በራስ-ሰር አጽድቅ"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "አብሮ የተሰራ የተሰኪ ድጋፍ"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,7 +1308,9 @@ msgid "Default Page Size"
 msgstr "ነባሪ የገጽ መጠን"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
 msgstr "ቁልፉ ጊዜው ከማብቃቱ ይህን ያህል ቀናት በፊት ለቁልፉ ባለቤት ኢሜይል ይላኩ። 0 አስታዋሾችን ያሰናክላል።"
 
 #: setup.php
@@ -1251,8 +1358,17 @@ msgid "Normal User"
 msgstr "መደበኛ ተጠቃሚ"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "ያለ ስሪቱ የAPI አማራጭ ይፋዊ ዱካ፣ ለምሳሌ /cacti/api። በድር አገልጋይ rewrite ወደ plugins/restapi/api.php መዛመድ አለበት (READMEን ይመልከቱ)። በቁልፍ ምሳሌዎች፣ በሰነዶቹ እና በOpenAPI የአገልጋዮች ዝርዝር ውስጥ ጥቅም ላይ ይውላል፤ የAPI ምላሾች ሁልጊዜ ደንበኛው የጠራውን ዱካ ይጠቀማሉ። ለ/plugins/restapi/api.php ባዶ ይተዉት።"
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"ያለ ስሪቱ የAPI አማራጭ ይፋዊ ዱካ፣ ለምሳሌ /cacti/api። በድር አገልጋይ rewrite ወደ "
+"plugins/restapi/api.php መዛመድ አለበት (READMEን ይመልከቱ)። በቁልፍ ምሳሌዎች፣ በሰነዶቹ እና "
+"በOpenAPI የአገልጋዮች ዝርዝር ውስጥ ጥቅም ላይ ይውላል፤ የAPI ምላሾች ሁልጊዜ ደንበኛው የጠራውን ዱካ ይጠቀማሉ። "
+"ለ/plugins/restapi/api.php ባዶ ይተዉት።"
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,15 +1387,20 @@ msgid "REST API User"
 msgstr "REST API ተጠቃሚ"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "በHTTPS ያልመጡ የAPI ጥያቄዎችን ውድቅ አድርግ (የታመኑ proxy ራስጌዎችን ያከብራል)። ይህን ለሙከራ ብቻ ያሰናክሉ።"
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"በHTTPS ያልመጡ የAPI ጥያቄዎችን ውድቅ አድርግ (የታመኑ proxy ራስጌዎችን ያከብራል)። ይህን ለሙከራ ብቻ "
+"ያሰናክሉ።"
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "የእድሳት የእፎይታ ጊዜ (ቀናት)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
 msgstr "ቀጣዩ ፍጥነት ከመተግበሩ በፊት አንድ ተጠቃሚ በተከታታይ ሊያቀርባቸው የሚችላቸው ጥያቄዎች።"
 
 #: setup.php
@@ -1295,20 +1416,34 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "ጥያቄ per_page ሳያዘጋጅ ሲቀር የሚመለሱ ረድፎች።"
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "የታወቁ የCacti ተሰኪዎችን (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap እና ሌሎች ብዙ) ውሂብ እንደነቁ ወዲያውኑ ከዚህ ተሰኪ ጋር የሚመጡ ፍቺዎችን በመጠቀም አቅርብ። ነጠላ ሀብቶች በAPI > የተሰኪ ሀብቶች ስር ሊደበቁ ይችላሉ።"
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"የታወቁ የCacti ተሰኪዎችን (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, "
+"Weathermap እና ሌሎች ብዙ) ውሂብ እንደነቁ ወዲያውኑ ከዚህ ተሰኪ ጋር የሚመጡ ፍቺዎችን በመጠቀም አቅርብ። ነጠላ "
+"ሀብቶች በAPI > የተሰኪ ሀብቶች ስር ሊደበቁ ይችላሉ።"
 
 #: setup.php
 msgid "Short API Path"
 msgstr "አጭር የAPI ዱካ"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "ለሁሉም ተጠቃሚዎች በአንድ ላይ ቀጣይ ፍጥነት። ብዙ ደንበኞች በአንድ ጊዜ ስራ ሲበዛባቸው Cacti ከመጠን በላይ ጭነት ይጠብቃል።"
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"ለሁሉም ተጠቃሚዎች በአንድ ላይ ቀጣይ ፍጥነት። ብዙ ደንበኞች በአንድ ጊዜ ስራ ሲበዛባቸው Cacti ከመጠን በላይ ጭነት "
+"ይጠብቃል።"
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "ለእያንዳንዱ ተጠቃሚ ቀጣይ ፍጥነት። አስተዳዳሪዎች በAPI > ገደቦች ስር ለእያንዳንዱ ተጠቃሚ ሊሽሩት ይችላሉ።"
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"ለእያንዳንዱ ተጠቃሚ ቀጣይ ፍጥነት። አስተዳዳሪዎች በAPI > ገደቦች ስር ለእያንዳንዱ ተጠቃሚ ሊሽሩት ይችላሉ።"
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1462,15 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "ተጠቃሚዎች ከዚህ የረዘመ የአገልግሎት ጊዜ መምረጥ አይችሉም።"
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
 msgstr "ምልክት ካልተደረገበት እያንዳንዱ የAPI ጥያቄ 503 ይመልሳል። ቁልፎች እና ቅንብሮች ይቀመጣሉ።"
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "ምልክት ካልተደረገበት፣ በሌሎች ተሰኪዎች የታተሙ ሀብቶች በAPI > የተሰኪ ሀብቶች ስር እስኪጸድቁ ድረስ ተደብቀው ይቆያሉ። ይህ ምልክት ካልተደረገበት በስተቀር የተቀየሩ ፍቺዎች ሁልጊዜ እንደገና ማጽደቅ ያስፈልጋቸዋል።"
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"ምልክት ካልተደረገበት፣ በሌሎች ተሰኪዎች የታተሙ ሀብቶች በAPI > የተሰኪ ሀብቶች ስር እስኪጸድቁ ድረስ ተደብቀው "
+"ይቆያሉ። ይህ ምልክት ካልተደረገበት በስተቀር የተቀየሩ ፍቺዎች ሁልጊዜ እንደገና ማጽደቅ ያስፈልጋቸዋል።"

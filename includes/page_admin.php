@@ -955,28 +955,58 @@ function restapi_admin_limits(): void {
 }
 
 /**
- * Plugin resources: those other plugins publish through the hook, awaiting
- * approval, and the built-in ones, each narrowed by the Plugin filter.
+ * Status badge of a plugin resource row.
+ *
+ * @param string $status Status from restapi_resource_rows().
+ *
+ * @return string
+ */
+function restapi_admin_resource_badge(string $status): string {
+	$badges = [
+		'served'      => ['active', __('Served', 'restapi')],
+		'approved'    => ['active', __('Approved', 'restapi')],
+		'hidden'      => ['expired', __('Hidden', 'restapi')],
+		'disabled'    => ['expired', __('Plugin disabled', 'restapi')],
+		'pending'     => ['grace', __('Pending approval', 'restapi')],
+		'changed'     => ['expiring', __('Changed since approval', 'restapi')],
+		'invalid'     => ['revoked', __('Invalid', 'restapi')],
+		'unavailable' => ['revoked', __('Unavailable', 'restapi')],
+	];
+
+	[$class, $label] = $badges[$status] ?? ['expired', $status];
+
+	return "<span class='restapiBadge restapiBadge-" . $class . "'>" . html_escape($label) . '</span>';
+}
+
+/**
+ * Plugin resources: one table of everything published for other plugins,
+ * by restapi itself (built-in definitions) or by the plugin through the
+ * restapi_resources hook, narrowed by the Plugin and Publisher filters.
  *
  * @return void
  */
 function restapi_admin_resources(): void {
-	$resources = restapi_plugin_resources(true);
+	$published = restapi_plugin_resources(true);
 	$builtin   = restapi_builtin_resources(true);
-	$rows      = restapi_rows(db_fetch_assoc('SELECT r.*, ua.username
+	$hook_rows = restapi_rows(db_fetch_assoc('SELECT r.*, ua.username
 		FROM plugin_restapi_plugin_resources AS r
 		LEFT JOIN user_auth AS ua
 		ON ua.id = r.approved_by
 		ORDER BY r.plugin, r.resource'));
 
-	$plugins = array_unique(array_merge(array_column($rows, 'plugin'), array_column($builtin, 'plugin')));
-	sort($plugins);
+	$all     = restapi_resource_rows($hook_rows, $published, $builtin);
+	$plugins = array_values(array_unique(array_column($all, 'plugin')));
 
-	$filter = (string) get_nfilter_request_var('plugin');
+	$publishers = [
+		'api'    => __('API', 'restapi'),
+		'plugin' => __('Plugin', 'restapi'),
+	];
 
-	if (!in_array($filter, $plugins, true)) {
-		$filter = '';
-	}
+	$plugin = (string) get_nfilter_request_var('plugin');
+	$plugin = in_array($plugin, $plugins, true) ? $plugin : '';
+
+	$publisher = (string) get_nfilter_request_var('publisher');
+	$publisher = isset($publishers[$publisher]) ? $publisher : '';
 
 	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='resources'>";
 
@@ -985,8 +1015,15 @@ function restapi_admin_resources(): void {
 	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Plugin', 'restapi') . "</td><td><select name='plugin' class='restapiAutoSubmit'>";
 	print "<option value=''>" . __esc('All Plugins', 'restapi') . '</option>';
 
-	foreach ($plugins as $plugin) {
-		print "<option value='" . html_escape($plugin) . "'" . ($plugin === $filter ? ' selected' : '') . '>' . html_escape($plugin) . '</option>';
+	foreach ($plugins as $name) {
+		print "<option value='" . html_escape($name) . "'" . ($name === $plugin ? ' selected' : '') . '>' . html_escape($name) . '</option>';
+	}
+
+	print '</select></td><td>' . __('Publisher', 'restapi') . "</td><td><select name='publisher' class='restapiAutoSubmit'>";
+	print "<option value=''>" . __esc('All Publishers', 'restapi') . '</option>';
+
+	foreach ($publishers as $value => $label) {
+		print "<option value='" . $value . "'" . ($value === $publisher ? ' selected' : '') . '>' . html_escape($label) . '</option>';
 	}
 
 	print "</select></td><td><button type='submit' class='ui-button ui-corner-all ui-widget'>" . __esc('Show', 'restapi') . '</button></td></tr></table></td></tr>';
@@ -1002,123 +1039,55 @@ function restapi_admin_resources(): void {
 
 	restapi_ui_help_end();
 
-	if ($filter !== '') {
-		$rows = array_values(array_filter($rows, function (array $row) use ($filter): bool {
-			return $row['plugin'] === $filter;
-		}));
+	$rows = restapi_resource_rows($hook_rows, $published, $builtin, $plugin, $publisher);
+
+	html_start_box(__('Resources', 'restapi'), '100%', false, 3, 'center', '');
+
+	if (restapi_setting('restapi_builtin_plugins') != 'on') {
+		print "<tr class='even'><td colspan='8' class='textError'>" . __('Built-in Plugin Support is turned off under Settings > REST API.', 'restapi') . '</td></tr>';
 	}
 
-	html_start_box(__('Published by Plugins', 'restapi'), '100%', false, 3, 'center', '');
-
-	restapi_ui_header([__('Plugin', 'restapi'), __('Resource', 'restapi'), __('Path', 'restapi'), __('Realm', 'restapi'), __('Fields', 'restapi'), __('Status', 'restapi'), __('Approved', 'restapi'), ['display' => __('Actions', 'restapi'), 'nohide' => true]]);
+	restapi_ui_header([__('Plugin', 'restapi'), __('Path', 'restapi'), __('Publisher', 'restapi'), __('Realm', 'restapi'), __('Fields', 'restapi'), __('Status', 'restapi'), __('Approved', 'restapi'), ['display' => __('Actions', 'restapi'), 'nohide' => true]]);
 
 	if (!cacti_sizeof($rows)) {
-		print "<tr class='tableRow'><td colspan='8'><em>" . ($filter !== '' ? __('No resources published by this plugin.', 'restapi') : __('No plugin has published a resource yet.', 'restapi')) . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='8'><em>" . __('No plugin resources match.', 'restapi') . '</em></td></tr>';
 	}
 
+	$url    = restapi_ui_url('restapi.php');
+	$hidden = restapi_builtin_hidden();
+
 	foreach ($rows as $row) {
-		$path    = 'plugins/' . $row['plugin'] . '/' . $row['resource'];
-		$res     = $resources[$path] ?? null;
-		$enabled = api_plugin_is_enabled($row['plugin']);
-
-		if (!$enabled || $res === null) {
-			$state = "<span class='restapiBadge restapiBadge-expired'>" . __('Plugin disabled', 'restapi') . '</span>';
-		} elseif ($row['last_error'] !== '') {
-			$state = "<span class='restapiBadge restapiBadge-revoked'>" . __('Invalid', 'restapi') . "</span><br><span class='restapiMuted'>" . html_escape($row['last_error']) . '</span>';
-		} elseif ($row['approved'] === 'on' && $row['approved_fp'] === $row['fingerprint']) {
-			$state = "<span class='restapiBadge restapiBadge-active'>" . __('Approved', 'restapi') . '</span>';
-		} elseif ($row['approved'] === 'on') {
-			$state = "<span class='restapiBadge restapiBadge-expiring'>" . __('Changed since approval', 'restapi') . '</span>';
-		} else {
-			$state = "<span class='restapiBadge restapiBadge-grace'>" . __('Pending approval', 'restapi') . '</span>';
-		}
-
 		form_alternate_row('', true);
 
 		print '<td>' . html_escape($row['plugin']) . '</td>';
-		print '<td>' . html_escape($row['resource']) . '</td>';
-		print "<td class='restapiMono'>/" . html_escape($path) . '</td>';
-		print '<td>' . html_escape($res !== null ? implode(', ', (array) $res['realm']) : '') . '</td>';
-		print "<td class='restapiFields'>" . html_escape($res !== null && isset($res['fields']) ? implode(', ', array_keys($res['fields'])) : '') . '</td>';
-		print '<td>' . $state . '</td>';
-		print "<td class='nowrap'>" . ($row['approved_at'] ? restapi_ui_date($row['approved_at']) . ' ' . html_escape($row['username'] ?? '') : '') . '</td>';
+		print "<td class='restapiMono'>/" . html_escape($row['path']) . '</td>';
+		print '<td>' . html_escape($publishers[$row['publisher']]) . '</td>';
+		print '<td>' . html_escape($row['realm']) . '</td>';
+		print "<td class='restapiFields'>" . html_escape($row['fields']) . '</td>';
+		print '<td>' . restapi_admin_resource_badge($row['status']) . ($row['detail'] !== '' ? "<br><span class='restapiMuted'>" . html_escape($row['detail']) . '</span>' : '') . '</td>';
+		$approved = $row['publisher'] === 'plugin' && !empty($row['source']['approved_at']) ? restapi_ui_date($row['source']['approved_at']) . ' ' . html_escape($row['source']['username'] ?? '') : '';
+
+		print "<td class='nowrap'>" . $approved . '</td>';
 		print "<td class='nowrap'>";
 
-		$hidden = ['plugin' => $row['plugin'], 'resource' => $row['resource']];
-
-		if ($row['last_error'] === '' && $res !== null && !($row['approved'] === 'on' && $row['approved_fp'] === $row['fingerprint'])) {
-			print restapi_ui_button_form(restapi_ui_url('restapi.php'), $hidden + ['action' => 'approve'], __('Approve', 'restapi'), __('Publish this resource through the API?', 'restapi'));
-		}
-
-		if ($row['approved'] === 'on') {
-			print restapi_ui_button_form(restapi_ui_url('restapi.php'), $hidden + ['action' => 'unapprove'], __('Hide', 'restapi'), '', 'restapiDanger');
-		}
-
-		print '</td>';
-
-		form_end_row();
-	}
-
-	html_end_box();
-
-	restapi_admin_builtin($builtin, $filter);
-}
-
-/**
- * Built-in plugin support: every resource restapi serves for an enabled
- * plugin without that plugin's help, with a Hide/Show switch.
- *
- * @param array<string,array<string,mixed>> $resources Built-in resources.
- * @param string                            $filter    Plugin to show, '' for all.
- *
- * @return void
- */
-function restapi_admin_builtin(array $resources, string $filter): void {
-	html_start_box(__('Built-in Plugin Support', 'restapi'), '100%', false, 3, 'center', '');
-
-	if (restapi_setting('restapi_builtin_plugins') != 'on') {
-		print "<tr class='even'><td colspan='6' class='textError'>" . __('Built-in Plugin Support is turned off under Settings > REST API.', 'restapi') . '</td></tr>';
-	}
-
-	restapi_ui_header([__('Plugin', 'restapi'), __('Path', 'restapi'), __('Realm', 'restapi'), __('Fields', 'restapi'), __('Status', 'restapi'), ['display' => __('Actions', 'restapi'), 'nohide' => true]]);
-
-	if ($filter !== '') {
-		$resources = array_filter($resources, function (array $res) use ($filter): bool {
-			return $res['plugin'] === $filter;
-		});
-	}
-
-	if (!cacti_sizeof($resources)) {
-		print "<tr class='tableRow'><td colspan='6'><em>" . __('None of the plugins with built-in support is enabled.', 'restapi') . '</em></td></tr>';
-	}
-
-	foreach ($resources as $path => $res) {
-		if ($res['_reason'] !== '') {
-			$state = "<span class='restapiBadge restapiBadge-revoked'>" . __('Unavailable', 'restapi') . "</span><br><span class='restapiMuted'>" . html_escape($res['_reason']) . '</span>';
-		} elseif ($res['_hidden']) {
-			$state = "<span class='restapiBadge restapiBadge-expired'>" . __('Hidden', 'restapi') . '</span>';
+		if ($row['publisher'] === 'api') {
+			if ($row['status'] !== 'unavailable') {
+				if (in_array($row['path'], $hidden, true)) {
+					print restapi_ui_button_form($url, ['action' => 'builtin_show', 'path' => $row['path']], __('Show', 'restapi'));
+				} else {
+					print restapi_ui_button_form($url, ['action' => 'builtin_hide', 'path' => $row['path']], __('Hide', 'restapi'), '', 'restapiDanger');
+				}
+			}
 		} else {
-			$state = "<span class='restapiBadge restapiBadge-active'>" . __('Served', 'restapi') . '</span>';
-		}
+			$source = $row['source'];
+			$form   = ['plugin' => $source['plugin'], 'resource' => $source['resource']];
 
-		if (cacti_sizeof($res['_dropped'])) {
-			$state .= "<br><span class='restapiMuted'>" . __('Not in this plugin version: %s', html_escape(implode(', ', $res['_dropped'])), 'restapi') . '</span>';
-		}
+			if (in_array($row['status'], ['pending', 'changed'], true)) {
+				print restapi_ui_button_form($url, $form + ['action' => 'approve'], __('Approve', 'restapi'), __('Publish this resource through the API?', 'restapi'));
+			}
 
-		form_alternate_row('', true);
-
-		print '<td>' . html_escape($res['plugin']) . '</td>';
-		print "<td class='restapiMono'>/" . html_escape($path) . '</td>';
-		print '<td>' . html_escape(implode(', ', (array) $res['realm'])) . '</td>';
-		print "<td class='restapiFields'>" . html_escape(implode(', ', array_keys((array) ($res['fields'] ?? [])))) . '</td>';
-		print '<td>' . $state . '</td>';
-		print "<td class='nowrap'>";
-
-		if ($res['_reason'] === '') {
-			if (in_array($path, restapi_builtin_hidden(), true)) {
-				print restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'builtin_show', 'path' => $path], __('Show', 'restapi'));
-			} else {
-				print restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'builtin_hide', 'path' => $path], __('Hide', 'restapi'), '', 'restapiDanger');
+			if ($source['approved'] === 'on') {
+				print restapi_ui_button_form($url, $form + ['action' => 'unapprove'], __('Hide', 'restapi'), '', 'restapiDanger');
 			}
 		}
 

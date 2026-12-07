@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Russian\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Нет в этой версии плагина: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "Отозван"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Ваш ключ API Cacti \"%s\" (cacti_%s_...) истекает %s. Откройте свой профиль Cacti, вкладку «Ключи API», и выберите «Обновить», чтобы выпустить замену."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Ваш ключ API Cacti \"%s\" (cacti_%s_...) истекает %s. Откройте свой профиль "
+"Cacti, вкладку «Ключи API», и выберите «Обновить», чтобы выпустить замену."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,20 @@ msgstr "(без аутентификации)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* для пользователя задано переопределение администратором. Пики на уровне %d%% от лимита и выше выделены."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* для пользователя задано переопределение администратором. Пики на уровне "
+"%d%% от лимита и выше выделены."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 — значение по умолчанию"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +174,10 @@ msgstr "Все"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Все плагины"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Все издатели"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +239,6 @@ msgstr "Заблокирован"
 msgid "Blocked Users"
 msgstr "Заблокированные пользователи"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Встроенная поддержка плагинов"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Встроенная поддержка плагинов отключена в Настройки > REST API."
@@ -235,8 +252,18 @@ msgid "Built-in Unavailable"
 msgstr "Встроенные: недоступны"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Встроенные ресурсы поставляются вместе с REST API и обслуживаются сразу после включения их плагина. Столбцы, отсутствующие в установленной версии плагина, автоматически пропускаются; учётные данные и секреты никогда не публикуются. Если плагин сам публикует тот же ресурс через хук restapi_resources, после одобрения приоритет получает его версия."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Встроенные ресурсы поставляются вместе с REST API и обслуживаются сразу "
+"после включения их плагина. Столбцы, отсутствующие в установленной версии "
+"плагина, автоматически пропускаются; учётные данные и секреты никогда не "
+"публикуются. Если плагин сам публикует тот же ресурс через хук "
+"restapi_resources, после одобрения приоритет получает его версия."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +335,15 @@ msgid "Errors: %s of requests"
 msgstr "Ошибки: %s запросов"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Каждый запрос сначала списывается с пользовательского бакета вызывающего, а затем с общего системного бакета. Изображения графиков стоят 10 токенов, данные графиков — 5, всё остальное — 1, если плагин не задаёт более высокую стоимость."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Каждый запрос сначала списывается с пользовательского бакета вызывающего, а "
+"затем с общего системного бакета. Изображения графиков стоят 10 токенов, "
+"данные графиков — 5, всё остальное — 1, если плагин не задаёт более высокую "
+"стоимость."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +472,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Нет переопределений. У всех пользователей лимиты по умолчанию."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Ни один плагин ещё не опубликовал ресурс."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Этот плагин не публикует ресурсов."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Ни один из плагинов со встроенной поддержкой не включён."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Нет в этой версии плагина: %s"
+msgid "No plugin resources match."
+msgstr "Нет подходящих ресурсов плагинов."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Примечания"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Другие плагины могут публиковать ресурсы только для чтения через хук restapi_resources. Ресурс обслуживается только после одобрения администратором здесь и требует повторного одобрения при каждом изменении его определения. См. docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Другие плагины могут публиковать ресурсы только для чтения через хук "
+"restapi_resources. Ресурс обслуживается только после одобрения "
+"администратором здесь и требует повторного одобрения при каждом изменении "
+"его определения. См. docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +545,8 @@ msgid "Publish this resource through the API?"
 msgstr "Опубликовать этот ресурс через API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Опубликовано плагинами"
+msgid "Publisher"
+msgstr "Издатель"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +581,6 @@ msgid "Requests per minute"
 msgstr "Запросов в минуту"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Ресурс"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Ресурс одобрен."
 
@@ -566,6 +591,10 @@ msgstr "Ресурс скрыт из API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Ресурс опубликован."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Ресурсы"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +613,13 @@ msgid "Run Now"
 msgstr "Запустить сейчас"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Запускается ежечасно из поллера: удаляет старые данные использования, завершает льготные периоды, удаляет ключи, отозванные или истёкшие более 90 дней назад, и отправляет напоминания об истечении срока."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Запускается ежечасно из поллера: удаляет старые данные использования, "
+"завершает льготные периоды, удаляет ключи, отозванные или истёкшие более 90 "
+"дней назад, и отправляет напоминания об истечении срока."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +679,13 @@ msgstr "Сводка по системе"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Система: %s запросов/минуту, всплеск %s. По умолчанию на пользователя: %s запросов/минуту, всплеск %s. Измените значения по умолчанию в Настройки > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Система: %s запросов/минуту, всплеск %s. По умолчанию на пользователя: %s "
+"запросов/минуту, всплеск %s. Измените значения по умолчанию в Настройки > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +701,16 @@ msgstr "Теперь для пользователя действуют лими
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Веб-сервер не смог записать %s. Создайте его с содержимым ниже (новый случайный pepper генерируется при каждом просмотре страницы), владелец root, с доступом на чтение для группы веб-сервера (режим 0640). Сохраните резервную копию: его потеря делает недействительными все ключи API."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Веб-сервер не смог записать %s. Создайте его с содержимым ниже (новый "
+"случайный pepper генерируется при каждом просмотре страницы), владелец root,"
+" с доступом на чтение для группы веб-сервера (режим 0640). Сохраните "
+"резервную копию: его потеря делает недействительными все ключи API."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +731,16 @@ msgstr "Ограничения и ошибки"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Чтобы обслуживать API по адресу %s вместо %s, добавьте одно из этих правил в конфигурацию веб-сервера для Cacti, затем установите Настройки > REST API > Короткий путь API в %s. Длинный путь продолжит работать. Другие варианты, включая отдельное имя хоста, находятся в contrib/ и README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Чтобы обслуживать API по адресу %s вместо %s, добавьте одно из этих правил в"
+" конфигурацию веб-сервера для Cacti, затем установите Настройки > REST API >"
+" Короткий путь API в %s. Длинный путь продолжит работать. Другие варианты, "
+"включая отдельное имя хоста, находятся в contrib/ и README."
 
 #: includes/page_admin.php
 #, php-format
@@ -791,8 +846,17 @@ msgstr "%s возвращает CSV-формат экспорта Cacti вмес
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s возвращает то же содержимое, что и экспорт графика Cacti (Export Graph CSV): заголовок, вертикальную метку, начальную и конечную дату, шаг, итог, ожидаемые и пропущенные строки, ID графика, ID хоста, строки N-го перцентиля и суммирования, затем по одной строке на шаг со значением для каждого экспортируемого элемента графика."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s возвращает то же содержимое, что и экспорт графика Cacti (Export Graph "
+"CSV): заголовок, вертикальную метку, начальную и конечную дату, шаг, итог, "
+"ожидаемые и пропущенные строки, ID графика, ID хоста, строки N-го перцентиля"
+" и суммирования, затем по одной строке на шаг со значением для каждого "
+"экспортируемого элемента графика."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -804,7 +868,8 @@ msgstr "Аутентификация"
 
 #: includes/page_docs.php
 msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
-msgstr "Authorization: Bearer &lt;key&gt; &mdash; управление ключами в разделе"
+msgstr ""
+"Authorization: Bearer &lt;key&gt; &mdash; управление ключами в разделе"
 
 #: includes/page_docs.php
 msgid "CDEF"
@@ -817,7 +882,8 @@ msgstr "Cacti REST API"
 #: includes/page_docs.php
 #, php-format
 msgid "Choose columns with %s (or %s for every column you may see)."
-msgstr "Выбирайте столбцы с помощью %s (или %s для всех доступных вам столбцов)."
+msgstr ""
+"Выбирайте столбцы с помощью %s (или %s для всех доступных вам столбцов)."
 
 #: includes/page_docs.php
 msgid "Column"
@@ -833,8 +899,14 @@ msgstr "Столбцы, возвращаемые /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Столбцы: %s возвращает только эти столбцы. Столбцы нумеруются в порядке элементов графика; в таблице ниже они перечислены для каждого графика выбранного шаблона."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Столбцы: %s возвращает только эти столбцы. Столбцы нумеруются в порядке "
+"элементов графика; в таблице ниже они перечислены для каждого графика "
+"выбранного шаблона."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +943,12 @@ msgstr "Столбцы экспорта по шаблонам графиков"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Фильтруйте с помощью %s для равенства или %s с оператором из столбца «Фильтры» (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Фильтруйте с помощью %s для равенства или %s с оператором из столбца "
+"«Фильтры» (eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +979,12 @@ msgid "Legend (CSV header)"
 msgstr "Легенда (заголовок CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Переменные легенды, такие как |host_description| или |query_ifName|, заполняются для каждого графика. Доступные вам графики этого шаблона:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Переменные легенды, такие как |host_description| или |query_ifName|, "
+"заполняются для каждого графика. Доступные вам графики этого шаблона:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +999,14 @@ msgid "Object"
 msgstr "Объект"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Перечисляются и возвращаются только столбцы и строки, разрешённые вашими правами в Cacti. Учётные данные, такие как SNMP-сообщества и пароли, никогда не доступны."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Перечисляются и возвращаются только столбцы и строки, разрешённые вашими "
+"правами в Cacti. Учётные данные, такие как SNMP-сообщества и пароли, никогда"
+" не доступны."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1014,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Для каждого графика %s выдаёт столбцы с заполненными легендами; для каждого шаблона — %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Для каждого графика %s выдаёт столбцы с заполненными легендами; для каждого "
+"шаблона — %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Сортируйте с помощью %s (минус для убывания), ищите с помощью %s, листайте с помощью %s и %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Сортируйте с помощью %s (минус для убывания), ищите с помощью %s, листайте с"
+" помощью %s и %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "Не удалось загрузить документацию API."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "В этом шаблоне нет экспортируемых элементов (экспортируются только элементы AREA, STACK и LINE без VDEF)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"В этом шаблоне нет экспортируемых элементов (экспортируются только элементы "
+"AREA, STACK и LINE без VDEF)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,12 +1047,21 @@ msgstr "Временные интервалы (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Временной диапазон: %s с именем или id временного интервала Cacti (селектор времени на странице графика, привязанный к последнему запуску поллера, как в Cacti, или %s), либо %s и %s в виде времени unix, относительного (%s) или даты (%s). Без них используется ваш временной интервал Cacti по умолчанию."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Временной диапазон: %s с именем или id временного интервала Cacti (селектор "
+"времени на странице графика, привязанный к последнему запуску поллера, как в"
+" Cacti, или %s), либо %s и %s в виде времени unix, относительного (%s) или "
+"даты (%s). Без них используется ваш временной интервал Cacti по умолчанию."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
-msgstr "Ваша учётная запись не может просматривать графики или шаблоны графиков."
+msgstr ""
+"Ваша учётная запись не может просматривать графики или шаблоны графиков."
 
 #: includes/page_docs.php
 msgid "timespan="
@@ -1043,8 +1149,11 @@ msgid "Copy"
 msgstr "Копировать"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Скопируйте этот ключ сейчас. Он показывается только один раз и не может быть получен позже."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Скопируйте этот ключ сейчас. Он показывается только один раз и не может быть"
+" получен позже."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1189,11 @@ msgid "Filters"
 msgstr "Фильтры"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Выпустить ключ на замену? Текущий ключ продолжит работать в течение льготного периода."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Выпустить ключ на замену? Текущий ключ продолжит работать в течение "
+"льготного периода."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1226,17 @@ msgstr "Обновить"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Отозвать этот ключ сейчас? Клиенты, использующие его, немедленно перестанут работать."
+msgstr ""
+"Отозвать этот ключ сейчас? Клиенты, использующие его, немедленно перестанут "
+"работать."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Передавайте ключ в заголовке Authorization как bearer-токен. Ключи наследуют ровно ваши права в Cacti, суженные их областями."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Передавайте ключ в заголовке Authorization как bearer-токен. Ключи наследуют"
+" ровно ваши права в Cacti, суженные их областями."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1247,12 @@ msgid "Sort"
 msgstr "Сортировка"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API ещё не настроен (отсутствует plugins/restapi/config.php). Попросите администратора Cacti открыть вкладку API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API ещё не настроен (отсутствует plugins/restapi/config.php). Попросите"
+" администратора Cacti открыть вкладку API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1264,12 @@ msgstr "Использование API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "У вас уже максимальное количество активных ключей: %d. Отзовите один, чтобы создать новый."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"У вас уже максимальное количество активных ключей: %d. Отзовите один, чтобы "
+"создать новый."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1301,33 @@ msgid "1 Year"
 msgstr "1 год"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
-msgstr "Количество активных ключей, которые пользователь может иметь одновременно."
+msgstr ""
+"Количество активных ключей, которые пользователь может иметь одновременно."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "После обновления ключа старый ключ продолжает работать указанное число дней, чтобы клиенты успели переключиться. 0 отзывает его немедленно."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"После обновления ключа старый ключ продолжает работать указанное число дней,"
+" чтобы клиенты успели переключиться. 0 отзывает его немедленно."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "После указанного числа неверных ключей с одного адреса в течение 5 минут этот адрес отклоняется, пока бюджет не восстановится."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"После указанного числа неверных ключей с одного адреса в течение 5 минут "
+"этот адрес отклоняется, пока бюджет не восстановится."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Автоматически одобрять ресурсы плагинов"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Встроенная поддержка плагинов"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1338,12 @@ msgid "Default Page Size"
 msgstr "Размер страницы по умолчанию"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Отправлять владельцу ключа письмо за указанное число дней до истечения ключа. 0 отключает напоминания."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Отправлять владельцу ключа письмо за указанное число дней до истечения "
+"ключа. 0 отключает напоминания."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1390,18 @@ msgid "Normal User"
 msgstr "Обычный пользователь"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Необязательный публичный путь API без версии, например /cacti/api. Он должен быть сопоставлен с plugins/restapi/api.php правилом перезаписи веб-сервера (см. README). Используется в примерах ключей, документации и списке серверов OpenAPI; ответы API всегда используют путь, по которому обратился клиент. Оставьте пустым для /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Необязательный публичный путь API без версии, например /cacti/api. Он должен"
+" быть сопоставлен с plugins/restapi/api.php правилом перезаписи веб-сервера "
+"(см. README). Используется в примерах ключей, документации и списке серверов"
+" OpenAPI; ответы API всегда используют путь, по которому обратился клиент. "
+"Оставьте пустым для /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1420,23 @@ msgid "REST API User"
 msgstr "Пользователь REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Отклонять запросы API, поступившие не по HTTPS (учитываются заголовки доверенных прокси). Отключайте только для тестирования."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Отклонять запросы API, поступившие не по HTTPS (учитываются заголовки "
+"доверенных прокси). Отключайте только для тестирования."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Льготный период обновления (дни)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Запросы, которые пользователь может выполнить подряд, прежде чем начнёт действовать устойчивая частота."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Запросы, которые пользователь может выполнить подряд, прежде чем начнёт "
+"действовать устойчивая частота."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1451,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Количество строк, возвращаемых, если в запросе не задан per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Обслуживать данные известных плагинов Cacti (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap и многих других), как только они включены, используя определения, поставляемые с этим плагином. Отдельные ресурсы можно скрыть в API > Ресурсы плагинов."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Обслуживать данные известных плагинов Cacti (Thold, Syslog, Monitor, "
+"Apcupsd, HMIB, MacTrack, Weathermap и многих других), как только они "
+"включены, используя определения, поставляемые с этим плагином. Отдельные "
+"ресурсы можно скрыть в API > Ресурсы плагинов."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Короткий путь API"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Устойчивая частота для всех пользователей вместе. Защищает Cacti от перегрузки, когда много клиентов активны одновременно."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Устойчивая частота для всех пользователей вместе. Защищает Cacti от "
+"перегрузки, когда много клиентов активны одновременно."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Устойчивая частота для каждого пользователя. Администраторы могут переопределить её для пользователя в API > Лимиты."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Устойчивая частота для каждого пользователя. Администраторы могут "
+"переопределить её для пользователя в API > Лимиты."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1499,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Пользователи не могут выбрать более длительный срок."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Если флажок снят, каждый запрос API возвращает 503. Ключи и настройки сохраняются."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Если флажок снят, каждый запрос API возвращает 503. Ключи и настройки "
+"сохраняются."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Если флажок снят, ресурсы, опубликованные другими плагинами, остаются скрытыми до одобрения в API > Ресурсы плагинов. Изменённые определения всегда требуют повторного одобрения, если этот флажок не установлен."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Если флажок снят, ресурсы, опубликованные другими плагинами, остаются "
+"скрытыми до одобрения в API > Ресурсы плагинов. Изменённые определения "
+"всегда требуют повторного одобрения, если этот флажок не установлен."

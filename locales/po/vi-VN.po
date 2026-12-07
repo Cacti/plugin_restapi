@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Vietnamese\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Không có trong phiên bản plugin này: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "Đã thu hồi"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Khóa API Cacti \"%s\" (cacti_%s_...) của bạn hết hạn vào %s. Hãy mở hồ sơ Cacti của bạn, thẻ Khóa API, và chọn Gia hạn để cấp khóa thay thế."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Khóa API Cacti \"%s\" (cacti_%s_...) của bạn hết hạn vào %s. Hãy mở hồ sơ "
+"Cacti của bạn, thẻ Khóa API, và chọn Gia hạn để cấp khóa thay thế."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,20 @@ msgstr "(chưa xác thực)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* người dùng có giá trị ghi đè của quản trị viên. Các đỉnh bằng hoặc trên %d%% giới hạn được tô sáng."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* người dùng có giá trị ghi đè của quản trị viên. Các đỉnh bằng hoặc trên "
+"%d%% giới hạn được tô sáng."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 dùng giá trị mặc định"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +174,10 @@ msgstr "Tất cả"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Tất cả plugin"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Tất cả nhà phát hành"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +239,6 @@ msgstr "Bị chặn"
 msgid "Blocked Users"
 msgstr "Người dùng bị chặn"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Hỗ trợ plugin tích hợp sẵn"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Hỗ trợ plugin tích hợp sẵn đã bị tắt trong Cài đặt > REST API."
@@ -235,8 +252,18 @@ msgid "Built-in Unavailable"
 msgstr "Tích hợp sẵn không khả dụng"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Các tài nguyên tích hợp sẵn đi kèm REST API và được phục vụ ngay khi plugin tương ứng được bật. Các cột mà phiên bản plugin đã cài đặt không có sẽ tự động bị bỏ qua; thông tin xác thực và bí mật không bao giờ được xuất bản. Một plugin tự xuất bản cùng tài nguyên thông qua hook restapi_resources sẽ được ưu tiên sau khi được phê duyệt."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Các tài nguyên tích hợp sẵn đi kèm REST API và được phục vụ ngay khi plugin "
+"tương ứng được bật. Các cột mà phiên bản plugin đã cài đặt không có sẽ tự "
+"động bị bỏ qua; thông tin xác thực và bí mật không bao giờ được xuất bản. "
+"Một plugin tự xuất bản cùng tài nguyên thông qua hook restapi_resources sẽ "
+"được ưu tiên sau khi được phê duyệt."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +335,14 @@ msgid "Errors: %s of requests"
 msgstr "Lỗi: %s số yêu cầu"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Mỗi yêu cầu được tính trước vào bucket của người dùng gọi, sau đó vào bucket hệ thống dùng chung. Ảnh đồ thị tốn 10 token, dữ liệu đồ thị 5, mọi thứ khác 1 trừ khi plugin đặt chi phí cao hơn."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Mỗi yêu cầu được tính trước vào bucket của người dùng gọi, sau đó vào bucket"
+" hệ thống dùng chung. Ảnh đồ thị tốn 10 token, dữ liệu đồ thị 5, mọi thứ "
+"khác 1 trừ khi plugin đặt chi phí cao hơn."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +471,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Không có giá trị ghi đè. Mọi người dùng đều có giới hạn mặc định."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Chưa có plugin nào xuất bản tài nguyên."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Plugin này không xuất bản tài nguyên nào."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Không có plugin nào có hỗ trợ tích hợp sẵn được bật."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Không có trong phiên bản plugin này: %s"
+msgid "No plugin resources match."
+msgstr "Không có tài nguyên plugin nào khớp."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Ghi chú"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Các plugin khác có thể xuất bản tài nguyên chỉ đọc thông qua hook restapi_resources. Tài nguyên chỉ được phục vụ sau khi quản trị viên phê duyệt tại đây, và cần phê duyệt lại mỗi khi định nghĩa của nó thay đổi. Xem docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Các plugin khác có thể xuất bản tài nguyên chỉ đọc thông qua hook "
+"restapi_resources. Tài nguyên chỉ được phục vụ sau khi quản trị viên phê "
+"duyệt tại đây, và cần phê duyệt lại mỗi khi định nghĩa của nó thay đổi. Xem "
+"docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +544,8 @@ msgid "Publish this resource through the API?"
 msgstr "Xuất bản tài nguyên này thông qua API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Do plugin xuất bản"
+msgid "Publisher"
+msgstr "Nhà phát hành"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +580,6 @@ msgid "Requests per minute"
 msgstr "Yêu cầu mỗi phút"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Tài nguyên"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Đã phê duyệt tài nguyên."
 
@@ -566,6 +590,10 @@ msgstr "Đã ẩn tài nguyên khỏi API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Đã xuất bản tài nguyên."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Tài nguyên"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +612,13 @@ msgid "Run Now"
 msgstr "Chạy ngay"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Chạy hằng giờ từ poller: xóa dữ liệu sử dụng cũ, kết thúc thời gian ân hạn, xóa các khóa đã thu hồi hoặc hết hạn hơn 90 ngày trước và gửi email nhắc nhở hết hạn."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Chạy hằng giờ từ poller: xóa dữ liệu sử dụng cũ, kết thúc thời gian ân hạn, "
+"xóa các khóa đã thu hồi hoặc hết hạn hơn 90 ngày trước và gửi email nhắc nhở"
+" hết hạn."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +678,12 @@ msgstr "Tóm tắt hệ thống"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Hệ thống: %s yêu cầu/phút, burst %s. Mặc định mỗi người dùng: %s yêu cầu/phút, burst %s. Thay đổi giá trị mặc định trong Cài đặt > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Hệ thống: %s yêu cầu/phút, burst %s. Mặc định mỗi người dùng: %s yêu "
+"cầu/phút, burst %s. Thay đổi giá trị mặc định trong Cài đặt > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +699,16 @@ msgstr "Người dùng hiện sử dụng các giới hạn mặc định."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Máy chủ web không thể ghi %s. Hãy tạo tệp với nội dung bên dưới (một pepper ngẫu nhiên mới được tạo mỗi lần xem trang), thuộc sở hữu của root và nhóm máy chủ web có thể đọc (chế độ 0640). Hãy giữ một bản sao lưu: mất tệp này sẽ làm mọi khóa API mất hiệu lực."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Máy chủ web không thể ghi %s. Hãy tạo tệp với nội dung bên dưới (một pepper "
+"ngẫu nhiên mới được tạo mỗi lần xem trang), thuộc sở hữu của root và nhóm "
+"máy chủ web có thể đọc (chế độ 0640). Hãy giữ một bản sao lưu: mất tệp này "
+"sẽ làm mọi khóa API mất hiệu lực."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +729,16 @@ msgstr "Điều tiết và lỗi"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Để phục vụ API tại %s thay vì %s, hãy thêm một trong các quy tắc này vào cấu hình máy chủ web cho Cacti, sau đó đặt Cài đặt > REST API > Đường dẫn API ngắn thành %s. Đường dẫn dài vẫn tiếp tục hoạt động. Các bố cục khác, bao gồm tên máy chủ riêng, có trong contrib/ và README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Để phục vụ API tại %s thay vì %s, hãy thêm một trong các quy tắc này vào cấu"
+" hình máy chủ web cho Cacti, sau đó đặt Cài đặt > REST API > Đường dẫn API "
+"ngắn thành %s. Đường dẫn dài vẫn tiếp tục hoạt động. Các bố cục khác, bao "
+"gồm tên máy chủ riêng, có trong contrib/ và README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +779,8 @@ msgstr "Ghi đè người dùng"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Người dùng, tên khóa, địa chỉ máy khách hoặc tiền tố khóa của khóa bị lộ"
+msgstr ""
+"Người dùng, tên khóa, địa chỉ máy khách hoặc tiền tố khóa của khóa bị lộ"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +845,17 @@ msgstr "%s trả về bố cục CSV của chức năng xuất của Cacti thay 
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s trả về cùng nội dung như chức năng xuất đồ thị của Cacti (Xuất CSV đồ thị): Tiêu đề, Nhãn dọc, Ngày bắt đầu và kết thúc, Bước, Tổng, Số hàng dự kiến và bị thiếu, ID đồ thị, ID máy chủ, các dòng Phân vị thứ N và Tổng cộng, sau đó là một hàng cho mỗi bước với một giá trị cho mỗi mục đồ thị được xuất."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s trả về cùng nội dung như chức năng xuất đồ thị của Cacti (Xuất CSV đồ "
+"thị): Tiêu đề, Nhãn dọc, Ngày bắt đầu và kết thúc, Bước, Tổng, Số hàng dự "
+"kiến và bị thiếu, ID đồ thị, ID máy chủ, các dòng Phân vị thứ N và Tổng "
+"cộng, sau đó là một hàng cho mỗi bước với một giá trị cho mỗi mục đồ thị "
+"được xuất."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +896,13 @@ msgstr "Các cột được trả về bởi /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Cột: %s chỉ trả về các cột đó. Các cột được đánh số theo thứ tự mục đồ thị; bảng bên dưới liệt kê chúng cho mọi đồ thị của mẫu đã chọn."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Cột: %s chỉ trả về các cột đó. Các cột được đánh số theo thứ tự mục đồ thị; "
+"bảng bên dưới liệt kê chúng cho mọi đồ thị của mẫu đã chọn."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +939,12 @@ msgstr "Cột xuất theo mẫu đồ thị"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Lọc bằng %s để so sánh bằng, hoặc %s với một toán tử từ cột Bộ lọc (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Lọc bằng %s để so sánh bằng, hoặc %s với một toán tử từ cột Bộ lọc (eq, ne, "
+"in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +975,12 @@ msgid "Legend (CSV header)"
 msgstr "Chú giải (tiêu đề CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Các biến chú giải như |host_description| hoặc |query_ifName| được điền theo từng đồ thị. Các đồ thị của mẫu này mà bạn có thể xem:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Các biến chú giải như |host_description| hoặc |query_ifName| được điền theo "
+"từng đồ thị. Các đồ thị của mẫu này mà bạn có thể xem:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +995,14 @@ msgid "Object"
 msgstr "Đối tượng"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Chỉ các cột và hàng mà quyền Cacti của bạn cho phép mới được liệt kê và trả về. Thông tin xác thực như community SNMP và mật khẩu không bao giờ khả dụng."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Chỉ các cột và hàng mà quyền Cacti của bạn cho phép mới được liệt kê và trả "
+"về. Thông tin xác thực như community SNMP và mật khẩu không bao giờ khả "
+"dụng."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1010,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Theo từng đồ thị, %s cho các cột với chú giải đã được điền; theo từng mẫu, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Theo từng đồ thị, %s cho các cột với chú giải đã được điền; theo từng mẫu, "
+"%s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Sắp xếp bằng %s (dấu trừ cho giảm dần), tìm kiếm bằng %s, phân trang bằng %s và %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Sắp xếp bằng %s (dấu trừ cho giảm dần), tìm kiếm bằng %s, phân trang bằng %s"
+" và %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "Không thể tải tài liệu API."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Mẫu này không có mục nào có thể xuất (chỉ các mục AREA, STACK và LINE không có VDEF mới được xuất)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Mẫu này không có mục nào có thể xuất (chỉ các mục AREA, STACK và LINE không "
+"có VDEF mới được xuất)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1043,17 @@ msgstr "Khoảng thời gian (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Khoảng thời gian: %s với tên hoặc id khoảng thời gian của Cacti (bộ chọn thời gian của trang đồ thị, neo tại lần chạy poller cuối giống như Cacti, hoặc %s), hoặc %s và %s dưới dạng thời gian unix, tương đối (%s) hoặc một ngày (%s). Nếu không có cả hai, khoảng thời gian mặc định trong Cacti của bạn sẽ được sử dụng."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Khoảng thời gian: %s với tên hoặc id khoảng thời gian của Cacti (bộ chọn "
+"thời gian của trang đồ thị, neo tại lần chạy poller cuối giống như Cacti, "
+"hoặc %s), hoặc %s và %s dưới dạng thời gian unix, tương đối (%s) hoặc một "
+"ngày (%s). Nếu không có cả hai, khoảng thời gian mặc định trong Cacti của "
+"bạn sẽ được sử dụng."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1145,11 @@ msgid "Copy"
 msgstr "Sao chép"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Hãy sao chép khóa này ngay. Khóa chỉ hiển thị một lần và không thể lấy lại sau này."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Hãy sao chép khóa này ngay. Khóa chỉ hiển thị một lần và không thể lấy lại "
+"sau này."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1185,10 @@ msgid "Filters"
 msgstr "Bộ lọc"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Cấp khóa thay thế? Khóa hiện tại tiếp tục hoạt động trong thời gian ân hạn."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Cấp khóa thay thế? Khóa hiện tại tiếp tục hoạt động trong thời gian ân hạn."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1221,17 @@ msgstr "Gia hạn"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Thu hồi khóa này ngay bây giờ? Các máy khách đang dùng khóa sẽ ngừng hoạt động ngay lập tức."
+msgstr ""
+"Thu hồi khóa này ngay bây giờ? Các máy khách đang dùng khóa sẽ ngừng hoạt "
+"động ngay lập tức."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Gửi khóa trong tiêu đề Authorization dưới dạng bearer token. Khóa kế thừa chính xác quyền Cacti của bạn, được thu hẹp theo phạm vi của khóa."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Gửi khóa trong tiêu đề Authorization dưới dạng bearer token. Khóa kế thừa "
+"chính xác quyền Cacti của bạn, được thu hẹp theo phạm vi của khóa."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1242,12 @@ msgid "Sort"
 msgstr "Sắp xếp"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API chưa được cấu hình (thiếu plugins/restapi/config.php). Hãy yêu cầu quản trị viên Cacti mở thẻ API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API chưa được cấu hình (thiếu plugins/restapi/config.php). Hãy yêu cầu "
+"quản trị viên Cacti mở thẻ API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1259,11 @@ msgstr "Sử dụng API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Bạn đã có tối đa %d khóa hoạt động. Hãy thu hồi một khóa để tạo khóa khác."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Bạn đã có tối đa %d khóa hoạt động. Hãy thu hồi một khóa để tạo khóa khác."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1295,32 @@ msgid "1 Year"
 msgstr "1 năm"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Số khóa hoạt động mà một người dùng có thể giữ cùng lúc."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Sau khi khóa được gia hạn, khóa cũ tiếp tục hoạt động trong số ngày này để máy khách có thể chuyển đổi. 0 sẽ thu hồi ngay lập tức."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Sau khi khóa được gia hạn, khóa cũ tiếp tục hoạt động trong số ngày này để "
+"máy khách có thể chuyển đổi. 0 sẽ thu hồi ngay lập tức."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Sau số lần khóa sai này từ một địa chỉ trong vòng 5 phút, địa chỉ đó bị từ chối cho đến khi hạn mức được nạp lại."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Sau số lần khóa sai này từ một địa chỉ trong vòng 5 phút, địa chỉ đó bị từ "
+"chối cho đến khi hạn mức được nạp lại."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Tự động phê duyệt tài nguyên plugin"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Hỗ trợ plugin tích hợp sẵn"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1331,12 @@ msgid "Default Page Size"
 msgstr "Kích thước trang mặc định"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Gửi email cho chủ sở hữu khóa trước số ngày này khi khóa hết hạn. 0 sẽ tắt nhắc nhở."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Gửi email cho chủ sở hữu khóa trước số ngày này khi khóa hết hạn. 0 sẽ tắt "
+"nhắc nhở."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1383,18 @@ msgid "Normal User"
 msgstr "Người dùng thường"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Đường dẫn công khai tùy chọn của API không có phiên bản, ví dụ /cacti/api. Đường dẫn này phải được ánh xạ tới plugins/restapi/api.php bằng quy tắc rewrite của máy chủ web (xem README). Được dùng trong ví dụ khóa, tài liệu và danh sách servers của OpenAPI; phản hồi API luôn dùng đường dẫn mà máy khách đã gọi. Để trống để dùng /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Đường dẫn công khai tùy chọn của API không có phiên bản, ví dụ /cacti/api. "
+"Đường dẫn này phải được ánh xạ tới plugins/restapi/api.php bằng quy tắc "
+"rewrite của máy chủ web (xem README). Được dùng trong ví dụ khóa, tài liệu "
+"và danh sách servers của OpenAPI; phản hồi API luôn dùng đường dẫn mà máy "
+"khách đã gọi. Để trống để dùng /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1413,23 @@ msgid "REST API User"
 msgstr "Người dùng REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Từ chối các yêu cầu API không đến qua HTTPS (tôn trọng tiêu đề proxy tin cậy). Chỉ tắt tùy chọn này khi thử nghiệm."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Từ chối các yêu cầu API không đến qua HTTPS (tôn trọng tiêu đề proxy tin "
+"cậy). Chỉ tắt tùy chọn này khi thử nghiệm."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Thời gian ân hạn khi gia hạn (ngày)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Số yêu cầu một người dùng có thể gửi liên tiếp trước khi áp dụng tốc độ duy trì."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Số yêu cầu một người dùng có thể gửi liên tiếp trước khi áp dụng tốc độ duy "
+"trì."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1444,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Số hàng trả về khi yêu cầu không đặt per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Phục vụ dữ liệu của các plugin Cacti phổ biến (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap và nhiều plugin khác) ngay khi chúng được bật, bằng các định nghĩa đi kèm plugin này. Có thể ẩn từng tài nguyên trong API > Tài nguyên plugin."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Phục vụ dữ liệu của các plugin Cacti phổ biến (Thold, Syslog, Monitor, "
+"Apcupsd, HMIB, MacTrack, Weathermap và nhiều plugin khác) ngay khi chúng "
+"được bật, bằng các định nghĩa đi kèm plugin này. Có thể ẩn từng tài nguyên "
+"trong API > Tài nguyên plugin."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Đường dẫn API ngắn"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Tốc độ duy trì cho tất cả người dùng cộng lại. Bảo vệ Cacti khỏi quá tải khi nhiều máy khách cùng bận."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Tốc độ duy trì cho tất cả người dùng cộng lại. Bảo vệ Cacti khỏi quá tải khi"
+" nhiều máy khách cùng bận."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Tốc độ duy trì cho mỗi người dùng. Quản trị viên có thể ghi đè cho từng người dùng trong API > Giới hạn."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Tốc độ duy trì cho mỗi người dùng. Quản trị viên có thể ghi đè cho từng "
+"người dùng trong API > Giới hạn."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1492,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Người dùng không thể chọn thời hạn dài hơn."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Khi bỏ chọn, mọi yêu cầu API đều trả về 503. Khóa và cài đặt vẫn được giữ lại."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Khi bỏ chọn, mọi yêu cầu API đều trả về 503. Khóa và cài đặt vẫn được giữ "
+"lại."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Khi bỏ chọn, tài nguyên do các plugin khác xuất bản vẫn bị ẩn cho đến khi được phê duyệt trong API > Tài nguyên plugin. Định nghĩa thay đổi luôn cần phê duyệt lại trừ khi tùy chọn này được chọn."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Khi bỏ chọn, tài nguyên do các plugin khác xuất bản vẫn bị ẩn cho đến khi "
+"được phê duyệt trong API > Tài nguyên plugin. Định nghĩa thay đổi luôn cần "
+"phê duyệt lại trừ khi tùy chọn này được chọn."

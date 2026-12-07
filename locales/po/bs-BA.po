@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Bosnian\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Nije u ovoj verziji dodatka: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "Opozvan"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Vaš Cacti API ključ \"%s\" (cacti_%s_...) ističe %s. Otvorite svoj Cacti profil, karticu API ključevi, i odaberite Obnovi da biste dobili zamjenski ključ."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Vaš Cacti API ključ \"%s\" (cacti_%s_...) ističe %s. Otvorite svoj Cacti "
+"profil, karticu API ključevi, i odaberite Obnovi da biste dobili zamjenski "
+"ključ."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(neautentificiran)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* korisnik ima administratorsko premošćenje. Vrhovi na ili iznad %d%% ograničenja su istaknuti."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* korisnik ima administratorsko premošćenje. Vrhovi na ili iznad %d%% "
+"ograničenja su istaknuti."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 koristi zadano"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Sve"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Svi dodaci"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Svi izdavači"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +240,6 @@ msgstr "Blokiran"
 msgid "Blocked Users"
 msgstr "Blokirani korisnici"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Ugrađena podrška za dodatke"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Ugrađena podrška za dodatke je isključena pod Postavke > REST API."
@@ -235,8 +253,18 @@ msgid "Built-in Unavailable"
 msgstr "Ugrađeni nedostupni"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Ugrađeni resursi dolaze uz REST API i poslužuju se čim se njihov dodatak omogući. Kolone koje instalirana verzija dodatka nema automatski se izostavljaju; vjerodajnice i tajne se nikada ne objavljuju. Dodatak koji sam objavljuje isti resurs putem restapi_resources kuke ima prednost nakon što se odobri."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Ugrađeni resursi dolaze uz REST API i poslužuju se čim se njihov dodatak "
+"omogući. Kolone koje instalirana verzija dodatka nema automatski se "
+"izostavljaju; vjerodajnice i tajne se nikada ne objavljuju. Dodatak koji sam"
+" objavljuje isti resurs putem restapi_resources kuke ima prednost nakon što "
+"se odobri."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +336,14 @@ msgid "Errors: %s of requests"
 msgstr "Greške: %s zahtjeva"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Svaki zahtjev se prvo naplaćuje iz korisničke kante pozivaoca, a zatim iz zajedničke sistemske kante. Slike grafova koštaju 10 tokena, podaci grafova 5, sve ostalo 1 osim ako dodatak ne postavi veću cijenu."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Svaki zahtjev se prvo naplaćuje iz korisničke kante pozivaoca, a zatim iz "
+"zajedničke sistemske kante. Slike grafova koštaju 10 tokena, podaci grafova "
+"5, sve ostalo 1 osim ako dodatak ne postavi veću cijenu."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +472,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Nema premošćenja. Svaki korisnik ima zadana ograničenja."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Nijedan dodatak još nije objavio resurs."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Ovaj dodatak ne objavljuje nijedan resurs."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Nijedan od dodataka s ugrađenom podrškom nije omogućen."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Nije u ovoj verziji dodatka: %s"
+msgid "No plugin resources match."
+msgstr "Nema odgovarajućih resursa dodataka."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Bilješke"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Drugi dodaci mogu objavljivati resurse samo za čitanje putem restapi_resources kuke. Resurs se poslužuje tek nakon što ga administrator ovdje odobri, i ponovo mu treba odobrenje kad god se njegova definicija promijeni. Pogledajte docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Drugi dodaci mogu objavljivati resurse samo za čitanje putem "
+"restapi_resources kuke. Resurs se poslužuje tek nakon što ga administrator "
+"ovdje odobri, i ponovo mu treba odobrenje kad god se njegova definicija "
+"promijeni. Pogledajte docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +545,8 @@ msgid "Publish this resource through the API?"
 msgstr "Objaviti ovaj resurs putem API-ja?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Objavili dodaci"
+msgid "Publisher"
+msgstr "Izdavač"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +581,6 @@ msgid "Requests per minute"
 msgstr "Zahtjeva po minuti"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Resurs"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Resurs je odobren."
 
@@ -566,6 +591,10 @@ msgstr "Resurs je sakriven od API-ja."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Resurs je objavljen."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Resursi"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +613,13 @@ msgid "Run Now"
 msgstr "Pokreni sada"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Pokreće se svaki sat iz pollera: briše staru statistiku korištenja, završava prijelazne periode, briše ključeve opozvane ili istekle prije više od 90 dana i šalje e-poštom podsjetnike o isteku."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Pokreće se svaki sat iz pollera: briše staru statistiku korištenja, završava"
+" prijelazne periode, briše ključeve opozvane ili istekle prije više od 90 "
+"dana i šalje e-poštom podsjetnike o isteku."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +679,13 @@ msgstr "Sažetak sistema"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Sistem: %s zahtjeva/minuta, nalet %s. Zadano po korisniku: %s zahtjeva/minuta, nalet %s. Promijenite zadane vrijednosti pod Postavke > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Sistem: %s zahtjeva/minuta, nalet %s. Zadano po korisniku: %s "
+"zahtjeva/minuta, nalet %s. Promijenite zadane vrijednosti pod Postavke > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +701,16 @@ msgstr "Korisnik sada koristi zadana ograničenja."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Web server nije mogao upisati %s. Kreirajte ga sa sadržajem ispod (novi nasumični pepper generiše se pri svakom prikazu stranice), u vlasništvu korisnika root i čitljiv za grupu web servera (mod 0640). Čuvajte rezervnu kopiju: njegov gubitak poništava svaki API ključ."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Web server nije mogao upisati %s. Kreirajte ga sa sadržajem ispod (novi "
+"nasumični pepper generiše se pri svakom prikazu stranice), u vlasništvu "
+"korisnika root i čitljiv za grupu web servera (mod 0640). Čuvajte rezervnu "
+"kopiju: njegov gubitak poništava svaki API ključ."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +731,16 @@ msgstr "Ograničavanje i greške"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Da biste API posluživali na %s umjesto na %s, dodajte jedno od ovih pravila u konfiguraciju web servera za Cacti, a zatim postavite Postavke > REST API > Kratka API putanja na %s. Duga putanja i dalje radi. Više rasporeda, uključujući namjenski naziv hosta, nalazi se u contrib/ i README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Da biste API posluživali na %s umjesto na %s, dodajte jedno od ovih pravila "
+"u konfiguraciju web servera za Cacti, a zatim postavite Postavke > REST API "
+"> Kratka API putanja na %s. Duga putanja i dalje radi. Više rasporeda, "
+"uključujući namjenski naziv hosta, nalazi se u contrib/ i README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +781,8 @@ msgstr "Korisnička premošćenja"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Korisnik, naziv ključa, adresa klijenta ili prefiks procurjelog ključa"
+msgstr ""
+"Korisnik, naziv ključa, adresa klijenta ili prefiks procurjelog ključa"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +847,17 @@ msgstr "%s vraća CSV raspored Cacti izvoza umjesto JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s vraća isti sadržaj kao Cacti izvoz grafa (Export Graph CSV): naslov, vertikalna oznaka, početni i krajnji datum, korak, ukupno, očekivani i nedostajući redovi, Graph ID, Host ID, linije N-tog percentila i sumiranja, zatim po jedan red za svaki korak s vrijednošću za svaku izvezenu stavku grafa."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s vraća isti sadržaj kao Cacti izvoz grafa (Export Graph CSV): naslov, "
+"vertikalna oznaka, početni i krajnji datum, korak, ukupno, očekivani i "
+"nedostajući redovi, Graph ID, Host ID, linije N-tog percentila i sumiranja, "
+"zatim po jedan red za svaki korak s vrijednošću za svaku izvezenu stavku "
+"grafa."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -817,7 +882,8 @@ msgstr "Cacti REST API"
 #: includes/page_docs.php
 #, php-format
 msgid "Choose columns with %s (or %s for every column you may see)."
-msgstr "Odaberite kolone pomoću %s (ili %s za svaku kolonu koju možete vidjeti)."
+msgstr ""
+"Odaberite kolone pomoću %s (ili %s za svaku kolonu koju možete vidjeti)."
 
 #: includes/page_docs.php
 msgid "Column"
@@ -833,8 +899,13 @@ msgstr "Kolone koje vraća /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Kolone: %s vraća samo te kolone. Kolone su numerisane po redoslijedu stavki grafa; tabela ispod ih navodi za svaki graf odabranog šablona."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Kolone: %s vraća samo te kolone. Kolone su numerisane po redoslijedu stavki "
+"grafa; tabela ispod ih navodi za svaki graf odabranog šablona."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +942,12 @@ msgstr "Izvoz kolona po šablonu grafa"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Filtrirajte pomoću %s za jednakost, ili %s s operatorom iz kolone Filteri (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Filtrirajte pomoću %s za jednakost, ili %s s operatorom iz kolone Filteri "
+"(eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +978,12 @@ msgid "Legend (CSV header)"
 msgstr "Legenda (CSV zaglavlje)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Varijable legende kao što su |host_description| ili |query_ifName| popunjavaju se po grafu. Grafovi ovog šablona koje možete vidjeti:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Varijable legende kao što su |host_description| ili |query_ifName| "
+"popunjavaju se po grafu. Grafovi ovog šablona koje možete vidjeti:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +998,13 @@ msgid "Object"
 msgstr "Objekat"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Navode se i vraćaju samo kolone i redovi koje vaše Cacti dozvole dopuštaju. Vjerodajnice kao što su SNMP zajednice i lozinke nikada nisu dostupne."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Navode se i vraćaju samo kolone i redovi koje vaše Cacti dozvole dopuštaju. "
+"Vjerodajnice kao što su SNMP zajednice i lozinke nikada nisu dostupne."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1012,30 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "Po grafu, %s daje kolone s popunjenim legendama; po šablonu, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Sortirajte pomoću %s (minus za opadajuće), pretražujte pomoću %s, straničite pomoću %s i %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Sortirajte pomoću %s (minus za opadajuće), pretražujte pomoću %s, straničite"
+" pomoću %s i %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "API dokumentaciju nije moguće učitati."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Ovaj šablon nema stavki za izvoz (izvoze se samo AREA, STACK i LINE stavke bez VDEF)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Ovaj šablon nema stavki za izvoz (izvoze se samo AREA, STACK i LINE stavke "
+"bez VDEF)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1043,16 @@ msgstr "Vremenski rasponi (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Vremenski raspon: %s s nazivom ili id-om Cacti vremenskog raspona (birač vremena na stranici grafa, usidren na posljednje pokretanje pollera kao u Cacti, ili %s), ili %s i %s kao unix vrijeme, relativno (%s) ili datum (%s). Bez njih se koristi vaš zadani Cacti vremenski raspon."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Vremenski raspon: %s s nazivom ili id-om Cacti vremenskog raspona (birač "
+"vremena na stranici grafa, usidren na posljednje pokretanje pollera kao u "
+"Cacti, ili %s), ili %s i %s kao unix vrijeme, relativno (%s) ili datum (%s)."
+" Bez njih se koristi vaš zadani Cacti vremenski raspon."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1144,11 @@ msgid "Copy"
 msgstr "Kopiraj"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Kopirajte ovaj ključ sada. Prikazuje se samo jednom i ne može se kasnije preuzeti."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Kopirajte ovaj ključ sada. Prikazuje se samo jednom i ne može se kasnije "
+"preuzeti."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1184,11 @@ msgid "Filters"
 msgstr "Filteri"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Izdati zamjenski ključ? Trenutni ključ nastavlja raditi tokom prijelaznog perioda."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Izdati zamjenski ključ? Trenutni ključ nastavlja raditi tokom prijelaznog "
+"perioda."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1221,16 @@ msgstr "Obnovi"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Opozvati ovaj ključ sada? Klijenti koji ga koriste odmah će prestati raditi."
+msgstr ""
+"Opozvati ovaj ključ sada? Klijenti koji ga koriste odmah će prestati raditi."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Pošaljite ključ u zaglavlju Authorization kao bearer token. Ključevi nasljeđuju tačno vaše Cacti dozvole, sužene njihovim opsezima."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Pošaljite ključ u zaglavlju Authorization kao bearer token. Ključevi "
+"nasljeđuju tačno vaše Cacti dozvole, sužene njihovim opsezima."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1241,12 @@ msgid "Sort"
 msgstr "Sortiranje"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API još nije konfigurisan (nedostaje plugins/restapi/config.php). Zamolite svog Cacti administratora da otvori karticu API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API još nije konfigurisan (nedostaje plugins/restapi/config.php). "
+"Zamolite svog Cacti administratora da otvori karticu API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1258,12 @@ msgstr "Korištenje API-ja"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Već imate maksimum od %d aktivnih ključeva. Opozovite jedan da biste kreirali drugi."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Već imate maksimum od %d aktivnih ključeva. Opozovite jedan da biste "
+"kreirali drugi."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1295,32 @@ msgid "1 Year"
 msgstr "1 godina"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Broj aktivnih ključeva koje korisnik može imati istovremeno."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Nakon obnove ključa stari ključ nastavlja raditi ovoliko dana kako bi klijenti mogli preći. 0 ga odmah opoziva."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Nakon obnove ključa stari ključ nastavlja raditi ovoliko dana kako bi "
+"klijenti mogli preći. 0 ga odmah opoziva."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Nakon ovoliko loših ključeva s jedne adrese u roku od 5 minuta, ta adresa se odbija dok se budžet ne obnovi."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Nakon ovoliko loših ključeva s jedne adrese u roku od 5 minuta, ta adresa se"
+" odbija dok se budžet ne obnovi."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Automatski odobri resurse dodataka"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Ugrađena podrška za dodatke"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1331,12 @@ msgid "Default Page Size"
 msgstr "Zadana veličina stranice"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Pošalji e-poštu vlasniku ključa ovoliko dana prije isteka ključa. 0 onemogućava podsjetnike."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Pošalji e-poštu vlasniku ključa ovoliko dana prije isteka ključa. 0 "
+"onemogućava podsjetnike."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1383,18 @@ msgid "Normal User"
 msgstr "Običan korisnik"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Opcionalna javna putanja API-ja bez verzije, na primjer /cacti/api. Mora biti mapirana na plugins/restapi/api.php pomoću rewrite pravila web servera (pogledajte README). Koristi se u primjerima ključeva, dokumentaciji i OpenAPI listi servera; API odgovori uvijek koriste putanju koju je klijent pozvao. Ostavite prazno za /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Opcionalna javna putanja API-ja bez verzije, na primjer /cacti/api. Mora "
+"biti mapirana na plugins/restapi/api.php pomoću rewrite pravila web servera "
+"(pogledajte README). Koristi se u primjerima ključeva, dokumentaciji i "
+"OpenAPI listi servera; API odgovori uvijek koriste putanju koju je klijent "
+"pozvao. Ostavite prazno za /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1413,23 @@ msgid "REST API User"
 msgstr "REST API korisnik"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Odbij API zahtjeve koji nisu stigli preko HTTPS (poštuje zaglavlja pouzdanog proxyja). Onemogućite ovo samo za testiranje."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Odbij API zahtjeve koji nisu stigli preko HTTPS (poštuje zaglavlja pouzdanog"
+" proxyja). Onemogućite ovo samo za testiranje."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Prijelazni period obnove (dani)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Zahtjevi koje korisnik može uputiti uzastopno prije nego što se primijeni trajna brzina."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Zahtjevi koje korisnik može uputiti uzastopno prije nego što se primijeni "
+"trajna brzina."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1444,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Broj redova koji se vraća kada zahtjev ne postavlja per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Poslužuj podatke poznatih Cacti dodataka (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap i mnogih drugih) čim se omoguće, koristeći definicije koje dolaze uz ovaj dodatak. Pojedinačni resursi mogu se sakriti pod API > Resursi dodataka."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Poslužuj podatke poznatih Cacti dodataka (Thold, Syslog, Monitor, Apcupsd, "
+"HMIB, MacTrack, Weathermap i mnogih drugih) čim se omoguće, koristeći "
+"definicije koje dolaze uz ovaj dodatak. Pojedinačni resursi mogu se sakriti "
+"pod API > Resursi dodataka."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Kratka API putanja"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Trajna brzina za sve korisnike zajedno. Štiti Cacti od preopterećenja kada je mnogo klijenata istovremeno zauzeto."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Trajna brzina za sve korisnike zajedno. Štiti Cacti od preopterećenja kada "
+"je mnogo klijenata istovremeno zauzeto."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Trajna brzina za svakog korisnika. Administratori je mogu premostiti po korisniku pod API > Ograničenja."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Trajna brzina za svakog korisnika. Administratori je mogu premostiti po "
+"korisniku pod API > Ograničenja."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1492,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Korisnici ne mogu odabrati duži rok trajanja."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Kada nije označeno, svaki API zahtjev vraća 503. Ključevi i postavke se zadržavaju."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Kada nije označeno, svaki API zahtjev vraća 503. Ključevi i postavke se "
+"zadržavaju."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Kada nije označeno, resursi koje objavljuju drugi dodaci ostaju sakriveni dok se ne odobre pod API > Resursi dodataka. Promijenjene definicije uvijek zahtijevaju ponovno odobrenje osim ako je ovo označeno."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Kada nije označeno, resursi koje objavljuju drugi dodaci ostaju sakriveni "
+"dok se ne odobre pod API > Resursi dodataka. Promijenjene definicije uvijek "
+"zahtijevaju ponovno odobrenje osim ako je ovo označeno."
