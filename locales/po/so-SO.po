@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:08-0500\n"
+"POT-Creation-Date: 2026-12-06 22:26-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Somali\n"
@@ -255,6 +255,10 @@ msgid "Built-in Unavailable"
 msgstr "Kuwa ku Dhex Jira ee aan la Heli Karin"
 
 #: includes/page_admin.php
+msgid "Built-in resources need no approval."
+msgstr "Agabka ku dhex dhisan uma baahna ansixin."
+
+#: includes/page_admin.php
 msgid ""
 "Built-in resources ship with the REST API and are served as soon as their "
 "plugin is enabled. Columns the installed plugin version lacks are left out "
@@ -441,6 +445,10 @@ msgstr "Dayactirka waa la dhammeeyay."
 #: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "Maqan ama aan sax ahayn"
+
+#: includes/page_admin.php
+msgid "N/A"
+msgstr "Lama khuseyso"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
