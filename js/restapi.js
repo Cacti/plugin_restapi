@@ -338,8 +338,39 @@ function restapiCardsInit() {
 	}
 }
 
+/**
+ * Point Cacti's page timer back at its default for these pages: log out
+ * after the session lifetime. Cacti keeps refreshPage, refreshMSeconds and
+ * refreshIsLogout as globals across ajax navigation, so a dashboard that
+ * armed an auto-refresh (apcupsd, flowview) would otherwise reload its own
+ * page into #main while the API tab is selected. The cards here refresh
+ * through their own timer.
+ */
+function restapiResetPageTimeout() {
+	var marker = document.getElementById('restapi_page_timeout');
+
+	if (!marker) {
+		return;
+	}
+
+	if (typeof window.myRefresh !== 'undefined') {
+		clearTimeout(window.myRefresh);
+	}
+
+	window.refreshIsLogout = true;
+	window.refreshPage     = (window.urlPath || '/') + 'logout.php?action=timeout';
+	window.refreshMSeconds = (parseInt(marker.getAttribute('data-seconds'), 10) || 1440) * 1000;
+	window.previousPage    = '';
+
+	if (typeof window.setupPageTimeout === 'function') {
+		window.setupPageTimeout();
+	}
+}
+
 /* runs on every page load, including Cacti's ajax navigation */
 window.jQuery(function () {
+	restapiResetPageTimeout();
+
 	window.jQuery('.restapiHelpBox').each(function () {
 		var box = window.jQuery(this);
 		var state = null;

@@ -18,6 +18,7 @@
   * The Limits user picker searches through a callback instead of loading every user.
 * The OpenAPI description lists filters as one `filter` parameter (deepObject) instead of one parameter per column, so the documentation's Try button sits right below the inputs.
 * Realms renamed to **REST API User** (Normal User) and **REST API Admin** (System Administration).
+* The API tab resets Cacti's page timer on every load, so an auto-refresh armed by another dashboard (apcupsd, flowview) no longer reloads that dashboard while the API tab is shown.
 * Filter changes on the API tab reload the page body through Cacti's `loadPageNoHeader()`, like core pages, instead of a full page load.
 * The realms are placed in the User Permissions sections from their current ids, so a reinstall no longer leaves them under Plugin Permissions until the next login.
 * Sub-tab order: administrators open on **Status**, then Usage, Limits, All Keys and Plugin Resources; every API user has **Endpoints** (renamed from API Documentation, the default for non-administrators), Graph Export, My API Keys and Column Reference.
