@@ -66,7 +66,21 @@
 
 	/* filter selects submit their form */
 	$(document).on('change', 'select.restapiAutoSubmit', function () {
-		this.form.submit();
+		$(this.form).trigger('submit');
+	});
+
+	/* filter forms reload only the page body, like Cacti's own applyFilter() */
+	$(document).on('submit', 'form.restapiFilter', function (event) {
+		var form = $(this);
+		var url  = form.attr('action') + '?' + form.serialize() + '&header=false';
+
+		event.preventDefault();
+
+		if (typeof window.loadPageNoHeader === 'function') {
+			window.loadPageNoHeader(url);
+		} else {
+			window.location.href = url.replace(/&header=false$/, '');
+		}
 	});
 
 	/* help boxes fold away; the choice is remembered per box, like the syslog filters */

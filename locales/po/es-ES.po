@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:02-0500\n"
+"POT-Creation-Date: 2026-12-06 21:38-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Spanish\n"
@@ -1022,10 +1022,6 @@ msgstr "%d año(s)"
 msgid "%s (help)"
 msgstr "%s (ayuda)"
 
-#: includes/ui.php restapi.php
-msgid "API Documentation"
-msgstr "Documentación de la API"
-
 #: includes/ui.php
 msgid "All resources I can see"
 msgstr "Todos los recursos que puedo ver"
@@ -1066,6 +1062,10 @@ msgstr "Orden predeterminado: %s. Ámbito: %s. Coste de la solicitud: %d."
 #: includes/ui.php
 msgid "Description"
 msgstr "Descripción"
+
+#: includes/ui.php restapi.php
+msgid "Endpoints"
+msgstr "Endpoints"
 
 #: includes/ui.php
 msgid "Example:"

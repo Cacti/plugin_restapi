@@ -84,7 +84,7 @@ function restapi_docs_columns(int $user_id): void {
 		$selected = (string) ($paths[0] ?? 'all');
 	}
 
-	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='columns'>";
+	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='columns'>";
 
 	html_start_box(__('Columns', 'restapi'), '100%', false, 3, 'center', '');
 
@@ -163,7 +163,7 @@ function restapi_docs_export(int $user_id): void {
 
 	$base = restapi_ui_absolute_base();
 
-	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='export'>";
+	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='export'>";
 
 	html_start_box(__('Export Columns by Graph Template', 'restapi'), '100%', false, 3, 'center', '');
 

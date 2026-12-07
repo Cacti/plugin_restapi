@@ -488,7 +488,7 @@ function restapi_admin_usage(): void {
 
 	$windows = restapi_admin_windows();
 
-	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>";
+	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>";
 	print "<input type='hidden' name='tab' value='usage'>";
 
 	if ($drill >= 0) {
@@ -788,7 +788,7 @@ function restapi_admin_keys(): void {
 	$status = in_array($status, ['all', 'usable', 'revoked'], true) ? $status : 'usable';
 	$filter = (string) get_nfilter_request_var('filter');
 
-	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='keys'>";
+	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='keys'>";
 
 	html_start_box(__('API Keys', 'restapi'), '100%', false, 3, 'center', '');
 
@@ -978,7 +978,7 @@ function restapi_admin_resources(): void {
 		$filter = '';
 	}
 
-	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='resources'>";
+	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='resources'>";
 
 	html_start_box(__('Plugins', 'restapi'), '100%', false, 3, 'center', '');
 

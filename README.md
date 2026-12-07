@@ -400,15 +400,17 @@ Everything lives under the **API** top tab, shown to users with the *REST API Us
 
 | Sub-tab | Who | Shows |
 |---|---|---|
-| **API Documentation** | everyone | The caller's OpenAPI document rendered with RapiDoc (see [Documentation pages](#documentation-pages)), plus the base URL and an OpenAPI JSON download. |
-| **Column Reference** | everyone | Every resource and column the caller may query. |
+| **Status** | administrators | A card dashboard: configuration (pepper, HTTPS requirement, base URL), keys by status, the last hour of traffic, rate limits, plugin resources, and maintenance with a Run Now button. |
+| **Usage** | administrators | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
+| **Limits** | administrators | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
+| **All Keys** | administrators | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
+| **Plugin Resources** | administrators | Resources published by other plugins (approve, hide, or see why one was rejected) and built-in plugin support (hide or show each resource, see what is unavailable). |
+| **Endpoints** | everyone | The caller's OpenAPI document rendered with RapiDoc (see [Documentation pages](#documentation-pages)), plus the base URL and an OpenAPI JSON download. |
 | **Graph Export** | everyone | Export columns per graph template, examples and time spans. |
 | **My API Keys** | everyone | Create, renew and revoke your own keys. |
-| **Usage** | administrators | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
-| **All Keys** | administrators | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
-| **Limits** | administrators | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
-| **Plugin Resources** | administrators | Resources published by other plugins (approve, hide, or see why one was rejected) and built-in plugin support (hide or show each resource, see what is unavailable). |
-| **Status** | administrators | Configuration check (pepper present, HTTPS requirement, base URL), active keys, and a button to run maintenance now. |
+| **Column Reference** | everyone | Every resource and column the caller may query. |
+
+The tabs are listed in display order. Administrators open on **Status**; every other API user opens on **Endpoints**.
 
 Administrators are users with the *REST API Admin* realm. The old page addresses (`docs.php`, `restapi_keys.php`, `restapi_admin.php`) redirect to the matching sub-tab.
 
@@ -418,7 +420,7 @@ Usage is aggregated per minute in `plugin_restapi_usage` and kept for *Usage His
 
 ## Documentation pages
 
-**API > API Documentation** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
+**API > Endpoints** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
 
 To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
 

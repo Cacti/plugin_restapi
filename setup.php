@@ -177,12 +177,53 @@ function restapi_check_upgrade(?string $plugin_dir = null): void {
  * @return void
  */
 function restapi_config_arrays(): void {
-	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), ['restapi_admin.php']);
-		auth_augment_roles(__('Normal User'), ['restapi.php', 'restapi_keys.php', 'docs.php']);
+	restapi_augment_roles();
+	restapi_check_upgrade();
+}
+
+/**
+ * Place the realms in the User Permissions sections: REST API User under
+ * Normal User and REST API Admin under System Administration. The realm
+ * ids are read on every call; core's auth_augment_roles() caches them in
+ * the session, so a reinstall (new ids) would otherwise leave both realms
+ * under Plugin Permissions until the next login. The role names use the
+ * core text domain, as $user_auth_roles does.
+ *
+ * @return void
+ */
+function restapi_augment_roles(): void {
+	global $user_auth_roles;
+
+	if (!is_array($user_auth_roles)) {
+		return;
 	}
 
-	restapi_check_upgrade();
+	include_once(__DIR__ . '/includes/functions.php');
+
+	$roles = [
+		'restapi.php'       => __('Normal User'),
+		'restapi_admin.php' => __('System Administration'),
+	];
+
+	$realms = restapi_rows(db_fetch_assoc_prepared('SELECT id + 100 AS realm, file
+		FROM plugin_realms
+		WHERE plugin = ?',
+		['restapi']));
+
+	foreach ($realms as $realm) {
+		$first = explode(',', (string) $realm['file'])[0];
+		$role  = $roles[$first] ?? null;
+
+		if ($role === null) {
+			continue;
+		}
+
+		$user_auth_roles[$role] ??= [];
+
+		if (!in_array((int) $realm['realm'], array_map('intval', $user_auth_roles[$role]), true)) {
+			$user_auth_roles[$role][] = (int) $realm['realm'];
+		}
+	}
 }
 
 /**
