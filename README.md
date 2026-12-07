@@ -11,6 +11,10 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * **Built-in support for 27 Cacti plugins** (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap, NPC and more): their data is served as soon as the plugin is enabled, with no change to that plugin. See [Built-in plugin support](#built-in-plugin-support).
 * Other plugins can publish their own resources without changing this plugin (see [docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)).
 
+To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
+
+![The API > Usage dashboard: request rates against the limits, burst tokens, throttling and errors](docs/images/api-usage.png)
+
 ## Contents
 
 * [Requirements](#requirements)
@@ -27,6 +31,7 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * [Built-in plugin support](#built-in-plugin-support)
 * [Rate limits](#rate-limits)
 * [The API tab](#the-api-tab)
+  * [A tour of the API tab](#a-tour-of-the-api-tab)
 * [Documentation pages](#documentation-pages)
 * [Command line](#command-line)
 * [Security model](#security-model)
@@ -316,6 +321,10 @@ Rows are always ordered with the resource id as the final tie-breaker, so consec
 
 Administrators set both limits on **API > Limits** under **Rows per Request** (the same values as **Settings > REST API > Default Page Size** and **Maximum Page Size**). Each may be 1 to 10,000, and the default may not exceed the maximum. The OpenAPI document and the **Endpoints** page show the current values.
 
+![API > Limits: the Rows per Request form with Default Page Size 50 and Maximum Page Size 500, and the Paging and Row Limits help](docs/images/api-limits.png)
+
+A save that breaks these rules is refused with an error and nothing changes. A valid save applies to the next request without a restart, and is written to the Cacti log (`RESTAPI event=page_size.save ... default=50 max=500`).
+
 ### Graph data export
 
 `GET /graphs/{id}/data` runs the same RRDtool export as Cacti's *Export Graph CSV* (`graph_xport.php`) and returns its content as JSON, or as the identical CSV with `format=csv`.
@@ -451,6 +460,36 @@ Administrators are users with the *REST API Admin* realm. The old page addresses
 Settings live under **Configuration > Settings > REST API**.
 
 Usage is aggregated per minute in `plugin_restapi_usage` and kept for *Usage History (Days)*. Maintenance runs hourly from the poller. It purges old usage, ends grace periods, deletes keys that were revoked or expired more than 90 days ago, and sends expiry reminders.
+
+### A tour of the API tab
+
+The screenshots below use the *deepness* theme. The API tab follows whichever Cacti theme the user has selected.
+
+**Status** is where administrators land. It shows at a glance whether the API is usable: the API is enabled, HTTPS is required, the pepper file is in place, and the base URL clients should call. It also shows how many keys are active or about to expire, the last hour of traffic, the rate limits in force, how many plugin resources are served or waiting for approval, and when maintenance last ran. Each card can be refreshed, opened in a dialog, removed or dragged to a new position, and **Add Card** brings a removed card back.
+
+![API > Status: configuration, API keys, last hour, rate limits, plugin resources and maintenance cards](docs/images/api-status.png)
+
+**Usage** answers "who is calling the API, and how hard?" for the chosen window. The cards compare the peak and average request rates with the system limit and show the burst tokens left. The **Throttling and Errors** card turns red when requests fail. In this example a client sent 25 requests with a bad key: every one of them counts as an error and appears under *(unauthenticated)*, so a misconfigured client is easy to spot.
+
+![API > Usage: system summary, peak and average rate against the limit, burst tokens left, throttling and errors, and requests per minute](docs/images/api-usage.png)
+
+Below the cards, the same window is broken down three ways. **Who Is Querying** gives each user's requests, average and peak rate against their own limit, throttled requests, errors, latency, data sent and last request. **By Endpoint** shows which resources are busiest and slowest, and **By Client Address** shows where the traffic comes from, with unauthenticated requests highlighted. Click a user for their individual keys.
+
+![API > Usage tables: who is querying, by endpoint and by client address](docs/images/api-usage-tables.png)
+
+**Limits** sets how many rows a request may return (see [Paging and row limits](#paging-and-row-limits)) and the per user rate limit overrides. A screenshot is in that section.
+
+**Plugin Resources** lists every resource published for another plugin, filtered by plugin and publisher. The **Fields** column lists exactly which columns are exposed. Built-in definitions (*Publisher: API*) are served as soon as their plugin is enabled and read *N/A* under *Approved*. **Hide** removes a resource from the API without disabling the plugin.
+
+![API > Plugin Resources: built-in resources for apcupsd, audit, flowview, hmib and intropage with their fields and status](docs/images/api-plugin-resources.png)
+
+**My API Keys** is where every API user manages their own keys. A key has a name, a lifetime up to the administrator's maximum, its scopes, and optionally the networks it may be used from. Leave *All resources I can see* checked for a key that follows the user's Cacti permissions. Otherwise choose individual core objects and plugins, so that, for example, a Grafana key can read only graphs. The secret is shown once, when the key is created.
+
+![API > My API Keys: the key list and the Create an API Key form with lifetime, scopes and allowed networks](docs/images/api-my-api-keys.png)
+
+**Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the filter operators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `fields=`, `filter[...]` and `sort=` parameters.
+
+![API > Column Reference: the Devices object with each field's type, default, filters, sort, search and description](docs/images/api-column-reference.png)
 
 ## Documentation pages
 

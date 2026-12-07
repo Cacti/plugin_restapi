@@ -8,6 +8,7 @@
   * `page` and `offset` are bounded (1,000,000,000) so oversized values get a `400` instead of an overflowing SQL `LIMIT`.
   * Administrators set the default and maximum rows per request on **API > Limits** (*Rows per Request*), next to the rate limits. They are the existing *Default Page Size* and *Maximum Page Size* settings, still also under Settings > REST API.
   * The OpenAPI document lists `offset` and `limit`, and the bounds of `page` and `offset`.
+* README: a screenshot tour of the API tab (Status, Usage, Limits, Plugin Resources, My API Keys, Column Reference), with images in `docs/images/`.
 
 * Development: aligned with the Cacti plugin CI conventions. A single `plugin-ci-workflow.yml` replaces `ci.yml`. It runs the Cacti core PSR (php-cs-fixer), PHPStan level 8, and checks for typed signatures with PHPDoc and for SQL indentation. It also runs Pest through Cacti's shared harness with 100% patch coverage, and validates the manifest and the translation template. The plugin-local `composer.json` is gone.
 * Every function, method and closure now has typed parameters, a typed return and PHPDoc.
