@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Latvian\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 0 || n % 100 >= 11 && n % 100 <= 19) ? 0 : ((n % 10 == 1 && n % 100 != 11) ? 1 : 2);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Nav šajā spraudņa versijā: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "Atsaukta"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Jūsu Cacti API atslēgas \"%s\" (cacti_%s_...) derīgums beidzas %s. Atveriet savu Cacti profilu, cilni API atslēgas, un izvēlieties Atjaunot, lai saņemtu aizstājēju."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Jūsu Cacti API atslēgas \"%s\" (cacti_%s_...) derīgums beidzas %s. Atveriet "
+"savu Cacti profilu, cilni API atslēgas, un izvēlieties Atjaunot, lai saņemtu"
+" aizstājēju."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(neautentificēts)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* lietotājam ir administratora noteikts individuāls ierobežojums. Maksimumi, kas sasniedz vai pārsniedz %d%% no ierobežojuma, ir izcelti."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* lietotājam ir administratora noteikts individuāls ierobežojums. Maksimumi,"
+" kas sasniedz vai pārsniedz %d%% no ierobežojuma, ir izcelti."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 izmanto noklusējumu"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Visi"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Visi spraudņi"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Visi izdevēji"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,13 +240,10 @@ msgstr "Bloķēts"
 msgid "Blocked Users"
 msgstr "Bloķētie lietotāji"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Iebūvēts spraudņu atbalsts"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "Iebūvētais spraudņu atbalsts ir izslēgts sadaļā Iestatījumi > REST API."
+msgstr ""
+"Iebūvētais spraudņu atbalsts ir izslēgts sadaļā Iestatījumi > REST API."
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -235,8 +254,18 @@ msgid "Built-in Unavailable"
 msgstr "Iebūvētie nepieejamie"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Iebūvētie resursi tiek piegādāti kopā ar REST API un tiek pasniegti, tiklīdz to spraudnis ir iespējots. Kolonnas, kuru instalētajai spraudņa versijai nav, tiek automātiski izlaistas; akreditācijas dati un noslēpumi nekad netiek publicēti. Spraudnim, kas pats publicē to pašu resursu, izmantojot restapi_resources āķi, ir priekšroka, tiklīdz tas ir apstiprināts."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Iebūvētie resursi tiek piegādāti kopā ar REST API un tiek pasniegti, tiklīdz"
+" to spraudnis ir iespējots. Kolonnas, kuru instalētajai spraudņa versijai "
+"nav, tiek automātiski izlaistas; akreditācijas dati un noslēpumi nekad "
+"netiek publicēti. Spraudnim, kas pats publicē to pašu resursu, izmantojot "
+"restapi_resources āķi, ir priekšroka, tiklīdz tas ir apstiprināts."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +337,14 @@ msgid "Errors: %s of requests"
 msgstr "Kļūdas: %s no pieprasījumiem"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Katrs pieprasījums vispirms tiek pieskaitīts izsaucēja lietotāja spainim un pēc tam kopīgajam sistēmas spainim. Grafiku attēli maksā 10 žetonus, grafiku dati 5, viss pārējais 1, ja vien spraudnis nenosaka lielāku maksu."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Katrs pieprasījums vispirms tiek pieskaitīts izsaucēja lietotāja spainim un "
+"pēc tam kopīgajam sistēmas spainim. Grafiku attēli maksā 10 žetonus, grafiku"
+" dati 5, viss pārējais 1, ja vien spraudnis nenosaka lielāku maksu."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -435,32 +470,29 @@ msgstr "Nav atrasta neviena atslēga."
 
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
-msgstr "Nav individuālu ierobežojumu. Visiem lietotājiem ir noklusējuma ierobežojumi."
+msgstr ""
+"Nav individuālu ierobežojumu. Visiem lietotājiem ir noklusējuma "
+"ierobežojumi."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Neviens spraudnis vēl nav publicējis resursu."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Šis spraudnis nav publicējis nevienu resursu."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Neviens no spraudņiem ar iebūvētu atbalstu nav iespējots."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Nav šajā spraudņa versijā: %s"
+msgid "No plugin resources match."
+msgstr "Nav atbilstošu spraudņu resursu."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Piezīmes"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Citi spraudņi var publicēt tikai lasāmus resursus, izmantojot restapi_resources āķi. Resurss tiek pasniegts tikai pēc tam, kad administrators to šeit apstiprina, un tam atkal nepieciešams apstiprinājums ikreiz, kad mainās tā definīcija. Skatiet docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Citi spraudņi var publicēt tikai lasāmus resursus, izmantojot "
+"restapi_resources āķi. Resurss tiek pasniegts tikai pēc tam, kad "
+"administrators to šeit apstiprina, un tam atkal nepieciešams apstiprinājums "
+"ikreiz, kad mainās tā definīcija. Skatiet docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +548,8 @@ msgid "Publish this resource through the API?"
 msgstr "Publicēt šo resursu caur API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Publicējuši spraudņi"
+msgid "Publisher"
+msgstr "Izdevējs"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +584,6 @@ msgid "Requests per minute"
 msgstr "Pieprasījumi minūtē"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Resurss"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Resurss apstiprināts."
 
@@ -566,6 +594,10 @@ msgstr "Resurss paslēpts no API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Resurss publicēts."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Resursi"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +616,14 @@ msgid "Run Now"
 msgstr "Palaist tūlīt"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Tiek palaists katru stundu no aptaujātāja (poller): dzēš veco lietojuma statistiku, beidz labvēlības periodus, dzēš atslēgas, kas atsauktas vai beigušās pirms vairāk nekā 90 dienām, un nosūta e-pasta atgādinājumus par derīguma beigām."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Tiek palaists katru stundu no aptaujātāja (poller): dzēš veco lietojuma "
+"statistiku, beidz labvēlības periodus, dzēš atslēgas, kas atsauktas vai "
+"beigušās pirms vairāk nekā 90 dienām, un nosūta e-pasta atgādinājumus par "
+"derīguma beigām."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +683,13 @@ msgstr "Sistēmas kopsavilkums"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Sistēma: %s pieprasījumi/minūtē, pīķis %s. Noklusējums katram lietotājam: %s pieprasījumi/minūtē, pīķis %s. Mainiet noklusējumus sadaļā Iestatījumi > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Sistēma: %s pieprasījumi/minūtē, pīķis %s. Noklusējums katram lietotājam: %s"
+" pieprasījumi/minūtē, pīķis %s. Mainiet noklusējumus sadaļā Iestatījumi > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +705,17 @@ msgstr "Lietotājs tagad izmanto noklusējuma ierobežojumus."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Tīmekļa serveris nevarēja ierakstīt %s. Izveidojiet to ar zemāk redzamo saturu (katrā lapas skatījumā tiek ģenerēts jauns nejaušs pepper), kura īpašnieks ir root un kuru var lasīt tīmekļa servera grupa (režīms 0640). Saglabājiet rezerves kopiju: tās zaudēšana padara nederīgas visas API atslēgas."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Tīmekļa serveris nevarēja ierakstīt %s. Izveidojiet to ar zemāk redzamo "
+"saturu (katrā lapas skatījumā tiek ģenerēts jauns nejaušs pepper), kura "
+"īpašnieks ir root un kuru var lasīt tīmekļa servera grupa (režīms 0640). "
+"Saglabājiet rezerves kopiju: tās zaudēšana padara nederīgas visas API "
+"atslēgas."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +736,17 @@ msgstr "Ierobežošana un kļūdas"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Lai pasniegtu API adresē %s, nevis %s, pievienojiet vienu no šiem noteikumiem Cacti tīmekļa servera konfigurācijai, pēc tam iestatiet Iestatījumi > REST API > Īsais API ceļš uz %s. Garais ceļš turpina darboties. Vairāk izkārtojumu, tostarp ar atsevišķu resursdatora nosaukumu, ir atrodami contrib/ un README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Lai pasniegtu API adresē %s, nevis %s, pievienojiet vienu no šiem "
+"noteikumiem Cacti tīmekļa servera konfigurācijai, pēc tam iestatiet "
+"Iestatījumi > REST API > Īsais API ceļš uz %s. Garais ceļš turpina "
+"darboties. Vairāk izkārtojumu, tostarp ar atsevišķu resursdatora nosaukumu, "
+"ir atrodami contrib/ un README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +787,9 @@ msgstr "Individuālie ierobežojumi"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Lietotājs, atslēgas nosaukums, klienta adrese vai noplūdušas atslēgas prefikss"
+msgstr ""
+"Lietotājs, atslēgas nosaukums, klienta adrese vai noplūdušas atslēgas "
+"prefikss"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +854,17 @@ msgstr "%s atgriež Cacti eksporta CSV izkārtojumu, nevis JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s atgriež to pašu saturu kā Cacti grafiku eksports (Export Graph CSV): virsraksts, vertikālā etiķete, sākuma un beigu datums, solis, kopā, gaidītās un trūkstošās rindas, Graph ID, Host ID, N-tās procentiles un summēšanas rindas, pēc tam viena rinda katram solim ar vērtību katram eksportētajam grafika elementam."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s atgriež to pašu saturu kā Cacti grafiku eksports (Export Graph CSV): "
+"virsraksts, vertikālā etiķete, sākuma un beigu datums, solis, kopā, gaidītās"
+" un trūkstošās rindas, Graph ID, Host ID, N-tās procentiles un summēšanas "
+"rindas, pēc tam viena rinda katram solim ar vērtību katram eksportētajam "
+"grafika elementam."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -817,7 +889,8 @@ msgstr "Cacti REST API"
 #: includes/page_docs.php
 #, php-format
 msgid "Choose columns with %s (or %s for every column you may see)."
-msgstr "Izvēlieties kolonnas ar %s (vai %s visām kolonnām, kuras drīkstat redzēt)."
+msgstr ""
+"Izvēlieties kolonnas ar %s (vai %s visām kolonnām, kuras drīkstat redzēt)."
 
 #: includes/page_docs.php
 msgid "Column"
@@ -833,8 +906,14 @@ msgstr "Kolonnas, ko atgriež /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Kolonnas: %s atgriež tikai šīs kolonnas. Kolonnas ir numurētas grafika elementu secībā; zemāk esošā tabula tās uzskaita katram izvēlētās veidnes grafikam."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Kolonnas: %s atgriež tikai šīs kolonnas. Kolonnas ir numurētas grafika "
+"elementu secībā; zemāk esošā tabula tās uzskaita katram izvēlētās veidnes "
+"grafikam."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +950,12 @@ msgstr "Eksporta kolonnas pēc grafika veidnes"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Filtrējiet ar %s vienādībai vai ar %s ar operatoru no kolonnas Filtri (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Filtrējiet ar %s vienādībai vai ar %s ar operatoru no kolonnas Filtri (eq, "
+"ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +986,12 @@ msgid "Legend (CSV header)"
 msgstr "Leģenda (CSV galvene)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Leģendas mainīgie, piemēram, |host_description| vai |query_ifName|, tiek aizpildīti katram grafikam. Šīs veidnes grafiki, kurus drīkstat redzēt:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Leģendas mainīgie, piemēram, |host_description| vai |query_ifName|, tiek "
+"aizpildīti katram grafikam. Šīs veidnes grafiki, kurus drīkstat redzēt:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +1006,14 @@ msgid "Object"
 msgstr "Objekts"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Tiek uzskaitītas un atgrieztas tikai tās kolonnas un rindas, ko atļauj jūsu Cacti atļaujas. Akreditācijas dati, piemēram, SNMP kopienas un paroles, nekad nav pieejami."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Tiek uzskaitītas un atgrieztas tikai tās kolonnas un rindas, ko atļauj jūsu "
+"Cacti atļaujas. Akreditācijas dati, piemēram, SNMP kopienas un paroles, "
+"nekad nav pieejami."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1021,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Katram grafikam %s sniedz kolonnas ar aizpildītām leģendām; katrai veidnei %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Katram grafikam %s sniedz kolonnas ar aizpildītām leģendām; katrai veidnei "
+"%s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Kārtojiet ar %s (mīnuss dilstošai secībai), meklējiet ar %s, lapojiet ar %s un %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Kārtojiet ar %s (mīnuss dilstošai secībai), meklējiet ar %s, lapojiet ar %s "
+"un %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "API dokumentāciju nevarēja ielādēt."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Šai veidnei nav eksportējamu elementu (tiek eksportēti tikai AREA, STACK un LINE elementi bez VDEF)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Šai veidnei nav eksportējamu elementu (tiek eksportēti tikai AREA, STACK un "
+"LINE elementi bez VDEF)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1054,16 @@ msgstr "Laika posmi (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Laika diapazons: %s ar Cacti laika posma nosaukumu vai id (grafika lapas laika atlasītājs, piesaistīts pēdējai aptaujātāja palaišanai kā Cacti, vai %s), vai %s un %s kā unix laiks, relatīvs (%s) vai datums (%s). Bez tiem tiek izmantots jūsu Cacti noklusējuma laika posms."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Laika diapazons: %s ar Cacti laika posma nosaukumu vai id (grafika lapas "
+"laika atlasītājs, piesaistīts pēdējai aptaujātāja palaišanai kā Cacti, vai "
+"%s), vai %s un %s kā unix laiks, relatīvs (%s) vai datums (%s). Bez tiem "
+"tiek izmantots jūsu Cacti noklusējuma laika posms."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -964,7 +1076,8 @@ msgstr "timespan="
 #: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
-msgstr "Tika izsniegta aizstājēja atslēga. Vecā atslēga turpina darboties %d dienas."
+msgstr ""
+"Tika izsniegta aizstājēja atslēga. Vecā atslēga turpina darboties %d dienas."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1043,8 +1156,11 @@ msgid "Copy"
 msgstr "Kopēt"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Nokopējiet šo atslēgu tagad. Tā tiek parādīta tikai vienreiz, un vēlāk to nevar iegūt."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Nokopējiet šo atslēgu tagad. Tā tiek parādīta tikai vienreiz, un vēlāk to "
+"nevar iegūt."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1196,11 @@ msgid "Filters"
 msgstr "Filtri"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Izsniegt aizstājēju atslēgu? Pašreizējā atslēga turpina darboties labvēlības periodā."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Izsniegt aizstājēju atslēgu? Pašreizējā atslēga turpina darboties labvēlības"
+" periodā."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1233,17 @@ msgstr "Atjaunot"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Atsaukt šo atslēgu tūlīt? Klienti, kas to izmanto, nekavējoties pārstās darboties."
+msgstr ""
+"Atsaukt šo atslēgu tūlīt? Klienti, kas to izmanto, nekavējoties pārstās "
+"darboties."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Nosūtiet atslēgu Authorization galvenē kā bearer žetonu. Atslēgas manto tieši jūsu Cacti atļaujas, sašaurinātas ar to tvērumiem."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Nosūtiet atslēgu Authorization galvenē kā bearer žetonu. Atslēgas manto "
+"tieši jūsu Cacti atļaujas, sašaurinātas ar to tvērumiem."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1254,12 @@ msgid "Sort"
 msgstr "Kārtošana"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API vēl nav konfigurēts (trūkst plugins/restapi/config.php). Lūdziet savam Cacti administratoram atvērt cilni API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API vēl nav konfigurēts (trūkst plugins/restapi/config.php). Lūdziet "
+"savam Cacti administratoram atvērt cilni API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1271,12 @@ msgstr "API lietošana"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Jums jau ir maksimālais aktīvo atslēgu skaits (%d). Atsauciet kādu, lai izveidotu jaunu."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Jums jau ir maksimālais aktīvo atslēgu skaits (%d). Atsauciet kādu, lai "
+"izveidotu jaunu."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1308,32 @@ msgid "1 Year"
 msgstr "1 gads"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Aktīvās atslēgas, kas lietotājam var būt vienlaikus."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Pēc atslēgas atjaunošanas vecā atslēga turpina darboties tik dienas, lai klienti varētu pārslēgties. 0 to atsauc nekavējoties."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Pēc atslēgas atjaunošanas vecā atslēga turpina darboties tik dienas, lai "
+"klienti varētu pārslēgties. 0 to atsauc nekavējoties."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Pēc tik daudzām nederīgām atslēgām no vienas adreses 5 minūšu laikā šī adrese tiek noraidīta, līdz budžets atjaunojas."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Pēc tik daudzām nederīgām atslēgām no vienas adreses 5 minūšu laikā šī "
+"adrese tiek noraidīta, līdz budžets atjaunojas."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Automātiski apstiprināt spraudņu resursus"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Iebūvēts spraudņu atbalsts"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1344,12 @@ msgid "Default Page Size"
 msgstr "Noklusējuma lapas izmērs"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Nosūtīt e-pastu atslēgas īpašniekam tik dienas pirms atslēgas derīguma beigām. 0 atspējo atgādinājumus."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Nosūtīt e-pastu atslēgas īpašniekam tik dienas pirms atslēgas derīguma "
+"beigām. 0 atspējo atgādinājumus."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1396,18 @@ msgid "Normal User"
 msgstr "Parasts lietotājs"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Neobligāts publiskais API ceļš bez versijas, piemēram, /cacti/api. Tam jābūt piesaistītam plugins/restapi/api.php ar tīmekļa servera rewrite noteikumu (skatiet README). Tiek izmantots atslēgu piemēros, dokumentācijā un OpenAPI serveru sarakstā; API atbildes vienmēr izmanto ceļu, ko izsauca klients. Atstājiet tukšu, lai izmantotu /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Neobligāts publiskais API ceļš bez versijas, piemēram, /cacti/api. Tam jābūt"
+" piesaistītam plugins/restapi/api.php ar tīmekļa servera rewrite noteikumu "
+"(skatiet README). Tiek izmantots atslēgu piemēros, dokumentācijā un OpenAPI "
+"serveru sarakstā; API atbildes vienmēr izmanto ceļu, ko izsauca klients. "
+"Atstājiet tukšu, lai izmantotu /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1426,23 @@ msgid "REST API User"
 msgstr "REST API lietotājs"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Noraidīt API pieprasījumus, kas nav saņemti caur HTTPS (ņem vērā uzticamā starpniekservera galvenes). Atspējojiet to tikai testēšanai."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Noraidīt API pieprasījumus, kas nav saņemti caur HTTPS (ņem vērā uzticamā "
+"starpniekservera galvenes). Atspējojiet to tikai testēšanai."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Atjaunošanas labvēlības periods (dienas)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Pieprasījumi, ko lietotājs drīkst veikt pēc kārtas, pirms tiek piemērots ilgstošais ātrums."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Pieprasījumi, ko lietotājs drīkst veikt pēc kārtas, pirms tiek piemērots "
+"ilgstošais ātrums."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1457,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Atgriezto rindu skaits, ja pieprasījumā nav iestatīts per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Pasniegt labi zināmu Cacti spraudņu (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap un daudzu citu) datus, tiklīdz tie ir iespējoti, izmantojot definīcijas, kas tiek piegādātas kopā ar šo spraudni. Atsevišķus resursus var paslēpt sadaļā API > Spraudņu resursi."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Pasniegt labi zināmu Cacti spraudņu (Thold, Syslog, Monitor, Apcupsd, HMIB, "
+"MacTrack, Weathermap un daudzu citu) datus, tiklīdz tie ir iespējoti, "
+"izmantojot definīcijas, kas tiek piegādātas kopā ar šo spraudni. Atsevišķus "
+"resursus var paslēpt sadaļā API > Spraudņu resursi."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Īsais API ceļš"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Ilgstošais ātrums visiem lietotājiem kopā. Aizsargā Cacti no pārslodzes, kad daudzi klienti ir aizņemti vienlaikus."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Ilgstošais ātrums visiem lietotājiem kopā. Aizsargā Cacti no pārslodzes, kad"
+" daudzi klienti ir aizņemti vienlaikus."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Ilgstošais ātrums katram lietotājam. Administratori to var mainīt katram lietotājam sadaļā API > Ierobežojumi."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Ilgstošais ātrums katram lietotājam. Administratori to var mainīt katram "
+"lietotājam sadaļā API > Ierobežojumi."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1505,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Lietotāji nevar izvēlēties ilgāku darbības laiku."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Ja nav atzīmēts, katrs API pieprasījums atgriež 503. Atslēgas un iestatījumi tiek saglabāti."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Ja nav atzīmēts, katrs API pieprasījums atgriež 503. Atslēgas un iestatījumi"
+" tiek saglabāti."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Ja nav atzīmēts, citu spraudņu publicētie resursi paliek paslēpti, līdz tie tiek apstiprināti sadaļā API > Spraudņu resursi. Mainītām definīcijām vienmēr atkal nepieciešams apstiprinājums, ja vien šis nav atzīmēts."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Ja nav atzīmēts, citu spraudņu publicētie resursi paliek paslēpti, līdz tie "
+"tiek apstiprināti sadaļā API > Spraudņu resursi. Mainītām definīcijām "
+"vienmēr atkal nepieciešams apstiprinājums, ja vien šis nav atzīmēts."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Afrikaans\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Nie in hierdie plugin-weergawe nie: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "Herroep"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Jou Cacti API-sleutel \"%s\" (cacti_%s_...) verval op %s. Maak jou Cacti-profiel oop, gaan na die API-sleutels-oortjie en kies Hernu om 'n vervanging uit te reik."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Jou Cacti API-sleutel \"%s\" (cacti_%s_...) verval op %s. Maak jou Cacti-"
+"profiel oop, gaan na die API-sleutels-oortjie en kies Hernu om 'n vervanging"
+" uit te reik."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(ongeverifieer)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* die gebruiker het 'n administrateur-oorskrywing. Pieke op of bo %d%% van die limiet word uitgelig."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* die gebruiker het 'n administrateur-oorskrywing. Pieke op of bo %d%% van "
+"die limiet word uitgelig."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 gebruik die verstek"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Alle"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Alle plugins"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Alle uitgewers"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,13 +240,10 @@ msgstr "Geblokkeer"
 msgid "Blocked Users"
 msgstr "Geblokkeerde gebruikers"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Ingeboude plugin-ondersteuning"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "Ingeboude plugin-ondersteuning is afgeskakel onder Instellings > REST API."
+msgstr ""
+"Ingeboude plugin-ondersteuning is afgeskakel onder Instellings > REST API."
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -235,8 +254,18 @@ msgid "Built-in Unavailable"
 msgstr "Ingebou onbeskikbaar"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Ingeboude hulpbronne word saam met die REST API gelewer en word bedien sodra hul plugin geaktiveer is. Kolomme wat die geïnstalleerde plugin-weergawe nie het nie, word outomaties weggelaat; geloofsbriewe en geheime word nooit gepubliseer nie. 'n Plugin wat dieselfde hulpbron self deur die restapi_resources-hoek publiseer, kry voorrang sodra dit goedgekeur is."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Ingeboude hulpbronne word saam met die REST API gelewer en word bedien sodra"
+" hul plugin geaktiveer is. Kolomme wat die geïnstalleerde plugin-weergawe "
+"nie het nie, word outomaties weggelaat; geloofsbriewe en geheime word nooit "
+"gepubliseer nie. 'n Plugin wat dieselfde hulpbron self deur die "
+"restapi_resources-hoek publiseer, kry voorrang sodra dit goedgekeur is."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +337,14 @@ msgid "Errors: %s of requests"
 msgstr "Foute: %s van versoeke"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Elke versoek word eers teen die oproeper se gebruikersemmer gehef en dan teen die gedeelde stelselemmer. Grafiekbeelde kos 10 tekens, grafiekdata 5, alles anders 1 tensy 'n plugin 'n hoër koste stel."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Elke versoek word eers teen die oproeper se gebruikersemmer gehef en dan "
+"teen die gedeelde stelselemmer. Grafiekbeelde kos 10 tekens, grafiekdata 5, "
+"alles anders 1 tensy 'n plugin 'n hoër koste stel."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +473,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Geen oorskrywings nie. Elke gebruiker het die verstek-limiete."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Geen plugin het nog 'n hulpbron gepubliseer nie."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Geen hulpbronne deur hierdie plugin gepubliseer nie."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Geen van die plugins met ingeboude ondersteuning is geaktiveer nie."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Nie in hierdie plugin-weergawe nie: %s"
+msgid "No plugin resources match."
+msgstr "Geen inprophulpbronne pas nie."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Notas"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Ander plugins kan leesalleen-hulpbronne deur die restapi_resources-hook publiseer. 'n Hulpbron word eers bedien nadat 'n administrateur dit hier goedgekeur het, en moet weer goedgekeur word wanneer die definisie daarvan verander. Sien docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Ander plugins kan leesalleen-hulpbronne deur die restapi_resources-hook "
+"publiseer. 'n Hulpbron word eers bedien nadat 'n administrateur dit hier "
+"goedgekeur het, en moet weer goedgekeur word wanneer die definisie daarvan "
+"verander. Sien docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +546,8 @@ msgid "Publish this resource through the API?"
 msgstr "Publiseer hierdie hulpbron deur die API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Deur plugins gepubliseer"
+msgid "Publisher"
+msgstr "Uitgewer"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +582,6 @@ msgid "Requests per minute"
 msgstr "Versoeke per minuut"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Hulpbron"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Hulpbron goedgekeur."
 
@@ -566,6 +592,10 @@ msgstr "Hulpbron van die API versteek."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Hulpbron gepubliseer."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Hulpbronne"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +614,13 @@ msgid "Run Now"
 msgstr "Voer nou uit"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Loop elke uur vanaf die poller: verwyder ou gebruik, beëindig grasietydperke, skrap sleutels wat meer as 90 dae gelede herroep of verval het en e-pos vervalherinneringe."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Loop elke uur vanaf die poller: verwyder ou gebruik, beëindig "
+"grasietydperke, skrap sleutels wat meer as 90 dae gelede herroep of verval "
+"het en e-pos vervalherinneringe."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +680,13 @@ msgstr "Stelselopsomming"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Stelsel: %s versoeke/minuut, sarsie %s. Verstek per gebruiker: %s versoeke/minuut, sarsie %s. Verander die verstekwaardes onder Instellings > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Stelsel: %s versoeke/minuut, sarsie %s. Verstek per gebruiker: %s "
+"versoeke/minuut, sarsie %s. Verander die verstekwaardes onder Instellings > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +702,16 @@ msgstr "Die gebruiker gebruik nou die verstek-limiete."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Die webbediener kon nie %s skryf nie. Skep dit met die inhoud hieronder ('n nuwe ewekansige pepper word by elke bladsybesigtiging gegenereer), in besit van root en leesbaar deur die webbedienergroep (modus 0640). Hou 'n rugsteun: as dit verlore gaan, word elke API-sleutel ongeldig."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Die webbediener kon nie %s skryf nie. Skep dit met die inhoud hieronder ('n "
+"nuwe ewekansige pepper word by elke bladsybesigtiging gegenereer), in besit "
+"van root en leesbaar deur die webbedienergroep (modus 0640). Hou 'n "
+"rugsteun: as dit verlore gaan, word elke API-sleutel ongeldig."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +732,16 @@ msgstr "Smoring en foute"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Om die API by %s in plaas van %s te bedien, voeg een van hierdie reëls by die webbedienerkonfigurasie vir Cacti, en stel dan Instellings > REST API > Kort API-pad op %s. Die lang pad werk steeds. Meer uitlegte, insluitend 'n toegewyde gasheernaam, is in contrib/ en die README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Om die API by %s in plaas van %s te bedien, voeg een van hierdie reëls by "
+"die webbedienerkonfigurasie vir Cacti, en stel dan Instellings > REST API > "
+"Kort API-pad op %s. Die lang pad werk steeds. Meer uitlegte, insluitend 'n "
+"toegewyde gasheernaam, is in contrib/ en die README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +782,9 @@ msgstr "Gebruikeroorskrywings"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Gebruiker, sleutelnaam, kliëntadres of die sleutelvoorvoegsel van 'n uitgelekte sleutel"
+msgstr ""
+"Gebruiker, sleutelnaam, kliëntadres of die sleutelvoorvoegsel van 'n "
+"uitgelekte sleutel"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +849,16 @@ msgstr "%s gee die CSV-uitleg van Cacti se uitvoer terug in plaas van JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s gee dieselfde inhoud terug as Cacti se grafiek-uitvoer (Export Graph CSV): titel, vertikale etiket, begin- en einddatum, stap, totaal, verwagte en ontbrekende rye, grafiek-ID, gasheer-ID, Nth Percentile- en Summation-reëls, dan een ry per stap met 'n waarde vir elke uitgevoerde grafiekitem."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s gee dieselfde inhoud terug as Cacti se grafiek-uitvoer (Export Graph "
+"CSV): titel, vertikale etiket, begin- en einddatum, stap, totaal, verwagte "
+"en ontbrekende rye, grafiek-ID, gasheer-ID, Nth Percentile- en Summation-"
+"reëls, dan een ry per stap met 'n waarde vir elke uitgevoerde grafiekitem."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +899,14 @@ msgstr "Kolomme teruggestuur deur /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Kolomme: %s gee slegs daardie kolomme terug. Die kolomme is genommer in grafiekitem-volgorde; die tabel hieronder lys hulle vir elke grafiek van die gekose sjabloon."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Kolomme: %s gee slegs daardie kolomme terug. Die kolomme is genommer in "
+"grafiekitem-volgorde; die tabel hieronder lys hulle vir elke grafiek van die"
+" gekose sjabloon."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +943,12 @@ msgstr "Uitvoerkolomme volgens grafieksjabloon"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Filtreer met %s vir gelykheid, of %s met 'n operateur uit die Filters-kolom (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Filtreer met %s vir gelykheid, of %s met 'n operateur uit die Filters-kolom "
+"(eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +979,12 @@ msgid "Legend (CSV header)"
 msgstr "Legende (CSV-opskrif)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Legende-veranderlikes soos |host_description| of |query_ifName| word per grafiek ingevul. Grafieke van hierdie sjabloon wat jy mag sien:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Legende-veranderlikes soos |host_description| of |query_ifName| word per "
+"grafiek ingevul. Grafieke van hierdie sjabloon wat jy mag sien:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +999,14 @@ msgid "Object"
 msgstr "Objek"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Slegs die kolomme en rye wat jou Cacti-toestemmings toelaat, word gelys en teruggestuur. Geloofsbriewe soos SNMP-gemeenskappe en wagwoorde is nooit beskikbaar nie."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Slegs die kolomme en rye wat jou Cacti-toestemmings toelaat, word gelys en "
+"teruggestuur. Geloofsbriewe soos SNMP-gemeenskappe en wagwoorde is nooit "
+"beskikbaar nie."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,12 +1014,16 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Per grafiek gee %s die kolomme met die legendes ingevul; per sjabloon, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Per grafiek gee %s die kolomme met die legendes ingevul; per sjabloon, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
 msgstr "Sorteer met %s (minus vir dalend), soek met %s, blaai met %s en %s."
 
 #: includes/page_docs.php
@@ -941,8 +1031,12 @@ msgid "The API documentation could not be loaded."
 msgstr "Die API-dokumentasie kon nie gelaai word nie."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Hierdie sjabloon het geen uitvoerbare items nie (slegs AREA-, STACK- en LINE-items sonder 'n VDEF word uitgevoer)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Hierdie sjabloon het geen uitvoerbare items nie (slegs AREA-, STACK- en "
+"LINE-items sonder 'n VDEF word uitgevoer)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1044,16 @@ msgstr "Tydspanne (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Tydreeks: %s met 'n Cacti-tydspan-naam of -id (die tydkieser van die grafiekbladsy, geanker by die laaste poller-lopie soos Cacti, of %s), of %s en %s as unix-tyd, relatief (%s) of 'n datum (%s). Sonder enige van die twee word jou Cacti-verstektydspan gebruik."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Tydreeks: %s met 'n Cacti-tydspan-naam of -id (die tydkieser van die "
+"grafiekbladsy, geanker by die laaste poller-lopie soos Cacti, of %s), of %s "
+"en %s as unix-tyd, relatief (%s) of 'n datum (%s). Sonder enige van die twee"
+" word jou Cacti-verstektydspan gebruik."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1145,11 @@ msgid "Copy"
 msgstr "Kopieer"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Kopieer hierdie sleutel nou. Dit word net een keer gewys en kan later nie herwin word nie."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Kopieer hierdie sleutel nou. Dit word net een keer gewys en kan later nie "
+"herwin word nie."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1185,11 @@ msgid "Filters"
 msgstr "Filters"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Reik 'n vervangingsleutel uit? Die huidige sleutel werk nog vir die grasietydperk."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Reik 'n vervangingsleutel uit? Die huidige sleutel werk nog vir die "
+"grasietydperk."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1222,17 @@ msgstr "Hernu"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Herroep hierdie sleutel nou? Kliënte wat dit gebruik, sal onmiddellik ophou werk."
+msgstr ""
+"Herroep hierdie sleutel nou? Kliënte wat dit gebruik, sal onmiddellik ophou "
+"werk."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Stuur die sleutel in die Authorization-opskrif as 'n bearer-teken. Sleutels erf presies jou Cacti-toestemmings, beperk deur hul bestekke."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Stuur die sleutel in die Authorization-opskrif as 'n bearer-teken. Sleutels "
+"erf presies jou Cacti-toestemmings, beperk deur hul bestekke."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1243,12 @@ msgid "Sort"
 msgstr "Sorteer"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "Die REST API is nog nie gekonfigureer nie (plugins/restapi/config.php ontbreek). Vra jou Cacti-administrateur om die API-oortjie oop te maak."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"Die REST API is nog nie gekonfigureer nie (plugins/restapi/config.php "
+"ontbreek). Vra jou Cacti-administrateur om die API-oortjie oop te maak."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1260,12 @@ msgstr "Gebruik van die API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Jy het reeds die maksimum van %d aktiewe sleutels. Herroep een om nog een te skep."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Jy het reeds die maksimum van %d aktiewe sleutels. Herroep een om nog een te"
+" skep."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1297,32 @@ msgid "1 Year"
 msgstr "1 jaar"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Aktiewe sleutels wat 'n gebruiker gelyktydig mag hê."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Nadat 'n sleutel hernu is, werk die ou sleutel nog soveel dae sodat kliënte kan oorskakel. 0 herroep dit onmiddellik."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Nadat 'n sleutel hernu is, werk die ou sleutel nog soveel dae sodat kliënte "
+"kan oorskakel. 0 herroep dit onmiddellik."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Na soveel slegte sleutels van een adres binne 5 minute word daardie adres geweier totdat die begroting weer aangevul is."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Na soveel slegte sleutels van een adres binne 5 minute word daardie adres "
+"geweier totdat die begroting weer aangevul is."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Keur plugin-hulpbronne outomaties goed"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Ingeboude plugin-ondersteuning"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1333,12 @@ msgid "Default Page Size"
 msgstr "Verstek-bladsygrootte"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "E-pos die sleuteleienaar soveel dae voordat 'n sleutel verval. 0 deaktiveer herinneringe."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"E-pos die sleuteleienaar soveel dae voordat 'n sleutel verval. 0 deaktiveer "
+"herinneringe."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1385,18 @@ msgid "Normal User"
 msgstr "Normale gebruiker"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Opsionele publieke pad van die API sonder die weergawe, byvoorbeeld /cacti/api. Dit moet deur 'n webbediener-rewrite na plugins/restapi/api.php gekarteer word (sien die README). Word gebruik in sleutelvoorbeelde, die dokumentasie en die OpenAPI-bedienerslys; API-antwoorde gebruik altyd die pad wat die kliënt geroep het. Laat leeg vir /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Opsionele publieke pad van die API sonder die weergawe, byvoorbeeld "
+"/cacti/api. Dit moet deur 'n webbediener-rewrite na plugins/restapi/api.php "
+"gekarteer word (sien die README). Word gebruik in sleutelvoorbeelde, die "
+"dokumentasie en die OpenAPI-bedienerslys; API-antwoorde gebruik altyd die "
+"pad wat die kliënt geroep het. Laat leeg vir /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1415,23 @@ msgid "REST API User"
 msgstr "REST API-gebruiker"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Weier API-versoeke wat nie oor HTTPS aangekom het nie (eerbiedig vertroude proxy-opskrifte). Deaktiveer dit slegs vir toetsing."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Weier API-versoeke wat nie oor HTTPS aangekom het nie (eerbiedig vertroude "
+"proxy-opskrifte). Deaktiveer dit slegs vir toetsing."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Hernuwing-grasietydperk (dae)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Versoeke wat 'n gebruiker kort na mekaar mag rig voordat die volgehoue tempo geld."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Versoeke wat 'n gebruiker kort na mekaar mag rig voordat die volgehoue tempo"
+" geld."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1446,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Rye wat teruggestuur word wanneer 'n versoek nie per_page stel nie."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Bedien die data van bekende Cacti-plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap en baie meer) sodra hulle geaktiveer is, met definisies wat saam met hierdie plugin verskaf word. Individuele hulpbronne kan versteek word onder API > Plugin-hulpbronne."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Bedien die data van bekende Cacti-plugins (Thold, Syslog, Monitor, Apcupsd, "
+"HMIB, MacTrack, Weathermap en baie meer) sodra hulle geaktiveer is, met "
+"definisies wat saam met hierdie plugin verskaf word. Individuele hulpbronne "
+"kan versteek word onder API > Plugin-hulpbronne."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Kort API-pad"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Volgehoue tempo vir alle gebruikers saam. Beskerm Cacti teen oorlading wanneer baie kliënte gelyktydig besig is."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Volgehoue tempo vir alle gebruikers saam. Beskerm Cacti teen oorlading "
+"wanneer baie kliënte gelyktydig besig is."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Volgehoue tempo vir elke gebruiker. Administrateurs kan dit per gebruiker oorskryf onder API > Limiete."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Volgehoue tempo vir elke gebruiker. Administrateurs kan dit per gebruiker "
+"oorskryf onder API > Limiete."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1494,19 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Gebruikers kan nie 'n langer leeftyd kies nie."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Wanneer dit nie gemerk is nie, gee elke API-versoek 503 terug. Sleutels en instellings word behou."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Wanneer dit nie gemerk is nie, gee elke API-versoek 503 terug. Sleutels en "
+"instellings word behou."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Wanneer dit nie gemerk is nie, bly hulpbronne wat deur ander plugins gepubliseer word versteek totdat dit onder API > Plugin-hulpbronne goedgekeur is. Veranderde definisies moet altyd weer goedgekeur word tensy dit gemerk is."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Wanneer dit nie gemerk is nie, bly hulpbronne wat deur ander plugins "
+"gepubliseer word versteek totdat dit onder API > Plugin-hulpbronne "
+"goedgekeur is. Veranderde definisies moet altyd weer goedgekeur word tensy "
+"dit gemerk is."

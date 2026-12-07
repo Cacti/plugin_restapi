@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "此插件版本中不存在：%s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "已撤销"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "您的 Cacti API 密钥“%s”(cacti_%s_...) 将于 %s 过期。请打开您的 Cacti 个人资料中的 API 密钥选项卡，然后选择“续期”以签发替换密钥。"
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"您的 Cacti API 密钥“%s”(cacti_%s_...) 将于 %s 过期。请打开您的 Cacti 个人资料中的 API "
+"密钥选项卡，然后选择“续期”以签发替换密钥。"
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,18 @@ msgstr "(未认证)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
 msgstr "* 该用户有管理员覆盖设置。达到或超过限制 %d%% 的峰值会被高亮显示。"
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 表示使用默认值"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +172,10 @@ msgstr "全部"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "所有插件"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "所有发布者"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +237,6 @@ msgstr "已阻止"
 msgid "Blocked Users"
 msgstr "已阻止用户"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "内置插件支持"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "内置插件支持已在 设置 > REST API 下关闭。"
@@ -235,8 +250,15 @@ msgid "Built-in Unavailable"
 msgstr "内置不可用"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "内置资源随 REST API 一起提供，一旦其插件启用即可提供服务。已安装插件版本缺少的列会自动省略；凭据和机密永远不会发布。如果插件自身通过 restapi_resources 钩子发布相同的资源，则在批准后该资源优先。"
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"内置资源随 REST API 一起提供，一旦其插件启用即可提供服务。已安装插件版本缺少的列会自动省略；凭据和机密永远不会发布。如果插件自身通过 "
+"restapi_resources 钩子发布相同的资源，则在批准后该资源优先。"
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +330,13 @@ msgid "Errors: %s of requests"
 msgstr "错误：占请求的 %s"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "每个请求先计入调用者的用户桶，然后计入共享的系统桶。图形图像消耗 10 个令牌，图形数据消耗 5 个，其他所有请求消耗 1 个，除非插件设置了更高的消耗。"
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"每个请求先计入调用者的用户桶，然后计入共享的系统桶。图形图像消耗 10 个令牌，图形数据消耗 5 个，其他所有请求消耗 1 "
+"个，除非插件设置了更高的消耗。"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +465,22 @@ msgid "No overrides. Every user has the default limits."
 msgstr "没有覆盖设置。所有用户均使用默认限制。"
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "尚无插件发布资源。"
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "此插件未发布任何资源。"
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "没有启用任何具有内置支持的插件。"
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "此插件版本中不存在：%s"
+msgid "No plugin resources match."
+msgstr "没有匹配的插件资源。"
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "备注"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "其他插件可以通过 restapi_resources 钩子发布只读资源。资源只有在管理员在此处批准后才会提供，并且每当其定义更改时都需要重新批准。请参阅 docs/PLUGIN_DEVELOPERS.md。"
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"其他插件可以通过 restapi_resources 钩子发布只读资源。资源只有在管理员在此处批准后才会提供，并且每当其定义更改时都需要重新批准。请参阅"
+" docs/PLUGIN_DEVELOPERS.md。"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +536,8 @@ msgid "Publish this resource through the API?"
 msgstr "通过 API 发布此资源？"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "由插件发布"
+msgid "Publisher"
+msgstr "发布者"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +572,6 @@ msgid "Requests per minute"
 msgstr "每分钟请求数"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "资源"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "资源已批准。"
 
@@ -566,6 +582,10 @@ msgstr "资源已从 API 中隐藏。"
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "资源已发布。"
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "资源"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,7 +604,9 @@ msgid "Run Now"
 msgstr "立即运行"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
 msgstr "每小时由轮询器运行：清除旧的使用记录，结束宽限期，删除已撤销或已过期超过 90 天的密钥，并发送过期提醒邮件。"
 
 #: includes/page_admin.php
@@ -645,7 +667,9 @@ msgstr "系统摘要"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
 msgstr "系统：%s 请求/分钟，突发 %s。每用户默认：%s 请求/分钟，突发 %s。请在 设置 > REST API 下更改默认值。"
 
 #: includes/page_admin.php
@@ -662,8 +686,14 @@ msgstr "该用户现在使用默认限制。"
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Web 服务器无法写入 %s。请使用以下内容创建该文件（每次查看页面都会生成新的随机 pepper），所有者为 root，并允许 Web 服务器组读取（权限 0640）。请保留备份：丢失该文件将使所有 API 密钥失效。"
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Web 服务器无法写入 %s。请使用以下内容创建该文件（每次查看页面都会生成新的随机 pepper），所有者为 root，并允许 Web "
+"服务器组读取（权限 0640）。请保留备份：丢失该文件将使所有 API 密钥失效。"
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +714,14 @@ msgstr "限流与错误"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "要在 %s 而不是 %s 提供 API，请将以下规则之一添加到 Cacti 的 Web 服务器配置中，然后将 设置 > REST API > 短 API 路径 设置为 %s。长路径仍然有效。更多布局（包括专用主机名）请参见 contrib/ 和 README。"
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"要在 %s 而不是 %s 提供 API，请将以下规则之一添加到 Cacti 的 Web 服务器配置中，然后将 设置 > REST API > 短 API"
+" 路径 设置为 %s。长路径仍然有效。更多布局（包括专用主机名）请参见 contrib/ 和 README。"
 
 #: includes/page_admin.php
 #, php-format
@@ -791,8 +827,14 @@ msgstr "%s 返回 Cacti 导出的 CSV 格式，而不是 JSON。"
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s 返回与 Cacti 图形导出（导出图形 CSV）相同的内容：标题、垂直标签、开始和结束日期、步长、总计、预期和缺失行数、图形 ID、主机 ID、第 N 百分位和求和行，然后每个步长一行，每个导出的图形项各有一个值。"
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s 返回与 Cacti 图形导出（导出图形 CSV）相同的内容：标题、垂直标签、开始和结束日期、步长、总计、预期和缺失行数、图形 ID、主机 ID、第"
+" N 百分位和求和行，然后每个步长一行，每个导出的图形项各有一个值。"
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,7 +875,10 @@ msgstr "/graphs/{id}/data 返回的列"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
 msgstr "列：%s 仅返回这些列。列按图形项顺序编号；下表列出了所选模板每个图形的列。"
 
 #: includes/page_docs.php
@@ -871,7 +916,9 @@ msgstr "按图形模板列出的导出列"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
 msgstr "使用 %s 进行相等过滤，或使用 %s 配合“过滤器”列中的运算符（eq、ne、in、like、gt、gte、lt、lte）。"
 
 #: includes/page_docs.php
@@ -903,7 +950,9 @@ msgid "Legend (CSV header)"
 msgstr "图例（CSV 标题）"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
 msgstr "诸如 |host_description| 或 |query_ifName| 之类的图例变量会按图形填入。您可以查看的此模板图形："
 
 #: includes/page_docs.php
@@ -919,7 +968,10 @@ msgid "Object"
 msgstr "对象"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
 msgstr "仅列出并返回您的 Cacti 权限所允许的列和行。SNMP 团体名和密码等凭据永远不可用。"
 
 #: includes/page_docs.php
@@ -928,12 +980,15 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "对于单个图形，%s 给出已填入图例的列；对于模板，使用 %s。"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
 msgstr "使用 %s 排序（减号表示降序），使用 %s 搜索，使用 %s 和 %s 分页。"
 
 #: includes/page_docs.php
@@ -941,7 +996,9 @@ msgid "The API documentation could not be loaded."
 msgstr "无法加载 API 文档。"
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
 msgstr "此模板没有可导出的项（仅导出不带 VDEF 的 AREA、STACK 和 LINE 项）。"
 
 #: includes/page_docs.php
@@ -950,8 +1007,14 @@ msgstr "时间跨度 (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "时间范围：使用 %s 并指定 Cacti 时间跨度名称或 ID（即图形页面的时间选择器，与 Cacti 一样以最后一次轮询运行为基准，或 %s），或使用 %s 和 %s 指定 Unix 时间、相对时间（%s）或日期（%s）。如果两者都未指定，则使用您的 Cacti 默认时间跨度。"
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"时间范围：使用 %s 并指定 Cacti 时间跨度名称或 ID（即图形页面的时间选择器，与 Cacti 一样以最后一次轮询运行为基准，或 %s），或使用"
+" %s 和 %s 指定 Unix 时间、相对时间（%s）或日期（%s）。如果两者都未指定，则使用您的 Cacti 默认时间跨度。"
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,7 +1106,8 @@ msgid "Copy"
 msgstr "复制"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
 msgstr "请立即复制此密钥。它只显示一次，之后无法再获取。"
 
 #: includes/ui.php
@@ -1080,7 +1144,8 @@ msgid "Filters"
 msgstr "过滤器"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
 msgstr "签发替换密钥？当前密钥将在宽限期内继续有效。"
 
 #: includes/ui.php
@@ -1117,7 +1182,9 @@ msgid "Revoke this key now? Clients using it will stop working immediately."
 msgstr "立即撤销此密钥？使用该密钥的客户端将立即停止工作。"
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
 msgstr "在 Authorization 标头中将密钥作为 bearer 令牌发送。密钥完全继承您的 Cacti 权限，并受其范围限制。"
 
 #: includes/ui.php
@@ -1129,8 +1196,11 @@ msgid "Sort"
 msgstr "排序"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API 尚未配置（缺少 plugins/restapi/config.php）。请联系您的 Cacti 管理员打开 API 选项卡。"
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API 尚未配置（缺少 plugins/restapi/config.php）。请联系您的 Cacti 管理员打开 API 选项卡。"
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,7 +1212,9 @@ msgstr "使用 API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
 msgstr "您已拥有最多 %d 个活动密钥。请撤销一个以创建新密钥。"
 
 #: includes/ui.php
@@ -1175,24 +1247,28 @@ msgid "1 Year"
 msgstr "1 年"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "用户可同时持有的活动密钥数。"
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
 msgstr "密钥续期后，旧密钥将在此天数内继续有效，以便客户端切换。0 表示立即撤销。"
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
 msgstr "在 5 分钟内来自同一地址的错误密钥达到此数量后，该地址将被拒绝，直到配额恢复。"
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "自动批准插件资源"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "内置插件支持"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,7 +1279,9 @@ msgid "Default Page Size"
 msgstr "默认页面大小"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
 msgstr "在密钥过期前此天数向密钥所有者发送邮件。0 表示禁用提醒。"
 
 #: setup.php
@@ -1251,8 +1329,16 @@ msgid "Normal User"
 msgstr "普通用户"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "可选的 API 公共路径（不含版本），例如 /cacti/api。必须通过 Web 服务器重写映射到 plugins/restapi/api.php（参见 README）。用于密钥示例、文档和 OpenAPI 服务器列表；API 响应始终使用客户端调用的路径。留空则使用 /plugins/restapi/api.php。"
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"可选的 API 公共路径（不含版本），例如 /cacti/api。必须通过 Web 服务器重写映射到 "
+"plugins/restapi/api.php（参见 README）。用于密钥示例、文档和 OpenAPI 服务器列表；API "
+"响应始终使用客户端调用的路径。留空则使用 /plugins/restapi/api.php。"
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,7 +1357,9 @@ msgid "REST API User"
 msgstr "REST API 用户"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
 msgstr "拒绝未通过 HTTPS 到达的 API 请求（遵循受信任的代理标头）。仅在测试时禁用此项。"
 
 #: setup.php
@@ -1279,7 +1367,8 @@ msgid "Renewal Grace Period (Days)"
 msgstr "续期宽限期（天）"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
 msgstr "在持续速率生效之前用户可以连续发出的请求数。"
 
 #: setup.php
@@ -1295,19 +1384,29 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "请求未设置 per_page 时返回的行数。"
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "一旦启用知名 Cacti 插件（Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap 等等），即使用本插件附带的定义提供其数据。可以在 API > 插件资源 下隐藏单个资源。"
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"一旦启用知名 Cacti 插件（Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap "
+"等等），即使用本插件附带的定义提供其数据。可以在 API > 插件资源 下隐藏单个资源。"
 
 #: setup.php
 msgid "Short API Path"
 msgstr "短 API 路径"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
 msgstr "所有用户合计的持续速率。在许多客户端同时繁忙时保护 Cacti 免于过载。"
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
 msgstr "每个用户的持续速率。管理员可以在 API > 限制 下按用户覆盖。"
 
 #: setup.php
@@ -1327,9 +1426,13 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "用户不能选择更长的有效期。"
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
 msgstr "取消勾选时，所有 API 请求都返回 503。密钥和设置会保留。"
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
 msgstr "取消勾选时，其他插件发布的资源将保持隐藏，直到在 API > 插件资源 下批准。除非勾选此项，否则更改的定义始终需要重新批准。"

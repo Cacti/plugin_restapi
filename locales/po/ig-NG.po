@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Igbo\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Ọ nọghị n'ụdị plugin a: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "Akagburu"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Igodo API Cacti gị \"%s\" (cacti_%s_...) ga-agwụ na %s. Mepee profaịlụ Cacti gị, taabụ Igodo API, ma họrọ Mee ka ọ dị ọhụrụ iji nweta igodo nnọchi."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Igodo API Cacti gị \"%s\" (cacti_%s_...) ga-agwụ na %s. Mepee profaịlụ Cacti"
+" gị, taabụ Igodo API, ma họrọ Mee ka ọ dị ọhụrụ iji nweta igodo nnọchi."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,20 @@ msgstr "(enweghị nkwenye)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* onye ọrụ ahụ nwere ntụgharị onye nchịkwa. A na-egosipụta ọnụ kachasị ruru ma ọ bụ karịa %d%% nke oke ahụ."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* onye ọrụ ahụ nwere ntụgharị onye nchịkwa. A na-egosipụta ọnụ kachasị ruru "
+"ma ọ bụ karịa %d%% nke oke ahụ."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 na-eji ndabara"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +174,10 @@ msgstr "Niile"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Plugins Niile"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Ndị mbipụta niile"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +239,6 @@ msgstr "Egbochiri"
 msgid "Blocked Users"
 msgstr "Ndị Ọrụ Egbochiri"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Nkwado Plugin Ewuru N'ime"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Agbanyụrụ Nkwado Plugin Ewuru N'ime n'okpuru Ntọala > REST API."
@@ -235,8 +252,18 @@ msgid "Built-in Unavailable"
 msgstr "Ndị Ewuru-n'ime Adịghị"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Akụrụngwa ewuru n'ime na-abịa na REST API ma a na-enye ha ozugbo e mere ka plugin ha rụọ ọrụ. A na-ahapụ kọlụm ndị ụdị plugin etinyere enweghị na-akpaghị aka; a naghị ebipụta nzere na ihe nzuzo. Plugin na-ebipụta otu akụrụngwa ahụ n'onwe ya site na restapi_resources hook na-ebute ụzọ ozugbo akwadoro ya."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Akụrụngwa ewuru n'ime na-abịa na REST API ma a na-enye ha ozugbo e mere ka "
+"plugin ha rụọ ọrụ. A na-ahapụ kọlụm ndị ụdị plugin etinyere enweghị na-"
+"akpaghị aka; a naghị ebipụta nzere na ihe nzuzo. Plugin na-ebipụta otu "
+"akụrụngwa ahụ n'onwe ya site na restapi_resources hook na-ebute ụzọ ozugbo "
+"akwadoro ya."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +335,14 @@ msgid "Errors: %s of requests"
 msgstr "Njehie: %s nke arịrịọ"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "A na-ebu ụzọ gụọ arịrịọ ọ bụla n'akpa onye ọrụ na-akpọ ya, wee gụọ ya n'akpa sistemụ a na-ekerịta. Onyonyo eserese na-efu tokens 10, data eserese 5, ihe ndị ọzọ niile 1 ma ọ bụrụ na plugin edoghị ọnụ ahịa dị elu karị."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"A na-ebu ụzọ gụọ arịrịọ ọ bụla n'akpa onye ọrụ na-akpọ ya, wee gụọ ya n'akpa"
+" sistemụ a na-ekerịta. Onyonyo eserese na-efu tokens 10, data eserese 5, ihe"
+" ndị ọzọ niile 1 ma ọ bụrụ na plugin edoghị ọnụ ahịa dị elu karị."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +471,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Enweghị ntụgharị. Onye ọrụ ọ bụla nwere oke ndabara."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Ọ dịbeghị plugin bipụtara akụrụngwa."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Enweghị akụrụngwa plugin a bipụtara."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Ọ dịghị nke ọ bụla n'ime plugins nwere nkwado ewuru n'ime agbanyere."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Ọ nọghị n'ụdị plugin a: %s"
+msgid "No plugin resources match."
+msgstr "Enweghị akụrụngwa plugin dabara."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Ndetu"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Plugins ndị ọzọ nwere ike ibipụta akụrụngwa a na-agụ naanị site na nko restapi_resources. A na-enye akụrụngwa naanị mgbe onye nchịkwa kwadoro ya ebe a, ọ chọkwara nkwado ọzọ mgbe ọ bụla nkọwa ya gbanwere. Lee docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Plugins ndị ọzọ nwere ike ibipụta akụrụngwa a na-agụ naanị site na nko "
+"restapi_resources. A na-enye akụrụngwa naanị mgbe onye nchịkwa kwadoro ya "
+"ebe a, ọ chọkwara nkwado ọzọ mgbe ọ bụla nkọwa ya gbanwere. Lee "
+"docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +544,8 @@ msgid "Publish this resource through the API?"
 msgstr "Bipụta akụrụngwa a site na API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Plugins Bipụtara"
+msgid "Publisher"
+msgstr "Onye mbipụta"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +580,6 @@ msgid "Requests per minute"
 msgstr "Arịrịọ kwa nkeji"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Akụrụngwa"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Akwadoro akụrụngwa."
 
@@ -566,6 +590,10 @@ msgstr "Ezochiri akụrụngwa na API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Ebipụtala akụrụngwa."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Akụrụngwa"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +612,13 @@ msgid "Run Now"
 msgstr "Gbaa Ugbu a"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Na-agba kwa awa site na poller: na-ehichapụ ojiji ochie, na-akwụsị oge amara, na-ehichapụ igodo akagburu ma ọ bụ gwụrụ karịa ụbọchị 90 gara aga ma na-ezipụ email ncheta ngwụcha."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Na-agba kwa awa site na poller: na-ehichapụ ojiji ochie, na-akwụsị oge "
+"amara, na-ehichapụ igodo akagburu ma ọ bụ gwụrụ karịa ụbọchị 90 gara aga ma "
+"na-ezipụ email ncheta ngwụcha."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +678,12 @@ msgstr "Nchịkọta Sistemụ"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Sistemụ: arịrịọ %s/nkeji, mgbawa %s. Ndabara kwa onye ọrụ: arịrịọ %s/nkeji, mgbawa %s. Gbanwee ndabara n'okpuru Ntọala > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Sistemụ: arịrịọ %s/nkeji, mgbawa %s. Ndabara kwa onye ọrụ: arịrịọ %s/nkeji, "
+"mgbawa %s. Gbanwee ndabara n'okpuru Ntọala > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +699,16 @@ msgstr "Onye ọrụ ahụ na-eji oke ndabara ugbu a."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Sava weebụ enweghị ike ide %s. Mepụta ya na ọdịnaya dị n'okpuru (a na-emepụta pepper ọhụrụ na-enweghị usoro n'oge ọ bụla e lere peeji ahụ), nke root nwere ma otu sava weebụ nwere ike ịgụ (mode 0640). Debe ndabere: ịtụfu ya na-eme ka igodo API ọ bụla ghara ịrụ ọrụ."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Sava weebụ enweghị ike ide %s. Mepụta ya na ọdịnaya dị n'okpuru (a na-"
+"emepụta pepper ọhụrụ na-enweghị usoro n'oge ọ bụla e lere peeji ahụ), nke "
+"root nwere ma otu sava weebụ nwere ike ịgụ (mode 0640). Debe ndabere: ịtụfu "
+"ya na-eme ka igodo API ọ bụla ghara ịrụ ọrụ."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +729,16 @@ msgstr "Mgbochi na Njehie"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Iji nye API na %s kama %s, tinye otu n'ime iwu ndị a na nhazi sava weebụ maka Cacti, wee debe Ntọala > REST API > Ụzọ API Dị Mkpụmkpụ ka ọ bụrụ %s. Ụzọ ogologo ahụ na-arụ ọrụ. Nhazi ndị ọzọ, gụnyere aha host pụrụ iche, dị na contrib/ na README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Iji nye API na %s kama %s, tinye otu n'ime iwu ndị a na nhazi sava weebụ "
+"maka Cacti, wee debe Ntọala > REST API > Ụzọ API Dị Mkpụmkpụ ka ọ bụrụ %s. "
+"Ụzọ ogologo ahụ na-arụ ọrụ. Nhazi ndị ọzọ, gụnyere aha host pụrụ iche, dị na"
+" contrib/ na README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +779,8 @@ msgstr "Ngbanwe Ndị Ọrụ"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Onye ọrụ, aha igodo, adreesị onye ahịa, ma ọ bụ prefix igodo gbapụrụ agbapụ"
+msgstr ""
+"Onye ọrụ, aha igodo, adreesị onye ahịa, ma ọ bụ prefix igodo gbapụrụ agbapụ"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +845,17 @@ msgstr "%s na-eweghachi nhazi CSV nke mbupụ Cacti kama JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s na-eweghachi otu ọdịnaya ahụ dịka mbupụ eserese Cacti (Export Graph CSV): Isiokwu, Akara Kwụ Ọtọ, Ụbọchị Mmalite na Ngwụcha, Nzọụkwụ, Ngụkọta, Ahịrị A Tụrụ Anya na Ndị Efuru, ID Eserese, ID Host, ahịrị Nth Percentile na Summation, wee otu ahịrị kwa nzọụkwụ nwere uru maka ihe eserese ọ bụla ebupụrụ."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s na-eweghachi otu ọdịnaya ahụ dịka mbupụ eserese Cacti (Export Graph CSV):"
+" Isiokwu, Akara Kwụ Ọtọ, Ụbọchị Mmalite na Ngwụcha, Nzọụkwụ, Ngụkọta, Ahịrị "
+"A Tụrụ Anya na Ndị Efuru, ID Eserese, ID Host, ahịrị Nth Percentile na "
+"Summation, wee otu ahịrị kwa nzọụkwụ nwere uru maka ihe eserese ọ bụla "
+"ebupụrụ."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +896,14 @@ msgstr "Kọlụm Nke /graphs/{id}/data Na-eweghachi"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Kọlụm: %s na-eweghachi naanị kọlụm ndị ahụ. A na-agụ kọlụm ahụ n'usoro ihe eserese; tebụl dị n'okpuru na-edepụta ha maka eserese ọ bụla nke ndebiri a họọrọ."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Kọlụm: %s na-eweghachi naanị kọlụm ndị ahụ. A na-agụ kọlụm ahụ n'usoro ihe "
+"eserese; tebụl dị n'okpuru na-edepụta ha maka eserese ọ bụla nke ndebiri a "
+"họọrọ."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +940,12 @@ msgstr "Kọlụm Mbupụ Site na Ndebiri Eserese"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Nyochaa site na %s maka nha anya, ma ọ bụ %s ya na onye ọrụ sitere na kọlụm Nzacha (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Nyochaa site na %s maka nha anya, ma ọ bụ %s ya na onye ọrụ sitere na kọlụm "
+"Nzacha (eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +976,12 @@ msgid "Legend (CSV header)"
 msgstr "Akụkọ (isi CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "A na-ejupụta mgbanwe akụkọ dịka |host_description| ma ọ bụ |query_ifName| kwa eserese. Eserese nke ndebiri a ị nwere ike ịhụ:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"A na-ejupụta mgbanwe akụkọ dịka |host_description| ma ọ bụ |query_ifName| "
+"kwa eserese. Eserese nke ndebiri a ị nwere ike ịhụ:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +996,13 @@ msgid "Object"
 msgstr "Ihe"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Ọ bụ naanị kọlụm na ahịrị ikike Cacti gị kwere ka a na-edepụta ma weghachite. Nzere dịka obodo SNMP na okwuntughe adịghị mgbe ọ bụla."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Ọ bụ naanị kọlụm na ahịrị ikike Cacti gị kwere ka a na-edepụta ma "
+"weghachite. Nzere dịka obodo SNMP na okwuntughe adịghị mgbe ọ bụla."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1010,30 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "Kwa eserese, %s na-enye kọlụm ya na akụkọ ejupụtara; kwa ndebiri, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Hazie site na %s (mwepu maka nrịda), chọọ site na %s, peeji site na %s na %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Hazie site na %s (mwepu maka nrịda), chọọ site na %s, peeji site na %s na "
+"%s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "Enweghị ike ibudata akwụkwọ API."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Ndebiri a enweghị ihe a ga-ebupụ (naanị ihe AREA, STACK na LINE na-enweghị VDEF ka a na-ebupụ)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Ndebiri a enweghị ihe a ga-ebupụ (naanị ihe AREA, STACK na LINE na-enweghị "
+"VDEF ka a na-ebupụ)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1041,16 @@ msgstr "Oge (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Oge: %s ya na aha ma ọ bụ id oge Cacti (ihe nhọrọ oge nke peeji eserese, akwadoro na ngagharị poller ikpeazụ dịka Cacti, ma ọ bụ %s), ma ọ bụ %s na %s dịka oge unix, mmekọ (%s) ma ọ bụ ụbọchị (%s). Na-enweghị nke ọ bụla, a na-eji oge ndabara Cacti gị."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Oge: %s ya na aha ma ọ bụ id oge Cacti (ihe nhọrọ oge nke peeji eserese, "
+"akwadoro na ngagharị poller ikpeazụ dịka Cacti, ma ọ bụ %s), ma ọ bụ %s na "
+"%s dịka oge unix, mmekọ (%s) ma ọ bụ ụbọchị (%s). Na-enweghị nke ọ bụla, a "
+"na-eji oge ndabara Cacti gị."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1142,11 @@ msgid "Copy"
 msgstr "Detuo"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Detuo igodo a ugbu a. A na-egosi ya naanị otu ugboro, enweghịkwa ike iweghachite ya emesia."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Detuo igodo a ugbu a. A na-egosi ya naanị otu ugboro, enweghịkwa ike "
+"iweghachite ya emesia."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,7 +1182,8 @@ msgid "Filters"
 msgstr "Nzacha"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
 msgstr "Nye igodo nnọchi? Igodo ugbu a ga-arụ ọrụ n'oge amara."
 
 #: includes/ui.php
@@ -1117,8 +1220,12 @@ msgid "Revoke this key now? Clients using it will stop working immediately."
 msgstr "Kagbuo igodo a ugbu a? Ndị ahịa na-eji ya ga-akwụsị ịrụ ọrụ ozugbo."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Ziga igodo ahụ n'isi Authorization dịka token bearer. Igodo na-eketa kpọmkwem ikike Cacti gị, nke oke ikike ha mere ka ọ dị warara."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Ziga igodo ahụ n'isi Authorization dịka token bearer. Igodo na-eketa "
+"kpọmkwem ikike Cacti gị, nke oke ikike ha mere ka ọ dị warara."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1236,12 @@ msgid "Sort"
 msgstr "Hazie"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "A hazibeghị REST API (plugins/restapi/config.php efuola). Gwa onye nchịkwa Cacti gị ka o mepee taabụ API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"A hazibeghị REST API (plugins/restapi/config.php efuola). Gwa onye nchịkwa "
+"Cacti gị ka o mepee taabụ API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,7 +1253,9 @@ msgstr "Iji API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
 msgstr "Ị nwerelarị igodo %d kachasị na-arụ ọrụ. Kagbuo otu iji mepụta ọzọ."
 
 #: includes/ui.php
@@ -1175,24 +1288,32 @@ msgid "1 Year"
 msgstr "Afọ 1"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Igodo na-arụ ọrụ onye ọrụ nwere ike ijide n'otu oge."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Mgbe e megharịrị igodo, igodo ochie ahụ na-arụ ọrụ ụbọchị ndị a ka ndị ahịa nwee ike ịgbanwe. 0 na-akagbu ya ozugbo."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Mgbe e megharịrị igodo, igodo ochie ahụ na-arụ ọrụ ụbọchị ndị a ka ndị ahịa "
+"nwee ike ịgbanwe. 0 na-akagbu ya ozugbo."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Mgbe ọnụọgụ a nke igodo ọjọọ sitere n'otu adreesị n'ime nkeji 5, a na-ajụ adreesị ahụ ruo mgbe mmefu ahụ jupụtara ọzọ."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Mgbe ọnụọgụ a nke igodo ọjọọ sitere n'otu adreesị n'ime nkeji 5, a na-ajụ "
+"adreesị ahụ ruo mgbe mmefu ahụ jupụtara ọzọ."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Kwado Akụrụngwa Plugin Na-akpaghị Aka"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Nkwado Plugin Ewuru N'ime"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1324,12 @@ msgid "Default Page Size"
 msgstr "Nha Peeji Ndabara"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Zigara onye nwe igodo ozi-e ụbọchị ndị a tupu igodo agwụ. 0 na-agbanyụ ncheta."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Zigara onye nwe igodo ozi-e ụbọchị ndị a tupu igodo agwụ. 0 na-agbanyụ "
+"ncheta."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1376,17 @@ msgid "Normal User"
 msgstr "Onye Ọrụ Nkịtị"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Ụzọ ọha nhọrọ nke API na-enweghị ụdị, dịka /cacti/api. A ga-ejikọrịrị ya na plugins/restapi/api.php site na ntụgharị sava weebụ (lee README). A na-eji ya n'ihe atụ igodo, akwụkwọ na ndepụta sava OpenAPI; nzaghachi API na-eji mgbe niile ụzọ onye ahịa kpọrọ. Hapụ ya efu maka /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Ụzọ ọha nhọrọ nke API na-enweghị ụdị, dịka /cacti/api. A ga-ejikọrịrị ya na "
+"plugins/restapi/api.php site na ntụgharị sava weebụ (lee README). A na-eji "
+"ya n'ihe atụ igodo, akwụkwọ na ndepụta sava OpenAPI; nzaghachi API na-eji "
+"mgbe niile ụzọ onye ahịa kpọrọ. Hapụ ya efu maka /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1405,22 @@ msgid "REST API User"
 msgstr "Onye ọrụ REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Jụ arịrịọ API na-esighị na HTTPS bịa (na-asọpụrụ isi proxy a tụkwasịrị obi). Gbanyụọ nke a naanị maka nnwale."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Jụ arịrịọ API na-esighị na HTTPS bịa (na-asọpụrụ isi proxy a tụkwasịrị obi)."
+" Gbanyụọ nke a naanị maka nnwale."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Oge Amara Mmeghari (Ụbọchị)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Arịrịọ onye ọrụ nwere ike ime n'usoro tupu ọsọ na-adịgide adịgide amalite."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Arịrịọ onye ọrụ nwere ike ime n'usoro tupu ọsọ na-adịgide adịgide amalite."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1435,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Ahịrị a na-eweghachi mgbe arịrịọ edoghị per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Nye data nke plugins Cacti ama ama (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap na ọtụtụ ndị ọzọ) ozugbo agbanyere ha, na-eji nkọwa so na plugin a. Enwere ike izo akụrụngwa n'otu n'otu n'okpuru API > Akụrụngwa Plugin."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Nye data nke plugins Cacti ama ama (Thold, Syslog, Monitor, Apcupsd, HMIB, "
+"MacTrack, Weathermap na ọtụtụ ndị ọzọ) ozugbo agbanyere ha, na-eji nkọwa so "
+"na plugin a. Enwere ike izo akụrụngwa n'otu n'otu n'okpuru API > Akụrụngwa "
+"Plugin."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Ụzọ API Dị Mkpụmkpụ"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Ọsọ na-adịgide adịgide maka ndị ọrụ niile ọnụ. Na-echebe Cacti pụọ na ibu dị oke mgbe ọtụtụ ndị ahịa na-arụ ọrụ n'otu oge."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Ọsọ na-adịgide adịgide maka ndị ọrụ niile ọnụ. Na-echebe Cacti pụọ na ibu dị"
+" oke mgbe ọtụtụ ndị ahịa na-arụ ọrụ n'otu oge."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Ọsọ na-adịgide adịgide maka onye ọrụ ọ bụla. Ndị nchịkwa nwere ike ịtụgharị ya kwa onye ọrụ n'okpuru API > Oke."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Ọsọ na-adịgide adịgide maka onye ọrụ ọ bụla. Ndị nchịkwa nwere ike ịtụgharị "
+"ya kwa onye ọrụ n'okpuru API > Oke."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1483,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Ndị ọrụ enweghị ike ịhọrọ ogologo ndụ karịa nke a."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Mgbe a na-akaghị ya, arịrịọ API ọ bụla na-eweghachi 503. A na-echekwa igodo na ntọala."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Mgbe a na-akaghị ya, arịrịọ API ọ bụla na-eweghachi 503. A na-echekwa igodo "
+"na ntọala."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Mgbe a na-akaghị ya, akụrụngwa plugins ndị ọzọ bipụtara na-anọ ezoro ezo ruo mgbe akwadoro ha n'okpuru API > Akụrụngwa Plugin. Nkọwa agbanweela na-achọ nkwado ọzọ mgbe niile ma ọ bụrụ na akaghị nke a."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Mgbe a na-akaghị ya, akụrụngwa plugins ndị ọzọ bipụtara na-anọ ezoro ezo ruo"
+" mgbe akwadoro ha n'okpuru API > Akụrụngwa Plugin. Nkọwa agbanweela na-achọ "
+"nkwado ọzọ mgbe niile ma ọ bụrụ na akaghị nke a."

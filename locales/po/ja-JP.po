@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Japanese\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "このプラグインバージョンにはありません: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "失効"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Cacti API キー \"%s\" (cacti_%s_...) の有効期限は %s です。Cacti のプロファイルで [API キー] タブを開き、[更新] を選択して代替キーを発行してください。"
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Cacti API キー \"%s\" (cacti_%s_...) の有効期限は %s です。Cacti のプロファイルで [API キー] "
+"タブを開き、[更新] を選択して代替キーを発行してください。"
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,18 @@ msgstr "(未認証)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
 msgstr "* ユーザーに管理者による上書き設定があります。制限の %d%% 以上のピークは強調表示されます。"
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 はデフォルトを使用"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +172,10 @@ msgstr "すべて"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "すべてのプラグイン"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "すべての公開元"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +237,6 @@ msgstr "ブロック済み"
 msgid "Blocked Users"
 msgstr "ブロック済みユーザー"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "組み込みプラグインサポート"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "組み込みプラグインサポートは [設定] > [REST API] で無効になっています。"
@@ -235,8 +250,16 @@ msgid "Built-in Unavailable"
 msgstr "組み込み利用不可"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "組み込みリソースは REST API に同梱されており、対応するプラグインが有効になるとすぐに提供されます。インストールされているプラグインのバージョンにない列は自動的に除外され、認証情報やシークレットが公開されることはありません。restapi_resources フックを通じて同じリソースを自ら公開するプラグインは、承認されるとそちらが優先されます。"
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"組み込みリソースは REST API "
+"に同梱されており、対応するプラグインが有効になるとすぐに提供されます。インストールされているプラグインのバージョンにない列は自動的に除外され、認証情報やシークレットが公開されることはありません。restapi_resources"
+" フックを通じて同じリソースを自ら公開するプラグインは、承認されるとそちらが優先されます。"
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +331,13 @@ msgid "Errors: %s of requests"
 msgstr "エラー: リクエストの %s"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "すべてのリクエストは、まず呼び出し元のユーザーバケットに、次に共有のシステムバケットに課金されます。グラフ画像は 10 トークン、グラフデータは 5 トークン、その他は 1 トークンを消費します (プラグインがより高いコストを設定している場合を除く)。"
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"すべてのリクエストは、まず呼び出し元のユーザーバケットに、次に共有のシステムバケットに課金されます。グラフ画像は 10 トークン、グラフデータは 5 "
+"トークン、その他は 1 トークンを消費します (プラグインがより高いコストを設定している場合を除く)。"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +466,23 @@ msgid "No overrides. Every user has the default limits."
 msgstr "上書き設定はありません。すべてのユーザーがデフォルトの制限を使用しています。"
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "リソースを公開しているプラグインはまだありません。"
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "このプラグインが公開しているリソースはありません。"
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "組み込みサポートのあるプラグインはいずれも有効になっていません。"
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "このプラグインバージョンにはありません: %s"
+msgid "No plugin resources match."
+msgstr "一致するプラグインリソースはありません。"
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "メモ"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "他のプラグインは restapi_resources フックを通じて読み取り専用リソースを公開できます。リソースは管理者がここで承認した後にのみ提供され、定義が変更されるたびに再承認が必要です。docs/PLUGIN_DEVELOPERS.md を参照してください。"
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"他のプラグインは restapi_resources "
+"フックを通じて読み取り専用リソースを公開できます。リソースは管理者がここで承認した後にのみ提供され、定義が変更されるたびに再承認が必要です。docs/PLUGIN_DEVELOPERS.md"
+" を参照してください。"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +538,8 @@ msgid "Publish this resource through the API?"
 msgstr "このリソースを API で公開しますか?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "プラグインが公開"
+msgid "Publisher"
+msgstr "公開元"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +574,6 @@ msgid "Requests per minute"
 msgstr "1 分あたりのリクエスト数"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "リソース"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "リソースを承認しました。"
 
@@ -566,6 +584,10 @@ msgstr "リソースを API から非表示にしました。"
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "リソースを公開しました。"
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "リソース"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +606,12 @@ msgid "Run Now"
 msgstr "今すぐ実行"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "ポーラーから 1 時間ごとに実行: 古い使用履歴を削除し、猶予期間を終了し、90 日以上前に失効または期限切れになったキーを削除し、有効期限のリマインダーをメールで送信します。"
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"ポーラーから 1 時間ごとに実行: 古い使用履歴を削除し、猶予期間を終了し、90 "
+"日以上前に失効または期限切れになったキーを削除し、有効期限のリマインダーをメールで送信します。"
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +671,12 @@ msgstr "システムの概要"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "システム: %s リクエスト/分、バースト %s。ユーザーごとのデフォルト: %s リクエスト/分、バースト %s。デフォルトは [設定] > [REST API] で変更できます。"
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"システム: %s リクエスト/分、バースト %s。ユーザーごとのデフォルト: %s リクエスト/分、バースト %s。デフォルトは [設定] > "
+"[REST API] で変更できます。"
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +692,15 @@ msgstr "このユーザーはデフォルトの制限を使用するようにな
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Web サーバーは %s に書き込めませんでした。以下の内容でファイルを作成し (ページを表示するたびに新しいランダムな pepper が生成されます)、所有者を root、Web サーバーグループが読み取り可能 (モード 0640) にしてください。バックアップを保管してください。失うとすべての API キーが無効になります。"
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Web サーバーは %s に書き込めませんでした。以下の内容でファイルを作成し (ページを表示するたびに新しいランダムな pepper "
+"が生成されます)、所有者を root、Web サーバーグループが読み取り可能 (モード 0640) "
+"にしてください。バックアップを保管してください。失うとすべての API キーが無効になります。"
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +721,15 @@ msgstr "スロットルとエラー"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "API を %2$s ではなく %1$s で提供するには、Cacti の Web サーバー設定に次のいずれかのルールを追加し、[設定] > [REST API] > [短縮 API パス] を %3$s に設定します。長いパスも引き続き使用できます。専用ホスト名を含むその他の構成は contrib/ と README にあります。"
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"API を %2$s ではなく %1$s で提供するには、Cacti の Web サーバー設定に次のいずれかのルールを追加し、[設定] > [REST "
+"API] > [短縮 API パス] を %3$s に設定します。長いパスも引き続き使用できます。専用ホスト名を含むその他の構成は contrib/ と"
+" README にあります。"
 
 #: includes/page_admin.php
 #, php-format
@@ -791,8 +835,15 @@ msgstr "%s を指定すると JSON ではなく Cacti のエクスポートと�
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s は Cacti のグラフエクスポート (グラフ CSV のエクスポート) と同じ内容を返します: タイトル、縦軸ラベル、開始日と終了日、ステップ、合計、予想行数と欠損行数、グラフ ID、ホスト ID、N パーセンタイルと合計の行、続いてステップごとにエクスポートされた各グラフアイテムの値を含む 1 行。"
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s は Cacti のグラフエクスポート (グラフ CSV のエクスポート) と同じ内容を返します: "
+"タイトル、縦軸ラベル、開始日と終了日、ステップ、合計、予想行数と欠損行数、グラフ ID、ホスト ID、N "
+"パーセンタイルと合計の行、続いてステップごとにエクスポートされた各グラフアイテムの値を含む 1 行。"
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +884,12 @@ msgstr "/graphs/{id}/data が返す列"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "列: %s を指定するとそれらの列のみが返されます。列はグラフアイテムの順に番号付けされ、下の表に選択したテンプレートのすべてのグラフの列を示します。"
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"列: %s を指定するとそれらの列のみが返されます。列はグラフアイテムの順に番号付けされ、下の表に選択したテンプレートのすべてのグラフの列を示します。"
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +926,12 @@ msgstr "グラフテンプレート別のエクスポート列"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "等価条件は %s、または [フィルター] 列の演算子 (eq, ne, in, like, gt, gte, lt, lte) と %s でフィルターします。"
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"等価条件は %s、または [フィルター] 列の演算子 (eq, ne, in, like, gt, gte, lt, lte) と %s "
+"でフィルターします。"
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +962,11 @@ msgid "Legend (CSV header)"
 msgstr "凡例 (CSV ヘッダー)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "|host_description| や |query_ifName| などの凡例変数はグラフごとに埋め込まれます。表示可能なこのテンプレートのグラフ:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"|host_description| や |query_ifName| などの凡例変数はグラフごとに埋め込まれます。表示可能なこのテンプレートのグラフ:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,7 +981,10 @@ msgid "Object"
 msgstr "オブジェクト"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
 msgstr "Cacti の権限で許可された列と行のみが一覧表示され、返されます。SNMP コミュニティやパスワードなどの認証情報は利用できません。"
 
 #: includes/page_docs.php
@@ -928,12 +993,15 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "グラフごとには %s で凡例が埋め込まれた列が得られます。テンプレートごとには %s を使用します。"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
 msgstr "%s で並べ替え (マイナスで降順)、%s で検索、%s と %s でページ指定します。"
 
 #: includes/page_docs.php
@@ -941,8 +1009,11 @@ msgid "The API documentation could not be loaded."
 msgstr "API ドキュメントを読み込めませんでした。"
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "このテンプレートにはエクスポート可能なアイテムがありません (VDEF のない AREA、STACK、LINE アイテムのみがエクスポートされます)。"
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"このテンプレートにはエクスポート可能なアイテムがありません (VDEF のない AREA、STACK、LINE アイテムのみがエクスポートされます)。"
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1021,15 @@ msgstr "時間範囲 (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "時間範囲: %s に Cacti の時間範囲名または ID を指定 (グラフページの時間範囲セレクターで、Cacti と同様に最後のポーラー実行時点が基準、または %s)、あるいは %s と %s に UNIX 時間、相対時間 (%s)、または日付 (%s) を指定します。どちらも指定しない場合は、Cacti のデフォルトの時間範囲が使用されます。"
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"時間範囲: %s に Cacti の時間範囲名または ID を指定 (グラフページの時間範囲セレクターで、Cacti "
+"と同様に最後のポーラー実行時点が基準、または %s)、あるいは %s と %s に UNIX 時間、相対時間 (%s)、または日付 (%s) "
+"を指定します。どちらも指定しない場合は、Cacti のデフォルトの時間範囲が使用されます。"
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,7 +1121,8 @@ msgid "Copy"
 msgstr "コピー"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
 msgstr "このキーを今すぐコピーしてください。表示されるのは一度だけで、後から取得することはできません。"
 
 #: includes/ui.php
@@ -1080,7 +1159,8 @@ msgid "Filters"
 msgstr "フィルター"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
 msgstr "代替キーを発行しますか? 現在のキーは猶予期間中は引き続き使用できます。"
 
 #: includes/ui.php
@@ -1117,8 +1197,12 @@ msgid "Revoke this key now? Clients using it will stop working immediately."
 msgstr "このキーを今すぐ失効させますか? このキーを使用しているクライアントは直ちに動作しなくなります。"
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "キーは Authorization ヘッダーで Bearer トークンとして送信します。キーは Cacti の権限をそのまま継承し、スコープによって絞り込まれます。"
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"キーは Authorization ヘッダーで Bearer トークンとして送信します。キーは Cacti "
+"の権限をそのまま継承し、スコープによって絞り込まれます。"
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1213,12 @@ msgid "Sort"
 msgstr "並べ替え"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API はまだ設定されていません (plugins/restapi/config.php がありません)。Cacti 管理者に API タブを開くよう依頼してください。"
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API はまだ設定されていません (plugins/restapi/config.php がありません)。Cacti 管理者に API "
+"タブを開くよう依頼してください。"
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,7 +1230,9 @@ msgstr "API の使用"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
 msgstr "アクティブなキーはすでに上限の %d 個に達しています。別のキーを作成するには 1 つを失効させてください。"
 
 #: includes/ui.php
@@ -1175,24 +1265,28 @@ msgid "1 Year"
 msgstr "1 年"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "ユーザーが同時に保持できるアクティブなキーの数。"
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
 msgstr "キーの更新後、クライアントが切り替えられるよう、古いキーはこの日数だけ引き続き使用できます。0 の場合は直ちに失効します。"
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
 msgstr "1 つのアドレスから 5 分以内にこの回数の不正なキーが送られると、バジェットが回復するまでそのアドレスは拒否されます。"
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "プラグインリソースを自動的に承認"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "組み込みプラグインサポート"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,7 +1297,9 @@ msgid "Default Page Size"
 msgstr "デフォルトのページサイズ"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
 msgstr "キーの有効期限が切れるこの日数前にキー所有者にメールを送信します。0 でリマインダーを無効にします。"
 
 #: setup.php
@@ -1251,8 +1347,17 @@ msgid "Normal User"
 msgstr "一般ユーザー"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "バージョンを含まない API の公開パス (任意)。例: /cacti/api。Web サーバーのリライトで plugins/restapi/api.php にマッピングする必要があります (README を参照)。キーの例、ドキュメント、OpenAPI の servers リストで使用されます。API レスポンスでは常にクライアントが呼び出したパスが使用されます。/plugins/restapi/api.php を使用する場合は空欄のままにします。"
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"バージョンを含まない API の公開パス (任意)。例: /cacti/api。Web サーバーのリライトで "
+"plugins/restapi/api.php にマッピングする必要があります (README を参照)。キーの例、ドキュメント、OpenAPI の "
+"servers リストで使用されます。API "
+"レスポンスでは常にクライアントが呼び出したパスが使用されます。/plugins/restapi/api.php を使用する場合は空欄のままにします。"
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,15 +1376,19 @@ msgid "REST API User"
 msgstr "REST API ユーザー"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "HTTPS 経由で届かなかった API リクエストを拒否します (信頼されたプロキシヘッダーを考慮します)。無効にするのはテスト時のみにしてください。"
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"HTTPS 経由で届かなかった API リクエストを拒否します (信頼されたプロキシヘッダーを考慮します)。無効にするのはテスト時のみにしてください。"
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "更新猶予期間 (日)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
 msgstr "持続レートが適用される前に、ユーザーが連続して送信できるリクエスト数。"
 
 #: setup.php
@@ -1295,19 +1404,30 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "リクエストで per_page が指定されていない場合に返される行数。"
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "よく知られた Cacti プラグイン (Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap など多数) のデータを、このプラグインに同梱された定義を使用して、プラグインが有効になるとすぐに提供します。個々のリソースは [API] > [プラグインリソース] で非表示にできます。"
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"よく知られた Cacti プラグイン (Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap "
+"など多数) のデータを、このプラグインに同梱された定義を使用して、プラグインが有効になるとすぐに提供します。個々のリソースは [API] > "
+"[プラグインリソース] で非表示にできます。"
 
 #: setup.php
 msgid "Short API Path"
 msgstr "短縮 API パス"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
 msgstr "全ユーザー合計の持続レート。多数のクライアントが同時に動作しているときに Cacti を過負荷から保護します。"
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
 msgstr "各ユーザーの持続レート。管理者は [API] > [制限] でユーザーごとに上書きできます。"
 
 #: setup.php
@@ -1327,9 +1447,15 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "ユーザーはこれより長い有効期間を選択できません。"
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
 msgstr "オフにすると、すべての API リクエストが 503 を返します。キーと設定は保持されます。"
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "オフの場合、他のプラグインが公開したリソースは [API] > [プラグインリソース] で承認されるまで非表示のままです。これがオンでない限り、定義が変更された場合は常に再承認が必要です。"
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"オフの場合、他のプラグインが公開したリソースは [API] > [プラグインリソース] "
+"で承認されるまで非表示のままです。これがオンでない限り、定義が変更された場合は常に再承認が必要です。"

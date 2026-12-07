@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Greek\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Δεν υπάρχει σε αυτή την έκδοση του προσθέτου: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,13 @@ msgstr "Ανακλήθηκε"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Το κλειδί API του Cacti \"%s\" (cacti_%s_...) λήγει στις %s. Ανοίξτε το προφίλ σας στο Cacti, την καρτέλα Κλειδιά API, και επιλέξτε Ανανέωση για να εκδοθεί κλειδί αντικατάστασης."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Το κλειδί API του Cacti \"%s\" (cacti_%s_...) λήγει στις %s. Ανοίξτε το "
+"προφίλ σας στο Cacti, την καρτέλα Κλειδιά API, και επιλέξτε Ανανέωση για να "
+"εκδοθεί κλειδί αντικατάστασης."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +116,20 @@ msgstr "(μη πιστοποιημένο)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* ο χρήστης έχει παράκαμψη διαχειριστή. Οι κορυφές στο %d%% του ορίου ή πάνω από αυτό επισημαίνονται."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* ο χρήστης έχει παράκαμψη διαχειριστή. Οι κορυφές στο %d%% του ορίου ή πάνω"
+" από αυτό επισημαίνονται."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "Το 0 χρησιμοποιεί την προεπιλογή"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +175,10 @@ msgstr "Όλα"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Όλα τα πρόσθετα"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Όλοι οι εκδότες"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,13 +240,11 @@ msgstr "Αποκλεισμένος"
 msgid "Blocked Users"
 msgstr "Αποκλεισμένοι χρήστες"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Ενσωματωμένη υποστήριξη προσθέτων"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "Η ενσωματωμένη υποστήριξη προσθέτων είναι απενεργοποιημένη στις Ρυθμίσεις > REST API."
+msgstr ""
+"Η ενσωματωμένη υποστήριξη προσθέτων είναι απενεργοποιημένη στις Ρυθμίσεις > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -235,8 +255,18 @@ msgid "Built-in Unavailable"
 msgstr "Ενσωματωμένοι μη διαθέσιμοι"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Οι ενσωματωμένοι πόροι συνοδεύουν το REST API και εξυπηρετούνται μόλις ενεργοποιηθεί το πρόσθετό τους. Οι στήλες που λείπουν από την εγκατεστημένη έκδοση του προσθέτου παραλείπονται αυτόματα· διαπιστευτήρια και μυστικά δεν δημοσιεύονται ποτέ. Ένα πρόσθετο που δημοσιεύει το ίδιο τον ίδιο πόρο μέσω του hook restapi_resources έχει προτεραιότητα μόλις εγκριθεί."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Οι ενσωματωμένοι πόροι συνοδεύουν το REST API και εξυπηρετούνται μόλις "
+"ενεργοποιηθεί το πρόσθετό τους. Οι στήλες που λείπουν από την εγκατεστημένη "
+"έκδοση του προσθέτου παραλείπονται αυτόματα· διαπιστευτήρια και μυστικά δεν "
+"δημοσιεύονται ποτέ. Ένα πρόσθετο που δημοσιεύει το ίδιο τον ίδιο πόρο μέσω "
+"του hook restapi_resources έχει προτεραιότητα μόλις εγκριθεί."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +338,15 @@ msgid "Errors: %s of requests"
 msgstr "Σφάλματα: %s των αιτημάτων"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Κάθε αίτημα χρεώνεται πρώτα στον κάδο του χρήστη που το υποβάλλει και μετά στον κοινόχρηστο κάδο του συστήματος. Οι εικόνες γραφημάτων κοστίζουν 10 tokens, τα δεδομένα γραφημάτων 5 και όλα τα υπόλοιπα 1, εκτός αν ένα πρόσθετο ορίσει υψηλότερο κόστος."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Κάθε αίτημα χρεώνεται πρώτα στον κάδο του χρήστη που το υποβάλλει και μετά "
+"στον κοινόχρηστο κάδο του συστήματος. Οι εικόνες γραφημάτων κοστίζουν 10 "
+"tokens, τα δεδομένα γραφημάτων 5 και όλα τα υπόλοιπα 1, εκτός αν ένα "
+"πρόσθετο ορίσει υψηλότερο κόστος."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +475,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Καμία παράκαμψη. Κάθε χρήστης έχει τα προεπιλεγμένα όρια."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Κανένα πρόσθετο δεν έχει δημοσιεύσει ακόμη πόρο."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Δεν υπάρχουν πόροι που δημοσιεύονται από αυτό το πρόσθετο."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Κανένα από τα πρόσθετα με ενσωματωμένη υποστήριξη δεν είναι ενεργοποιημένο."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Δεν υπάρχει σε αυτή την έκδοση του προσθέτου: %s"
+msgid "No plugin resources match."
+msgstr "Δεν υπάρχουν αντίστοιχοι πόροι πρόσθετων."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Σημειώσεις"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Άλλα πρόσθετα μπορούν να δημοσιεύουν πόρους μόνο για ανάγνωση μέσω του hook restapi_resources. Ένας πόρος εξυπηρετείται μόνο αφού τον εγκρίνει εδώ ένας διαχειριστής και χρειάζεται εκ νέου έγκριση κάθε φορά που αλλάζει ο ορισμός του. Δείτε το docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Άλλα πρόσθετα μπορούν να δημοσιεύουν πόρους μόνο για ανάγνωση μέσω του hook "
+"restapi_resources. Ένας πόρος εξυπηρετείται μόνο αφού τον εγκρίνει εδώ ένας "
+"διαχειριστής και χρειάζεται εκ νέου έγκριση κάθε φορά που αλλάζει ο ορισμός "
+"του. Δείτε το docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +548,8 @@ msgid "Publish this resource through the API?"
 msgstr "Δημοσίευση αυτού του πόρου μέσω του API;"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Δημοσιευμένοι από πρόσθετα"
+msgid "Publisher"
+msgstr "Εκδότης"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +584,6 @@ msgid "Requests per minute"
 msgstr "Αιτήματα ανά λεπτό"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Πόρος"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Ο πόρος εγκρίθηκε."
 
@@ -566,6 +594,10 @@ msgstr "Ο πόρος αποκρύφθηκε από το API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Ο πόρος δημοσιεύτηκε."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Πόροι"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +616,14 @@ msgid "Run Now"
 msgstr "Εκτέλεση τώρα"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Εκτελείται κάθε ώρα από τον poller: διαγράφει παλιά δεδομένα χρήσης, τερματίζει περιόδους χάριτος, διαγράφει κλειδιά που ανακλήθηκαν ή έληξαν πριν από περισσότερες από 90 ημέρες και στέλνει υπενθυμίσεις λήξης μέσω email."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Εκτελείται κάθε ώρα από τον poller: διαγράφει παλιά δεδομένα χρήσης, "
+"τερματίζει περιόδους χάριτος, διαγράφει κλειδιά που ανακλήθηκαν ή έληξαν "
+"πριν από περισσότερες από 90 ημέρες και στέλνει υπενθυμίσεις λήξης μέσω "
+"email."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +683,12 @@ msgstr "Σύνοψη συστήματος"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "Σύστημα: %s αιτήματα/λεπτό, ριπή %s. Προεπιλογή ανά χρήστη: %s αιτήματα/λεπτό, ριπή %s. Αλλάξτε τις προεπιλογές στις Ρυθμίσεις > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"Σύστημα: %s αιτήματα/λεπτό, ριπή %s. Προεπιλογή ανά χρήστη: %s "
+"αιτήματα/λεπτό, ριπή %s. Αλλάξτε τις προεπιλογές στις Ρυθμίσεις > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +704,17 @@ msgstr "Ο χρήστης χρησιμοποιεί πλέον τα προεπι�
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Ο διακομιστής web δεν μπόρεσε να γράψει το %s. Δημιουργήστε το με το παρακάτω περιεχόμενο (ένα νέο τυχαίο pepper δημιουργείται σε κάθε προβολή της σελίδας), με ιδιοκτήτη τον root και δικαίωμα ανάγνωσης για την ομάδα του διακομιστή web (mode 0640). Κρατήστε αντίγραφο ασφαλείας: αν χαθεί, ακυρώνεται κάθε κλειδί API."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Ο διακομιστής web δεν μπόρεσε να γράψει το %s. Δημιουργήστε το με το "
+"παρακάτω περιεχόμενο (ένα νέο τυχαίο pepper δημιουργείται σε κάθε προβολή "
+"της σελίδας), με ιδιοκτήτη τον root και δικαίωμα ανάγνωσης για την ομάδα του"
+" διακομιστή web (mode 0640). Κρατήστε αντίγραφο ασφαλείας: αν χαθεί, "
+"ακυρώνεται κάθε κλειδί API."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +735,18 @@ msgstr "Περιορισμοί και σφάλματα"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "Για να εξυπηρετείται το API στο %s αντί για το %s, προσθέστε έναν από αυτούς τους κανόνες στη διαμόρφωση του διακομιστή web για το Cacti και, στη συνέχεια, ορίστε Ρυθμίσεις > REST API > Σύντομη διαδρομή API σε %s. Η μεγάλη διαδρομή συνεχίζει να λειτουργεί. Περισσότερες διατάξεις, συμπεριλαμβανομένου αποκλειστικού ονόματος κεντρικού υπολογιστή, υπάρχουν στο contrib/ και στο README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"Για να εξυπηρετείται το API στο %s αντί για το %s, προσθέστε έναν από αυτούς"
+" τους κανόνες στη διαμόρφωση του διακομιστή web για το Cacti και, στη "
+"συνέχεια, ορίστε Ρυθμίσεις > REST API > Σύντομη διαδρομή API σε %s. Η μεγάλη"
+" διαδρομή συνεχίζει να λειτουργεί. Περισσότερες διατάξεις, "
+"συμπεριλαμβανομένου αποκλειστικού ονόματος κεντρικού υπολογιστή, υπάρχουν "
+"στο contrib/ και στο README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +787,9 @@ msgstr "Παρακάμψεις χρηστών"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Χρήστης, όνομα κλειδιού, διεύθυνση πελάτη ή το πρόθεμα ενός κλειδιού που διέρρευσε"
+msgstr ""
+"Χρήστης, όνομα κλειδιού, διεύθυνση πελάτη ή το πρόθεμα ενός κλειδιού που "
+"διέρρευσε"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +854,17 @@ msgstr "Το %s επιστρέφει τη διάταξη CSV της εξαγωγ
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "Το %s επιστρέφει το ίδιο περιεχόμενο με την εξαγωγή γραφήματος του Cacti (Export Graph CSV): Τίτλο, Κάθετη ετικέτα, Ημερομηνία έναρξης και λήξης, Βήμα, Σύνολο, Αναμενόμενες και Ελλείπουσες γραμμές, ID γραφήματος, ID συσκευής, γραμμές Nth Percentile και Summation, και στη συνέχεια μία γραμμή ανά βήμα με μια τιμή για κάθε εξαγόμενο στοιχείο γραφήματος."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"Το %s επιστρέφει το ίδιο περιεχόμενο με την εξαγωγή γραφήματος του Cacti "
+"(Export Graph CSV): Τίτλο, Κάθετη ετικέτα, Ημερομηνία έναρξης και λήξης, "
+"Βήμα, Σύνολο, Αναμενόμενες και Ελλείπουσες γραμμές, ID γραφήματος, ID "
+"συσκευής, γραμμές Nth Percentile και Summation, και στη συνέχεια μία γραμμή "
+"ανά βήμα με μια τιμή για κάθε εξαγόμενο στοιχείο γραφήματος."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -804,7 +876,8 @@ msgstr "Πιστοποίηση"
 
 #: includes/page_docs.php
 msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
-msgstr "Authorization: Bearer &lt;key&gt; &mdash; διαχειριστείτε τα κλειδιά στο"
+msgstr ""
+"Authorization: Bearer &lt;key&gt; &mdash; διαχειριστείτε τα κλειδιά στο"
 
 #: includes/page_docs.php
 msgid "CDEF"
@@ -833,8 +906,14 @@ msgstr "Στήλες που επιστρέφονται από το /graphs/{id}/
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Στήλες: το %s επιστρέφει μόνο αυτές τις στήλες. Οι στήλες αριθμούνται με τη σειρά των στοιχείων γραφήματος· ο παρακάτω πίνακας τις παραθέτει για κάθε γράφημα του επιλεγμένου προτύπου."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Στήλες: το %s επιστρέφει μόνο αυτές τις στήλες. Οι στήλες αριθμούνται με τη "
+"σειρά των στοιχείων γραφήματος· ο παρακάτω πίνακας τις παραθέτει για κάθε "
+"γράφημα του επιλεγμένου προτύπου."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +950,12 @@ msgstr "Στήλες εξαγωγής ανά πρότυπο γραφήματος
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Φιλτράρετε με %s για ισότητα ή με %s με έναν τελεστή από τη στήλη Φίλτρα (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Φιλτράρετε με %s για ισότητα ή με %s με έναν τελεστή από τη στήλη Φίλτρα "
+"(eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +986,13 @@ msgid "Legend (CSV header)"
 msgstr "Υπόμνημα (κεφαλίδα CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Μεταβλητές υπομνήματος όπως |host_description| ή |query_ifName| συμπληρώνονται ανά γράφημα. Γραφήματα αυτού του προτύπου που μπορείτε να δείτε:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Μεταβλητές υπομνήματος όπως |host_description| ή |query_ifName| "
+"συμπληρώνονται ανά γράφημα. Γραφήματα αυτού του προτύπου που μπορείτε να "
+"δείτε:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +1007,14 @@ msgid "Object"
 msgstr "Αντικείμενο"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Εμφανίζονται και επιστρέφονται μόνο οι στήλες και οι γραμμές που επιτρέπουν τα δικαιώματά σας στο Cacti. Διαπιστευτήρια όπως κοινότητες SNMP και κωδικοί πρόσβασης δεν είναι ποτέ διαθέσιμα."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Εμφανίζονται και επιστρέφονται μόνο οι στήλες και οι γραμμές που επιτρέπουν "
+"τα δικαιώματά σας στο Cacti. Διαπιστευτήρια όπως κοινότητες SNMP και κωδικοί"
+" πρόσβασης δεν είναι ποτέ διαθέσιμα."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1022,32 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr "Ανά γράφημα, το %s δίνει τις στήλες με συμπληρωμένα τα υπομνήματα· ανά πρότυπο, το %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
+msgstr ""
+"Ανά γράφημα, το %s δίνει τις στήλες με συμπληρωμένα τα υπομνήματα· ανά "
+"πρότυπο, το %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Ταξινόμηση με %s (μείον για φθίνουσα σειρά), αναζήτηση με %s, σελιδοποίηση με %s και %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Ταξινόμηση με %s (μείον για φθίνουσα σειρά), αναζήτηση με %s, σελιδοποίηση "
+"με %s και %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση της τεκμηρίωσης του API."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Αυτό το πρότυπο δεν έχει στοιχεία προς εξαγωγή (εξάγονται μόνο στοιχεία AREA, STACK και LINE χωρίς VDEF)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Αυτό το πρότυπο δεν έχει στοιχεία προς εξαγωγή (εξάγονται μόνο στοιχεία "
+"AREA, STACK και LINE χωρίς VDEF)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,12 +1055,22 @@ msgstr "Χρονικά διαστήματα (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Χρονικό εύρος: %s με όνομα ή id χρονικού διαστήματος του Cacti (ο επιλογέας χρόνου της σελίδας γραφημάτων, με αφετηρία την τελευταία εκτέλεση του poller όπως στο Cacti, ή %s), ή %s και %s ως χρόνος unix, σχετικός (%s) ή ημερομηνία (%s). Χωρίς κανένα από αυτά, χρησιμοποιείται το προεπιλεγμένο χρονικό διάστημα του Cacti σας."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Χρονικό εύρος: %s με όνομα ή id χρονικού διαστήματος του Cacti (ο επιλογέας "
+"χρόνου της σελίδας γραφημάτων, με αφετηρία την τελευταία εκτέλεση του poller"
+" όπως στο Cacti, ή %s), ή %s και %s ως χρόνος unix, σχετικός (%s) ή "
+"ημερομηνία (%s). Χωρίς κανένα από αυτά, χρησιμοποιείται το προεπιλεγμένο "
+"χρονικό διάστημα του Cacti σας."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
-msgstr "Ο λογαριασμός σας δεν μπορεί να προβάλει γραφήματα ή πρότυπα γραφημάτων."
+msgstr ""
+"Ο λογαριασμός σας δεν μπορεί να προβάλει γραφήματα ή πρότυπα γραφημάτων."
 
 #: includes/page_docs.php
 msgid "timespan="
@@ -964,7 +1079,9 @@ msgstr "timespan="
 #: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
-msgstr "Εκδόθηκε κλειδί αντικατάστασης. Το παλιό κλειδί συνεχίζει να λειτουργεί για %d ημέρες."
+msgstr ""
+"Εκδόθηκε κλειδί αντικατάστασης. Το παλιό κλειδί συνεχίζει να λειτουργεί για "
+"%d ημέρες."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -988,7 +1105,9 @@ msgstr "Το REST API δεν έχει διαμορφωθεί ακόμη."
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
-msgstr "Δεν ήταν δυνατή η δημιουργία του κλειδιού. Δείτε το αρχείο καταγραφής του Cacti."
+msgstr ""
+"Δεν ήταν δυνατή η δημιουργία του κλειδιού. Δείτε το αρχείο καταγραφής του "
+"Cacti."
 
 #: includes/page_keys.php
 msgid "The key could not be renewed."
@@ -1043,8 +1162,11 @@ msgid "Copy"
 msgstr "Αντιγραφή"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Αντιγράψτε αυτό το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να ανακτηθεί αργότερα."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Αντιγράψτε αυτό το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να "
+"ανακτηθεί αργότερα."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1202,11 @@ msgid "Filters"
 msgstr "Φίλτρα"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Έκδοση κλειδιού αντικατάστασης; Το τρέχον κλειδί συνεχίζει να λειτουργεί για την περίοδο χάριτος."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Έκδοση κλειδιού αντικατάστασης; Το τρέχον κλειδί συνεχίζει να λειτουργεί για"
+" την περίοδο χάριτος."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1239,18 @@ msgstr "Ανανέωση"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Ανάκληση αυτού του κλειδιού τώρα; Οι πελάτες που το χρησιμοποιούν θα σταματήσουν να λειτουργούν αμέσως."
+msgstr ""
+"Ανάκληση αυτού του κλειδιού τώρα; Οι πελάτες που το χρησιμοποιούν θα "
+"σταματήσουν να λειτουργούν αμέσως."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Στείλτε το κλειδί στην κεφαλίδα Authorization ως bearer token. Τα κλειδιά κληρονομούν ακριβώς τα δικαιώματά σας στο Cacti, περιορισμένα από τις εμβέλειές τους."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Στείλτε το κλειδί στην κεφαλίδα Authorization ως bearer token. Τα κλειδιά "
+"κληρονομούν ακριβώς τα δικαιώματά σας στο Cacti, περιορισμένα από τις "
+"εμβέλειές τους."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1261,13 @@ msgid "Sort"
 msgstr "Ταξινόμηση"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "Το REST API δεν έχει διαμορφωθεί ακόμη (λείπει το plugins/restapi/config.php). Ζητήστε από τον διαχειριστή του Cacti να ανοίξει την καρτέλα API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"Το REST API δεν έχει διαμορφωθεί ακόμη (λείπει το "
+"plugins/restapi/config.php). Ζητήστε από τον διαχειριστή του Cacti να "
+"ανοίξει την καρτέλα API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1279,12 @@ msgstr "Χρήση του API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Έχετε ήδη το μέγιστο των %d ενεργών κλειδιών. Ανακαλέστε ένα για να δημιουργήσετε άλλο."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Έχετε ήδη το μέγιστο των %d ενεργών κλειδιών. Ανακαλέστε ένα για να "
+"δημιουργήσετε άλλο."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1316,33 @@ msgid "1 Year"
 msgstr "1 έτος"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Ενεργά κλειδιά που μπορεί να έχει ένας χρήστης ταυτόχρονα."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Μετά την ανανέωση ενός κλειδιού, το παλιό κλειδί συνεχίζει να λειτουργεί για τόσες ημέρες, ώστε οι πελάτες να μπορούν να μεταβούν. Το 0 το ανακαλεί αμέσως."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Μετά την ανανέωση ενός κλειδιού, το παλιό κλειδί συνεχίζει να λειτουργεί για"
+" τόσες ημέρες, ώστε οι πελάτες να μπορούν να μεταβούν. Το 0 το ανακαλεί "
+"αμέσως."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Μετά από τόσα λανθασμένα κλειδιά από μία διεύθυνση μέσα σε 5 λεπτά, η διεύθυνση απορρίπτεται μέχρι να αναπληρωθεί το όριο."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Μετά από τόσα λανθασμένα κλειδιά από μία διεύθυνση μέσα σε 5 λεπτά, η "
+"διεύθυνση απορρίπτεται μέχρι να αναπληρωθεί το όριο."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Αυτόματη έγκριση πόρων προσθέτων"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Ενσωματωμένη υποστήριξη προσθέτων"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1353,12 @@ msgid "Default Page Size"
 msgstr "Προεπιλεγμένο μέγεθος σελίδας"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Αποστολή email στον κάτοχο του κλειδιού τόσες ημέρες πριν λήξει ένα κλειδί. Το 0 απενεργοποιεί τις υπενθυμίσεις."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Αποστολή email στον κάτοχο του κλειδιού τόσες ημέρες πριν λήξει ένα κλειδί. "
+"Το 0 απενεργοποιεί τις υπενθυμίσεις."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1405,19 @@ msgid "Normal User"
 msgstr "Κανονικός χρήστης"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Προαιρετική δημόσια διαδρομή του API χωρίς την έκδοση, για παράδειγμα /cacti/api. Πρέπει να αντιστοιχίζεται στο plugins/restapi/api.php μέσω rewrite του διακομιστή web (δείτε το README). Χρησιμοποιείται στα παραδείγματα κλειδιών, στην τεκμηρίωση και στη λίστα servers του OpenAPI· οι αποκρίσεις του API χρησιμοποιούν πάντα τη διαδρομή που κάλεσε ο πελάτης. Αφήστε κενό για /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Προαιρετική δημόσια διαδρομή του API χωρίς την έκδοση, για παράδειγμα "
+"/cacti/api. Πρέπει να αντιστοιχίζεται στο plugins/restapi/api.php μέσω "
+"rewrite του διακομιστή web (δείτε το README). Χρησιμοποιείται στα "
+"παραδείγματα κλειδιών, στην τεκμηρίωση και στη λίστα servers του OpenAPI· οι"
+" αποκρίσεις του API χρησιμοποιούν πάντα τη διαδρομή που κάλεσε ο πελάτης. "
+"Αφήστε κενό για /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,16 +1436,23 @@ msgid "REST API User"
 msgstr "Χρήστης REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Απόρριψη αιτημάτων API που δεν έφτασαν μέσω HTTPS (λαμβάνει υπόψη τις κεφαλίδες αξιόπιστων proxy). Απενεργοποιήστε το μόνο για δοκιμές."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Απόρριψη αιτημάτων API που δεν έφτασαν μέσω HTTPS (λαμβάνει υπόψη τις "
+"κεφαλίδες αξιόπιστων proxy). Απενεργοποιήστε το μόνο για δοκιμές."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Περίοδος χάριτος ανανέωσης (ημέρες)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Αιτήματα που μπορεί να κάνει ένας χρήστης διαδοχικά πριν εφαρμοστεί ο σταθερός ρυθμός."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Αιτήματα που μπορεί να κάνει ένας χρήστης διαδοχικά πριν εφαρμοστεί ο "
+"σταθερός ρυθμός."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
@@ -1295,20 +1467,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Γραμμές που επιστρέφονται όταν ένα αίτημα δεν ορίζει per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Εξυπηρέτηση των δεδομένων γνωστών προσθέτων του Cacti (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap και πολλά άλλα) μόλις ενεργοποιηθούν, χρησιμοποιώντας ορισμούς που συνοδεύουν αυτό το πρόσθετο. Μεμονωμένοι πόροι μπορούν να αποκρυφθούν στο API > Πόροι προσθέτων."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Εξυπηρέτηση των δεδομένων γνωστών προσθέτων του Cacti (Thold, Syslog, "
+"Monitor, Apcupsd, HMIB, MacTrack, Weathermap και πολλά άλλα) μόλις "
+"ενεργοποιηθούν, χρησιμοποιώντας ορισμούς που συνοδεύουν αυτό το πρόσθετο. "
+"Μεμονωμένοι πόροι μπορούν να αποκρυφθούν στο API > Πόροι προσθέτων."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Σύντομη διαδρομή API"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Σταθερός ρυθμός για όλους τους χρήστες μαζί. Προστατεύει το Cacti από υπερφόρτωση όταν πολλοί πελάτες είναι απασχολημένοι ταυτόχρονα."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Σταθερός ρυθμός για όλους τους χρήστες μαζί. Προστατεύει το Cacti από "
+"υπερφόρτωση όταν πολλοί πελάτες είναι απασχολημένοι ταυτόχρονα."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Σταθερός ρυθμός για κάθε χρήστη. Οι διαχειριστές μπορούν να τον παρακάμψουν ανά χρήστη στο API > Όρια."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Σταθερός ρυθμός για κάθε χρήστη. Οι διαχειριστές μπορούν να τον παρακάμψουν "
+"ανά χρήστη στο API > Όρια."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1515,19 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Οι χρήστες δεν μπορούν να επιλέξουν μεγαλύτερη διάρκεια ζωής."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "Όταν δεν είναι επιλεγμένο, κάθε αίτημα API επιστρέφει 503. Τα κλειδιά και οι ρυθμίσεις διατηρούνται."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"Όταν δεν είναι επιλεγμένο, κάθε αίτημα API επιστρέφει 503. Τα κλειδιά και οι"
+" ρυθμίσεις διατηρούνται."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "Όταν δεν είναι επιλεγμένο, οι πόροι που δημοσιεύονται από άλλα πρόσθετα παραμένουν κρυφοί μέχρι να εγκριθούν στο API > Πόροι προσθέτων. Οι αλλαγμένοι ορισμοί χρειάζονται πάντα ξανά έγκριση, εκτός αν αυτό είναι επιλεγμένο."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"Όταν δεν είναι επιλεγμένο, οι πόροι που δημοσιεύονται από άλλα πρόσθετα "
+"παραμένουν κρυφοί μέχρι να εγκριθούν στο API > Πόροι προσθέτων. Οι "
+"αλλαγμένοι ορισμοί χρειάζονται πάντα ξανά έγκριση, εκτός αν αυτό είναι "
+"επιλεγμένο."

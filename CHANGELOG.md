@@ -20,6 +20,7 @@
 * Filter changes on the API tab reload the page body through Cacti's `loadPageNoHeader()`, like core pages, instead of a full page load.
 * The realms are placed in the User Permissions sections from their current ids, so a reinstall no longer leaves them under Plugin Permissions until the next login.
 * Sub-tab order: administrators open on **Status**, then Usage, Limits, All Keys and Plugin Resources; every API user has **Endpoints** (renamed from API Documentation, the default for non-administrators), Graph Export, My API Keys and Column Reference.
+* Plugin Resources is one table. A **Publisher** column tells whether the REST API itself (built-in definition) or the plugin (`restapi_resources` hook) publishes each resource, with a Publisher filter next to the Plugin filter.
 
 ## 1.2.0
 

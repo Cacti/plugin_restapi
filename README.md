@@ -404,7 +404,7 @@ Everything lives under the **API** top tab, shown to users with the *REST API Us
 | **Usage** | administrators | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
 | **Limits** | administrators | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
 | **All Keys** | administrators | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
-| **Plugin Resources** | administrators | Resources published by other plugins (approve, hide, or see why one was rejected) and built-in plugin support (hide or show each resource, see what is unavailable). |
+| **Plugin Resources** | administrators | One table of every plugin resource, filtered by plugin and publisher. The Publisher column shows *API* for built-in definitions (hide or show, see what is unavailable) and *Plugin* for resources a plugin publishes through the hook (approve, hide, or see why one was rejected). |
 | **Endpoints** | everyone | The caller's OpenAPI document rendered with RapiDoc (see [Documentation pages](#documentation-pages)), plus the base URL and an OpenAPI JSON download. |
 | **Graph Export** | everyone | Export columns per graph template, examples and time spans. |
 | **My API Keys** | everyone | Create, renew and revoke your own keys. |

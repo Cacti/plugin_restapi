@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hebrew (Israel)\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && n % 10 == 0) ? 2 : 3));\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "לא קיים בגרסת תוסף זו: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "בוטל"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "מפתח ה-API של Cacti שלך \"%s\" (cacti_%s_...) יפוג ב-%s. פתח את פרופיל ה-Cacti שלך, לשונית מפתחות API, ובחר חידוש כדי להנפיק מפתח חלופי."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"מפתח ה-API של Cacti שלך \"%s\" (cacti_%s_...) יפוג ב-%s. פתח את פרופיל "
+"ה-Cacti שלך, לשונית מפתחות API, ובחר חידוש כדי להנפיק מפתח חלופי."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,18 @@ msgstr "(לא מאומת)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
 msgstr "* למשתמש יש עקיפת מנהל. שיאים של %d%% מהמגבלה ומעלה מודגשים."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 משתמש בברירת המחדל"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +172,10 @@ msgstr "הכל"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "כל התוספים"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "כל המפרסמים"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +237,6 @@ msgstr "חסום"
 msgid "Blocked Users"
 msgstr "משתמשים חסומים"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "תמיכה מובנית בתוספים"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "תמיכה מובנית בתוספים כבויה תחת הגדרות > REST API."
@@ -235,8 +250,17 @@ msgid "Built-in Unavailable"
 msgstr "מובנים לא זמינים"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "משאבים מובנים מגיעים עם ה-REST API ומוגשים ברגע שהתוסף שלהם מופעל. עמודות שחסרות בגרסת התוסף המותקנת מושמטות אוטומטית; אישורי גישה וסודות לעולם אינם מפורסמים. תוסף שמפרסם את אותו משאב בעצמו דרך ה-hook restapi_resources מקבל עדיפות לאחר שאושר."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"משאבים מובנים מגיעים עם ה-REST API ומוגשים ברגע שהתוסף שלהם מופעל. עמודות "
+"שחסרות בגרסת התוסף המותקנת מושמטות אוטומטית; אישורי גישה וסודות לעולם אינם "
+"מפורסמים. תוסף שמפרסם את אותו משאב בעצמו דרך ה-hook restapi_resources מקבל "
+"עדיפות לאחר שאושר."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +332,14 @@ msgid "Errors: %s of requests"
 msgstr "שגיאות: %s מהבקשות"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "כל בקשה מחויבת תחילה בדלי של המשתמש המבצע ולאחר מכן בדלי המערכת המשותף. תמונות גרף עולות 10 אסימונים, נתוני גרף 5, וכל השאר 1 אלא אם תוסף מגדיר עלות גבוהה יותר."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"כל בקשה מחויבת תחילה בדלי של המשתמש המבצע ולאחר מכן בדלי המערכת המשותף. "
+"תמונות גרף עולות 10 אסימונים, נתוני גרף 5, וכל השאר 1 אלא אם תוסף מגדיר עלות"
+" גבוהה יותר."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +468,23 @@ msgid "No overrides. Every user has the default limits."
 msgstr "אין עקיפות. לכל המשתמשים יש את מגבלות ברירת המחדל."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "אף תוסף עדיין לא פרסם משאב."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "אין משאבים שפורסמו על ידי תוסף זה."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "אף אחד מהתוספים עם תמיכה מובנית אינו מופעל."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "לא קיים בגרסת תוסף זו: %s"
+msgid "No plugin resources match."
+msgstr "אין משאבי תוספים תואמים."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "הערות"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "תוספים אחרים יכולים לפרסם משאבים לקריאה בלבד באמצעות ה-hook restapi_resources. משאב מוגש רק לאחר שמנהל מאשר אותו כאן, ודורש אישור מחדש בכל פעם שהגדרתו משתנה. ראה docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"תוספים אחרים יכולים לפרסם משאבים לקריאה בלבד באמצעות ה-hook "
+"restapi_resources. משאב מוגש רק לאחר שמנהל מאשר אותו כאן, ודורש אישור מחדש "
+"בכל פעם שהגדרתו משתנה. ראה docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +540,8 @@ msgid "Publish this resource through the API?"
 msgstr "לפרסם משאב זה דרך ה-API?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "פורסמו על ידי תוספים"
+msgid "Publisher"
+msgstr "מפרסם"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +576,6 @@ msgid "Requests per minute"
 msgstr "בקשות לדקה"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "משאב"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "המשאב אושר."
 
@@ -566,6 +586,10 @@ msgstr "המשאב הוסתר מה-API."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "המשאב פורסם."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "משאבים"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +608,12 @@ msgid "Run Now"
 msgstr "הפעל כעת"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "רץ מדי שעה מתוך ה-poller: מנקה שימוש ישן, מסיים תקופות חסד, מוחק מפתחות שבוטלו או פגו לפני יותר מ-90 ימים ושולח תזכורות תפוגה בדוא\"ל."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"רץ מדי שעה מתוך ה-poller: מנקה שימוש ישן, מסיים תקופות חסד, מוחק מפתחות "
+"שבוטלו או פגו לפני יותר מ-90 ימים ושולח תזכורות תפוגה בדוא\"ל."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +673,12 @@ msgstr "סיכום מערכת"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "מערכת: %s בקשות/דקה, פרץ %s. ברירת מחדל למשתמש: %s בקשות/דקה, פרץ %s. שנה את ברירות המחדל תחת הגדרות > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"מערכת: %s בקשות/דקה, פרץ %s. ברירת מחדל למשתמש: %s בקשות/דקה, פרץ %s. שנה את"
+" ברירות המחדל תחת הגדרות > REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +694,15 @@ msgstr "המשתמש משתמש כעת במגבלות ברירת המחדל."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "שרת האינטרנט לא הצליח לכתוב את %s. צור אותו עם התוכן שלהלן (pepper אקראי חדש נוצר בכל צפייה בדף), בבעלות root וקריא לקבוצת שרת האינטרנט (mode 0640). שמור גיבוי: אובדנו פוסל כל מפתח API."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"שרת האינטרנט לא הצליח לכתוב את %s. צור אותו עם התוכן שלהלן (pepper אקראי חדש"
+" נוצר בכל צפייה בדף), בבעלות root וקריא לקבוצת שרת האינטרנט (mode 0640). "
+"שמור גיבוי: אובדנו פוסל כל מפתח API."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +723,16 @@ msgstr "הגבלה ושגיאות"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "כדי להגיש את ה-API בכתובת %s במקום %s, הוסף אחד מהכללים האלה לתצורת שרת האינטרנט עבור Cacti, ולאחר מכן הגדר את הגדרות > REST API > נתיב API מקוצר ל-%s. הנתיב הארוך ממשיך לעבוד. תצורות נוספות, כולל שם מארח ייעודי, נמצאות ב-contrib/ וב-README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"כדי להגיש את ה-API בכתובת %s במקום %s, הוסף אחד מהכללים האלה לתצורת שרת "
+"האינטרנט עבור Cacti, ולאחר מכן הגדר את הגדרות > REST API > נתיב API מקוצר "
+"ל-%s. הנתיב הארוך ממשיך לעבוד. תצורות נוספות, כולל שם מארח ייעודי, נמצאות "
+"ב-contrib/ וב-README."
 
 #: includes/page_admin.php
 #, php-format
@@ -791,8 +838,16 @@ msgstr "%s מחזיר את פריסת ה-CSV של הייצוא של Cacti במק
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s מחזיר את אותו תוכן כמו ייצוא הגרפים של Cacti (ייצוא גרף CSV): כותרת, תווית אנכית, תאריך התחלה וסיום, צעד, סך הכל, שורות צפויות וחסרות, מזהה גרף, מזהה מארח, שורות אחוזון N וסיכום, ולאחר מכן שורה אחת לכל צעד עם ערך לכל פריט גרף מיוצא."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s מחזיר את אותו תוכן כמו ייצוא הגרפים של Cacti (ייצוא גרף CSV): כותרת, "
+"תווית אנכית, תאריך התחלה וסיום, צעד, סך הכל, שורות צפויות וחסרות, מזהה גרף, "
+"מזהה מארח, שורות אחוזון N וסיכום, ולאחר מכן שורה אחת לכל צעד עם ערך לכל פריט"
+" גרף מיוצא."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +888,13 @@ msgstr "עמודות המוחזרות על ידי /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "עמודות: %s מחזיר רק את העמודות האלה. העמודות ממוספרות לפי סדר פריטי הגרף; הטבלה שלהלן מפרטת אותן עבור כל גרף של התבנית שנבחרה."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"עמודות: %s מחזיר רק את העמודות האלה. העמודות ממוספרות לפי סדר פריטי הגרף; "
+"הטבלה שלהלן מפרטת אותן עבור כל גרף של התבנית שנבחרה."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +931,12 @@ msgstr "עמודות ייצוא לפי תבנית גרף"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "סנן באמצעות %s לשוויון, או %s עם אופרטור מעמודת המסננים (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"סנן באמצעות %s לשוויון, או %s עם אופרטור מעמודת המסננים (eq, ne, in, like, "
+"gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +967,12 @@ msgid "Legend (CSV header)"
 msgstr "מקרא (כותרת CSV)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "משתני מקרא כגון |host_description| או |query_ifName| ממולאים לכל גרף. גרפים של תבנית זו שמותר לך לראות:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"משתני מקרא כגון |host_description| או |query_ifName| ממולאים לכל גרף. גרפים "
+"של תבנית זו שמותר לך לראות:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +987,13 @@ msgid "Object"
 msgstr "אובייקט"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "רק העמודות והשורות שהרשאות Cacti שלך מתירות מוצגות ומוחזרות. אישורי גישה כגון קהילות SNMP וסיסמאות לעולם אינם זמינים."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"רק העמודות והשורות שהרשאות Cacti שלך מתירות מוצגות ומוחזרות. אישורי גישה "
+"כגון קהילות SNMP וסיסמאות לעולם אינם זמינים."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1001,30 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "לכל גרף, %s מספק את העמודות עם המקראות ממולאות; לכל תבנית, %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "מיין באמצעות %s (מינוס לסדר יורד), חפש באמצעות %s, עבור בין דפים באמצעות %s ו-%s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"מיין באמצעות %s (מינוס לסדר יורד), חפש באמצעות %s, עבור בין דפים באמצעות %s "
+"ו-%s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "לא ניתן היה לטעון את תיעוד ה-API."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "לתבנית זו אין פריטים הניתנים לייצוא (רק פריטי AREA, STACK ו-LINE ללא VDEF מיוצאים)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"לתבנית זו אין פריטים הניתנים לייצוא (רק פריטי AREA, STACK ו-LINE ללא VDEF "
+"מיוצאים)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1032,16 @@ msgstr "טווחי זמן (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "טווח זמן: %s עם שם או מזהה של טווח זמן של Cacti (בורר הזמן של דף הגרף, מעוגן להרצת ה-poller האחרונה כמו ב-Cacti, או %s), או %s ו-%s כזמן unix, יחסי (%s) או תאריך (%s). ללא אף אחד מהם, נעשה שימוש בטווח הזמן המוגדר כברירת מחדל שלך ב-Cacti."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"טווח זמן: %s עם שם או מזהה של טווח זמן של Cacti (בורר הזמן של דף הגרף, מעוגן"
+" להרצת ה-poller האחרונה כמו ב-Cacti, או %s), או %s ו-%s כזמן unix, יחסי (%s)"
+" או תאריך (%s). ללא אף אחד מהם, נעשה שימוש בטווח הזמן המוגדר כברירת מחדל שלך"
+" ב-Cacti."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -1043,8 +1133,10 @@ msgid "Copy"
 msgstr "העתק"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "העתק מפתח זה כעת. הוא מוצג פעם אחת בלבד ולא ניתן לאחזר אותו מאוחר יותר."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"העתק מפתח זה כעת. הוא מוצג פעם אחת בלבד ולא ניתן לאחזר אותו מאוחר יותר."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,7 +1172,8 @@ msgid "Filters"
 msgstr "מסננים"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
 msgstr "להנפיק מפתח חלופי? המפתח הנוכחי ממשיך לעבוד במהלך תקופת החסד."
 
 #: includes/ui.php
@@ -1117,8 +1210,12 @@ msgid "Revoke this key now? Clients using it will stop working immediately."
 msgstr "לבטל מפתח זה כעת? לקוחות המשתמשים בו יפסיקו לעבוד מיד."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "שלח את המפתח בכותרת Authorization כאסימון bearer. מפתחות יורשים בדיוק את הרשאות ה-Cacti שלך, מצומצמות לפי ההיקפים שלהם."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"שלח את המפתח בכותרת Authorization כאסימון bearer. מפתחות יורשים בדיוק את "
+"הרשאות ה-Cacti שלך, מצומצמות לפי ההיקפים שלהם."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1226,12 @@ msgid "Sort"
 msgstr "מיון"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "ה-REST API עדיין לא הוגדר (plugins/restapi/config.php חסר). בקש ממנהל Cacti שלך לפתוח את לשונית ה-API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"ה-REST API עדיין לא הוגדר (plugins/restapi/config.php חסר). בקש ממנהל Cacti "
+"שלך לפתוח את לשונית ה-API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1243,11 @@ msgstr "שימוש ב-API"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "כבר יש לך את המספר המרבי של %d מפתחות פעילים. בטל אחד כדי ליצור מפתח נוסף."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"כבר יש לך את המספר המרבי של %d מפתחות פעילים. בטל אחד כדי ליצור מפתח נוסף."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1279,32 @@ msgid "1 Year"
 msgstr "שנה אחת"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "מפתחות פעילים שמשתמש רשאי להחזיק בו-זמנית."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "לאחר חידוש מפתח, המפתח הישן ממשיך לעבוד מספר ימים זה כדי שהלקוחות יוכלו לעבור. 0 מבטל אותו מיד."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"לאחר חידוש מפתח, המפתח הישן ממשיך לעבוד מספר ימים זה כדי שהלקוחות יוכלו "
+"לעבור. 0 מבטל אותו מיד."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "לאחר מספר זה של מפתחות שגויים מכתובת אחת בתוך 5 דקות, הכתובת נדחית עד שהתקציב מתמלא מחדש."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"לאחר מספר זה של מפתחות שגויים מכתובת אחת בתוך 5 דקות, הכתובת נדחית עד "
+"שהתקציב מתמלא מחדש."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "אשר אוטומטית משאבי תוספים"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "תמיכה מובנית בתוספים"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1315,12 @@ msgid "Default Page Size"
 msgstr "גודל דף ברירת מחדל"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "שלח דואר אלקטרוני לבעל המפתח מספר ימים זה לפני שתוקף המפתח פג. 0 משבית תזכורות."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"שלח דואר אלקטרוני לבעל המפתח מספר ימים זה לפני שתוקף המפתח פג. 0 משבית "
+"תזכורות."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1367,17 @@ msgid "Normal User"
 msgstr "משתמש רגיל"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "נתיב ציבורי אופציונלי של ה-API ללא הגרסה, לדוגמה /cacti/api. יש למפות אותו ל-plugins/restapi/api.php באמצעות כלל rewrite בשרת האינטרנט (ראה README). משמש בדוגמאות המפתחות, בתיעוד וברשימת השרתים של OpenAPI; תגובות API תמיד משתמשות בנתיב שהלקוח קרא אליו. השאר ריק עבור /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"נתיב ציבורי אופציונלי של ה-API ללא הגרסה, לדוגמה /cacti/api. יש למפות אותו "
+"ל-plugins/restapi/api.php באמצעות כלל rewrite בשרת האינטרנט (ראה README). "
+"משמש בדוגמאות המפתחות, בתיעוד וברשימת השרתים של OpenAPI; תגובות API תמיד "
+"משתמשות בנתיב שהלקוח קרא אליו. השאר ריק עבור /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,15 +1396,20 @@ msgid "REST API User"
 msgstr "משתמש REST API"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "דחה בקשות API שלא הגיעו דרך HTTPS (מכבד כותרות proxy מהימנות). השבת זאת רק לצורכי בדיקה."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"דחה בקשות API שלא הגיעו דרך HTTPS (מכבד כותרות proxy מהימנות). השבת זאת רק "
+"לצורכי בדיקה."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "תקופת חסד לחידוש (ימים)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
 msgstr "בקשות שמשתמש רשאי לבצע ברצף לפני שהקצב המתמשך חל."
 
 #: setup.php
@@ -1295,20 +1425,34 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "מספר השורות המוחזרות כאשר בקשה אינה מגדירה per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "הגש את הנתונים של תוספי Cacti מוכרים (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap ועוד רבים) ברגע שהם מופעלים, באמצעות הגדרות המגיעות עם תוסף זה. ניתן להסתיר משאבים בודדים תחת API > משאבי תוספים."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"הגש את הנתונים של תוספי Cacti מוכרים (Thold, Syslog, Monitor, Apcupsd, HMIB,"
+" MacTrack, Weathermap ועוד רבים) ברגע שהם מופעלים, באמצעות הגדרות המגיעות עם"
+" תוסף זה. ניתן להסתיר משאבים בודדים תחת API > משאבי תוספים."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "נתיב API מקוצר"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "קצב מתמשך לכל המשתמשים יחד. מגן על Cacti מפני עומס יתר כאשר לקוחות רבים פעילים בו-זמנית."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"קצב מתמשך לכל המשתמשים יחד. מגן על Cacti מפני עומס יתר כאשר לקוחות רבים "
+"פעילים בו-זמנית."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "קצב מתמשך לכל משתמש. מנהלים יכולים לעקוף אותו לכל משתמש תחת API > מגבלות."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"קצב מתמשך לכל משתמש. מנהלים יכולים לעקוף אותו לכל משתמש תחת API > מגבלות."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1471,16 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "משתמשים אינם יכולים לבחור משך חיים ארוך יותר."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
 msgstr "כאשר לא מסומן, כל בקשת API מחזירה 503. המפתחות וההגדרות נשמרים."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "כאשר לא מסומן, משאבים שפורסמו על ידי תוספים אחרים נשארים מוסתרים עד שיאושרו תחת API > משאבי תוספים. הגדרות שהשתנו תמיד דורשות אישור מחדש אלא אם אפשרות זו מסומנת."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"כאשר לא מסומן, משאבים שפורסמו על ידי תוספים אחרים נשארים מוסתרים עד שיאושרו "
+"תחת API > משאבי תוספים. הגדרות שהשתנו תמיד דורשות אישור מחדש אלא אם אפשרות "
+"זו מסומנת."

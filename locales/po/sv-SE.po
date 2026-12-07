@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Swedish\n"
@@ -12,6 +12,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Inte i denna pluginversion: %s"
 
 #: includes/cards.php
 #, php-format
@@ -83,8 +88,12 @@ msgstr "Återkallad"
 
 #: includes/functions.php
 #, php-format
-msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
-msgstr "Din Cacti API-nyckel \"%s\" (cacti_%s_...) upphör %s. Öppna din Cacti-profil, fliken API-nycklar, och välj Förnya för att utfärda en ersättning."
+msgid ""
+"Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti "
+"profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr ""
+"Din Cacti API-nyckel \"%s\" (cacti_%s_...) upphör %s. Öppna din Cacti-"
+"profil, fliken API-nycklar, och välj Förnya för att utfärda en ersättning."
 
 #: includes/page_admin.php
 #, php-format
@@ -106,12 +115,20 @@ msgstr "(oautentiserad)"
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
-msgstr "* användaren har en administratörsåsidosättning. Toppar på eller över %d%% av gränsen markeras."
+msgid ""
+"* the user has an administrator override. Peaks at or above %d%% of the "
+"limit are highlighted."
+msgstr ""
+"* användaren har en administratörsåsidosättning. Toppar på eller över %d%% "
+"av gränsen markeras."
 
 #: includes/page_admin.php
 msgid "0 uses the default"
 msgstr "0 använder standardvärdet"
+
+#: includes/page_admin.php setup.php
+msgid "API"
+msgstr "API"
 
 #: includes/page_admin.php
 msgid "API Enabled"
@@ -157,6 +174,10 @@ msgstr "Alla"
 #: includes/page_admin.php
 msgid "All Plugins"
 msgstr "Alla plugin"
+
+#: includes/page_admin.php
+msgid "All Publishers"
+msgstr "Alla utgivare"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -218,10 +239,6 @@ msgstr "Blockerad"
 msgid "Blocked Users"
 msgstr "Blockerade användare"
 
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr "Inbyggt pluginstöd"
-
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Inbyggt pluginstöd är avstängt under Inställningar > REST API."
@@ -235,8 +252,18 @@ msgid "Built-in Unavailable"
 msgstr "Inbyggda otillgängliga"
 
 #: includes/page_admin.php
-msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Inbyggda resurser levereras med REST API och tillhandahålls så snart deras plugin är aktiverat. Kolumner som saknas i den installerade pluginversionen utelämnas automatiskt; inloggningsuppgifter och hemligheter publiceras aldrig. Ett plugin som själv publicerar samma resurs via kroken restapi_resources har företräde när det har godkänts."
+msgid ""
+"Built-in resources ship with the REST API and are served as soon as their "
+"plugin is enabled. Columns the installed plugin version lacks are left out "
+"automatically; credentials and secrets are never published. A plugin that "
+"publishes the same resource itself through the restapi_resources hook takes "
+"precedence once approved."
+msgstr ""
+"Inbyggda resurser levereras med REST API och tillhandahålls så snart deras "
+"plugin är aktiverat. Kolumner som saknas i den installerade pluginversionen "
+"utelämnas automatiskt; inloggningsuppgifter och hemligheter publiceras "
+"aldrig. Ett plugin som själv publicerar samma resurs via kroken "
+"restapi_resources har företräde när det har godkänts."
 
 #: includes/page_admin.php
 msgid "Burst"
@@ -308,8 +335,14 @@ msgid "Errors: %s of requests"
 msgstr "Fel: %s av förfrågningarna"
 
 #: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Varje förfrågan debiteras först anroparens användarbucket och sedan den delade systembucketen. Grafbilder kostar 10 token, grafdata 5, allt annat 1 om inte ett plugin anger en högre kostnad."
+msgid ""
+"Every request is charged first to the caller's user bucket and then to the "
+"shared system bucket. Graph images cost 10 tokens, graph data 5, everything "
+"else 1 unless a plugin sets a higher cost."
+msgstr ""
+"Varje förfrågan debiteras först anroparens användarbucket och sedan den "
+"delade systembucketen. Grafbilder kostar 10 token, grafdata 5, allt annat 1 "
+"om inte ett plugin anger en högre kostnad."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
@@ -438,29 +471,24 @@ msgid "No overrides. Every user has the default limits."
 msgstr "Inga åsidosättningar. Alla användare har standardgränserna."
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr "Inget plugin har publicerat någon resurs ännu."
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr "Inga resurser publicerade av detta plugin."
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr "Inget av de plugin som har inbyggt stöd är aktiverat."
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
-msgstr "Inte i denna pluginversion: %s"
+msgid "No plugin resources match."
+msgstr "Inga matchande pluginresurser."
 
 #: includes/page_admin.php
 msgid "Notes"
 msgstr "Anteckningar"
 
 #: includes/page_admin.php
-msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Andra plugin kan publicera skrivskyddade resurser via kroken restapi_resources. En resurs tillhandahålls först efter att en administratör har godkänt den här, och måste godkännas igen när dess definition ändras. Se docs/PLUGIN_DEVELOPERS.md."
+msgid ""
+"Other plugins can publish read-only resources through the restapi_resources "
+"hook. A resource is served only after an administrator approves it here, and"
+" needs approval again whenever its definition changes. See "
+"docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+"Andra plugin kan publicera skrivskyddade resurser via kroken "
+"restapi_resources. En resurs tillhandahålls först efter att en administratör"
+" har godkänt den här, och måste godkännas igen när dess definition ändras. "
+"Se docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Path"
@@ -516,8 +544,8 @@ msgid "Publish this resource through the API?"
 msgstr "Publicera denna resurs via API:et?"
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
-msgstr "Publicerade av plugin"
+msgid "Publisher"
+msgstr "Utgivare"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
@@ -552,10 +580,6 @@ msgid "Requests per minute"
 msgstr "Förfrågningar per minut"
 
 #: includes/page_admin.php
-msgid "Resource"
-msgstr "Resurs"
-
-#: includes/page_admin.php
 msgid "Resource approved."
 msgstr "Resursen godkänd."
 
@@ -566,6 +590,10 @@ msgstr "Resursen dold från API:et."
 #: includes/page_admin.php
 msgid "Resource published."
 msgstr "Resursen publicerad."
+
+#: includes/page_admin.php
+msgid "Resources"
+msgstr "Resurser"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
@@ -584,8 +612,13 @@ msgid "Run Now"
 msgstr "Kör nu"
 
 #: includes/page_admin.php
-msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Körs varje timme från pollern: rensar gammal användning, avslutar frister, raderar nycklar som återkallats eller gått ut för mer än 90 dagar sedan och skickar påminnelser om utgång via e-post."
+msgid ""
+"Runs hourly from the poller: purges old usage, ends grace periods, deletes "
+"keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+"Körs varje timme från pollern: rensar gammal användning, avslutar frister, "
+"raderar nycklar som återkallats eller gått ut för mer än 90 dagar sedan och "
+"skickar påminnelser om utgång via e-post."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -645,8 +678,13 @@ msgstr "Systemöversikt"
 
 #: includes/page_admin.php
 #, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr "System: %s förfrågningar/minut, burst %s. Standard per användare: %s förfrågningar/minut, burst %s. Ändra standardvärdena under Inställningar > REST API."
+msgid ""
+"System: %s requests/minute, burst %s. Default per user: %s requests/minute, "
+"burst %s. Change the defaults under Settings > REST API."
+msgstr ""
+"System: %s förfrågningar/minut, burst %s. Standard per användare: %s "
+"förfrågningar/minut, burst %s. Ändra standardvärdena under Inställningar > "
+"REST API."
 
 #: includes/page_admin.php
 msgid "The card layout could not be saved."
@@ -662,8 +700,16 @@ msgstr "Användaren använder nu standardgränserna."
 
 #: includes/page_admin.php
 #, php-format
-msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
-msgstr "Webbservern kunde inte skriva %s. Skapa filen med innehållet nedan (en ny slumpmässig pepper genereras vid varje sidvisning), ägd av root och läsbar för webbservergruppen (läge 0640). Spara en säkerhetskopia: om den förloras blir alla API-nycklar ogiltiga."
+msgid ""
+"The web server could not write %s. Create it with the content below (a fresh"
+" random pepper is generated on every page view), owned by root and readable "
+"by the web server group (mode 0640). Keep a backup: losing it invalidates "
+"every API key."
+msgstr ""
+"Webbservern kunde inte skriva %s. Skapa filen med innehållet nedan (en ny "
+"slumpmässig pepper genereras vid varje sidvisning), ägd av root och läsbar "
+"för webbservergruppen (läge 0640). Spara en säkerhetskopia: om den förloras "
+"blir alla API-nycklar ogiltiga."
 
 #: includes/page_admin.php
 msgid "Throttled"
@@ -684,8 +730,17 @@ msgstr "Strypning och fel"
 
 #: includes/page_admin.php
 #, php-format
-msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
-msgstr "För att tillhandahålla API:et på %s i stället för %s, lägg till en av dessa regler i webbserverkonfigurationen för Cacti och ställ sedan in Inställningar > REST API > Kort API-sökväg till %s. Den långa sökvägen fungerar fortfarande. Fler varianter, inklusive ett eget värdnamn, finns i contrib/ och README."
+msgid ""
+"To serve the API at %s instead of %s, add one of these rules to the web "
+"server configuration for Cacti, then set Settings > REST API > Short API "
+"Path to %s. The long path keeps working. More layouts, including a dedicated"
+" host name, are in contrib/ and the README."
+msgstr ""
+"För att tillhandahålla API:et på %s i stället för %s, lägg till en av dessa "
+"regler i webbserverkonfigurationen för Cacti och ställ sedan in "
+"Inställningar > REST API > Kort API-sökväg till %s. Den långa sökvägen "
+"fungerar fortfarande. Fler varianter, inklusive ett eget värdnamn, finns i "
+"contrib/ och README."
 
 #: includes/page_admin.php
 #, php-format
@@ -726,7 +781,8 @@ msgstr "Användaråsidosättningar"
 
 #: includes/page_admin.php
 msgid "User, key name, client address, or the key prefix of a leaked key"
-msgstr "Användare, nyckelnamn, klientadress eller nyckelprefixet för en läckt nyckel"
+msgstr ""
+"Användare, nyckelnamn, klientadress eller nyckelprefixet för en läckt nyckel"
 
 #: includes/page_admin.php
 msgid "Users"
@@ -791,8 +847,16 @@ msgstr "%s returnerar CSV-layouten från Cactis export i stället för JSON."
 
 #: includes/page_docs.php
 #, php-format
-msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
-msgstr "%s returnerar samma innehåll som Cactis grafexport (Export Graph CSV): titel, vertikal etikett, start- och slutdatum, steg, totalt, förväntade och saknade rader, graf-ID, värd-ID, Nth Percentile- och summeringsrader, sedan en rad per steg med ett värde för varje exporterat grafobjekt."
+msgid ""
+"%s returns the same content as Cacti's graph export (Export Graph CSV): "
+"Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing"
+" Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row "
+"per step with a value for each exported graph item."
+msgstr ""
+"%s returnerar samma innehåll som Cactis grafexport (Export Graph CSV): "
+"titel, vertikal etikett, start- och slutdatum, steg, totalt, förväntade och "
+"saknade rader, graf-ID, värd-ID, Nth Percentile- och summeringsrader, sedan "
+"en rad per steg med ett värde för varje exporterat grafobjekt."
 
 #: includes/page_docs.php
 msgid "All Objects"
@@ -833,8 +897,14 @@ msgstr "Kolumner som returneras av /graphs/{id}/data"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
-msgstr "Kolumner: %s returnerar endast de kolumnerna. Kolumnerna numreras i grafobjektens ordning; tabellen nedan listar dem för varje graf i den valda mallen."
+msgid ""
+"Columns: %s returns only those columns. The columns are numbered in graph "
+"item order; the table below lists them for every graph of the chosen "
+"template."
+msgstr ""
+"Kolumner: %s returnerar endast de kolumnerna. Kolumnerna numreras i "
+"grafobjektens ordning; tabellen nedan listar dem för varje graf i den valda "
+"mallen."
 
 #: includes/page_docs.php
 #, php-format
@@ -871,8 +941,12 @@ msgstr "Exportkolumner per grafmall"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
-msgstr "Filtrera med %s för likhet, eller med %s och en operator från kolumnen Filter (eq, ne, in, like, gt, gte, lt, lte)."
+msgid ""
+"Filter with %s for equality, or %s with an operator from the Filters column "
+"(eq, ne, in, like, gt, gte, lt, lte)."
+msgstr ""
+"Filtrera med %s för likhet, eller med %s och en operator från kolumnen "
+"Filter (eq, ne, in, like, gt, gte, lt, lte)."
 
 #: includes/page_docs.php
 msgid "Graph Data Export"
@@ -903,8 +977,12 @@ msgid "Legend (CSV header)"
 msgstr "Förklaring (CSV-rubrik)"
 
 #: includes/page_docs.php
-msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
-msgstr "Förklaringsvariabler som |host_description| eller |query_ifName| fylls i per graf. Grafer från denna mall som du får se:"
+msgid ""
+"Legend variables such as |host_description| or |query_ifName| are filled in "
+"per graph. Graphs of this template you may see:"
+msgstr ""
+"Förklaringsvariabler som |host_description| eller |query_ifName| fylls i per"
+" graf. Grafer från denna mall som du får se:"
 
 #: includes/page_docs.php
 msgid "Loading API documentation..."
@@ -919,8 +997,14 @@ msgid "Object"
 msgstr "Objekt"
 
 #: includes/page_docs.php
-msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
-msgstr "Endast de kolumner och rader som dina Cacti-behörigheter tillåter listas och returneras. Inloggningsuppgifter som SNMP-communities och lösenord är aldrig tillgängliga."
+msgid ""
+"Only the columns and rows your Cacti permissions allow are listed and "
+"returned. Credentials such as SNMP communities and passwords are never "
+"available."
+msgstr ""
+"Endast de kolumner och rader som dina Cacti-behörigheter tillåter listas och"
+" returneras. Inloggningsuppgifter som SNMP-communities och lösenord är "
+"aldrig tillgängliga."
 
 #: includes/page_docs.php
 msgid "OpenAPI"
@@ -928,21 +1012,29 @@ msgstr "OpenAPI"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgid ""
+"Per graph, %s gives the columns with the legends filled in; per template, "
+"%s."
 msgstr "Per graf ger %s kolumnerna med ifyllda förklaringar; per mall %s."
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Sortera med %s (minus för fallande), sök med %s, bläddra med %s och %s."
+msgid ""
+"Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr ""
+"Sortera med %s (minus för fallande), sök med %s, bläddra med %s och %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
 msgstr "API-dokumentationen kunde inte läsas in."
 
 #: includes/page_docs.php
-msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
-msgstr "Denna mall har inga exporterbara objekt (endast AREA-, STACK- och LINE-objekt utan VDEF exporteras)."
+msgid ""
+"This template has no exportable items (only AREA, STACK and LINE items "
+"without a VDEF are exported)."
+msgstr ""
+"Denna mall har inga exporterbara objekt (endast AREA-, STACK- och LINE-"
+"objekt utan VDEF exporteras)."
 
 #: includes/page_docs.php
 msgid "Time Spans (timespan=)"
@@ -950,8 +1042,16 @@ msgstr "Tidsintervall (timespan=)"
 
 #: includes/page_docs.php
 #, php-format
-msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
-msgstr "Tidsintervall: %s med ett namn eller id för ett Cacti-tidsintervall (grafsidans tidsväljare, förankrad vid senaste pollerkörning som i Cacti, eller %s), eller %s och %s som Unix-tid, relativ (%s) eller ett datum (%s). Utan något av dem används ditt standardtidsintervall i Cacti."
+msgid ""
+"Time range: %s with a Cacti time span name or id (the graph page time "
+"selector, anchored at the last poller run like Cacti, or %s), or %s and %s "
+"as unix time, relative (%s) or a date (%s). Without either, your Cacti "
+"default time span is used."
+msgstr ""
+"Tidsintervall: %s med ett namn eller id för ett Cacti-tidsintervall "
+"(grafsidans tidsväljare, förankrad vid senaste pollerkörning som i Cacti, "
+"eller %s), eller %s och %s som Unix-tid, relativ (%s) eller ett datum (%s). "
+"Utan något av dem används ditt standardtidsintervall i Cacti."
 
 #: includes/page_docs.php
 msgid "Your account cannot view graphs or graph templates."
@@ -964,7 +1064,9 @@ msgstr "timespan="
 #: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
-msgstr "En ersättningsnyckel har utfärdats. Den gamla nyckeln fortsätter att fungera i %d dagar."
+msgstr ""
+"En ersättningsnyckel har utfärdats. Den gamla nyckeln fortsätter att fungera"
+" i %d dagar."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1043,8 +1145,10 @@ msgid "Copy"
 msgstr "Kopiera"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
-msgstr "Kopiera denna nyckel nu. Den visas bara en gång och kan inte hämtas senare."
+msgid ""
+"Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr ""
+"Kopiera denna nyckel nu. Den visas bara en gång och kan inte hämtas senare."
 
 #: includes/ui.php
 msgid "Create Key"
@@ -1080,8 +1184,11 @@ msgid "Filters"
 msgstr "Filter"
 
 #: includes/ui.php
-msgid "Issue a replacement key? The current key keeps working for the grace period."
-msgstr "Utfärda en ersättningsnyckel? Den aktuella nyckeln fortsätter att fungera under fristen."
+msgid ""
+"Issue a replacement key? The current key keeps working for the grace period."
+msgstr ""
+"Utfärda en ersättningsnyckel? Den aktuella nyckeln fortsätter att fungera "
+"under fristen."
 
 #: includes/ui.php
 msgid "Leave empty to allow the key from anywhere."
@@ -1114,11 +1221,17 @@ msgstr "Förnya"
 
 #: includes/ui.php
 msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Återkalla denna nyckel nu? Klienter som använder den slutar fungera omedelbart."
+msgstr ""
+"Återkalla denna nyckel nu? Klienter som använder den slutar fungera "
+"omedelbart."
 
 #: includes/ui.php
-msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
-msgstr "Skicka nyckeln i Authorization-huvudet som en bearer-token. Nycklar ärver exakt dina Cacti-behörigheter, begränsade av deras omfång."
+msgid ""
+"Send the key in the Authorization header as a bearer token. Keys inherit "
+"exactly your Cacti permissions, narrowed by their scopes."
+msgstr ""
+"Skicka nyckeln i Authorization-huvudet som en bearer-token. Nycklar ärver "
+"exakt dina Cacti-behörigheter, begränsade av deras omfång."
 
 #: includes/ui.php
 msgid "Show or hide help"
@@ -1129,8 +1242,12 @@ msgid "Sort"
 msgstr "Sortering"
 
 #: includes/ui.php
-msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API är inte konfigurerat ännu (plugins/restapi/config.php saknas). Be din Cacti-administratör att öppna fliken API."
+msgid ""
+"The REST API is not configured yet (plugins/restapi/config.php is missing). "
+"Ask your Cacti administrator to open the API tab."
+msgstr ""
+"REST API är inte konfigurerat ännu (plugins/restapi/config.php saknas). Be "
+"din Cacti-administratör att öppna fliken API."
 
 #: includes/ui.php
 msgid "Type"
@@ -1142,8 +1259,11 @@ msgstr "Använda API:et"
 
 #: includes/ui.php
 #, php-format
-msgid "You already have the maximum of %d active keys. Revoke one to create another."
-msgstr "Du har redan maximalt %d aktiva nycklar. Återkalla en för att skapa en ny."
+msgid ""
+"You already have the maximum of %d active keys. Revoke one to create "
+"another."
+msgstr ""
+"Du har redan maximalt %d aktiva nycklar. Återkalla en för att skapa en ny."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1175,24 +1295,32 @@ msgid "1 Year"
 msgstr "1 år"
 
 #: setup.php
-msgid "API"
-msgstr "API"
-
-#: setup.php
 msgid "Active keys a user may hold at once."
 msgstr "Aktiva nycklar som en användare får ha samtidigt."
 
 #: setup.php
-msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
-msgstr "Efter att en nyckel förnyats fortsätter den gamla nyckeln att fungera så här många dagar så att klienter kan byta. 0 återkallar den omedelbart."
+msgid ""
+"After a key is renewed the old key keeps working this many days so clients "
+"can switch over. 0 revokes it immediately."
+msgstr ""
+"Efter att en nyckel förnyats fortsätter den gamla nyckeln att fungera så här"
+" många dagar så att klienter kan byta. 0 återkallar den omedelbart."
 
 #: setup.php
-msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
-msgstr "Efter så här många felaktiga nycklar från en adress inom 5 minuter avvisas den adressen tills budgeten har fyllts på."
+msgid ""
+"After this many bad keys from one address within 5 minutes, that address is "
+"refused until the budget refills."
+msgstr ""
+"Efter så här många felaktiga nycklar från en adress inom 5 minuter avvisas "
+"den adressen tills budgeten har fyllts på."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
 msgstr "Godkänn pluginresurser automatiskt"
+
+#: setup.php
+msgid "Built-in Plugin Support"
+msgstr "Inbyggt pluginstöd"
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1203,8 +1331,12 @@ msgid "Default Page Size"
 msgstr "Standard sidstorlek"
 
 #: setup.php
-msgid "Email the key owner this many days before a key expires. 0 disables reminders."
-msgstr "Skicka e-post till nyckelns ägare så här många dagar innan en nyckel upphör. 0 inaktiverar påminnelser."
+msgid ""
+"Email the key owner this many days before a key expires. 0 disables "
+"reminders."
+msgstr ""
+"Skicka e-post till nyckelns ägare så här många dagar innan en nyckel upphör."
+" 0 inaktiverar påminnelser."
 
 #: setup.php
 msgid "Enable the REST API"
@@ -1251,8 +1383,18 @@ msgid "Normal User"
 msgstr "Normal användare"
 
 #: setup.php
-msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Valfri offentlig sökväg till API:et utan versionen, till exempel /cacti/api. Den måste mappas till plugins/restapi/api.php med en omskrivning i webbservern (se README). Används i nyckelexempel, dokumentationen och OpenAPI-serverlistan; API-svar använder alltid den sökväg som klienten anropade. Lämna tomt för /plugins/restapi/api.php."
+msgid ""
+"Optional public path of the API without the version, for example /cacti/api."
+" It must be mapped to plugins/restapi/api.php by a web server rewrite (see "
+"the README). Used in key examples, the documentation and the OpenAPI servers"
+" list; API responses always use the path the client called. Leave empty for "
+"/plugins/restapi/api.php."
+msgstr ""
+"Valfri offentlig sökväg till API:et utan versionen, till exempel /cacti/api."
+" Den måste mappas till plugins/restapi/api.php med en omskrivning i "
+"webbservern (se README). Används i nyckelexempel, dokumentationen och "
+"OpenAPI-serverlistan; API-svar använder alltid den sökväg som klienten "
+"anropade. Lämna tomt för /plugins/restapi/api.php."
 
 #: setup.php
 msgid "Per User Burst"
@@ -1271,20 +1413,28 @@ msgid "REST API User"
 msgstr "REST API-användare"
 
 #: setup.php
-msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
-msgstr "Avvisa API-förfrågningar som inte kom via HTTPS (respekterar betrodda proxyhuvuden). Inaktivera detta endast för test."
+msgid ""
+"Refuse API requests that did not arrive over HTTPS (honours trusted proxy "
+"headers). Only disable this for testing."
+msgstr ""
+"Avvisa API-förfrågningar som inte kom via HTTPS (respekterar betrodda "
+"proxyhuvuden). Inaktivera detta endast för test."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
 msgstr "Frist vid förnyelse (dagar)"
 
 #: setup.php
-msgid "Requests a user may make back to back before the sustained rate applies."
-msgstr "Förfrågningar som en användare får göra direkt efter varandra innan den varaktiga hastigheten gäller."
+msgid ""
+"Requests a user may make back to back before the sustained rate applies."
+msgstr ""
+"Förfrågningar som en användare får göra direkt efter varandra innan den "
+"varaktiga hastigheten gäller."
 
 #: setup.php
 msgid "Requests all users together may make back to back."
-msgstr "Förfrågningar som alla användare tillsammans får göra direkt efter varandra."
+msgstr ""
+"Förfrågningar som alla användare tillsammans får göra direkt efter varandra."
 
 #: setup.php
 msgid "Require HTTPS"
@@ -1295,20 +1445,36 @@ msgid "Rows returned when a request does not set per_page."
 msgstr "Antal rader som returneras när en förfrågan inte anger per_page."
 
 #: setup.php
-msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Tillhandahåll data från välkända Cacti-plugin (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, med definitioner som levereras med detta plugin. Enskilda resurser kan döljas under API > Pluginresurser."
+msgid ""
+"Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd,"
+" HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, "
+"using definitions that ship with this plugin. Individual resources can be "
+"hidden under API > Plugin Resources."
+msgstr ""
+"Tillhandahåll data från välkända Cacti-plugin (Thold, Syslog, Monitor, "
+"Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, "
+"med definitioner som levereras med detta plugin. Enskilda resurser kan "
+"döljas under API > Pluginresurser."
 
 #: setup.php
 msgid "Short API Path"
 msgstr "Kort API-sökväg"
 
 #: setup.php
-msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr "Varaktig hastighet för alla användare tillsammans. Skyddar Cacti mot överbelastning när många klienter är aktiva samtidigt."
+msgid ""
+"Sustained rate for all users together. Protects Cacti from overload when "
+"many clients are busy at once."
+msgstr ""
+"Varaktig hastighet för alla användare tillsammans. Skyddar Cacti mot "
+"överbelastning när många klienter är aktiva samtidigt."
 
 #: setup.php
-msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
-msgstr "Varaktig hastighet för varje användare. Administratörer kan åsidosätta den per användare under API > Gränser."
+msgid ""
+"Sustained rate for each user. Administrators can override it per user under "
+"API > Limits."
+msgstr ""
+"Varaktig hastighet för varje användare. Administratörer kan åsidosätta den "
+"per användare under API > Gränser."
 
 #: setup.php
 msgid "System Administration"
@@ -1327,9 +1493,18 @@ msgid "Users cannot choose a longer lifetime."
 msgstr "Användare kan inte välja en längre livslängd."
 
 #: setup.php
-msgid "When unchecked every API request returns 503. Keys and settings are kept."
-msgstr "När detta inte är markerat returnerar varje API-förfrågan 503. Nycklar och inställningar behålls."
+msgid ""
+"When unchecked every API request returns 503. Keys and settings are kept."
+msgstr ""
+"När detta inte är markerat returnerar varje API-förfrågan 503. Nycklar och "
+"inställningar behålls."
 
 #: setup.php
-msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "När detta inte är markerat förblir resurser som publicerats av andra plugin dolda tills de godkänts under API > Pluginresurser. Ändrade definitioner måste alltid godkännas igen om inte detta är markerat."
+msgid ""
+"When unchecked, resources published by other plugins stay hidden until "
+"approved under API > Plugin Resources. Changed definitions always need "
+"approval again unless this is checked."
+msgstr ""
+"När detta inte är markerat förblir resurser som publicerats av andra plugin "
+"dolda tills de godkänts under API > Pluginresurser. Ändrade definitioner "
+"måste alltid godkännas igen om inte detta är markerat."

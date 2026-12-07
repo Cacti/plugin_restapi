@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 21:38-0500\n"
+"POT-Creation-Date: 2026-12-06 22:08-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -16,6 +16,11 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: includes/builtin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr ""
 
 #: includes/cards.php
 msgid "Open in a dialog"
@@ -528,7 +533,39 @@ msgid "Remove"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Plugins"
+msgid "Served"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Approved"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Hidden"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Plugin disabled"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Pending approval"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Changed since approval"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Invalid"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Unavailable"
+msgstr ""
+
+#: includes/page_admin.php setup.php
+msgid "API"
 msgstr ""
 
 #: includes/page_admin.php
@@ -536,7 +573,19 @@ msgid "Plugin"
 msgstr ""
 
 #: includes/page_admin.php
+msgid "Plugins"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "All Plugins"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Publisher"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "All Publishers"
 msgstr ""
 
 #: includes/page_admin.php includes/page_docs.php
@@ -556,11 +605,11 @@ msgid "Built-in resources ship with the REST API and are served as soon as their
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Published by Plugins"
+msgid "Resources"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Approved"
+msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr ""
 
 #: includes/page_admin.php
@@ -576,31 +625,11 @@ msgid "Realm"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Resource"
+msgid "No plugin resources match."
 msgstr ""
 
 #: includes/page_admin.php
-msgid "No plugin has published a resource yet."
-msgstr ""
-
-#: includes/page_admin.php
-msgid "No resources published by this plugin."
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Plugin disabled"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Invalid"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Changed since approval"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Pending approval"
+msgid "Hide"
 msgstr ""
 
 #: includes/page_admin.php
@@ -609,39 +638,6 @@ msgstr ""
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Hide"
-msgstr ""
-
-#: includes/page_admin.php setup.php
-msgid "Built-in Plugin Support"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr ""
-
-#: includes/page_admin.php
-msgid "None of the plugins with built-in support is enabled."
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Unavailable"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Hidden"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Served"
-msgstr ""
-
-#: includes/page_admin.php
-#, php-format
-msgid "Not in this plugin version: %s"
 msgstr ""
 
 #: includes/page_admin.php
@@ -1178,10 +1174,6 @@ msgid "REST API Admin"
 msgstr ""
 
 #: setup.php
-msgid "API"
-msgstr ""
-
-#: setup.php
 msgid "Normal User"
 msgstr ""
 
@@ -1332,6 +1324,10 @@ msgstr ""
 
 #: setup.php
 msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
+msgstr ""
+
+#: setup.php
+msgid "Built-in Plugin Support"
 msgstr ""
 
 #: setup.php
