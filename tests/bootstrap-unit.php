@@ -73,6 +73,12 @@ if (!function_exists('set_config_option')) {
 	}
 }
 
+if (!function_exists('get_current_page')) {
+	function get_current_page($basename = true) {
+		return $GLOBALS['restapi_test_page'] ?? 'index.php';
+	}
+}
+
 if (!function_exists('cacti_log')) {
 	function cacti_log($message, $output = false, $environ = 'CMDPHP', $level = '') {
 		$GLOBALS['restapi_test_log'][] = $message;

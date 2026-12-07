@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Greek\n"
@@ -319,6 +319,10 @@ msgstr "Δεδομένα"
 msgid "Default"
 msgstr "Προεπιλογή"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Προεπιλεγμένο μέγεθος σελίδας"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Προεπιλεγμένο όριο χρήστη"
@@ -335,6 +339,20 @@ msgstr "Σφάλματα"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Σφάλματα: %s των αιτημάτων"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Κάθε αίτημα συλλογής επιστρέφει το πολύ το Μέγιστο μέγεθος σελίδας. Οι "
+"πελάτες διαβάζουν μεγαλύτερα αποτελέσματα σελίδα προς σελίδα με %s και %s ή "
+"οποιοδήποτε εύρος γραμμών με %s και %s: το %s επιστρέφει τις γραμμές 201 έως"
+" 400. Ένα αίτημα πάνω από το μέγιστο απορρίπτεται με 400. Πρόκειται για τις "
+"ίδιες τιμές με αυτές στις Ρυθμίσεις > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -387,6 +405,10 @@ msgstr "Όνομα κλειδιού"
 msgid "Keys"
 msgstr "Κλειδιά"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Το μεγαλύτερο per_page ή limit που μπορεί να ζητήσει ένας πελάτης."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -436,6 +458,10 @@ msgstr "Συντήρηση"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Η συντήρηση ολοκληρώθηκε."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Μέγιστο μέγεθος σελίδας"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -496,6 +522,19 @@ msgstr ""
 "restapi_resources. Ένας πόρος εξυπηρετείται μόνο αφού τον εγκρίνει εδώ ένας "
 "διαχειριστής και χρειάζεται εκ νέου έγκριση κάθε φορά που αλλάζει ο ορισμός "
 "του. Δείτε το docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Τα μεγέθη σελίδας πρέπει να είναι ακέραιοι αριθμοί από 1 έως %s και η "
+"προεπιλογή δεν μπορεί να υπερβαίνει το μέγιστο."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Σελιδοποίηση και όρια γραμμών"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -613,6 +652,19 @@ msgstr "Ανάκληση αυτού του κλειδιού τώρα;"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Ανακλήθηκαν (30 ημέρες)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Τα όρια γραμμών αποθηκεύτηκαν."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Γραμμές ανά αίτημα"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"Γραμμές που επιστρέφονται όταν ένα αίτημα δεν ορίζει per_page ή limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1039,10 +1091,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Ταξινόμηση με %s (μείον για φθίνουσα σειρά), αναζήτηση με %s, σελιδοποίηση "
-"με %s και %s."
+"Ταξινόμηση με %s (μείον για φθίνουσα) και αναζήτηση με %s. Σελιδοποίηση με "
+"%s και %s ή ανάγνωση οποιουδήποτε εύρους γραμμών με %s και %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1356,10 +1409,6 @@ msgid "Default Key Lifetime"
 msgstr "Προεπιλεγμένη διάρκεια ζωής κλειδιού"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Προεπιλεγμένο μέγεθος σελίδας"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1388,10 +1437,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Πόσο καιρό διατηρούνται τα στατιστικά χρήσης ανά λεπτό."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Η μεγαλύτερη τιμή per_page που μπορεί να ζητήσει ένας πελάτης."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Διάρκεια ζωής νέων και ανανεωμένων κλειδιών."
 
@@ -1402,10 +1447,6 @@ msgstr "Μέγιστη διάρκεια ζωής κλειδιού"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Μέγιστος αριθμός κλειδιών ανά χρήστη"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Μέγιστο μέγεθος σελίδας"
 
 #: setup.php
 msgid "Normal User"
@@ -1468,10 +1509,6 @@ msgstr "Αιτήματα που μπορούν να κάνουν όλοι οι �
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Απαίτηση HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Γραμμές που επιστρέφονται όταν ένα αίτημα δεν ορίζει per_page."
 
 #: setup.php
 msgid ""

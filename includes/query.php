@@ -28,7 +28,7 @@
  * @return array<string>
  */
 function restapi_list_params(): array {
-	return ['fields', 'filter', 'sort', 'search', 'page', 'per_page', 'pretty'];
+	return ['fields', 'filter', 'sort', 'search', 'page', 'per_page', 'offset', 'limit', 'pretty'];
 }
 
 /**
@@ -100,7 +100,7 @@ function restapi_cast_filter_value(string $type, string $op, mixed $value, strin
  * @param array<string,mixed>               $params Query parameters ($_GET).
  * @param bool                              $single Single item request.
  *
- * @return array{fields:array<string>,filters:array<int,array>,sort:array<int,array{0:string,1:string}>,search:string,page:int,per_page:int}
+ * @return array{fields:array<string>,filters:array<int,array>,sort:array<int,array{0:string,1:string}>,search:string,page:int,per_page:int,offset:int,paging:string}
  *
  * @throws RestApiError
  */
@@ -118,6 +118,8 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		'search'   => '',
 		'page'     => 1,
 		'per_page' => 1,
+		'offset'   => 0,
+		'paging'   => 'page',
 	];
 
 	// fields
@@ -242,24 +244,44 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		$out['sort'][] = [$name, $dir];
 	}
 
-	// paging
+	// paging: page and per_page, or offset and limit for any row range
 	if (!$single) {
-		$max     = restapi_setting_int('restapi_page_size_max', 1, 10000);
-		$default = min($max, restapi_setting_int('restapi_page_size_default', 1, 10000));
+		$limits    = restapi_page_size_limits();
+		$by_offset = isset($params['offset']) || isset($params['limit']);
 
-		$page     = $params['page'] ?? 1;
-		$per_page = $params['per_page'] ?? $default;
-
-		if (!is_scalar($page) || !ctype_digit((string) $page) || (int) $page < 1) {
-			throw new RestApiError(400, 'Invalid page', 'page must be a positive integer');
+		if ($by_offset && (isset($params['page']) || isset($params['per_page']))) {
+			throw new RestApiError(400, 'Invalid paging', 'Use either page and per_page, or offset and limit, not both');
 		}
 
-		if (!is_scalar($per_page) || !ctype_digit((string) $per_page) || (int) $per_page < 1 || (int) $per_page > $max) {
-			throw new RestApiError(400, 'Invalid per_page', 'per_page must be between 1 and ' . $max);
+		$size_name = $by_offset ? 'limit' : 'per_page';
+		$size      = restapi_bounded_int($params[$size_name] ?? $limits['default'], 1, $limits['max']);
+
+		if ($size === null) {
+			throw new RestApiError(400, 'Invalid ' . $size_name, $size_name . ' must be between 1 and ' . $limits['max']);
 		}
 
-		$out['page']     = (int) $page;
-		$out['per_page'] = (int) $per_page;
+		if ($by_offset) {
+			$offset = restapi_bounded_int($params['offset'] ?? 0, 0, RESTAPI_OFFSET_CEILING);
+
+			if ($offset === null) {
+				throw new RestApiError(400, 'Invalid offset', 'offset must be an integer between 0 and ' . RESTAPI_OFFSET_CEILING);
+			}
+
+			$page = intdiv($offset, $size) + 1;
+		} else {
+			$page = restapi_bounded_int($params['page'] ?? 1, 1, RESTAPI_OFFSET_CEILING);
+
+			if ($page === null) {
+				throw new RestApiError(400, 'Invalid page', 'page must be an integer between 1 and ' . RESTAPI_OFFSET_CEILING);
+			}
+
+			$offset = ($page - 1) * $size;
+		}
+
+		$out['page']     = $page;
+		$out['per_page'] = $size;
+		$out['offset']   = $offset;
+		$out['paging']   = $by_offset ? 'offset' : 'page';
 	}
 
 	return $out;
@@ -474,7 +496,7 @@ function restapi_filter_rows(array $rows, array $fields, array $query): array {
 	}
 
 	$total = count($rows);
-	$rows  = array_slice($rows, ($query['page'] - 1) * $query['per_page'], $query['per_page']);
+	$rows  = array_slice($rows, $query['offset'] ?? ($query['page'] - 1) * $query['per_page'], $query['per_page']);
 
 	return [$rows, $total];
 }
@@ -551,14 +573,13 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 			}
 		}
 
-		$offset = ($query['page'] - 1) * $query['per_page'];
-		$cnn    = restapi_resource_connection($res);
+		$cnn = restapi_resource_connection($res);
 
 		$result = db_fetch_assoc_prepared('SELECT ' . implode(', ', $select) . '
 			FROM ' . $res['from'] . '
 			' . $where . '
 			ORDER BY ' . implode(', ', $order) . '
-			LIMIT ' . (int) $offset . ', ' . (int) $query['per_page'],
+			LIMIT ' . (int) $query['offset'] . ', ' . (int) $query['per_page'],
 			$sql_params, true, $cnn);
 
 		if ($result === false) {
@@ -595,18 +616,65 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 }
 
 /**
- * Pagination links for a collection response.
+ * Paging metadata for a collection response.
+ *
+ * @param array<string,mixed> $query Parsed query.
+ * @param int                 $total Total rows.
+ *
+ * @return array{total:int,page:int,per_page:int,pages:int,offset:int,limit:int}
+ */
+function restapi_page_meta(array $query, int $total): array {
+	return [
+		'total'    => $total,
+		'page'     => (int) $query['page'],
+		'per_page' => (int) $query['per_page'],
+		'pages'    => max(1, (int) ceil($total / $query['per_page'])),
+		'offset'   => (int) $query['offset'],
+		'limit'    => (int) $query['per_page'],
+	];
+}
+
+/**
+ * Pagination links for a collection response. Requests that paged with
+ * offset and limit get offset links; the others get page links.
  *
  * @param string              $path   Resource path relative to /v1.
  * @param array<string,mixed> $params Original query parameters.
  * @param int                 $page   Current page.
  * @param int                 $per    Page size.
  * @param int                 $total  Total rows.
+ * @param int|null            $offset Row offset of an offset and limit request.
  *
  * @return array<string,string>
  */
-function restapi_page_links(string $path, array $params, int $page, int $per, int $total): array {
-	$base  = restapi_base_url() . '/' . $path;
+function restapi_page_links(string $path, array $params, int $page, int $per, int $total, ?int $offset = null): array {
+	$base = restapi_base_url() . '/' . $path;
+
+	if ($offset !== null) {
+		$build = function (int $o) use ($base, $params, $per): string {
+			$params['offset'] = $o;
+			$params['limit']  = $per;
+
+			return $base . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+		};
+
+		$links = [
+			'self'  => $build($offset),
+			'first' => $build(0),
+			'last'  => $build(max(0, $total - $per)),
+		];
+
+		if ($offset > 0) {
+			$links['prev'] = $build(max(0, min($offset, $total) - $per));
+		}
+
+		if ($offset + $per < $total) {
+			$links['next'] = $build($offset + $per);
+		}
+
+		return $links;
+	}
+
 	$pages = max(1, (int) ceil($total / $per));
 	$build = function (int $p) use ($base, $params, $per): string {
 		$params['page']     = $p;

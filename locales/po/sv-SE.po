@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Swedish\n"
@@ -316,6 +316,10 @@ msgstr "Data"
 msgid "Default"
 msgstr "Standard"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Standard sidstorlek"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Standardgräns för användare"
@@ -332,6 +336,19 @@ msgstr "Fel"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Fel: %s av förfrågningarna"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Varje samlingsbegäran returnerar högst Maximal sidstorlek. Klienter läser "
+"större resultat en sida i taget med %s och %s, eller valfritt radintervall "
+"med %s och %s: %s returnerar raderna 201 till 400. En begäran över maxvärdet"
+" avvisas med 400. Det är samma värden som under Inställningar > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -383,6 +400,10 @@ msgstr "Nyckelnamn"
 msgid "Keys"
 msgstr "Nycklar"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Största per_page eller limit som en klient får begära."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -432,6 +453,10 @@ msgstr "Underhåll"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Underhåll slutfört."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Maximal sidstorlek"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -492,6 +517,19 @@ msgstr ""
 "restapi_resources. En resurs tillhandahålls först efter att en administratör"
 " har godkänt den här, och måste godkännas igen när dess definition ändras. "
 "Se docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Sidstorlekar måste vara heltal från 1 till %s, och standardvärdet får inte "
+"överstiga maxvärdet."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Sidindelning och radgränser"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -609,6 +647,18 @@ msgstr "Återkalla denna nyckel nu?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Återkallade (30 dagar)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Radgränser sparade."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Rader per begäran"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Rader som returneras när en begäran inte anger per_page eller limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1027,9 +1077,11 @@ msgstr "Per graf ger %s kolumnerna med ifyllda förklaringar; per mall %s."
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Sortera med %s (minus för fallande), sök med %s, bläddra med %s och %s."
+"Sortera med %s (minus för fallande) och sök med %s. Bläddra med %s och %s, "
+"eller läs valfritt radintervall med %s och %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1334,10 +1386,6 @@ msgid "Default Key Lifetime"
 msgstr "Standard nyckellivslängd"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Standard sidstorlek"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1366,10 +1414,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Hur länge användningsstatistik per minut sparas."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Största per_page som en klient får begära."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Livslängd för nya och förnyade nycklar."
 
@@ -1380,10 +1424,6 @@ msgstr "Maximal nyckellivslängd"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Maximalt antal nycklar per användare"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Maximal sidstorlek"
 
 #: setup.php
 msgid "Normal User"
@@ -1446,10 +1486,6 @@ msgstr ""
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Kräv HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Antal rader som returneras när en förfrågan inte anger per_page."
 
 #: setup.php
 msgid ""

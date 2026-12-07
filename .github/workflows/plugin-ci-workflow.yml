@@ -376,6 +376,8 @@ jobs:
         expect 'version'            "$(code -H "Authorization: Bearer $KEY" "$B/version")" 200
         expect 'devices'            "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=id,description")" 200
         expect 'credential field'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=snmp_community")" 400
+        expect 'offset and limit'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=0&limit=1")" 200
+        expect 'mixed paging'       "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=1&page=2")" 400
         expect 'openapi'            "$(code -H "Authorization: Bearer $KEY" "$B/openapi.json")" 200
         expect 'timespans'          "$(code -H "Authorization: Bearer $KEY" "$B/timespans")" 200
         expect 'template columns'   "$(code -H "Authorization: Bearer $KEY" "$B/graph-templates/999999/columns")" 404

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hebrew (Israel)\n"
@@ -313,6 +313,10 @@ msgstr "נתונים"
 msgid "Default"
 msgstr "ברירת מחדל"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "גודל דף ברירת מחדל"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "מגבלת משתמש ברירת מחדל"
@@ -329,6 +333,19 @@ msgstr "שגיאות"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "שגיאות: %s מהבקשות"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"כל בקשת אוסף מחזירה לכל היותר את גודל העמוד המרבי. לקוחות קוראים תוצאות "
+"גדולות יותר עמוד אחר עמוד באמצעות %s ו-%s, או כל טווח שורות באמצעות %s ו-%s:"
+" %s מחזיר את השורות 201 עד 400. בקשה מעל המקסימום נדחית עם 400. אלה אותם "
+"ערכים כמו תחת הגדרות > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -380,6 +397,10 @@ msgstr "שם המפתח"
 msgid "Keys"
 msgstr "מפתחות"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "ה-per_page או ה-limit הגדול ביותר שלקוח רשאי לבקש."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -429,6 +450,10 @@ msgstr "תחזוקה"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "התחזוקה הושלמה."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "גודל דף מרבי"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -488,6 +513,19 @@ msgstr ""
 "תוספים אחרים יכולים לפרסם משאבים לקריאה בלבד באמצעות ה-hook "
 "restapi_resources. משאב מוגש רק לאחר שמנהל מאשר אותו כאן, ודורש אישור מחדש "
 "בכל פעם שהגדרתו משתנה. ראה docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"גודלי עמוד חייבים להיות מספרים שלמים בין 1 ל-%s, וברירת המחדל אינה יכולה "
+"לעלות על המקסימום."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "דפדוף ומגבלות שורות"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -605,6 +643,18 @@ msgstr "לבטל מפתח זה כעת?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "בוטלו (30 ימים)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "מגבלות השורות נשמרו."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "שורות לבקשה"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "שורות המוחזרות כאשר בקשה אינה מגדירה per_page או limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1016,10 +1066,11 @@ msgstr "לכל גרף, %s מספק את העמודות עם המקראות ממ�
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"מיין באמצעות %s (מינוס לסדר יורד), חפש באמצעות %s, עבור בין דפים באמצעות %s "
-"ו-%s."
+"מיינו עם %s (מינוס לסדר יורד) וחפשו עם %s. דפדפו עם %s ו-%s, או קראו כל טווח"
+" שורות עם %s ו-%s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1318,10 +1369,6 @@ msgid "Default Key Lifetime"
 msgstr "משך חיים ברירת מחדל למפתח"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "גודל דף ברירת מחדל"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1350,10 +1397,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "כמה זמן נשמרים נתוני השימוש לדקה."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "ערך per_page הגדול ביותר שלקוח רשאי לבקש."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "משך החיים של מפתחות חדשים ומחודשים."
 
@@ -1364,10 +1407,6 @@ msgstr "משך חיים מרבי למפתח"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "מספר מפתחות מרבי למשתמש"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "גודל דף מרבי"
 
 #: setup.php
 msgid "Normal User"
@@ -1426,10 +1465,6 @@ msgstr "בקשות שכל המשתמשים יחד רשאים לבצע ברצף."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "דרוש HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "מספר השורות המוחזרות כאשר בקשה אינה מגדירה per_page."
 
 #: setup.php
 msgid ""

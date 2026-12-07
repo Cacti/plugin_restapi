@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Afrikaans\n"
@@ -318,6 +318,10 @@ msgstr "Data"
 msgid "Default"
 msgstr "Verstek"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Verstek-bladsygrootte"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Verstek gebruikerslimiet"
@@ -334,6 +338,20 @@ msgstr "Foute"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Foute: %s van versoeke"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Elke versoek vir 'n versameling gee hoogstens die Maksimum Bladsygrootte "
+"terug. Kliënte lees groter resultate bladsy vir bladsy met %s en %s, of "
+"enige ryreeks met %s en %s: %s gee rye 201 tot 400 terug. 'n Versoek bo die "
+"maksimum word met 400 geweier. Dit is dieselfde waardes as onder Instellings"
+" > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -385,6 +403,10 @@ msgstr "Sleutelnaam"
 msgid "Keys"
 msgstr "Sleutels"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Grootste per_page of limit wat 'n kliënt mag versoek."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -434,6 +456,10 @@ msgstr "Onderhoud"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Onderhoud voltooi."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Maksimum bladsygrootte"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -494,6 +520,19 @@ msgstr ""
 "publiseer. 'n Hulpbron word eers bedien nadat 'n administrateur dit hier "
 "goedgekeur het, en moet weer goedgekeur word wanneer die definisie daarvan "
 "verander. Sien docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Bladsygroottes moet heelgetalle van 1 tot %s wees, en die verstek mag nie "
+"die maksimum oorskry nie."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Blaai en rylimiete"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -611,6 +650,19 @@ msgstr "Herroep hierdie sleutel nou?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Herroep (30 dae)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Rylimiete gestoor."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Rye per versoek"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"Rye wat teruggestuur word wanneer 'n versoek nie per_page of limit stel nie."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1030,8 +1082,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Sorteer met %s (minus vir dalend), soek met %s, blaai met %s en %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr ""
+"Sorteer met %s (minus vir dalend) en soek met %s. Blaai met %s en %s, of "
+"lees enige ryreeks met %s en %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1336,10 +1391,6 @@ msgid "Default Key Lifetime"
 msgstr "Verstek-sleutelleeftyd"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Verstek-bladsygrootte"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1368,10 +1419,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Hoe lank gebruiksstatistiek per minuut gehou word."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Grootste per_page wat 'n kliënt mag versoek."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Leeftyd van nuwe en hernude sleutels."
 
@@ -1382,10 +1429,6 @@ msgstr "Maksimum sleutelleeftyd"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Maksimum sleutels per gebruiker"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Maksimum bladsygrootte"
 
 #: setup.php
 msgid "Normal User"
@@ -1447,10 +1490,6 @@ msgstr "Versoeke wat alle gebruikers saam kort na mekaar mag rig."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Vereis HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Rye wat teruggestuur word wanneer 'n versoek nie per_page stel nie."
 
 #: setup.php
 msgid ""

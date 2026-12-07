@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Kinyarwanda\n"
@@ -318,6 +318,10 @@ msgstr "Amakuru"
 msgid "Default"
 msgstr "Bisanzwe"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Ingano Isanzwe y'Urupapuro"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Umupaka Usanzwe w'Ukoresha"
@@ -334,6 +338,21 @@ msgstr "Amakosa"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Amakosa: %s by'ibisabwa"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Buri busabe bw'icyegeranyo bugarura imirongo itarenze Ingano Ntarengwa "
+"y'Urupapuro. Abakiriya basoma ibisubizo binini urupapuro ku rundi "
+"bakoresheje %s na %s, cyangwa urwego urwo ari rwo rwose rw'imirongo "
+"bakoresheje %s na %s: %s igarura imirongo 201 kugeza 400. Ubusabe burenze "
+"ntarengwa bwangwa na 400. Izi ni agaciro kamwe n'akari muri Igenamiterere > "
+"REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -386,6 +405,10 @@ msgstr "Izina ry'Urufunguzo"
 msgid "Keys"
 msgstr "Imfunguzo"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "per_page cyangwa limit nini cyane umukiriya ashobora gusaba."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -435,6 +458,10 @@ msgstr "Isuzuma"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Isuzuma ryarangiye."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Ingano Ntarengwa y'Urupapuro"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -495,6 +522,19 @@ msgstr ""
 "restapi_resources. Umutungo utangwa gusa nyuma y'uko umuyobozi awemeje hano,"
 " kandi ukeneye kongera kwemezwa igihe cyose ibisobanuro byawo bihindutse. "
 "Reba docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Ingano z'urupapuro zigomba kuba imibare yuzuye kuva kuri 1 kugeza kuri %s, "
+"kandi isanzwe ntishobora kurenza ntarengwa."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Kugabanya mu mapaji n'imipaka y'imirongo"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -612,6 +652,18 @@ msgstr "Kuraho uru rufunguzo ubu?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Byakuweho (Iminsi 30)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Imipaka y'imirongo yabitswe."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Imirongo kuri buri busabe"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Imirongo igarurwa iyo igisabwa kidashyizeho per_page cyangwa limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1036,10 +1088,12 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Tondeka ukoresheje %s (minus ku kumanuka), shakisha ukoresheje %s, impapuro "
-"ukoresheje %s na %s."
+"Tondeka ukoresheje %s (ikimenyetso cyo gukuramo ku gutondeka kumanuka) kandi"
+" ushakishe ukoresheje %s. Gabanya mu mapaji ukoresheje %s na %s, cyangwa "
+"usome urwego urwo ari rwo rwose rw'imirongo ukoresheje %s na %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1348,10 +1402,6 @@ msgid "Default Key Lifetime"
 msgstr "Igihe Gisanzwe cy'Urufunguzo"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Ingano Isanzwe y'Urupapuro"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1380,10 +1430,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Igihe imibare y'imikoreshereze ku munota ibikwa."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "per_page nini cyane umukiriya ashobora gusaba."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Igihe cyo kubaho cy'imfunguzo nshya n'izavuguruwe."
 
@@ -1394,10 +1440,6 @@ msgstr "Igihe Ntarengwa cy'Urufunguzo"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Imfunguzo Ntarengwa kuri Buri Ukoresha"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Ingano Ntarengwa y'Urupapuro"
 
 #: setup.php
 msgid "Normal User"
@@ -1460,10 +1502,6 @@ msgstr "Ibisabwa abakoresha bose hamwe bashobora gukora bikurikiranye."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Saba HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Imirongo igarurwa iyo igisabwa kidashyizeho per_page."
 
 #: setup.php
 msgid ""

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Yoruba\n"
@@ -317,6 +317,10 @@ msgstr "Dátà"
 msgid "Default"
 msgstr "Àìyípadà"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Ìwọ̀n Ojú-ìwé Àìyípadà"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Ààlà Olùlò Àìyípadà"
@@ -333,6 +337,20 @@ msgstr "Àwọn Àṣìṣe"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Àwọn Àṣìṣe: %s nínú àwọn ìbéèrè"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Ìbéèrè àkójọpọ̀ kọ̀ọ̀kan ń dá ìlà tí kò ju Ìwọ̀n Ojú-ìwé Tó Pọ̀ Jùlọ lọ "
+"padà. Àwọn oníbàárà ń ka àwọn àbájáde tó tóbi ní ojú-ìwé kan lẹ́ẹ̀kan pẹ̀lú "
+"%s àti %s, tàbí ìbú ìlà èyíkéyìí pẹ̀lú %s àti %s: %s ń dá àwọn ìlà 201 sí "
+"400 padà. A kọ ìbéèrè tó ju òpin lọ pẹ̀lú 400. Ìwọ̀nyí ni àwọn iye kan náà "
+"bíi ti abẹ́ Ètò > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -385,6 +403,10 @@ msgstr "Orúkọ Kọ́kọ́rọ́"
 msgid "Keys"
 msgstr "Àwọn Kọ́kọ́rọ́"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "per_page tàbí limit tó tóbi jùlọ tí oníbàárà lè béèrè."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -434,6 +456,10 @@ msgstr "Ìtọ́jú"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Ìtọ́jú ti parí."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Ìwọ̀n Ojú-ìwé Tó Pọ̀ Jùlọ"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -494,6 +520,19 @@ msgstr ""
 "restapi_resources. A máa ń pèsè ohun èlò kan lẹ́yìn tí alábòójútó bá fọwọ́sí"
 " i níbí nìkan, ó sì nílò ìfọwọ́sí lẹ́ẹ̀kan sí i nígbàkúùgbà tí ìtumọ̀ rẹ̀ bá"
 " yípadà. Wo docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Ìwọ̀n ojú-ìwé gbọ́dọ̀ jẹ́ nọ́ńbà odidi láti 1 sí %s, àti pé àìyípadà kò lè "
+"ju òpin lọ."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Pínpín sí ojú-ìwé àti àwọn ààlà ìlà"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -611,6 +650,18 @@ msgstr "Fagilé kọ́kọ́rọ́ yìí báyìí?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "A Ti Fagilé (Ọjọ́ 30)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Àwọn ààlà ìlà ti wà ní ìpamọ́."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Àwọn ìlà fún ìbéèrè kọ̀ọ̀kan"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Àwọn ìlà tí a dá padà nígbà tí ìbéèrè kò ṣètò per_page tàbí limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1030,10 +1081,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Tò pẹ̀lú %s (àmì àyọkúrò fún ìsọ̀kalẹ̀), wá pẹ̀lú %s, ojú-ìwé pẹ̀lú %s àti "
-"%s."
+"Tò pẹ̀lú %s (àmì ìyọkúrò fún ìsọ̀kalẹ̀) kí o sì wá pẹ̀lú %s. Pín sí ojú-ìwé "
+"pẹ̀lú %s àti %s, tàbí ka ìbú ìlà èyíkéyìí pẹ̀lú %s àti %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1340,10 +1392,6 @@ msgid "Default Key Lifetime"
 msgstr "Ìgbà Ayé Kọ́kọ́rọ́ Àìyípadà"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Ìwọ̀n Ojú-ìwé Àìyípadà"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1372,10 +1420,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Bí a ṣe ń tọ́jú àwọn ìṣirò ìlò fún ìṣẹ́jú kọ̀ọ̀kan pẹ́ tó."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "per_page tó tóbi jùlọ tí oníbàárà lè béèrè."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Ìgbà ayé àwọn kọ́kọ́rọ́ tuntun àti èyí tí a tunṣe."
 
@@ -1386,10 +1430,6 @@ msgstr "Ìgbà Ayé Kọ́kọ́rọ́ Tó Pọ̀ Jùlọ"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Kọ́kọ́rọ́ Tó Pọ̀ Jùlọ fún Olùlò Kọ̀ọ̀kan"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Ìwọ̀n Ojú-ìwé Tó Pọ̀ Jùlọ"
 
 #: setup.php
 msgid "Normal User"
@@ -1450,10 +1490,6 @@ msgstr "Àwọn ìbéèrè tí gbogbo olùlò papọ̀ lè ṣe ní tẹ̀lént�
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Béèrè HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Àwọn ìlà tí a ń dá padà nígbà tí ìbéèrè kò bá ṣètò per_page."
 
 #: setup.php
 msgid ""

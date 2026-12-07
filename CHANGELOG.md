@@ -2,6 +2,13 @@
 
 ## 1.2.1
 
+* Paging and row limits:
+  * Collections accept `offset` and `limit` as an alternative to `page` and `per_page`, so a client can read any row range (`offset=200&limit=200` returns rows 201 to 400). Mixing the two styles is refused with `400`. `limit` follows the same default and maximum as `per_page`.
+  * `meta` adds `offset` and `limit`; `links` use offset links when the request used `offset` and `limit`.
+  * `page` and `offset` are bounded (1,000,000,000) so oversized values get a `400` instead of an overflowing SQL `LIMIT`.
+  * Administrators set the default and maximum rows per request on **API > Limits** (*Rows per Request*), next to the rate limits. They are the existing *Default Page Size* and *Maximum Page Size* settings, still also under Settings > REST API.
+  * The OpenAPI document lists `offset` and `limit`, and the bounds of `page` and `offset`.
+
 * Development: aligned with the Cacti plugin CI conventions. A single `plugin-ci-workflow.yml` replaces `ci.yml`. It runs the Cacti core PSR (php-cs-fixer), PHPStan level 8, and checks for typed signatures with PHPDoc and for SQL indentation. It also runs Pest through Cacti's shared harness with 100% patch coverage, and validates the manifest and the translation template. The plugin-local `composer.json` is gone.
 * Every function, method and closure now has typed parameters, a typed return and PHPDoc.
 * Database fetch errors are handled explicitly rather than cast to arrays.

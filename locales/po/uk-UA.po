@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Ukrainian\n"
@@ -317,6 +317,10 @@ msgstr "Дані"
 msgid "Default"
 msgstr "За замовчуванням"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Розмір сторінки за замовчуванням"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Типовий ліміт користувача"
@@ -333,6 +337,20 @@ msgstr "Помилки"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Помилки: %s запитів"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Кожен запит колекції повертає не більше Максимального розміру сторінки. "
+"Клієнти читають більші результати посторінково за допомогою %s і %s або "
+"будь-який діапазон рядків за допомогою %s і %s: %s повертає рядки з 201 по "
+"400. Запит понад максимум відхиляється з кодом 400. Це ті самі значення, що "
+"й у Налаштування > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -385,6 +403,10 @@ msgstr "Ім'я ключа"
 msgid "Keys"
 msgstr "Ключі"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Найбільше значення per_page або limit, яке може запитати клієнт."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -434,6 +456,10 @@ msgstr "Обслуговування"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Обслуговування завершено."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Максимальний розмір сторінки"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -494,6 +520,19 @@ msgstr ""
 "restapi_resources. Ресурс обслуговується лише після схвалення "
 "адміністратором тут і потребує повторного схвалення щоразу, коли змінюється "
 "його визначення. Див. docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Розміри сторінок мають бути цілими числами від 1 до %s, а типове значення не"
+" може перевищувати максимальне."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Посторінковий вивід і обмеження рядків"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -611,6 +650,18 @@ msgstr "Відкликати цей ключ зараз?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Відкликано (30 днів)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Обмеження рядків збережено."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Рядків на запит"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Рядки, що повертаються, коли запит не задає per_page або limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1030,10 +1081,12 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Сортуйте за допомогою %s (мінус для спадання), шукайте за допомогою %s, "
-"гортайте за допомогою %s та %s."
+"Сортуйте за допомогою %s (мінус для спадання) і шукайте за допомогою %s. "
+"Гортайте сторінки за допомогою %s і %s або читайте будь-який діапазон рядків"
+" за допомогою %s і %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1338,10 +1391,6 @@ msgid "Default Key Lifetime"
 msgstr "Термін дії ключа за замовчуванням"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Розмір сторінки за замовчуванням"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1370,10 +1419,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Як довго зберігається похвилинна статистика використання."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Найбільше значення per_page, яке може запитати клієнт."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Термін дії нових і оновлених ключів."
 
@@ -1384,10 +1429,6 @@ msgstr "Максимальний термін дії ключа"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Максимум ключів на користувача"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Максимальний розмір сторінки"
 
 #: setup.php
 msgid "Normal User"
@@ -1449,10 +1490,6 @@ msgstr "Запити, які всі користувачі разом можут
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Вимагати HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Кількість рядків, що повертаються, якщо в запиті не задано per_page."
 
 #: setup.php
 msgid ""

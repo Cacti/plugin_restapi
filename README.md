@@ -21,6 +21,7 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 * [Permissions](#permissions)
 * [API keys](#api-keys)
 * [Querying](#querying)
+  * [Paging and row limits](#paging-and-row-limits)
   * [Graph data export](#graph-data-export)
 * [Resources and columns](#resources-and-columns)
 * [Built-in plugin support](#built-in-plugin-support)
@@ -238,7 +239,8 @@ All paths are below `.../plugins/restapi/api.php/v1`.
 | `filter[f][op]` | `filter[last_updated][gte]=2026-12-01` | Operators: `eq`, `ne`, `in`, `like` (`*` wildcard), `gt`, `gte`, `lt`, `lte`. The operators each field accepts are listed in the column reference. |
 | `search` | `search=core` | Case-insensitive substring across the resource's searchable fields. |
 | `sort` | `sort=-availability,description` | Comma list; prefix `-` for descending. |
-| `page`, `per_page` | `page=2&per_page=100` | Paging (default 50, maximum 500; both configurable). |
+| `page`, `per_page` | `page=2&per_page=100` | Paging (default 50, maximum 500; both configurable). See [Paging and row limits](#paging-and-row-limits). |
+| `offset`, `limit` | `offset=200&limit=200` | Any row range: skip `offset` rows, return up to `limit`. Use instead of `page` and `per_page`. |
 | `pretty` | `pretty=1` | Indented JSON. |
 
 Filters can be combined freely:
@@ -255,7 +257,7 @@ Responses:
 ```json
 {
   "data": [ { "id": 12, "description": "core-sw1", "status_text": "up", "_links": { "self": ".../devices/12", "graphs": ".../devices/12/graphs" } } ],
-  "meta": { "total": 1, "page": 1, "per_page": 50, "pages": 1 },
+  "meta": { "total": 1, "page": 1, "per_page": 50, "pages": 1, "offset": 0, "limit": 50 },
   "links": { "self": "...", "first": "...", "last": "..." }
 }
 ```
@@ -281,6 +283,38 @@ Special endpoints:
 | `/graph-templates/{id}/columns` | The export columns every graph of a template returns |
 
 Related collections follow the pattern `/{resource}/{id}/{child}`, for example `/devices/12/graphs`, `/sites/3/devices`, `/trees/1/items` and `/data-sources/40/items`. The parent must be visible to the caller first.
+
+### Paging and row limits
+
+Every collection response is capped. A request that sets no page size gets the **Default Page Size** (50 rows), and no request may ask for more than the **Maximum Page Size** (500 rows). Asking for more is refused with `400` rather than silently truncated, so a client always knows whether it has every row. `meta.total` is the number of rows that match, so a client can tell how many requests it needs.
+
+Read larger results in one of two ways. Do not mix them in one request (`400`).
+
+| Style | Parameters | Rows 201 to 400 | Next window |
+|---|---|---|---|
+| Pages | `page` (from 1), `per_page` | `page=2&per_page=200` | `links.next` (`page=3&per_page=200`) |
+| Row range | `offset` (rows to skip, from 0), `limit` | `offset=200&limit=200` | `links.next` (`offset=400&limit=200`) |
+
+`offset` and `limit` reach any range, including ones that do not line up with a page boundary: `offset=150&limit=75` returns rows 151 to 225. `limit` follows the same default and maximum as `per_page`.
+
+```sh
+curl -H "Authorization: Bearer $KEY" \
+  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices?sort=id&offset=200&limit=200"
+```
+
+```json
+{
+  "data": [ ... ],
+  "meta": { "total": 1260, "page": 2, "per_page": 200, "pages": 7, "offset": 200, "limit": 200 },
+  "links": { "self": "...?sort=id&offset=200&limit=200", "first": "...offset=0...", "last": "...offset=1060...", "prev": "...offset=0...", "next": "...offset=400..." }
+}
+```
+
+`links` follow the style of the request: page links for `page`/`per_page`, offset links for `offset`/`limit`. In offset style `last` is the final `limit` rows. `meta` always carries both forms (`page` is the page the first row falls on).
+
+Rows are always ordered with the resource id as the final tie-breaker, so consecutive windows neither overlap nor skip rows unless the data changes between requests.
+
+Administrators set both limits on **API > Limits** under **Rows per Request** (the same values as **Settings > REST API > Default Page Size** and **Maximum Page Size**). Each may be 1 to 10,000, and the default may not exceed the maximum. The OpenAPI document and the **Endpoints** page show the current values.
 
 ### Graph data export
 
@@ -402,7 +436,7 @@ Everything lives under the **API** top tab, shown to users with the *REST API Us
 |---|---|---|
 | **Status** | administrators | A card dashboard: configuration (pepper, HTTPS requirement, base URL), keys by status, the last hour of traffic, rate limits, plugin resources, and maintenance with a Run Now button. |
 | **Usage** | administrators | For a chosen window (5 minutes to 1 week): total, average and peak requests per minute, 429s, errors, active users and live token levels. **Who Is Querying** lists each user's requests, average and peak rate against their limit, throttling, errors, latency, data sent, addresses and last seen; click a user for their keys. Also shown per endpoint and per client address, including unauthenticated traffic. |
-| **Limits** | administrators | Per user overrides of requests per minute and burst, block or unblock API access, notes. |
+| **Limits** | administrators | Rows per request (default and maximum page size), per user overrides of requests per minute and burst, block or unblock API access, notes. See [Paging and row limits](#paging-and-row-limits). |
 | **All Keys** | administrators | Every key with owner, scopes, allowed networks, last use (time, address, path) and status. Revoke any key. |
 | **Plugin Resources** | administrators | One table of every plugin resource, filtered by plugin and publisher. The Publisher column shows *API* for built-in definitions (hide or show, see what is unavailable) and *Plugin* for resources a plugin publishes through the hook (approve, hide, or see why one was rejected). |
 | **Endpoints** | everyone | The caller's OpenAPI document rendered with RapiDoc (see [Documentation pages](#documentation-pages)), plus the base URL and an OpenAPI JSON download. |

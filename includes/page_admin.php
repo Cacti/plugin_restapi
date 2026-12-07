@@ -91,6 +91,21 @@ function restapi_admin_post(string $action, int $user_id): never {
 			raise_message('restapi_ok', __('Limit saved.', 'restapi'), MESSAGE_LEVEL_INFO);
 
 			break;
+		case 'save_page_size':
+			$tab     = 'limits';
+			$default = get_nfilter_request_var('page_size_default');
+			$max     = get_nfilter_request_var('page_size_max');
+
+			if (!restapi_page_size_save($default, $max)) {
+				raise_message('restapi_err', __('Page sizes must be whole numbers from 1 to %s, and the default cannot exceed the maximum.', number_format_i18n(RESTAPI_PAGE_SIZE_CEILING), 'restapi'), MESSAGE_LEVEL_ERROR);
+
+				break;
+			}
+
+			restapi_audit('page_size.save', 0, 0, $user_id, ['default' => (int) $default, 'max' => (int) $max]);
+			raise_message('restapi_ok', __('Row limits saved.', 'restapi'), MESSAGE_LEVEL_INFO);
+
+			break;
 		case 'delete_limit':
 			$tab    = 'limits';
 			$target = (int) get_filter_request_var('user_id');
@@ -871,6 +886,37 @@ function restapi_admin_keys(): void {
 }
 
 /**
+ * Default and maximum rows per request. They are the Default Page Size and
+ * Maximum Page Size settings, editable here next to the rate limits.
+ *
+ * @return void
+ */
+function restapi_admin_page_size(): void {
+	$sizes = restapi_page_size_limits();
+
+	print "<form method='post' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>";
+	print "<input type='hidden' name='action' value='save_page_size'>";
+
+	html_start_box(__('Rows per Request', 'restapi'), '100%', false, 3, 'center', '');
+
+	print "<tr class='even'><td><table class='restapiForm'>";
+	print '<tr><td>' . __('Default Page Size', 'restapi') . "</td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' name='page_size_default' value='" . $sizes['default'] . "'> <span class='restapiMuted'>" . __('Rows returned when a request does not set per_page or limit.', 'restapi') . '</span></td></tr>';
+	print '<tr><td>' . __('Maximum Page Size', 'restapi') . "</td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' name='page_size_max' value='" . $sizes['max'] . "'> <span class='restapiMuted'>" . __('Largest per_page or limit a client may request.', 'restapi') . '</span></td></tr>';
+	print "<tr><td></td><td><button type='submit' class='ui-button ui-corner-all ui-widget ui-state-active'>" . __esc('Save', 'restapi') . '</button></td></tr>';
+	print '</table></td></tr>';
+
+	html_end_box();
+
+	print '</form>';
+
+	restapi_ui_help_start('page_size', __('Paging and Row Limits', 'restapi'));
+
+	print '<p>' . __('Every collection request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and %s, or any row range with %s and %s: %s returns rows 201 to 400. A request over the maximum is refused with 400. These are the same values as under Settings > REST API.', '<code>page</code>', '<code>per_page</code>', '<code>offset</code>', '<code>limit</code>', '<code>offset=200&amp;limit=200</code>', 'restapi') . '</p>';
+
+	restapi_ui_help_end();
+}
+
+/**
  * Per user rate limit overrides and blocks. The user is chosen with Cacti's
  * search-as-you-type callback (action=ajax_users), so the page never loads
  * the whole user table.
@@ -878,6 +924,8 @@ function restapi_admin_keys(): void {
  * @return void
  */
 function restapi_admin_limits(): void {
+	restapi_admin_page_size();
+
 	$system = restapi_system_limits();
 	$def    = ['rpm' => restapi_setting_int('restapi_rate_user_rpm', 1, 1000000), 'burst' => restapi_setting_int('restapi_rate_user_burst', 1, 1000000)];
 	$edit   = isset_request_var('user_id') ? (int) get_filter_request_var('user_id') : 0;

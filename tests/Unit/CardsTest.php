@@ -235,7 +235,7 @@ describe('OpenAPI filter parameter', function () {
 		$params = array_column(restapi_openapi_list_params($res, $fields), null, 'name');
 		$filter = $params['filter'];
 
-		expect(array_keys($params))->toBe(['fields', 'sort', 'page', 'per_page', 'search', 'filter']);
+		expect(array_keys($params))->toBe(['fields', 'sort', 'page', 'per_page', 'offset', 'limit', 'search', 'filter']);
 		expect($filter['style'])->toBe('deepObject');
 		expect($filter['explode'])->toBeTrue();
 		expect(array_keys($filter['schema']['properties']))->toBe(['id', 'status']);

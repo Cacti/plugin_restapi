@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Malagasy\n"
@@ -319,6 +319,10 @@ msgstr "Data"
 msgid "Default"
 msgstr "Mahazatra"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Haben'ny pejy mahazatra"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Fetran'ny mpampiasa mahazatra"
@@ -335,6 +339,21 @@ msgstr "Hadisoana"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Hadisoana: %s amin'ny fangatahana"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Ny fangatahana fitambarana tsirairay dia mamerina tsy mihoatra ny Haben'ny "
+"Pejy Ambony Indrindra. Mamaky valiny lehibe kokoa isaky ny pejy amin'ny %s "
+"sy %s ny mpanjifa, na andalana rehetra tiana amin'ny %s sy %s: mamerina ny "
+"andalana 201 ka hatramin'ny 400 ny %s. Lavina amin'ny 400 ny fangatahana "
+"mihoatra ny farany ambony. Ireo no sanda mitovy amin'ireo ao amin'ny "
+"Fikirana > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -387,6 +406,10 @@ msgstr "Anaran'ny lakile"
 msgid "Keys"
 msgstr "Lakile"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Ny per_page na limit lehibe indrindra azon'ny mpanjifa angatahina."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -436,6 +459,10 @@ msgstr "Fikojakojana"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Vita ny fikojakojana."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Haben'ny pejy ambony indrindra"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -496,6 +523,19 @@ msgstr ""
 "restapi_resources ny plugin hafa. Tsy omena ny loharano raha tsy efa "
 "nankatoavin'ny mpitantana eto, ary mila fankatoavana indray isaky ny miova "
 "ny famaritana azy. Jereo ny docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Tsy maintsy isa feno manomboka amin'ny 1 ka hatramin'ny %s ny haben'ny pejy,"
+" ary tsy afaka mihoatra ny farany ambony ny default."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Fizarana pejy sy fetran'ny andalana"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -613,6 +653,19 @@ msgstr "Hofoanana izao ve ity lakile ity?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Nofoanana (30 andro)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Voatahiry ny fetran'ny andalana."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Andalana isaky ny fangatahana"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"Andalana averina rehefa tsy mametraka per_page na limit ny fangatahana."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1041,10 +1094,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Alaharo amin'ny %s (minus ho an'ny midina), mikaroka amin'ny %s, pejy "
-"amin'ny %s sy %s."
+"Alaharo amin'ny %s (minus ho an'ny midina) ary mitadiava amin'ny %s. Mizara "
+"pejy amin'ny %s sy %s, na vakio ny andalana rehetra tiana amin'ny %s sy %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1354,10 +1408,6 @@ msgid "Default Key Lifetime"
 msgstr "Faharetan'ny lakile mahazatra"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Haben'ny pejy mahazatra"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1386,10 +1436,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Faharetan'ny fitehirizana ny antontan'isa fampiasana isa-minitra."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Ny per_page lehibe indrindra azon'ny mpanjifa angatahina."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Faharetan'ny lakile vaovao sy nohavaozina."
 
@@ -1400,10 +1446,6 @@ msgstr "Faharetan'ny lakile ambony indrindra"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Isan'ny lakile ambony indrindra isaky ny mpampiasa"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Haben'ny pejy ambony indrindra"
 
 #: setup.php
 msgid "Normal User"
@@ -1466,10 +1508,6 @@ msgstr "Fangatahana azon'ny mpampiasa rehetra miaraka atao misesy."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Ilaina ny HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Andalana averina rehefa tsy mametraka per_page ny fangatahana."
 
 #: setup.php
 msgid ""

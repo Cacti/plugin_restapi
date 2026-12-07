@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hindi\n"
@@ -317,6 +317,10 @@ msgstr "डेटा"
 msgid "Default"
 msgstr "डिफ़ॉल्ट"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "डिफ़ॉल्ट पेज आकार"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "डिफ़ॉल्ट उपयोगकर्ता सीमा"
@@ -333,6 +337,20 @@ msgstr "त्रुटियाँ"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "त्रुटियाँ: %s अनुरोध"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"प्रत्येक संग्रह अनुरोध अधिकतम पेज आकार से अधिक पंक्तियाँ नहीं लौटाता। "
+"क्लाइंट बड़े परिणाम %s और %s के साथ एक-एक पेज करके, या %s और %s के साथ कोई "
+"भी पंक्ति श्रेणी पढ़ते हैं: %s पंक्तियाँ 201 से 400 लौटाता है। अधिकतम से ऊपर"
+" का अनुरोध 400 के साथ अस्वीकार कर दिया जाता है। ये वही मान हैं जो सेटिंग्स >"
+" REST API के अंतर्गत हैं।"
 
 #: includes/page_admin.php
 msgid ""
@@ -384,6 +402,10 @@ msgstr "कुंजी नाम"
 msgid "Keys"
 msgstr "कुंजियाँ"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "सबसे बड़ा per_page या limit जिसका अनुरोध क्लाइंट कर सकता है।"
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -433,6 +455,10 @@ msgstr "रखरखाव"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "रखरखाव पूर्ण हुआ।"
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "अधिकतम पेज आकार"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -493,6 +519,19 @@ msgstr ""
 "सकते हैं। कोई संसाधन तभी परोसा जाता है जब कोई व्यवस्थापक उसे यहाँ स्वीकृत "
 "करता है, और उसकी परिभाषा बदलने पर हर बार फिर से स्वीकृति आवश्यक होती है। "
 "docs/PLUGIN_DEVELOPERS.md देखें।"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"पेज आकार 1 से %s तक की पूर्ण संख्याएँ होनी चाहिए, और डिफ़ॉल्ट अधिकतम से अधिक"
+" नहीं हो सकता।"
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "पेजिंग और पंक्ति सीमाएँ"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -610,6 +649,19 @@ msgstr "इस कुंजी को अभी निरस्त करें?
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "निरस्त (30 दिन)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "पंक्ति सीमाएँ सहेजी गईं।"
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "प्रति अनुरोध पंक्तियाँ"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"जब कोई अनुरोध per_page या limit सेट नहीं करता तब लौटाई जाने वाली पंक्तियाँ।"
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1027,10 +1079,11 @@ msgstr "प्रति ग्राफ़, %s लेजेंड भरे ह�
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"%s से क्रमबद्ध करें (अवरोही के लिए माइनस), %s से खोजें, %s और %s से पेज "
-"बदलें।"
+"%s से क्रमबद्ध करें (घटते क्रम के लिए माइनस) और %s से खोजें। %s और %s से पेज"
+" करें, या %s और %s से कोई भी पंक्ति श्रेणी पढ़ें।"
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1335,10 +1388,6 @@ msgid "Default Key Lifetime"
 msgstr "डिफ़ॉल्ट कुंजी जीवनकाल"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "डिफ़ॉल्ट पेज आकार"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1367,10 +1416,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "प्रति मिनट उपयोग आँकड़े कितने समय तक रखे जाते हैं।"
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "सबसे बड़ा per_page जिसका अनुरोध क्लाइंट कर सकता है।"
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "नई और नवीनीकृत कुंजियों का जीवनकाल।"
 
@@ -1381,10 +1426,6 @@ msgstr "अधिकतम कुंजी जीवनकाल"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "प्रति उपयोगकर्ता अधिकतम कुंजियाँ"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "अधिकतम पेज आकार"
 
 #: setup.php
 msgid "Normal User"
@@ -1445,10 +1486,6 @@ msgstr "सभी उपयोगकर्ता मिलकर लगाता
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS आवश्यक करें"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "जब अनुरोध per_page सेट नहीं करता तब लौटाई जाने वाली पंक्तियाँ।"
 
 #: setup.php
 msgid ""

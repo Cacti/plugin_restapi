@@ -27,6 +27,10 @@ if (!defined('RESTAPI_API_VERSION')) {
 	define('RESTAPI_PLUGIN_CONTRACT', 1);
 	define('RESTAPI_KEY_REGEX', '/^cacti_([a-f0-9]{8})_([A-Za-z0-9_-]{43})$/');
 
+	// Upper bound for the page size settings, and for page and offset values.
+	define('RESTAPI_PAGE_SIZE_CEILING', 10000);
+	define('RESTAPI_OFFSET_CEILING', 1000000000);
+
 	/* Any public field name or SQL expression matching this is refused. It
 	 * is a backstop to the per-resource allowlists, not a replacement. */
 	define('RESTAPI_DENY_PATTERN', '/(pass(word|phrase|wd)?|secret|communit|priv_|_priv|token|cookie|salt|credential|api_?key|dbuser|dbpass|dbhost|dbssl|engine_id|snmp_context|snmp_username|auth_proto|[a-z]+_username)/i');
@@ -106,6 +110,62 @@ function restapi_setting_int(string $name, int $min, int $max): int {
 	$value = (int) restapi_setting($name);
 
 	return max($min, min($max, $value));
+}
+
+/**
+ * Row limits for collection requests: the rows returned when a request does
+ * not set per_page or limit, and the most a client may ask for.
+ *
+ * @return array{default:int,max:int}
+ */
+function restapi_page_size_limits(): array {
+	$max = restapi_setting_int('restapi_page_size_max', 1, RESTAPI_PAGE_SIZE_CEILING);
+
+	return [
+		'default' => min($max, restapi_setting_int('restapi_page_size_default', 1, RESTAPI_PAGE_SIZE_CEILING)),
+		'max'     => $max,
+	];
+}
+
+/**
+ * A whole number within bounds, as sent in a query string or form.
+ *
+ * @param mixed $value Raw value.
+ * @param int   $min   Lower bound.
+ * @param int   $max   Upper bound.
+ *
+ * @return int|null The number, or null when it is not a whole number within bounds.
+ */
+function restapi_bounded_int(mixed $value, int $min, int $max): ?int {
+	if (!is_scalar($value) || !ctype_digit((string) $value) || strlen(ltrim((string) $value, '0')) > strlen((string) $max)) {
+		return null;
+	}
+
+	$value = (int) $value;
+
+	return $value >= $min && $value <= $max ? $value : null;
+}
+
+/**
+ * Save the default and maximum page size from the Limits tab.
+ *
+ * @param mixed $default Rows returned when a request sets no page size.
+ * @param mixed $max     Largest page size a client may request.
+ *
+ * @return bool False, and nothing saved, when a value is out of range or the default exceeds the maximum.
+ */
+function restapi_page_size_save(mixed $default, mixed $max): bool {
+	$default = restapi_bounded_int($default, 1, RESTAPI_PAGE_SIZE_CEILING);
+	$max     = restapi_bounded_int($max, 1, RESTAPI_PAGE_SIZE_CEILING);
+
+	if ($default === null || $max === null || $default > $max) {
+		return false;
+	}
+
+	set_config_option('restapi_page_size_default', (string) $default);
+	set_config_option('restapi_page_size_max', (string) $max);
+
+	return true;
 }
 
 /**

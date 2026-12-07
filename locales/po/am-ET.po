@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Amharic\n"
@@ -313,6 +313,10 @@ msgstr "ውሂብ"
 msgid "Default"
 msgstr "ነባሪ"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "ነባሪ የገጽ መጠን"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "ነባሪ የተጠቃሚ ገደብ"
@@ -329,6 +333,18 @@ msgstr "ስህተቶች"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "ስህተቶች: %s ከጥያቄዎች"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"እያንዳንዱ የስብስብ ጥያቄ ቢበዛ ከፍተኛውን የገጽ መጠን ይመልሳል። ደንበኞች ትላልቅ ውጤቶችን ገጽ በገጽ በ%s እና "
+"%s፣ ወይም ማንኛውንም የረድፍ ክልል በ%s እና %s ያነባሉ፦ %s ረድፎች 201 እስከ 400 ይመልሳል። ከከፍተኛው "
+"በላይ የሆነ ጥያቄ በ400 ውድቅ ይደረጋል። እነዚህ በቅንብሮች > REST API ስር ካሉት ጋር ተመሳሳይ እሴቶች ናቸው።"
 
 #: includes/page_admin.php
 msgid ""
@@ -379,6 +395,10 @@ msgstr "የቁልፍ ስም"
 msgid "Keys"
 msgstr "ቁልፎች"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "ደንበኛ ሊጠይቀው የሚችለው ትልቁ per_page ወይም limit።"
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -428,6 +448,10 @@ msgstr "ጥገና"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "ጥገናው ተጠናቋል።"
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "ከፍተኛ የገጽ መጠን"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -487,6 +511,17 @@ msgstr ""
 "ሌሎች ተሰኪዎች በrestapi_resources hook በኩል ለንባብ ብቻ የሆኑ ሀብቶችን ማተም ይችላሉ። አንድ ሀብት "
 "የሚቀርበው አስተዳዳሪ እዚህ ካጸደቀው በኋላ ብቻ ነው፣ እና ፍቺው በተቀየረ ቁጥር እንደገና ማጽደቅ ያስፈልገዋል። "
 "docs/PLUGIN_DEVELOPERS.md ይመልከቱ።"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr "የገጽ መጠኖች ከ1 እስከ %s ያሉ ሙሉ ቁጥሮች መሆን አለባቸው፣ ነባሪውም ከከፍተኛው መብለጥ አይችልም።"
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "ገጽ ማድረግ እና የረድፍ ገደቦች"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -604,6 +639,18 @@ msgstr "ይህን ቁልፍ አሁን ይሻሩት?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "የተሻሩ (30 ቀናት)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "የረድፍ ገደቦች ተቀምጠዋል።"
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "ረድፎች በጥያቄ"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "ጥያቄ per_page ወይም limit ሳያዘጋጅ ሲቀር የሚመለሱ ረድፎች።"
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1014,8 +1061,11 @@ msgstr "በግራፍ፣ %s አፈ ታሪኮቹ የተሞሉ አምዶችን ይ�
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "በ%s ይደርድሩ (ለቁልቁል ቅደም ተከተል መቀነሻ)፣ በ%s ይፈልጉ፣ በ%s እና %s ገጽ ይቀይሩ።"
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr ""
+"በ%s ደርድር (ለቁልቁል ቅደም ተከተል መቀነስ ምልክት) እና በ%s ፈልግ። በ%s እና %s ገጽ አድርግ፣ ወይም "
+"ማንኛውንም የረድፍ ክልል በ%s እና %s አንብብ።"
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1311,10 +1361,6 @@ msgid "Default Key Lifetime"
 msgstr "ነባሪ የቁልፍ የአገልግሎት ጊዜ"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "ነባሪ የገጽ መጠን"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1341,10 +1387,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "የደቂቃ የአጠቃቀም ስታቲስቲክስ ለምን ያህል ጊዜ እንደሚቀመጥ።"
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "ደንበኛ ሊጠይቀው የሚችለው ትልቁ per_page።"
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "የአዲስ እና የታደሱ ቁልፎች የአገልግሎት ጊዜ።"
 
@@ -1355,10 +1397,6 @@ msgstr "ከፍተኛ የቁልፍ የአገልግሎት ጊዜ"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "ለእያንዳንዱ ተጠቃሚ ከፍተኛ የቁልፎች ብዛት"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "ከፍተኛ የገጽ መጠን"
 
 #: setup.php
 msgid "Normal User"
@@ -1417,10 +1455,6 @@ msgstr "ሁሉም ተጠቃሚዎች በአንድ ላይ በተከታታይ ሊ�
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS አስፈላጊ አድርግ"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "ጥያቄ per_page ሳያዘጋጅ ሲቀር የሚመለሱ ረድፎች።"
 
 #: setup.php
 msgid ""

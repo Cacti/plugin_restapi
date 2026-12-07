@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Turkish\n"
@@ -317,6 +317,10 @@ msgstr "Veri"
 msgid "Default"
 msgstr "Varsayılan"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Varsayılan Sayfa Boyutu"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Varsayılan Kullanıcı Sınırı"
@@ -333,6 +337,20 @@ msgstr "Hatalar"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Hatalar: isteklerin %s kadarı"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Her koleksiyon isteği en fazla En Büyük Sayfa Boyutu kadar satır döndürür. "
+"İstemciler daha büyük sonuçları %s ve %s ile sayfa sayfa ya da %s ve %s ile "
+"herhangi bir satır aralığı olarak okur: %s 201 ile 400 arasındaki satırları "
+"döndürür. En büyük değerin üzerindeki bir istek 400 ile reddedilir. Bunlar "
+"Ayarlar > REST API altındaki değerlerle aynıdır."
 
 #: includes/page_admin.php
 msgid ""
@@ -384,6 +402,10 @@ msgstr "Anahtar Adı"
 msgid "Keys"
 msgstr "Anahtarlar"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Bir istemcinin isteyebileceği en büyük per_page veya limit."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -433,6 +455,10 @@ msgstr "Bakım"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Bakım tamamlandı."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "En Büyük Sayfa Boyutu"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -493,6 +519,19 @@ msgstr ""
 "kaynaklar yayımlayabilir. Bir kaynak yalnızca bir yönetici burada "
 "onayladıktan sonra sunulur ve tanımı her değiştiğinde yeniden onay "
 "gerektirir. Bkz. docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Sayfa boyutları 1 ile %s arasında tam sayılar olmalıdır ve varsayılan değer "
+"en büyük değeri aşamaz."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Sayfalama ve Satır Sınırları"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -610,6 +649,18 @@ msgstr "Bu anahtar şimdi iptal edilsin mi?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "İptal Edilen (30 Gün)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Satır sınırları kaydedildi."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "İstek Başına Satır"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Bir istek per_page veya limit belirtmediğinde döndürülen satırlar."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1031,9 +1082,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"%s ile sıralayın (azalan için eksi), %s ile arayın, %s ve %s ile sayfalayın."
+"%s ile sıralayın (azalan için eksi) ve %s ile arayın. %s ve %s ile "
+"sayfalayın ya da %s ve %s ile herhangi bir satır aralığını okuyun."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1339,10 +1392,6 @@ msgid "Default Key Lifetime"
 msgstr "Varsayılan Anahtar Kullanım Süresi"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Varsayılan Sayfa Boyutu"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1371,10 +1420,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Dakikalık kullanım istatistiklerinin ne kadar süre saklanacağı."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Bir istemcinin isteyebileceği en büyük per_page."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Yeni ve yenilenen anahtarların kullanım süresi."
 
@@ -1385,10 +1430,6 @@ msgstr "En Uzun Anahtar Kullanım Süresi"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Kullanıcı Başına En Fazla Anahtar"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "En Büyük Sayfa Boyutu"
 
 #: setup.php
 msgid "Normal User"
@@ -1450,10 +1491,6 @@ msgstr "Tüm kullanıcıların birlikte art arda yapabileceği istek sayısı."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS Gerektir"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Bir istek per_page belirtmediğinde döndürülen satır sayısı."
 
 #: setup.php
 msgid ""

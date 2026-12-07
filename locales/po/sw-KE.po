@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Swahili\n"
@@ -320,6 +320,10 @@ msgstr "Data"
 msgid "Default"
 msgstr "Chaguo-msingi"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Ukubwa Chaguo-msingi wa Ukurasa"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Kikomo Chaguo-msingi cha Mtumiaji"
@@ -336,6 +340,20 @@ msgstr "Hitilafu"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Hitilafu: %s ya maombi"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Kila ombi la mkusanyiko hurejesha safu zisizozidi Ukubwa wa Juu wa Ukurasa. "
+"Wateja husoma matokeo makubwa zaidi ukurasa mmoja kwa wakati kwa %s na %s, "
+"au masafa yoyote ya safu kwa %s na %s: %s hurejesha safu 201 hadi 400. Ombi "
+"linalozidi kiwango cha juu hukataliwa kwa 400. Hizi ni thamani zile zile "
+"zilizo chini ya Mipangilio > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -387,6 +405,10 @@ msgstr "Jina la Ufunguo"
 msgid "Keys"
 msgstr "Funguo"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "per_page au limit kubwa zaidi ambayo mteja anaweza kuomba."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -436,6 +458,10 @@ msgstr "Matengenezo"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Matengenezo yamekamilika."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Ukubwa wa Juu wa Ukurasa"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -496,6 +522,19 @@ msgstr ""
 " hook ya restapi_resources. Rasilimali inatolewa tu baada ya msimamizi "
 "kuiidhinisha hapa, na inahitaji idhini tena kila ufafanuzi wake "
 "unapobadilika. Tazama docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Ukubwa wa ukurasa lazima uwe namba kamili kutoka 1 hadi %s, na chaguo-msingi"
+" haliwezi kuzidi kiwango cha juu."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Kurasa na vikomo vya safu"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -613,6 +652,18 @@ msgstr "Batilisha ufunguo huu sasa?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Zilizobatilishwa (Siku 30)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Vikomo vya safu vimehifadhiwa."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Safu kwa kila ombi"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Safu zinazorejeshwa wakati ombi halijaweka per_page au limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1034,8 +1085,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "Panga kwa %s (minus kwa kushuka), tafuta kwa %s, kurasa kwa %s na %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr ""
+"Panga kwa %s (alama ya kutoa kwa kushuka) na utafute kwa %s. Gawa kurasa kwa"
+" %s na %s, au soma masafa yoyote ya safu kwa %s na %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1343,10 +1397,6 @@ msgid "Default Key Lifetime"
 msgstr "Muda Chaguo-msingi wa Ufunguo"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Ukubwa Chaguo-msingi wa Ukurasa"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1375,10 +1425,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Muda ambao takwimu za matumizi kwa dakika zinahifadhiwa."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "per_page kubwa zaidi ambayo mteja anaweza kuomba."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Muda wa matumizi wa funguo mpya na zilizofanywa upya."
 
@@ -1389,10 +1435,6 @@ msgstr "Muda wa Juu wa Ufunguo"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Idadi ya Juu ya Funguo kwa Mtumiaji"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Ukubwa wa Juu wa Ukurasa"
 
 #: setup.php
 msgid "Normal User"
@@ -1454,10 +1496,6 @@ msgstr "Maombi ambayo watumiaji wote pamoja wanaweza kufanya mfululizo."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Hitaji HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Safu mlalo zinazorudishwa wakati ombi haliweki per_page."
 
 #: setup.php
 msgid ""
