@@ -196,7 +196,8 @@ Both are validated by `restapi_validate_plugin_resource()` in `includes/registry
 - ALL user-facing strings use `__()`/`__esc()` with the `'restapi'` text domain: `__('API Keys', 'restapi')`.
 - The tab label is **API**, never "REST API" or "Rest API".
 - API response bodies (JSON error messages) are not translated, so clients can rely on them.
-- `locales/po/cacti.pot` is the only translation artifact a PR may add or modify. Weblate owns the per-language `.po`/`.mo` files; never commit them. Run `locales/build_gettext.sh` when strings change, then revert anything except `cacti.pot`. CI runs `tests/bin/check-i18n-pot.php` against the base branch.
+- The plugin ships catalogs for every Cacti locale: `locales/po/<locale>.po`, compiled to `locales/LC_MESSAGES/<locale>.mo`, which Cacti loads for the `restapi` domain. They were seeded by machine translation and are refined in Weblate.
+- When strings change, run `locales/build_gettext.sh`. It regenerates `cacti.pot`, merges it into every `.po` (`msgmerge`) and rebuilds the `.mo` files; commit all three. Do not hand-edit existing translations in a feature PR, because Weblate owns their wording. CI runs `tests/bin/check-i18n-pot.php` against the base branch, and the i18n workflow validates any changed `.po` with `msgfmt -c`, msgcheck and `audit_po.py`.
 
 ## Testing
 
