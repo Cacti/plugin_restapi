@@ -900,8 +900,8 @@ function restapi_admin_page_size(): void {
 	html_start_box(__('Rows per Request', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='restapiForm'>";
-	print '<tr><td>' . __('Default Page Size', 'restapi') . "</td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' name='page_size_default' value='" . $sizes['default'] . "'> <span class='restapiMuted'>" . __('Rows returned when a request does not set per_page or limit.', 'restapi') . '</span></td></tr>';
-	print '<tr><td>' . __('Maximum Page Size', 'restapi') . "</td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' name='page_size_max' value='" . $sizes['max'] . "'> <span class='restapiMuted'>" . __('Largest per_page or limit a client may request.', 'restapi') . '</span></td></tr>';
+	print "<tr><td><label for='restapi_page_size_default'>" . __('Default Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_default' name='page_size_default' value='" . $sizes['default'] . "' aria-describedby='restapi_page_size_default_hint'> <span class='restapiMuted' id='restapi_page_size_default_hint'>" . __('Rows returned when a request does not set per_page or limit.', 'restapi') . '</span></td></tr>';
+	print "<tr><td><label for='restapi_page_size_max'>" . __('Maximum Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_max' name='page_size_max' value='" . $sizes['max'] . "' aria-describedby='restapi_page_size_max_hint'> <span class='restapiMuted' id='restapi_page_size_max_hint'>" . __('Largest per_page or limit a client may request.', 'restapi') . '</span></td></tr>';
 	print "<tr><td></td><td><button type='submit' class='ui-button ui-corner-all ui-widget ui-state-active'>" . __esc('Save', 'restapi') . '</button></td></tr>';
 	print '</table></td></tr>';
 
