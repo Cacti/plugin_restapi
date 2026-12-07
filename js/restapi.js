@@ -69,6 +69,17 @@
 		$(this.form).trigger('submit');
 	});
 
+	/* card toolbar pickers reload the page body with their value, like apcupsd's */
+	$(document).on('change', 'select.restapiCardsReload', function () {
+		var url = $(this).attr('data-url') + '&' + encodeURIComponent($(this).attr('data-param')) + '=' + encodeURIComponent(this.value);
+
+		if (typeof window.loadPageNoHeader === 'function') {
+			window.loadPageNoHeader(url + '&header=false');
+		} else {
+			window.location.href = url;
+		}
+	});
+
 	/* filter forms reload only the page body, like Cacti's own applyFilter() */
 	$(document).on('submit', 'form.restapiFilter', function (event) {
 		var form = $(this);
