@@ -144,21 +144,15 @@ function restapi_docs_export(int $user_id): void {
 
 	$templates = restapi_rows(db_fetch_assoc('SELECT gt.id, gt.name, COUNT(gl.id) AS graphs
 		FROM graph_templates AS gt
-		LEFT JOIN graph_local AS gl
+		INNER JOIN graph_local AS gl
 		ON gl.graph_template_id = gt.id
 		GROUP BY gt.id, gt.name
 		ORDER BY gt.name'));
 
 	$selected = (int) get_filter_request_var('template_id');
 
-	if (!$selected) {
-		foreach ($templates as $t) {
-			if ($t['graphs'] > 0) {
-				$selected = (int) $t['id'];
-
-				break;
-			}
-		}
+	if (!in_array($selected, array_map('intval', array_column($templates, 'id')), true)) {
+		$selected = cacti_sizeof($templates) ? (int) $templates[0]['id'] : 0;
 	}
 
 	$base = restapi_ui_absolute_base();
