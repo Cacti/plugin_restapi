@@ -10,6 +10,10 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 describe('token bucket', function () {
 	it('allows a burst and then refuses', function () {
 		$tokens = 3.0;
@@ -18,7 +22,7 @@ describe('token bucket', function () {
 
 		for ($i = 0; $i < 4; $i++) {
 			[$ok, $tokens] = restapi_bucket_step($tokens, $now, $now, 1 / 60, 3, 1);
-			$seen[] = $ok;
+			$seen[]        = $ok;
 		}
 
 		expect($seen)->toBe([true, true, true, false]);

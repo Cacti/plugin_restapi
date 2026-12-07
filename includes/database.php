@@ -31,30 +31,30 @@
 function restapi_table_definitions(): array {
 	$tables = [];
 
-	$data = [];
-	$data['columns'][] = ['name' => 'id',             'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'auto_increment' => true];
-	$data['columns'][] = ['name' => 'user_id',        'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'name',           'type' => 'varchar(64)',   'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'prefix',         'type' => 'char(8)',       'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'secret_hash',    'type' => 'char(64)',      'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'pepper_id',      'type' => 'smallint(5)',   'unsigned' => true, 'NULL' => false, 'default' => 1];
-	$data['columns'][] = ['name' => 'scopes',         'type' => 'varchar(2048)', 'NULL' => false, 'default' => '*'];
-	$data['columns'][] = ['name' => 'allowed_cidrs',  'type' => 'varchar(1024)', 'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'created',        'type' => 'timestamp',     'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'];
-	$data['columns'][] = ['name' => 'created_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'expires',        'type' => 'datetime',      'NULL' => true];
-	$data['columns'][] = ['name' => 'last_used',      'type' => 'datetime',      'NULL' => true];
-	$data['columns'][] = ['name' => 'last_ip',        'type' => 'varchar(45)',   'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'last_path',      'type' => 'varchar(255)',  'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'use_count',      'type' => 'bigint(20)',    'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'rotated_from',   'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'rotated_to',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'grace_until',    'type' => 'datetime',      'NULL' => true];
-	$data['columns'][] = ['name' => 'reminded',       'type' => 'tinyint(3)',    'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'revoked',        'type' => 'char(2)',       'NULL' => false, 'default' => ''];
-	$data['columns'][] = ['name' => 'revoked_at',     'type' => 'datetime',      'NULL' => true];
-	$data['columns'][] = ['name' => 'revoked_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
-	$data['columns'][] = ['name' => 'revoked_reason', 'type' => 'varchar(255)',  'NULL' => false, 'default' => ''];
+	$data                  = [];
+	$data['columns'][]     = ['name' => 'id',             'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'auto_increment' => true];
+	$data['columns'][]     = ['name' => 'user_id',        'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'name',           'type' => 'varchar(64)',   'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'prefix',         'type' => 'char(8)',       'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'secret_hash',    'type' => 'char(64)',      'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'pepper_id',      'type' => 'smallint(5)',   'unsigned' => true, 'NULL' => false, 'default' => 1];
+	$data['columns'][]     = ['name' => 'scopes',         'type' => 'varchar(2048)', 'NULL' => false, 'default' => '*'];
+	$data['columns'][]     = ['name' => 'allowed_cidrs',  'type' => 'varchar(1024)', 'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'created',        'type' => 'timestamp',     'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'];
+	$data['columns'][]     = ['name' => 'created_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'expires',        'type' => 'datetime',      'NULL' => true];
+	$data['columns'][]     = ['name' => 'last_used',      'type' => 'datetime',      'NULL' => true];
+	$data['columns'][]     = ['name' => 'last_ip',        'type' => 'varchar(45)',   'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'last_path',      'type' => 'varchar(255)',  'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'use_count',      'type' => 'bigint(20)',    'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'rotated_from',   'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'rotated_to',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'grace_until',    'type' => 'datetime',      'NULL' => true];
+	$data['columns'][]     = ['name' => 'reminded',       'type' => 'tinyint(3)',    'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'revoked',        'type' => 'char(2)',       'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'revoked_at',     'type' => 'datetime',      'NULL' => true];
+	$data['columns'][]     = ['name' => 'revoked_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'revoked_reason', 'type' => 'varchar(255)',  'NULL' => false, 'default' => ''];
 	$data['primary']       = ['id'];
 	$data['unique_keys'][] = ['name' => 'prefix', 'columns' => ['prefix']];
 	$data['keys'][]        = ['name' => 'user_id', 'columns' => ['user_id']];
@@ -63,7 +63,7 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_keys'] = $data;
 
-	$data = [];
+	$data              = [];
 	$data['columns'][] = ['name' => 'user_id',    'type' => 'int(10)',   'unsigned' => true, 'NULL' => false];
 	$data['columns'][] = ['name' => 'rpm',        'type' => 'int(10)',   'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][] = ['name' => 'burst',      'type' => 'int(10)',   'unsigned' => true, 'NULL' => false, 'default' => 0];
@@ -77,7 +77,7 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_user_limits'] = $data;
 
-	$data = [];
+	$data              = [];
 	$data['columns'][] = ['name' => 'scope',   'type' => 'varchar(64)',   'NULL' => false];
 	$data['columns'][] = ['name' => 'tokens',  'type' => 'double',        'NULL' => false, 'default' => 0];
 	$data['columns'][] = ['name' => 'updated', 'type' => 'double',        'NULL' => false, 'default' => 0];
@@ -87,7 +87,7 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_buckets'] = $data;
 
-	$data = [];
+	$data              = [];
 	$data['columns'][] = ['name' => 'ts_minute', 'type' => 'datetime',    'NULL' => false];
 	$data['columns'][] = ['name' => 'key_id',    'type' => 'int(10)',     'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][] = ['name' => 'user_id',   'type' => 'int(10)',     'unsigned' => true, 'NULL' => false, 'default' => 0];
@@ -105,7 +105,7 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_usage'] = $data;
 
-	$data = [];
+	$data              = [];
 	$data['columns'][] = ['name' => 'plugin',      'type' => 'varchar(64)',  'NULL' => false];
 	$data['columns'][] = ['name' => 'resource',    'type' => 'varchar(64)',  'NULL' => false];
 	$data['columns'][] = ['name' => 'fingerprint', 'type' => 'char(64)',     'NULL' => false, 'default' => ''];
@@ -142,25 +142,12 @@ function restapi_setup_tables(): bool {
 		} else {
 			api_plugin_db_table_create('restapi', $table, $data);
 
-			if (!db_table_exists($table)) {
+			// Re-check with $log off: the same call as above would be treated as unchanged.
+			if (!db_table_exists($table, false)) {
 				$ok = false;
 			}
 		}
 	}
 
 	return $ok;
-}
-
-/**
- * Write default settings without overwriting existing values.
- *
- * @return void
- */
-function restapi_setup_settings(): void {
-	foreach (restapi_defaults() as $name => $value) {
-		db_execute_prepared('INSERT IGNORE INTO settings
-			(name, value)
-			VALUES (?, ?)',
-			[$name, $value]);
-	}
 }

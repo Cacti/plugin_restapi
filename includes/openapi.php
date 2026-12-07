@@ -143,7 +143,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 		],
 	];
 
-	$searchable = array_keys(array_filter($fields, function ($field) {
+	$searchable = array_keys(array_filter($fields, function (array $field): bool {
 		return !empty($field['search']);
 	}));
 
@@ -214,8 +214,8 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			'version'     => $info['version'] ?? '1.0',
 			'description' => "Read-only REST API for Cacti. Only GET (and HEAD/OPTIONS) is supported.\n\n" .
 				"Authenticate with `Authorization: Bearer <key>`. Create keys under Profile > API Keys.\n\n" .
-				"Collections accept `fields`, `filter[field]` or `filter[field][op]`, `sort`, `search`, `page` and `per_page`. " .
-				"Only the endpoints and fields your account may see are listed here.",
+				'Collections accept `fields`, `filter[field]` or `filter[field][op]`, `sort`, `search`, `page` and `per_page`. ' .
+				'Only the endpoints and fields your account may see are listed here.',
 			'license'     => ['name' => 'GPL-2.0-or-later', 'identifier' => 'GPL-2.0-or-later'],
 		],
 		'servers'    => [['url' => restapi_base_url()]],
@@ -314,10 +314,10 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 	$spec['tags'][] = ['name' => 'Meta', 'description' => 'API information about the caller and the API itself.'];
 
 	$meta_paths = [
-		'/me'          => 'The authenticated user, key and rate limits.',
-		'/version'     => 'Cacti, plugin and API versions.',
-		'/health'      => 'API and poller health.',
-		'/resources'   => 'Every resource and its columns (fields, types, filters).',
+		'/me'           => 'The authenticated user, key and rate limits.',
+		'/version'      => 'Cacti, plugin and API versions.',
+		'/health'       => 'API and poller health.',
+		'/resources'    => 'Every resource and its columns (fields, types, filters).',
 		'/openapi.json' => 'This document.',
 		'/timespans'    => 'Cacti time spans usable as timespan= on graph data and images, with their current start and end.',
 	];
@@ -344,7 +344,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			$tags[$tag] = ['name' => $tag];
 
 			if ($res['plugin'] !== '') {
-				$tags[$tag]['description'] = !empty($res['_builtin']) ? 'Data of the ' . $res['plugin'] . ' plugin (built-in support).' : 'Provided by the ' . $res['plugin'] . ' plugin.';
+				$tags[$tag]['description']    = !empty($res['_builtin']) ? 'Data of the ' . $res['plugin'] . ' plugin (built-in support).' : 'Provided by the ' . $res['plugin'] . ' plugin.';
 				$tags[$tag]['x-cacti-plugin'] = $res['plugin'];
 			}
 		}

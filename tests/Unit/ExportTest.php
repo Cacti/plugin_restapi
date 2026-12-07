@@ -10,9 +10,13 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 function restapi_test_items(): array {
 	$item = fn (int $id, int $type, string $text, string $ds, int $vdef = 0, int $cdef = 0, ?string $cdef_name = null) => [
-		'id' => $id, 'graph_type_id' => $type, 'vdef_id' => (string) $vdef, 'cdef_id' => (string) $cdef, 'cdef_name' => $cdef_name,
+		'id'                        => $id, 'graph_type_id' => $type, 'vdef_id' => (string) $vdef, 'cdef_id' => (string) $cdef, 'cdef_name' => $cdef_name,
 		'consolidation_function_id' => 1, 'text_format' => $text, 'data_source_name' => $ds, 'local_data_id' => 0,
 	];
 
@@ -58,11 +62,11 @@ describe('export columns', function () {
 describe('export document', function () {
 	$xport = [
 		'meta' => [
-			'start' => 1800000000, 'end' => 1800000180, 'step' => 60, 'rows' => 3, 'columns' => 2,
-			'legend' => ['col1' => 'Inbound  ', 'col2' => "Out\nbound"],
+			'start'           => 1800000000, 'end' => 1800000180, 'step' => 60, 'rows' => 3, 'columns' => 2,
+			'legend'          => ['col1' => 'Inbound  ', 'col2' => "Out\nbound"],
 			'stacked_columns' => ['col1' => 0, 'col2' => 1],
-			'title_cache' => 'core-sw1 - Traffic', 'vertical_label' => 'bits per second',
-			'local_graph_id' => 42, 'host_id' => 7,
+			'title_cache'     => 'core-sw1 - Traffic', 'vertical_label' => 'bits per second',
+			'local_graph_id'  => 42, 'host_id' => 7,
 		],
 		'data' => [
 			1 => ['col1' => '1.5', 'col2' => 'NaN'],
@@ -80,10 +84,10 @@ describe('export document', function () {
 		$doc = restapi_export_document($xport, $xmeta, [], null, null);
 
 		expect($doc)->toMatchArray([
-			'title' => 'core-sw1 - Traffic', 'vertical_label' => 'bits per second',
-			'start' => 1800000000, 'end' => 1800000180, 'step' => 60,
+			'title'      => 'core-sw1 - Traffic', 'vertical_label' => 'bits per second',
+			'start'      => 1800000000, 'end' => 1800000180, 'step' => 60,
 			'total_rows' => 3, 'expected_rows' => 4, 'missing_rows' => 1,
-			'graph_id' => 42, 'host_id' => 7, 'timespan' => null,
+			'graph_id'   => 42, 'host_id' => 7, 'timespan' => null,
 			'start_date' => date('Y-m-d H:i:s', 1800000000),
 		]);
 		expect($doc['nth_percentile'])->toBe([['value' => '95th 1.50 M', 'format' => '|95:bits:0:max:2|']]);
@@ -117,7 +121,7 @@ describe('export document', function () {
 	});
 
 	it('writes the graph_xport.php CSV layout', function () use ($xport, $xmeta) {
-		$csv = restapi_export_csv(restapi_export_document($xport, $xmeta, [], null, null));
+		$csv   = restapi_export_csv(restapi_export_document($xport, $xmeta, [], null, null));
 		$lines = explode("\n", trim($csv));
 
 		expect($lines[0])->toBe('Title,"core-sw1 - Traffic"');
@@ -176,5 +180,48 @@ describe('public path', function () {
 		expect(restapi_is_valid_path('/cacti/<x>'))->toBeFalse();
 		expect(restapi_is_valid_path('/cacti/../etc'))->toBeFalse();
 		expect(restapi_is_valid_path('cacti'))->toBeFalse();
+	});
+});
+
+describe('export columns from the database', function () {
+	it('builds per graph columns with the data source title filled in', function () {
+		$lib = sys_get_temp_dir() . '/restapi-lib-' . bin2hex(random_bytes(4));
+
+		mkdir($lib);
+		file_put_contents($lib . '/rrd.php', "<?php\n");
+
+		$GLOBALS['config']['library_path']   = $lib;
+		$GLOBALS['restapi_test_db']['row']   = ['local_graph_id' => 6, 'host_id' => 1, 'snmp_query_id' => 0, 'snmp_index' => ''];
+		$GLOBALS['restapi_test_db']['assoc'] = [
+			['id' => 1, 'graph_type_id' => GRAPH_ITEM_TYPE_AREA, 'vdef_id' => 0, 'cdef_id' => 0, 'consolidation_function_id' => 1, 'text_format' => 'In |data_source_title|', 'task_item_id' => 3, 'data_source_name' => 'traffic_in', 'local_data_id' => 9, 'cdef_name' => null],
+		];
+
+		$columns = restapi_graph_export_columns(6);
+
+		expect($columns[0]['legend'])->toBe('In Data Source 9');
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('gti.local_graph_id = ?');
+
+		unlink($lib . '/rrd.php');
+		rmdir($lib);
+	});
+});
+
+describe('default time span', function () {
+	it('uses the user\'s default time span when no range or span is given', function () {
+		$lib = sys_get_temp_dir() . '/restapi-lib-' . bin2hex(random_bytes(4));
+
+		mkdir($lib);
+		file_put_contents($lib . '/time.php', "<?php\nif (!function_exists('get_timespan')) {\n\tfunction get_timespan(&\$span, \$curr_time, \$timespan_given, \$first_weekdayid) {\n\t\t\$span['begin_now'] = \$curr_time - 86400;\n\t\t\$span['end_now']   = \$curr_time;\n\t}\n}\n");
+
+		$GLOBALS['config']['library_path']                         = $lib;
+		$GLOBALS['restapi_test_settings']['user:default_timespan'] = GT_LAST_DAY;
+
+		[$start, $end, $span] = restapi_export_window([], 1);
+
+		expect($end - $start)->toBe(86400);
+		expect($span['slug'])->toBe('last_day');
+
+		unlink($lib . '/time.php');
+		rmdir($lib);
 	});
 });

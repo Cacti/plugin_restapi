@@ -2,15 +2,23 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
+    target-branch: main
+    schedule: {interval: weekly, day: friday}
+    open-pull-requests-limit: 5
+    cooldown: {default-days: 7}
+    groups:
+      github-actions: {patterns: ["*"]}
+    labels: [dependencies, github-actions]
+    commit-message: {prefix: ci, include: scope}
 
+  # RapiDoc is vendored into assets/rapidoc/ from package.json with pnpm.
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: composer
-    directory: /
-    schedule:
-      interval: weekly
+    target-branch: main
+    schedule: {interval: weekly, day: friday}
+    open-pull-requests-limit: 5
+    cooldown: {default-days: 7}
+    groups:
+      npm: {patterns: ["*"]}
+    labels: [dependencies, javascript]
+    commit-message: {prefix: build, include: scope}

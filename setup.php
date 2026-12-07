@@ -128,9 +128,11 @@ function plugin_restapi_version(): array {
  * Reconcile tables, settings and hooks when the INFO version changes. Runs
  * only on plugin pages to keep other page loads cheap.
  *
+ * @param string|null $plugin_dir Plugin directory to prune; defaults to this one.
+ *
  * @return void
  */
-function restapi_check_upgrade(): void {
+function restapi_check_upgrade(?string $plugin_dir = null): void {
 	$pages = ['plugins.php', 'index.php', 'restapi.php', 'restapi_admin.php', 'restapi_keys.php', 'docs.php'];
 
 	if (!isset($_SERVER['PHP_SELF']) || !in_array(basename($_SERVER['PHP_SELF']), $pages, true)) {
@@ -164,6 +166,10 @@ function restapi_check_upgrade(): void {
 	}
 
 	restapi_setup_settings();
+
+	include_once(__DIR__ . '/includes/manifest.php');
+
+	restapi_prune_files($plugin_dir ?? __DIR__);
 
 	db_execute_prepared('UPDATE plugin_config
 		SET version = ?, name = ?, author = ?, webpage = ?
@@ -365,7 +371,7 @@ function restapi_config_settings(): void {
  *
  * @return array<string,array<string,string>>
  */
-function restapi_draw_navigation_text($nav) {
+function restapi_draw_navigation_text(array $nav): array {
 	$nav['restapi.php:'] = [
 		'title'   => __('API', 'restapi'),
 		'mapping' => '',
@@ -398,7 +404,7 @@ function restapi_poller_bottom(): void {
  *
  * @return array<string,array<string,string>>
  */
-function restapi_auth_profile_tabs($tabs) {
+function restapi_auth_profile_tabs(array $tabs): array {
 	global $config;
 
 	include_once(__DIR__ . '/includes/functions.php');
@@ -414,13 +420,14 @@ function restapi_auth_profile_tabs($tabs) {
 }
 
 /**
- * Render the API Keys profile tab.
+ * Render the API Keys profile tab. The value is passed through unchanged;
+ * hook chaining means another plugin may hand over any type.
  *
- * @param string $tab Current tab.
+ * @param mixed $tab Current tab name.
  *
- * @return string
+ * @return mixed
  */
-function restapi_auth_profile_run_action($tab) {
+function restapi_auth_profile_run_action(mixed $tab): mixed {
 	if ($tab === 'restapi') {
 		include_once(__DIR__ . '/includes/loader.php');
 		include_once(__DIR__ . '/includes/ui.php');

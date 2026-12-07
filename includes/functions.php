@@ -63,6 +63,18 @@ function restapi_defaults(): array {
 }
 
 /**
+ * True for a non-empty string; used as an array_filter() callback for
+ * split path segments and comma lists.
+ *
+ * @param string $value Value to test.
+ *
+ * @return bool
+ */
+function restapi_is_nonempty_string(string $value): bool {
+	return $value !== '';
+}
+
+/**
  * Read a plugin setting, falling back to the default for blank numeric
  * values. Checkbox settings are returned verbatim because '' means off.
  *
@@ -109,16 +121,17 @@ function restapi_plugin_path(): string {
  * Load the plugin's config.php (peppers). The file returns an array and
  * prints nothing, so a direct web request reveals nothing.
  *
- * @param bool $reload Force a reread.
+ * @param bool        $reload Force a reread.
+ * @param string|null $file   Read this file instead of the plugin's config.php (tools and tests).
  *
  * @return array{current:int,peppers:array<int,string>}
  */
-function restapi_config(bool $reload = false): array {
+function restapi_config(bool $reload = false, ?string $file = null): array {
 	static $cfg = null;
 
 	if ($cfg === null || $reload) {
 		$cfg  = ['current' => 0, 'peppers' => []];
-		$file = restapi_plugin_path() . '/config.php';
+		$file = $file ?? restapi_plugin_path() . '/config.php';
 
 		if (is_readable($file)) {
 			$data = include($file);
@@ -401,7 +414,7 @@ function restapi_scope_allows(string $scopes, string $scope): bool {
 function restapi_cidrs_normalize(string $cidrs): string|false {
 	$out = [];
 
-	foreach (preg_split('/[\s,]+/', trim($cidrs)) as $cidr) {
+	foreach (preg_split('/[\s,]+/', trim($cidrs)) ?: [] as $cidr) {
 		if ($cidr === '') {
 			continue;
 		}
@@ -550,11 +563,11 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
  * @return array{id:int,token:string}|false
  */
 function restapi_key_rotate(int $key_id, int $by): array|false {
-	$old = db_fetch_row_prepared('SELECT *
+	$old = restapi_row(db_fetch_row_prepared('SELECT *
 		FROM plugin_restapi_keys
 		WHERE id = ?
 		AND revoked = ""',
-		[$key_id]);
+		[$key_id]));
 
 	if (!cacti_sizeof($old) || !empty($old['rotated_to'])) {
 		return false;
@@ -683,12 +696,12 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
 
 	[$prefix, $secret] = $parts;
 
-	$key = db_fetch_row_prepared('SELECT *
+	$key = restapi_row(db_fetch_row_prepared('SELECT *
 		FROM plugin_restapi_keys
 		WHERE prefix = ?',
-		[$prefix]);
+		[$prefix]));
 
-	/* hash even when the prefix is unknown so timing does not reveal it */
+	// hash even when the prefix is unknown so timing does not reveal it
 	$pepper = restapi_pepper(cacti_sizeof($key) ? (int) $key['pepper_id'] : null);
 
 	if ($pepper === false) {
@@ -711,10 +724,10 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
 		return 'cidr';
 	}
 
-	$user = db_fetch_row_prepared('SELECT id, username, full_name, email_address, enabled
+	$user = restapi_row(db_fetch_row_prepared('SELECT id, username, full_name, email_address, enabled
 		FROM user_auth
 		WHERE id = ?',
-		[$key['user_id']]);
+		[$key['user_id']]));
 
 	if (!cacti_sizeof($user) || $user['enabled'] != 'on') {
 		return 'user_disabled';
@@ -829,7 +842,7 @@ function restapi_detect_request_base(string $path_info): void {
 
 	$prefix = rtrim(substr($uri, 0, -$len), '/');
 
-	/* '' is an API served from the root of its own host name */
+	// '' is an API served from the root of its own host name
 	if ($prefix === '' || restapi_is_valid_path($prefix)) {
 		restapi_request_base($prefix);
 	}
@@ -934,7 +947,7 @@ function restapi_maintenance(bool $force = false): void {
 		AND grace_until IS NOT NULL
 		AND grace_until < NOW()');
 
-	/* keep revoked and expired keys for 90 days for the audit trail */
+	// keep revoked and expired keys for 90 days for the audit trail
 	db_execute('DELETE FROM plugin_restapi_keys
 		WHERE (revoked = "on" AND revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
 		OR (expires IS NOT NULL AND expires < DATE_SUB(NOW(), INTERVAL 90 DAY))');
@@ -954,7 +967,7 @@ function restapi_send_reminders(): void {
 		return;
 	}
 
-	$keys = db_fetch_assoc_prepared('SELECT k.id, k.name, k.prefix, k.expires, ua.email_address
+	$keys = restapi_rows(db_fetch_assoc_prepared('SELECT k.id, k.name, k.prefix, k.expires, ua.email_address
 		FROM plugin_restapi_keys AS k
 		INNER JOIN user_auth AS ua
 		ON ua.id = k.user_id
@@ -964,7 +977,7 @@ function restapi_send_reminders(): void {
 		AND k.expires IS NOT NULL
 		AND k.expires BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ? DAY)
 		AND ua.email_address != ""',
-		[$days]);
+		[$days]));
 
 	foreach ($keys as $key) {
 		$subject = __('Cacti API key "%s" expires on %s', $key['name'], $key['expires'], 'restapi');
@@ -976,5 +989,43 @@ function restapi_send_reminders(): void {
 			SET reminded = 1
 			WHERE id = ?',
 			[$key['id']]);
+	}
+}
+
+/**
+ * Rows of a db_fetch_assoc*() result. Cacti returns false when the query
+ * fails, which is treated as no rows.
+ *
+ * @param mixed $result Return value of db_fetch_assoc() or db_fetch_assoc_prepared().
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function restapi_rows(mixed $result): array {
+	return is_array($result) ? $result : [];
+}
+
+/**
+ * Row of a db_fetch_row*() result. Cacti returns false when the query
+ * fails, which is treated as no row.
+ *
+ * @param mixed $result Return value of db_fetch_row() or db_fetch_row_prepared().
+ *
+ * @return array<string,mixed>
+ */
+function restapi_row(mixed $result): array {
+	return is_array($result) ? $result : [];
+}
+
+/**
+ * Write default settings without overwriting existing values.
+ *
+ * @return void
+ */
+function restapi_setup_settings(): void {
+	foreach (restapi_defaults() as $name => $value) {
+		db_execute_prepared('INSERT IGNORE INTO settings
+			(name, value)
+			VALUES (?, ?)',
+			[$name, $value]);
 	}
 }

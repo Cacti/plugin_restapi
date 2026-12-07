@@ -1,0 +1,75 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
+describe('schema', function () {
+	it('defines every plugin table with a primary key', function () {
+		$tables = restapi_table_definitions();
+
+		expect(array_keys($tables))->toBe(['plugin_restapi_keys', 'plugin_restapi_user_limits', 'plugin_restapi_buckets', 'plugin_restapi_usage', 'plugin_restapi_plugin_resources']);
+
+		foreach ($tables as $table => $data) {
+			expect($data)->toHaveKey('primary');
+			expect($data['columns'])->not->toBeEmpty();
+		}
+
+		expect(array_column($tables['plugin_restapi_keys']['columns'], 'name'))->toContain('secret_hash', 'pepper_id', 'allowed_cidrs', 'revoked_reason');
+	});
+
+	it('creates missing tables and reconciles existing ones', function () {
+		$created                         = [];
+		$GLOBALS['restapi_test_tables']  = function (string $table, bool $log) use (&$created): bool {
+			// Missing on the first look; present after api_plugin_db_table_create().
+			return !$log || $table !== 'plugin_restapi_usage';
+		};
+
+		expect(restapi_setup_tables())->toBeTrue();
+
+		$calls = $GLOBALS['restapi_test_calls'];
+
+		expect($calls)->toContain(['api_plugin_db_table_create', 'plugin_restapi_usage']);
+		expect($calls)->toContain(['db_update_table', 'plugin_restapi_keys']);
+	});
+
+	it('reports a table it could neither create nor reconcile', function () {
+		$GLOBALS['restapi_test_tables']    = false;
+		$GLOBALS['restapi_test_update_ok'] = false;
+
+		expect(restapi_setup_tables())->toBeFalse();
+	});
+
+	it('treats a failed query as no rows', function () {
+		expect(restapi_rows(false))->toBe([]);
+		expect(restapi_rows([['id' => 1]]))->toBe([['id' => 1]]);
+		expect(restapi_row(false))->toBe([]);
+		expect(restapi_row(['id' => 1]))->toBe(['id' => 1]);
+	});
+});
+
+describe('row permissions', function () {
+	it('restricts devices and graphs with Cacti policies unless the user has simple permissions', function () {
+		expect(restapi_acl_device_sql(901))->toContain('restapi_test_policy');
+		expect(restapi_acl_device_sql(901))->toContain('FROM host AS h');
+		expect(restapi_acl_graph_sql(901))->toContain('restapi_test_policy');
+		expect(restapi_acl_graph_sql(901))->toContain('FROM graph_templates_graph AS gtg');
+	});
+
+	it('asks Cacti for the tree query without ordering or a limit', function () {
+		$GLOBALS['restapi_test_tree_sql'] = 'SELECT id FROM graph_tree WHERE id IN (1, 2)';
+
+		expect(restapi_acl_tree_sql(902))->toBe("SELECT restapi_trees.id\n\t\tFROM (SELECT id FROM graph_tree WHERE id IN (1, 2)) AS restapi_trees");
+		expect($GLOBALS['restapi_test_calls'])->toContain(['get_allowed_trees', '', -1]);
+	});
+});

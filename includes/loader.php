@@ -36,3 +36,4 @@ require_once($restapi_include . '/ratelimit.php');
 require_once($restapi_include . '/openapi.php');
 require_once($restapi_include . '/export.php');
 require_once($restapi_include . '/router.php');
+require_once($restapi_include . '/dispatch.php');

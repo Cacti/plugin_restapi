@@ -69,7 +69,7 @@ function restapi_bucket_take(string $scope, float $rate, float $capacity, float 
 		VALUES (?, ?, ?)',
 		[$scope, $capacity, $now]);
 
-	/* tokens is assigned before updated, so it sees the old timestamp */
+	// tokens is assigned before updated, so it sees the old timestamp
 	db_execute_prepared('UPDATE plugin_restapi_buckets
 		SET tokens = LEAST(?, tokens + GREATEST(0, ? - updated) * ?) - ?, updated = ?
 		WHERE scope = ?
@@ -119,10 +119,10 @@ function restapi_bucket_level(string $scope, float $rate, float $capacity): floa
  * @return array{rpm:int,burst:int,override:bool}
  */
 function restapi_user_limits(int $user_id): array {
-	$row = db_fetch_row_prepared('SELECT rpm, burst
+	$row = restapi_row(db_fetch_row_prepared('SELECT rpm, burst
 		FROM plugin_restapi_user_limits
 		WHERE user_id = ?',
-		[$user_id]);
+		[$user_id]));
 
 	$rpm   = restapi_setting_int('restapi_rate_user_rpm', 1, 1000000);
 	$burst = restapi_setting_int('restapi_rate_user_burst', 1, 1000000);

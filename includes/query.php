@@ -120,13 +120,13 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		'per_page' => 1,
 	];
 
-	/* fields */
+	// fields
 	if (isset($params['fields']) && $params['fields'] !== '') {
 		if (!is_string($params['fields'])) {
 			throw new RestApiError(400, 'Invalid fields', 'fields must be a comma separated list');
 		}
 
-		$wanted = array_filter(array_map('trim', explode(',', $params['fields'])), 'strlen');
+		$wanted = array_filter(array_map('trim', explode(',', $params['fields'])), 'restapi_is_nonempty_string');
 
 		if (in_array('*', $wanted, true)) {
 			$wanted = array_keys($fields);
@@ -142,7 +142,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 	} elseif ($single) {
 		$out['fields'] = array_keys($fields);
 	} else {
-		$out['fields'] = array_values(array_filter($res['default_fields'], function ($name) use ($fields) {
+		$out['fields'] = array_values(array_filter($res['default_fields'], function (string $name) use ($fields): bool {
 			return isset($fields[$name]);
 		}));
 	}
@@ -151,7 +151,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		array_unshift($out['fields'], 'id');
 	}
 
-	/* filters */
+	// filters
 	if (isset($params['filter'])) {
 		if (!is_array($params['filter'])) {
 			throw new RestApiError(400, 'Invalid filter', 'Use filter[field]=value or filter[field][op]=value');
@@ -188,7 +188,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 				}
 
 				if ($op === 'in') {
-					$items = array_filter(array_map('trim', explode(',', (string) (is_scalar($raw) ? $raw : ''))), 'strlen');
+					$items = array_filter(array_map('trim', explode(',', (string) (is_scalar($raw) ? $raw : ''))), 'restapi_is_nonempty_string');
 
 					if (!cacti_sizeof($items) || cacti_sizeof($items) > 100) {
 						throw new RestApiError(400, 'Invalid filter', 'filter[' . $name . '][in] needs 1 to 100 comma separated values');
@@ -208,7 +208,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		}
 	}
 
-	/* search */
+	// search
 	if (isset($params['search']) && $params['search'] !== '') {
 		if (!is_string($params['search']) || strlen($params['search']) > 128) {
 			throw new RestApiError(400, 'Invalid search', 'search must be a string of at most 128 characters');
@@ -217,14 +217,14 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		$out['search'] = trim($params['search']);
 	}
 
-	/* sort */
+	// sort
 	$sort = (isset($params['sort']) && $params['sort'] !== '') ? $params['sort'] : $res['default_sort'];
 
 	if (!is_string($sort)) {
 		throw new RestApiError(400, 'Invalid sort', 'sort must be a comma separated list of fields, prefix with - for descending');
 	}
 
-	foreach (array_filter(array_map('trim', explode(',', $sort)), 'strlen') as $item) {
+	foreach (array_filter(array_map('trim', explode(',', $sort)), 'restapi_is_nonempty_string') as $item) {
 		$dir  = 'ASC';
 		$name = $item;
 
@@ -242,7 +242,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		$out['sort'][] = [$name, $dir];
 	}
 
-	/* paging */
+	// paging
 	if (!$single) {
 		$max     = restapi_setting_int('restapi_page_size_max', 1, 10000);
 		$default = min($max, restapi_setting_int('restapi_page_size_default', 1, 10000));
@@ -419,25 +419,25 @@ function restapi_add_links(array $row, array $res): array {
  * @return array{0:array<int,array<string,mixed>>,1:int}
  */
 function restapi_filter_rows(array $rows, array $fields, array $query): array {
-	$rows = array_values(array_filter($rows, function ($row) use ($fields, $query) {
+	$rows = array_values(array_filter($rows, function (array $row) use ($fields, $query): bool {
 		foreach ($query['filters'] as [$name, $op, $values]) {
 			$value = $row[$name] ?? null;
 
 			if ($fields[$name]['type'] === 'bool') {
 				$value = $value ? 1 : 0;
 			} elseif ($fields[$name]['type'] === 'datetime' && $value !== null) {
-				$value = date('Y-m-d H:i:s', strtotime((string) $value));
+				$value = date('Y-m-d H:i:s', (int) strtotime((string) $value));
 			}
 
 			$ok = match ($op) {
-				'eq'   => $value == $values[0],
-				'ne'   => $value != $values[0],
-				'in'   => in_array($value, $values),
-				'gt'   => $value > $values[0],
-				'gte'  => $value >= $values[0],
-				'lt'   => $value < $values[0],
-				'lte'  => $value <= $values[0],
-				'like' => (bool) preg_match('/^' . str_replace(['%', '_'], ['.*', '.'], preg_quote(stripslashes((string) $values[0]), '/')) . '$/i', (string) $value),
+				'eq'    => $value == $values[0],
+				'ne'    => $value != $values[0],
+				'in'    => in_array($value, $values, true),
+				'gt'    => $value > $values[0],
+				'gte'   => $value >= $values[0],
+				'lt'    => $value < $values[0],
+				'lte'   => $value <= $values[0],
+				'like'  => (bool) preg_match('/^' . str_replace(['%', '_'], ['.*', '.'], preg_quote(stripslashes((string) $values[0]), '/')) . '$/i', (string) $value),
 				default => false,
 			};
 
@@ -460,7 +460,7 @@ function restapi_filter_rows(array $rows, array $fields, array $query): array {
 	}));
 
 	if (cacti_sizeof($query['sort'])) {
-		usort($rows, function ($a, $b) use ($query) {
+		usort($rows, function (array $a, array $b) use ($query): int {
 			foreach ($query['sort'] as [$name, $dir]) {
 				$cmp = ($a[$name] ?? null) <=> ($b[$name] ?? null);
 
@@ -554,16 +554,18 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 		$offset = ($query['page'] - 1) * $query['per_page'];
 		$cnn    = restapi_resource_connection($res);
 
-		$rows = db_fetch_assoc_prepared('SELECT ' . implode(', ', $select) . '
+		$result = db_fetch_assoc_prepared('SELECT ' . implode(', ', $select) . '
 			FROM ' . $res['from'] . '
 			' . $where . '
 			ORDER BY ' . implode(', ', $order) . '
 			LIMIT ' . (int) $offset . ', ' . (int) $query['per_page'],
 			$sql_params, true, $cnn);
 
-		if ($rows === false) {
+		if ($result === false) {
 			throw new RestApiError(500, 'Query failed', 'The query could not be completed. See the Cacti log for details.');
 		}
+
+		$rows = restapi_rows($result);
 
 		if ($single) {
 			$total = cacti_sizeof($rows);
@@ -606,7 +608,7 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 function restapi_page_links(string $path, array $params, int $page, int $per, int $total): array {
 	$base  = restapi_base_url() . '/' . $path;
 	$pages = max(1, (int) ceil($total / $per));
-	$build = function (int $p) use ($base, $params, $per) {
+	$build = function (int $p) use ($base, $params, $per): string {
 		$params['page']     = $p;
 		$params['per_page'] = $per;
 

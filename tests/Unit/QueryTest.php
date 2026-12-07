@@ -10,6 +10,10 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 function restapi_test_devices(): array {
 	$res = restapi_normalize_resource(restapi_core_resources()['devices']);
 
@@ -149,5 +153,58 @@ describe('row formatting', function () {
 		);
 
 		expect($row)->toBe(['id' => 7, 'disabled' => true, 'availability' => 99.5, 'status_fail_date' => null, 'description' => '42']);
+	});
+});
+
+describe('handler row filters', function () {
+	it('applies every comparison operator with the declared types', function () {
+		$fields = restapi_normalize_resource(['name' => 'x', 'fields' => [
+			'id'      => ['type' => 'int'],
+			'name'    => ['type' => 'string'],
+			'seen'    => ['type' => 'datetime'],
+			'enabled' => ['type' => 'bool'],
+		]])['fields'];
+
+		$rows = [
+			['id' => 1, 'name' => 'a', 'seen' => '2026-01-01 00:00:00', 'enabled' => true],
+			['id' => 2, 'name' => 'b', 'seen' => '2026-06-01 00:00:00', 'enabled' => false],
+			['id' => 3, 'name' => 'c', 'seen' => '2026-12-01 00:00:00', 'enabled' => true],
+		];
+
+		$ids = function (array $filters) use ($rows, $fields): array {
+			$query = ['filters' => $filters, 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 50];
+
+			return array_column(restapi_filter_rows($rows, $fields, $query)[0], 'id');
+		};
+
+		expect($ids([['id', 'eq', [2]]]))->toBe([2]);
+		expect($ids([['id', 'ne', [2]]]))->toBe([1, 3]);
+		expect($ids([['id', 'in', [1, 3]]]))->toBe([1, 3]);
+		expect($ids([['name', 'in', ['b']]]))->toBe([2]);
+		expect($ids([['id', 'gt', [1]]]))->toBe([2, 3]);
+		expect($ids([['id', 'gte', [2]]]))->toBe([2, 3]);
+		expect($ids([['id', 'lt', [3]]]))->toBe([1, 2]);
+		expect($ids([['id', 'lte', [1]]]))->toBe([1]);
+		expect($ids([['seen', 'gte', ['2026-06-01 00:00:00']]]))->toBe([2, 3]);
+		expect($ids([['enabled', 'eq', [1]]]))->toBe([1, 3]);
+	});
+
+	it('matches in-lists strictly, so a numeric string is not an id', function () {
+		$fields = restapi_normalize_resource(['name' => 'x', 'fields' => ['id' => ['type' => 'int']]])['fields'];
+		$query  = ['filters' => [['id', 'in', ['1']]], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 50];
+
+		expect(restapi_filter_rows([['id' => 1]], $fields, $query)[0])->toBe([]);
+	});
+});
+
+describe('paging links', function () {
+	it('links the first, previous, next and last pages and keeps the query', function () {
+		$links = restapi_page_links('devices', ['fields' => 'id,description'], 2, 10, 35);
+
+		expect(array_keys($links))->toBe(['self', 'first', 'last', 'prev', 'next']);
+		expect($links['self'])->toEndWith('/devices?fields=id%2Cdescription&page=2&per_page=10');
+		expect($links['last'])->toContain('page=4');
+		expect($links['prev'])->toContain('page=1');
+		expect($links['next'])->toContain('page=3');
 	});
 });

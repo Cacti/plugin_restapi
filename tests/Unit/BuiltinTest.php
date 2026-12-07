@@ -22,6 +22,10 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 /**
  * Every built-in definition, loaded without touching a database.
  *

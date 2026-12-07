@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * Moved to restapi.php (the REST API tab). Kept so old links and bookmarks keep working.
- */
+// Moved to restapi.php (the REST API tab). Kept so old links and bookmarks keep working.
 
 $action = $_GET['action'] ?? '';
 $target = match ($action) {

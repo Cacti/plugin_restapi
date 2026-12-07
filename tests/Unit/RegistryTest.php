@@ -10,6 +10,10 @@
  +-------------------------------------------------------------------------+
 */
 
+beforeEach(function (): void {
+	restapi_test_reset();
+});
+
 function restapi_test_plugin_resource(array $overrides = []): array {
 	return array_replace_recursive([
 		'realm'  => 'example.php',
@@ -26,7 +30,7 @@ function restapi_test_plugin_resource(array $overrides = []): array {
 
 describe('plugin resource validation', function () {
 	beforeEach(function () {
-		/* plugin_db_changes says the plugin owns example_items; unknown realm files do not resolve */
+		// plugin_db_changes says the plugin owns example_items; unknown realm files do not resolve
 		$GLOBALS['restapi_test_db']['cell'] = function ($sql) {
 			return strpos($sql, 'plugin_realms') !== false ? false : 1;
 		};

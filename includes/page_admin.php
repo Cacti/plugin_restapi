@@ -22,9 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-/*
- * Administration sub-tabs: usage, keys, limits, plugin resources and status.
- */
+// Administration sub-tabs: usage, keys, limits, plugin resources and status.
 
 /**
  * Handle an administrative POST and redirect back to the tab.
@@ -42,7 +40,11 @@ function restapi_admin_post(string $action, int $user_id): never {
 		exit;
 	}
 
-	if (!csrf_check(false)) {
+	// csrf-magic documents csrf_check() as returning true; it returns false for a bad token.
+	/** @var bool $csrf_ok */
+	$csrf_ok = csrf_check(false);
+
+	if (!$csrf_ok) {
 		http_response_code(403);
 
 		exit;
@@ -107,11 +109,11 @@ function restapi_admin_post(string $action, int $user_id): never {
 			$plugin   = (string) get_nfilter_request_var('plugin');
 			$resource = (string) get_nfilter_request_var('resource');
 
-			$row = db_fetch_row_prepared('SELECT fingerprint, last_error
+			$row = restapi_row(db_fetch_row_prepared('SELECT fingerprint, last_error
 				FROM plugin_restapi_plugin_resources
 				WHERE plugin = ?
 				AND resource = ?',
-				[$plugin, $resource]);
+				[$plugin, $resource]));
 
 			if (!cacti_sizeof($row)) {
 				break;
@@ -182,11 +184,11 @@ function restapi_admin_post(string $action, int $user_id): never {
  */
 function restapi_admin_windows(): array {
 	return [
-		5    => __('Last %d Minutes', 5, 'restapi'),
-		15   => __('Last %d Minutes', 15, 'restapi'),
-		60   => __('Last Hour', 'restapi'),
-		360  => __('Last %d Hours', 6, 'restapi'),
-		1440 => __('Last Day', 'restapi'),
+		5     => __('Last %d Minutes', 5, 'restapi'),
+		15    => __('Last %d Minutes', 15, 'restapi'),
+		60    => __('Last Hour', 'restapi'),
+		360   => __('Last %d Hours', 6, 'restapi'),
+		1440  => __('Last Day', 'restapi'),
 		10080 => __('Last Week', 'restapi'),
 	];
 }
@@ -225,7 +227,7 @@ function restapi_admin_usage(): void {
 		print "<input type='hidden' name='user_id' value='" . $drill . "'>";
 	}
 
-	html_start_box(__('REST API Usage', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('REST API Usage', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Window', 'restapi') . "</td><td><select name='window' class='restapiAutoSubmit'>";
 
@@ -247,7 +249,7 @@ function restapi_admin_usage(): void {
 
 	$user_where = $drill >= 0 ? ' AND u.user_id = ' . $drill : '';
 
-	$totals = db_fetch_row_prepared("SELECT COALESCE(SUM(u.requests), 0) AS requests,
+	$totals = restapi_row(db_fetch_row_prepared("SELECT COALESCE(SUM(u.requests), 0) AS requests,
 		COALESCE(SUM(u.throttled), 0) AS throttled,
 		COALESCE(SUM(u.errors), 0) AS errors,
 		COUNT(DISTINCT IF(u.user_id > 0, u.user_id, NULL)) AS users,
@@ -255,7 +257,7 @@ function restapi_admin_usage(): void {
 		FROM plugin_restapi_usage AS u
 		WHERE u.ts_minute >= DATE_SUB(NOW(), INTERVAL ? MINUTE)
 		$user_where",
-		[$window]);
+		[$window]));
 
 	$peak = db_fetch_cell_prepared("SELECT COALESCE(MAX(m.total), 0)
 		FROM (
@@ -275,7 +277,7 @@ function restapi_admin_usage(): void {
 	$system = restapi_system_limits();
 	$level  = restapi_bucket_level('system', $system['rpm'] / 60, $system['burst']);
 
-	html_start_box($drill >= 0 ? __('Summary for %s', html_escape(get_username($drill) ?: __('Unauthenticated', 'restapi')), 'restapi') : __('System Summary', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box($drill >= 0 ? __('Summary for %s', html_escape(get_username($drill) ?: __('Unauthenticated', 'restapi')), 'restapi') : __('System Summary', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><div class='restapiMetrics'>";
 	print restapi_admin_metric(__('Requests', 'restapi'), number_format_i18n((int) $totals['requests']));
@@ -320,7 +322,7 @@ function restapi_admin_usage(): void {
  * @return void
  */
 function restapi_admin_usage_by_user(int $window): void {
-	$rows = db_fetch_assoc_prepared('SELECT u.user_id, ua.username,
+	$rows = restapi_rows(db_fetch_assoc_prepared('SELECT u.user_id, ua.username,
 		COUNT(DISTINCT u.key_id) AS keys_used,
 		SUM(u.requests) AS requests,
 		SUM(u.throttled) AS throttled,
@@ -336,9 +338,9 @@ function restapi_admin_usage_by_user(int $window): void {
 		GROUP BY u.user_id, ua.username
 		ORDER BY requests DESC
 		LIMIT 100',
-		[$window]);
+		[$window]));
 
-	$peaks = array_rekey(db_fetch_assoc_prepared('SELECT m.user_id, MAX(m.total) AS peak
+	$peaks = array_rekey(restapi_rows(db_fetch_assoc_prepared('SELECT m.user_id, MAX(m.total) AS peak
 		FROM (
 			SELECT u.user_id, u.ts_minute, SUM(u.requests) AS total
 			FROM plugin_restapi_usage AS u
@@ -346,9 +348,9 @@ function restapi_admin_usage_by_user(int $window): void {
 			GROUP BY u.user_id, u.ts_minute
 		) AS m
 		GROUP BY m.user_id',
-		[$window]), 'user_id', 'peak');
+		[$window])), 'user_id', 'peak');
 
-	html_start_box(__('Who Is Querying', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Who Is Querying', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([
 		__('User', 'restapi'),
@@ -396,7 +398,7 @@ function restapi_admin_usage_by_user(int $window): void {
 
 	html_end_box();
 
-	print "<p class='restapiMuted'>" . __('* the user has an administrator override. Peaks at or above 80%% of the limit are highlighted.', 'restapi') . '</p>';
+	print "<p class='restapiMuted'>" . __('* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted.', 80, 'restapi') . '</p>';
 }
 
 /**
@@ -408,7 +410,7 @@ function restapi_admin_usage_by_user(int $window): void {
  * @return void
  */
 function restapi_admin_usage_by_key(int $window, int $user_id): void {
-	$rows = db_fetch_assoc_prepared('SELECT u.key_id, k.name, k.prefix,
+	$rows = restapi_rows(db_fetch_assoc_prepared('SELECT u.key_id, k.name, k.prefix,
 		SUM(u.requests) AS requests,
 		SUM(u.throttled) AS throttled,
 		SUM(u.errors) AS errors,
@@ -420,9 +422,9 @@ function restapi_admin_usage_by_key(int $window, int $user_id): void {
 		AND u.user_id = ?
 		GROUP BY u.key_id, k.name, k.prefix
 		ORDER BY requests DESC',
-		[$window, $user_id]);
+		[$window, $user_id]));
 
-	html_start_box(__('Keys', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Keys', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('Key', 'restapi'), __('Requests', 'restapi'), __('Avg / Min', 'restapi'), __('Throttled', 'restapi'), __('Errors', 'restapi'), __('Last Seen', 'restapi')]);
 
@@ -451,7 +453,7 @@ function restapi_admin_usage_by_key(int $window, int $user_id): void {
  * @return void
  */
 function restapi_admin_usage_by_resource(int $window, string $user_where): void {
-	$rows = db_fetch_assoc_prepared("SELECT u.resource,
+	$rows = restapi_rows(db_fetch_assoc_prepared("SELECT u.resource,
 		SUM(u.requests) AS requests,
 		SUM(u.throttled) AS throttled,
 		SUM(u.errors) AS errors,
@@ -463,9 +465,9 @@ function restapi_admin_usage_by_resource(int $window, string $user_where): void 
 		GROUP BY u.resource
 		ORDER BY requests DESC
 		LIMIT 50",
-		[$window]);
+		[$window]));
 
-	html_start_box(__('By Endpoint', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('By Endpoint', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('Endpoint', 'restapi'), __('Requests', 'restapi'), __('Avg / Min', 'restapi'), __('Throttled', 'restapi'), __('Errors', 'restapi'), __('Avg ms', 'restapi'), __('Data', 'restapi')]);
 
@@ -495,7 +497,7 @@ function restapi_admin_usage_by_resource(int $window, string $user_where): void 
  * @return void
  */
 function restapi_admin_usage_by_ip(int $window, string $user_where): void {
-	$rows = db_fetch_assoc_prepared("SELECT u.ip,
+	$rows = restapi_rows(db_fetch_assoc_prepared("SELECT u.ip,
 		SUM(u.requests) AS requests,
 		SUM(u.throttled) AS throttled,
 		SUM(u.errors) AS errors,
@@ -507,9 +509,9 @@ function restapi_admin_usage_by_ip(int $window, string $user_where): void {
 		GROUP BY u.ip
 		ORDER BY requests DESC
 		LIMIT 50",
-		[$window]);
+		[$window]));
 
-	html_start_box(__('By Client Address', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('By Client Address', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('Address', 'restapi'), __('Requests', 'restapi'), __('Unauthenticated', 'restapi'), __('Throttled', 'restapi'), __('Errors', 'restapi'), __('Users', 'restapi')]);
 
@@ -567,7 +569,7 @@ function restapi_admin_keys(): void {
 
 	print "<form method='get' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='keys'>";
 
-	html_start_box(__('API Keys', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('API Keys', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Search', 'restapi') . "</td><td><input type='text' name='filter' size='25' value='" . html_escape($filter) . "'></td>";
 	print '<td>' . __('Status', 'restapi') . "</td><td><select name='status' class='restapiAutoSubmit'>";
@@ -599,16 +601,16 @@ function restapi_admin_keys(): void {
 
 	$sql_where = cacti_sizeof($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
-	$keys = db_fetch_assoc_prepared("SELECT k.*, ua.username
+	$keys = restapi_rows(db_fetch_assoc_prepared("SELECT k.*, ua.username
 		FROM plugin_restapi_keys AS k
 		LEFT JOIN user_auth AS ua
 		ON ua.id = k.user_id
 		$sql_where
 		ORDER BY k.last_used DESC, k.created DESC
 		LIMIT 500",
-		$params);
+		$params));
 
-	html_start_box('', '100%', '', '3', 'center', '');
+	html_start_box('', '100%', false, 3, 'center', '');
 
 	restapi_ui_header([
 		['display' => __('User', 'restapi'), 'nohide' => true],
@@ -668,7 +670,7 @@ function restapi_admin_limits(): void {
 	$edit   = isset_request_var('user_id') ? (int) get_filter_request_var('user_id') : 0;
 	$row    = $edit > 0 ? db_fetch_row_prepared('SELECT * FROM plugin_restapi_user_limits WHERE user_id = ?', [$edit]) : [];
 
-	html_start_box(__('Rate Limit Levels', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Rate Limit Levels', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print '<p>' . __('Every request is charged first to the caller\'s user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost.', 'restapi') . '</p>';
@@ -677,15 +679,15 @@ function restapi_admin_limits(): void {
 
 	html_end_box();
 
-	$users = db_fetch_assoc('SELECT id, username, full_name
+	$users = restapi_rows(db_fetch_assoc('SELECT id, username, full_name
 		FROM user_auth
 		WHERE enabled = "on"
-		ORDER BY username');
+		ORDER BY username'));
 
 	print "<form method='post' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>";
 	print "<input type='hidden' name='action' value='save_limit'>";
 
-	html_start_box(__('Set a Per User Override', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Set a Per User Override', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='restapiForm'>";
 	print '<tr><td>' . __('User', 'restapi') . "</td><td><select name='user_id'>";
@@ -706,15 +708,15 @@ function restapi_admin_limits(): void {
 
 	print '</form>';
 
-	$rows = db_fetch_assoc('SELECT l.*, ua.username, ub.username AS updated_by_name
+	$rows = restapi_rows(db_fetch_assoc('SELECT l.*, ua.username, ub.username AS updated_by_name
 		FROM plugin_restapi_user_limits AS l
 		LEFT JOIN user_auth AS ua
 		ON ua.id = l.user_id
 		LEFT JOIN user_auth AS ub
 		ON ub.id = l.updated_by
-		ORDER BY ua.username');
+		ORDER BY ua.username'));
 
-	html_start_box(__('Current Overrides', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Current Overrides', 'restapi'), '100%', false, 3, 'center', '');
 
 	restapi_ui_header([__('User', 'restapi'), __('Requests / Min', 'restapi'), __('Burst', 'restapi'), __('Blocked', 'restapi'), __('Notes', 'restapi'), __('Updated', 'restapi'), ['display' => __('Actions', 'restapi'), 'nohide' => true]]);
 
@@ -746,13 +748,13 @@ function restapi_admin_limits(): void {
  */
 function restapi_admin_resources(): void {
 	$resources = restapi_plugin_resources(true);
-	$rows      = db_fetch_assoc('SELECT r.*, ua.username
+	$rows      = restapi_rows(db_fetch_assoc('SELECT r.*, ua.username
 		FROM plugin_restapi_plugin_resources AS r
 		LEFT JOIN user_auth AS ua
 		ON ua.id = r.approved_by
-		ORDER BY r.plugin, r.resource');
+		ORDER BY r.plugin, r.resource'));
 
-	html_start_box(__('Plugin Resources', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Plugin Resources', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td colspan='8'>" . __('Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md.', 'restapi') . '</td></tr>';
 
@@ -820,7 +822,7 @@ function restapi_admin_builtin(): void {
 	$resources = restapi_builtin_resources(true);
 	$global    = restapi_setting('restapi_builtin_plugins') == 'on';
 
-	html_start_box(__('Built-in Plugin Support', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Built-in Plugin Support', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td colspan='6'>" . __('These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above.', 'restapi');
 
@@ -904,7 +906,7 @@ function restapi_admin_rewrite_help(): void {
 		. "    fastcgi_pass  unix:/run/php-fpm/www.sock;  # your PHP-FPM socket\n"
 		. '}';
 
-	html_start_box(__('Short API URL', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Short API URL', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print '<p>' . __('To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README.', '<code>' . html_escape($prefix . '/api/v1') . '</code>', '<code>' . html_escape($script . '/v1') . '</code>', '<code>' . html_escape($prefix . '/api') . '</code>', 'restapi') . '</p>';
@@ -925,7 +927,7 @@ function restapi_admin_status(): void {
 	$ready = restapi_config_ready();
 	$file  = restapi_plugin_path() . '/config.php';
 
-	html_start_box(__('Configuration', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Configuration', 'restapi'), '100%', false, 3, 'center', '');
 
 	$rows = [
 		__('API Enabled', 'restapi')        => restapi_setting('restapi_enabled') == 'on' ? __('Yes', 'restapi') : __('No', 'restapi'),
@@ -947,7 +949,7 @@ function restapi_admin_status(): void {
 	if (!$ready) {
 		$render = restapi_config_render();
 
-		html_start_box(__('Create config.php', 'restapi'), '100%', '', '3', 'center', '');
+		html_start_box(__('Create config.php', 'restapi'), '100%', false, 3, 'center', '');
 
 		print "<tr class='even'><td>";
 		print '<p>' . __('The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key.', '<code>' . html_escape($file) . '</code>', 'restapi') . '</p>';
@@ -965,7 +967,7 @@ function restapi_admin_status(): void {
 
 	print "<form method='post' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='action' value='run_maintenance'>";
 
-	html_start_box(__('Maintenance', 'restapi'), '100%', '', '3', 'center', '');
+	html_start_box(__('Maintenance', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>" . __('Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders.', 'restapi');
 	print " <button type='submit' class='ui-button ui-corner-all ui-widget'>" . __esc('Run Now', 'restapi') . '</button></td></tr>';

@@ -455,13 +455,33 @@ The resource definition, validation rules, the permission helpers available to h
 
 ## Development
 
+The plugin follows the Cacti plugin CI conventions (see `.github/copilot-instructions.md`). There is no plugin-local Composer project: tests run on Cacti's own vendor tree through Cacti's shared plugin test harness, from the Cacti root.
+
 ```sh
-composer install           # Pest, for the unit tests only
-vendor/bin/pest            # unit tests
-pnpm install && pnpm run vendor   # refresh the vendored RapiDoc after changing its version in package.json
+# Unit tests (Pest), with the plugin installed at <cacti>/plugins/restapi
+cd <cacti> && CACTI_ROOT=$PWD "$CACTI_PEST_BIN" --configuration=plugins/restapi/phpunit.xml
+
+# Cacti PSR, using core's configuration
+php-cs-fixer fix --dry-run --diff --config=<cacti develop>/.php-cs-fixer.php --path-mode=override plugins/restapi
+
+# PHPStan level 8
+cd <cacti> && CACTI_ROOT=$PWD phpstan analyse -c plugins/restapi/tests/phpstan.neon
+
+# Typed signatures with PHPDoc, and multi-line SQL indentation
+php tests/bin/check-signatures.php
+php tests/bin/check-sql-indent.php
+
+# Refresh the vendored RapiDoc after changing its version in package.json
+pnpm install && pnpm run vendor
 ```
 
-CI lints every PHP file on supported PHP versions, runs the unit tests, and installs the plugin into a real Cacti 1.2.x to exercise the API end to end.
+`.github/workflows/plugin-ci-workflow.yml` runs all of the above. It lints on PHP 8.1. It installs the plugin into a real Cacti 1.2.x on PHP 8.2 to 8.6 and runs, against that install:
+
+* the manifest and translation template checks;
+* the unit tests, requiring 100% coverage of the lines a pull request changes;
+* an HTTP smoke test of the API;
+* a poller run;
+* a Cacti log scan.
 
 ## License
 
