@@ -143,6 +143,12 @@
 	--cc-header-bg: color-mix(in srgb, currentColor 9%, transparent);
 }
 
+/* tile labels that wrap stay centred under their value */
+.restapiCards .ccTileLabel,
+#restapi_cards_dialog .ccTileLabel {
+	text-align: center;
+}
+
 .restapiCards .ccCardBody .ccBar + .ccBarLabel {
 	display: block;
 	margin-bottom: 6px;
