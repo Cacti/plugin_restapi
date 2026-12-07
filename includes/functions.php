@@ -991,3 +991,41 @@ function restapi_send_reminders(): void {
 			[$key['id']]);
 	}
 }
+
+/**
+ * Rows of a db_fetch_assoc*() result. Cacti returns false when the query
+ * fails, which is treated as no rows.
+ *
+ * @param mixed $result Return value of db_fetch_assoc() or db_fetch_assoc_prepared().
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function restapi_rows(mixed $result): array {
+	return is_array($result) ? $result : [];
+}
+
+/**
+ * Row of a db_fetch_row*() result. Cacti returns false when the query
+ * fails, which is treated as no row.
+ *
+ * @param mixed $result Return value of db_fetch_row() or db_fetch_row_prepared().
+ *
+ * @return array<string,mixed>
+ */
+function restapi_row(mixed $result): array {
+	return is_array($result) ? $result : [];
+}
+
+/**
+ * Write default settings without overwriting existing values.
+ *
+ * @return void
+ */
+function restapi_setup_settings(): void {
+	foreach (restapi_defaults() as $name => $value) {
+		db_execute_prepared('INSERT IGNORE INTO settings
+			(name, value)
+			VALUES (?, ?)',
+			[$name, $value]);
+	}
+}

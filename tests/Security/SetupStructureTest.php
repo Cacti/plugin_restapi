@@ -52,3 +52,21 @@ it('refuses anything but GET, HEAD and OPTIONS before loading Cacti', function (
 
 	expect(strpos($api, "['GET', 'HEAD', 'OPTIONS']"))->toBeLessThan(strpos($api, "include('./include/global.php');"));
 });
+
+it('keeps includes/functions.php self-contained for the hooks that load it alone', function () {
+	$defined = [];
+
+	foreach (glob(dirname(__DIR__, 2) . '/includes/*.php') ?: [] as $file) {
+		preg_match_all('/^function (restapi_\w+)\(/m', (string) file_get_contents($file), $m);
+
+		foreach ($m[1] as $name) {
+			$defined[$name] = basename($file);
+		}
+	}
+
+	preg_match_all('/\b(restapi_\w+)\s*\(/', plugin_test_read_source('includes/functions.php'), $calls);
+
+	$elsewhere = array_filter(array_unique($calls[1]), fn (string $name): bool => ($defined[$name] ?? 'functions.php') !== 'functions.php');
+
+	expect(array_values($elsewhere))->toBe([]);
+});
