@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Korean\n"
@@ -13,11 +13,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: includes/cards.php
+#, php-format
+msgid "%d d"
+msgstr "%d일"
+
+#: includes/cards.php
+#, php-format
+msgid "%d h"
+msgstr "%d시간"
+
+#: includes/cards.php
+#, php-format
+msgid "%d min"
+msgstr "%d분"
+
+#: includes/cards.php
+msgid "Add Card"
+msgstr "카드 추가"
+
+#: includes/cards.php
+msgid "Choose a card"
+msgstr "카드 선택"
+
+#: includes/cards.php
+msgid "Drag to reorder card"
+msgstr "끌어서 카드 순서 변경"
+
+#: includes/cards.php
+msgid "Open in a dialog"
+msgstr "대화 상자에서 열기"
+
+#: includes/cards.php includes/page_admin.php
+msgid "Refresh"
+msgstr "새로 고침"
+
+#: includes/cards.php
+msgid "Remove from page"
+msgstr "페이지에서 제거"
+
 #: includes/functions.php
 msgid "API Key"
 msgstr "API 키"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Active"
 msgstr "활성"
 
@@ -30,7 +69,7 @@ msgstr "Cacti API 키 \"%s\"이(가) %s에 만료됩니다"
 msgid "Expired"
 msgstr "만료됨"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Expiring Soon"
 msgstr "곧 만료"
 
@@ -49,8 +88,13 @@ msgstr "Cacti API 키 \"%s\" (cacti_%s_...)이(가) %s에 만료됩니다. Cacti
 
 #: includes/page_admin.php
 #, php-format
-msgid "%s/min, burst %s"
-msgstr "%s/분, 버스트 %s"
+msgid "%s/min"
+msgstr "%s/분"
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s: %s of %s per minute"
+msgstr "%1$s: 분당 %3$s 중 %2$s"
 
 #: includes/page_admin.php
 msgid "(deleted)"
@@ -77,13 +121,22 @@ msgstr "API 활성화됨"
 msgid "API Keys"
 msgstr "API 키"
 
+#: includes/page_admin.php
+msgid "API Usage"
+msgstr "API 사용량"
+
+#: includes/page_admin.php
+#, php-format
+msgid "API Usage for %s"
+msgstr "%s의 API 사용량"
+
+#: includes/page_admin.php
+msgid "About Plugin Resources"
+msgstr "플러그인 리소스 정보"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Actions"
 msgstr "작업"
-
-#: includes/page_admin.php
-msgid "Active Keys"
-msgstr "활성 키"
 
 #: includes/page_admin.php
 msgid "Active Users"
@@ -100,6 +153,10 @@ msgstr "주소"
 #: includes/page_admin.php includes/ui.php
 msgid "All"
 msgstr "모두"
+
+#: includes/page_admin.php
+msgid "All Plugins"
+msgstr "모든 플러그인"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -122,6 +179,10 @@ msgid "Approved"
 msgstr "승인됨"
 
 #: includes/page_admin.php
+msgid "Average Rate vs Limit"
+msgstr "평균 속도 대 제한"
+
+#: includes/page_admin.php
 msgid "Average per Minute"
 msgstr "분당 평균"
 
@@ -132,6 +193,10 @@ msgstr "평균 / 분"
 #: includes/page_admin.php
 msgid "Avg ms"
 msgstr "평균 ms"
+
+#: includes/page_admin.php
+msgid "Awaiting Approval"
+msgstr "승인 대기 중"
 
 #: includes/page_admin.php
 msgid "Back to all users"
@@ -149,6 +214,10 @@ msgstr "API 액세스 차단"
 msgid "Blocked"
 msgstr "차단됨"
 
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "차단된 사용자"
+
 #: includes/page_admin.php setup.php
 msgid "Built-in Plugin Support"
 msgstr "기본 제공 플러그인 지원"
@@ -158,8 +227,24 @@ msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "기본 제공 플러그인 지원이 설정 > REST API에서 꺼져 있습니다."
 
 #: includes/page_admin.php
+msgid "Built-in Served"
+msgstr "기본 제공 제공 중"
+
+#: includes/page_admin.php
+msgid "Built-in Unavailable"
+msgstr "기본 제공 사용 불가"
+
+#: includes/page_admin.php
+msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
+msgstr "기본 제공 리소스는 REST API와 함께 제공되며 해당 플러그인이 활성화되는 즉시 제공됩니다. 설치된 플러그인 버전에 없는 열은 자동으로 제외되며, 자격 증명과 비밀 정보는 절대 게시되지 않습니다. restapi_resources 훅을 통해 동일한 리소스를 직접 게시하는 플러그인은 승인되면 우선 적용됩니다."
+
+#: includes/page_admin.php
 msgid "Burst"
 msgstr "버스트"
+
+#: includes/page_admin.php
+msgid "Burst Tokens Left"
+msgstr "버스트 남은 토큰"
 
 #: includes/page_admin.php
 msgid "By Client Address"
@@ -206,12 +291,21 @@ msgid "Default"
 msgstr "기본값"
 
 #: includes/page_admin.php
+msgid "Default User Limit"
+msgstr "기본 사용자 제한"
+
+#: includes/page_admin.php
 msgid "Endpoint"
 msgstr "엔드포인트"
 
 #: includes/page_admin.php
 msgid "Errors"
 msgstr "오류"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Errors: %s of requests"
+msgstr "오류: 요청의 %s"
 
 #: includes/page_admin.php
 msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
@@ -242,12 +336,16 @@ msgid "Hide"
 msgstr "숨기기"
 
 #: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "유예 기간 중"
+
+#: includes/page_admin.php
 msgid "Invalid"
 msgstr "잘못됨"
 
-#: includes/page_admin.php includes/ui.php
-msgid "Key"
-msgstr "키"
+#: includes/page_admin.php
+msgid "Key Name"
+msgstr "키 이름"
 
 #: includes/page_admin.php
 msgid "Keys"
@@ -274,10 +372,6 @@ msgstr "최근 1일"
 #: includes/page_admin.php
 msgid "Last Hour"
 msgstr "최근 1시간"
-
-#: includes/page_admin.php
-msgid "Last Maintenance"
-msgstr "마지막 유지 관리"
 
 #: includes/page_admin.php
 msgid "Last Seen"
@@ -308,16 +402,16 @@ msgid "Maintenance completed."
 msgstr "유지 관리가 완료되었습니다."
 
 #: includes/page_admin.php
-msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "유지 관리는 폴러에서 매시간 실행됩니다. 오래된 사용량을 삭제하고, 유예 기간을 종료하고, 폐기 또는 만료된 지 90일이 지난 키를 삭제하며, 만료 알림 이메일을 보냅니다."
-
-#: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "없음 또는 잘못됨"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
 msgstr "이름"
+
+#: includes/page_admin.php
+msgid "Need Attention"
+msgstr "조치 필요"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
@@ -348,6 +442,10 @@ msgid "No plugin has published a resource yet."
 msgstr "아직 리소스를 게시한 플러그인이 없습니다."
 
 #: includes/page_admin.php
+msgid "No resources published by this plugin."
+msgstr "이 플러그인이 게시한 리소스가 없습니다."
+
+#: includes/page_admin.php
 msgid "None of the plugins with built-in support is enabled."
 msgstr "기본 제공 지원이 있는 플러그인 중 활성화된 것이 없습니다."
 
@@ -369,8 +467,17 @@ msgid "Path"
 msgstr "경로"
 
 #: includes/page_admin.php
+#, php-format
+msgid "Peak %s per minute, limit %s"
+msgstr "최대 분당 %s, 제한 %s"
+
+#: includes/page_admin.php
 msgid "Peak / Min"
 msgstr "최대 / 분"
+
+#: includes/page_admin.php
+msgid "Peak Rate vs Limit"
+msgstr "최대 속도 대 제한"
 
 #: includes/page_admin.php
 msgid "Peak per Minute"
@@ -384,6 +491,10 @@ msgstr "승인 대기 중"
 msgid "Plugin"
 msgstr "플러그인"
 
+#: includes/page_admin.php
+msgid "Plugin Approved"
+msgstr "플러그인 승인됨"
+
 #: includes/page_admin.php restapi.php setup.php
 msgid "Plugin Resources"
 msgstr "플러그인 리소스"
@@ -393,29 +504,32 @@ msgid "Plugin disabled"
 msgstr "플러그인 비활성화됨"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Present, current pepper id %d, %d pepper(s) defined"
-msgstr "있음, 현재 pepper ID %d, 정의된 pepper %d개"
+msgid "Plugins"
+msgstr "플러그인"
+
+#: includes/page_admin.php
+msgid "Present"
+msgstr "있음"
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
 msgstr "이 리소스를 API를 통해 게시하시겠습니까?"
 
 #: includes/page_admin.php
-msgid "REST API Usage"
-msgstr "REST API 사용량"
+msgid "Published by Plugins"
+msgstr "플러그인이 게시함"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
 msgstr "속도 제한 수준"
 
+#: includes/page_admin.php setup.php
+msgid "Rate Limits"
+msgstr "속도 제한"
+
 #: includes/page_admin.php
 msgid "Realm"
 msgstr "영역"
-
-#: includes/page_admin.php
-msgid "Refresh"
-msgstr "새로 고침"
 
 #: includes/page_admin.php
 msgid "Remove"
@@ -431,6 +545,10 @@ msgstr "요청 / 분"
 
 #: includes/page_admin.php
 msgid "Requests per Minute"
+msgstr "분당 요청 수"
+
+#: includes/page_admin.php
+msgid "Requests per minute"
 msgstr "분당 요청 수"
 
 #: includes/page_admin.php
@@ -458,8 +576,16 @@ msgid "Revoke this key now?"
 msgstr "지금 이 키를 폐기하시겠습니까?"
 
 #: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "폐기됨 (30일)"
+
+#: includes/page_admin.php
 msgid "Run Now"
 msgstr "지금 실행"
+
+#: includes/page_admin.php
+msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "폴러에서 매시간 실행: 오래된 사용량을 삭제하고, 유예 기간을 종료하고, 90일 이상 전에 폐기되었거나 만료된 키를 삭제하며, 만료 알림을 이메일로 보냅니다."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -472,6 +598,10 @@ msgstr "범위"
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "검색"
+
+#: includes/page_admin.php
+msgid "Search for a user"
+msgstr "사용자 검색"
 
 #: includes/page_admin.php
 msgid "Served"
@@ -489,14 +619,21 @@ msgstr "짧은 API URL"
 msgid "Show"
 msgstr "표시"
 
+#: includes/page_admin.php
+msgid "Since the Last Run"
+msgstr "마지막 실행 이후"
+
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "상태"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Summary for %s"
-msgstr "%s 요약"
+msgid "Summary"
+msgstr "요약"
+
+#: includes/page_admin.php setup.php
+msgid "System Burst"
+msgstr "시스템 버스트"
 
 #: includes/page_admin.php
 msgid "System Limit"
@@ -507,13 +644,13 @@ msgid "System Summary"
 msgstr "시스템 요약"
 
 #: includes/page_admin.php
-msgid "System Tokens Left"
-msgstr "시스템 남은 토큰"
-
-#: includes/page_admin.php
 #, php-format
 msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
 msgstr "시스템: %s 요청/분, 버스트 %s. 사용자별 기본값: %s 요청/분, 버스트 %s. 기본값은 설정 > REST API에서 변경합니다."
+
+#: includes/page_admin.php
+msgid "The card layout could not be saved."
+msgstr "카드 레이아웃을 저장할 수 없습니다."
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
@@ -529,10 +666,6 @@ msgid "The web server could not write %s. Create it with the content below (a fr
 msgstr "웹 서버가 %s에 쓸 수 없습니다. 아래 내용으로 파일을 생성하고(페이지를 볼 때마다 새로운 임의 pepper가 생성됨), 소유자를 root로, 웹 서버 그룹이 읽을 수 있도록(모드 0640) 설정하십시오. 백업을 보관하십시오. 이 파일을 잃으면 모든 API 키가 무효화됩니다."
 
 #: includes/page_admin.php
-msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
-msgstr "이 리소스는 REST API와 함께 제공되며 해당 플러그인이 활성화되는 즉시 제공됩니다. 설치된 플러그인 버전에 없는 열은 자동으로 제외되며, 자격 증명과 비밀 정보는 절대 게시되지 않습니다. restapi_resources 훅을 통해 동일한 리소스를 직접 게시하는 플러그인은 위에서 승인되면 우선 적용됩니다."
-
-#: includes/page_admin.php
 msgid "Throttled"
 msgstr "제한됨"
 
@@ -542,8 +675,22 @@ msgstr "제한됨 (429)"
 
 #: includes/page_admin.php
 #, php-format
+msgid "Throttled: %s of requests"
+msgstr "제한됨: 요청의 %s"
+
+#: includes/page_admin.php
+msgid "Throttling and Errors"
+msgstr "제한 및 오류"
+
+#: includes/page_admin.php
+#, php-format
 msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
 msgstr "API를 %2$s 대신 %1$s에서 제공하려면 Cacti의 웹 서버 구성에 다음 규칙 중 하나를 추가한 다음, 설정 > REST API > 짧은 API 경로를 %3$s(으)로 설정하십시오. 긴 경로도 계속 작동합니다. 전용 호스트 이름을 포함한 추가 구성은 contrib/ 및 README에 있습니다."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Tokens Left of %s"
+msgstr "남은 토큰 (%s 중)"
 
 #: includes/page_admin.php
 msgid "Unauthenticated"
@@ -562,6 +709,10 @@ msgid "Usable"
 msgstr "사용 가능"
 
 #: includes/page_admin.php
+msgid "Usage Kept (Days)"
+msgstr "사용량 보관 (일)"
+
+#: includes/page_admin.php
 msgid "User"
 msgstr "사용자"
 
@@ -570,12 +721,24 @@ msgid "User Limit"
 msgstr "사용자 제한"
 
 #: includes/page_admin.php
-msgid "User Tokens Left"
-msgstr "사용자 남은 토큰"
+msgid "User Overrides"
+msgstr "사용자 재정의"
+
+#: includes/page_admin.php
+msgid "User, key name, client address, or the key prefix of a leaked key"
+msgstr "사용자, 키 이름, 클라이언트 주소 또는 유출된 키의 키 접두사"
 
 #: includes/page_admin.php
 msgid "Users"
 msgstr "사용자"
+
+#: includes/page_admin.php
+msgid "Users Nearest Their Limit"
+msgstr "제한에 가장 가까운 사용자"
+
+#: includes/page_admin.php
+msgid "Users with Keys"
+msgstr "키가 있는 사용자"
 
 #: includes/page_admin.php
 msgid "Who Is Querying"
@@ -597,6 +760,25 @@ msgstr "config.php"
 msgid "nginx (server block, before the generic PHP location)"
 msgstr "nginx (server 블록, 일반 PHP location 앞)"
 
+#: includes/page_admin.php
+#, php-format
+msgid "of %s"
+msgstr "/ %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s/min"
+msgstr "/ %s/분"
+
+#: includes/page_admin.php
+#, php-format
+msgid "pepper id %d, %d pepper(s) defined"
+msgstr "pepper ID %d, 정의된 pepper %d개"
+
+#: includes/page_admin.php
+msgid "requests per minute at the peak"
+msgstr "최대 시 분당 요청 수"
+
 #: includes/page_docs.php
 #, php-format
 msgid "%d graphs"
@@ -611,6 +793,10 @@ msgstr "%s은(는) JSON 대신 Cacti 내보내기의 CSV 레이아웃을 반환�
 #, php-format
 msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
 msgstr "%s은(는) Cacti의 그래프 내보내기(그래프 CSV 내보내기)와 동일한 내용을 반환합니다: 제목, 세로 레이블, 시작 및 종료 날짜, 단계, 합계, 예상 및 누락 행, 그래프 ID, 호스트 ID, N번째 백분위수 및 합산 줄, 그다음 단계마다 내보낸 각 그래프 항목의 값을 포함한 한 행."
+
+#: includes/page_docs.php
+msgid "All Objects"
+msgstr "모든 개체"
 
 #: includes/page_docs.php
 msgid "Authentication"
@@ -635,6 +821,10 @@ msgstr "%s(으)로 열을 선택합니다(볼 수 있는 모든 열은 %s)."
 
 #: includes/page_docs.php
 msgid "Column"
+msgstr "열"
+
+#: includes/page_docs.php
+msgid "Columns"
 msgstr "열"
 
 #: includes/page_docs.php
@@ -723,6 +913,10 @@ msgstr "API 문서를 불러오는 중..."
 #: includes/page_docs.php includes/ui.php restapi.php
 msgid "My API Keys"
 msgstr "내 API 키"
+
+#: includes/page_docs.php
+msgid "Object"
+msgstr "개체"
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -823,6 +1017,11 @@ msgstr "%d일"
 msgid "%d Year(s)"
 msgstr "%d년"
 
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr "%s (도움말)"
+
 #: includes/ui.php restapi.php
 msgid "API Documentation"
 msgstr "API 문서"
@@ -920,6 +1119,10 @@ msgstr "지금 이 키를 폐기하시겠습니까? 이 키를 사용하는 클�
 #: includes/ui.php
 msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
 msgstr "Authorization 헤더에 Bearer 토큰으로 키를 보내십시오. 키는 사용자의 Cacti 권한을 그대로 상속하며 범위에 따라 좁혀집니다."
+
+#: includes/ui.php
+msgid "Show or hide help"
+msgstr "도움말 표시 또는 숨기기"
 
 #: includes/ui.php
 msgid "Sort"
@@ -1060,16 +1263,12 @@ msgid "Per User Requests per Minute"
 msgstr "사용자별 분당 요청 수"
 
 #: setup.php
-msgid "REST API Access (API keys and documentation)"
-msgstr "REST API 액세스 (API 키 및 문서)"
+msgid "REST API Admin"
+msgstr "REST API 관리자"
 
 #: setup.php
-msgid "REST API Administration"
-msgstr "REST API 관리"
-
-#: setup.php
-msgid "Rate Limits"
-msgstr "속도 제한"
+msgid "REST API User"
+msgstr "REST API 사용자"
 
 #: setup.php
 msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
@@ -1114,10 +1313,6 @@ msgstr "각 사용자의 지속 속도입니다. 관리자는 API > 제한에서
 #: setup.php
 msgid "System Administration"
 msgstr "시스템 관리"
-
-#: setup.php
-msgid "System Burst"
-msgstr "시스템 버스트"
 
 #: setup.php
 msgid "System Requests per Minute"

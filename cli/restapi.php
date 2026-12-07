@@ -81,7 +81,7 @@ if (isset($opts['create-key'])) {
 	}
 
 	if (!restapi_user_can_use_api((int) $user['id'])) {
-		fwrite(STDERR, 'WARNING: user ' . $user['username'] . ' lacks the "REST API Access" realm; the key will be refused until it is granted.' . PHP_EOL);
+		fwrite(STDERR, 'WARNING: user ' . $user['username'] . ' lacks the "REST API User" realm; the key will be refused until it is granted.' . PHP_EOL);
 	}
 
 	print $new['token'] . PHP_EOL;

@@ -8,6 +8,15 @@
 * `manifest.json` and upgrade pruning of files that are no longer shipped (`composer.json`, `composer.lock`, `vendor/`, and the `tests/` tree). Pruning never runs in a Git checkout.
 * Translation template `locales/po/cacti.pot`.
 * Translations for all 42 Cacti locales (`locales/po/*.po`, compiled to `locales/LC_MESSAGES/*.mo`), machine translated as a starting point for review in Weblate.
+* API tab presentation:
+  * Usage and Status are card dashboards on Cacti's Card API: tiles, gauges, rings, bars and columns coloured by how close the readings are to the rate limits. Cards can be refreshed, maximized, removed, re-added and dragged; the layout is saved per user.
+  * Numeric table headers are right aligned over their columns.
+  * Help sections fold away and remember the choice in the browser, like the syslog filters.
+  * Column Reference shows one object at a time from an Object dropdown. Plugin Resources gains a Plugin filter.
+  * My API Keys and All Keys no longer show any part of a key; Last Used stays on one line, with the client address in its tooltip.
+  * The Limits user picker searches through a callback instead of loading every user.
+* The OpenAPI description lists filters as one `filter` parameter (deepObject) instead of one parameter per column, so the documentation's Try button sits right below the inputs.
+* Realms renamed to **REST API User** (Normal User) and **REST API Admin** (System Administration).
 
 ## 1.2.0
 

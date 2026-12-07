@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -13,11 +13,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: includes/cards.php
+#, php-format
+msgid "%d d"
+msgstr "%d 天"
+
+#: includes/cards.php
+#, php-format
+msgid "%d h"
+msgstr "%d 小时"
+
+#: includes/cards.php
+#, php-format
+msgid "%d min"
+msgstr "%d 分钟"
+
+#: includes/cards.php
+msgid "Add Card"
+msgstr "添加卡片"
+
+#: includes/cards.php
+msgid "Choose a card"
+msgstr "选择卡片"
+
+#: includes/cards.php
+msgid "Drag to reorder card"
+msgstr "拖动以重新排序卡片"
+
+#: includes/cards.php
+msgid "Open in a dialog"
+msgstr "在对话框中打开"
+
+#: includes/cards.php includes/page_admin.php
+msgid "Refresh"
+msgstr "刷新"
+
+#: includes/cards.php
+msgid "Remove from page"
+msgstr "从页面移除"
+
 #: includes/functions.php
 msgid "API Key"
 msgstr "API 密钥"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Active"
 msgstr "活动"
 
@@ -30,7 +69,7 @@ msgstr "Cacti API 密钥“%s”将于 %s 过期"
 msgid "Expired"
 msgstr "已过期"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Expiring Soon"
 msgstr "即将过期"
 
@@ -49,8 +88,13 @@ msgstr "您的 Cacti API 密钥“%s”(cacti_%s_...) 将于 %s 过期。请打�
 
 #: includes/page_admin.php
 #, php-format
-msgid "%s/min, burst %s"
-msgstr "%s/分钟，突发 %s"
+msgid "%s/min"
+msgstr "%s/分钟"
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s: %s of %s per minute"
+msgstr "%s：%s / 每分钟 %s"
 
 #: includes/page_admin.php
 msgid "(deleted)"
@@ -77,13 +121,22 @@ msgstr "API 已启用"
 msgid "API Keys"
 msgstr "API 密钥"
 
+#: includes/page_admin.php
+msgid "API Usage"
+msgstr "API 使用情况"
+
+#: includes/page_admin.php
+#, php-format
+msgid "API Usage for %s"
+msgstr "%s 的 API 使用情况"
+
+#: includes/page_admin.php
+msgid "About Plugin Resources"
+msgstr "关于插件资源"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Actions"
 msgstr "操作"
-
-#: includes/page_admin.php
-msgid "Active Keys"
-msgstr "活动密钥"
 
 #: includes/page_admin.php
 msgid "Active Users"
@@ -100,6 +153,10 @@ msgstr "地址"
 #: includes/page_admin.php includes/ui.php
 msgid "All"
 msgstr "全部"
+
+#: includes/page_admin.php
+msgid "All Plugins"
+msgstr "所有插件"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -122,6 +179,10 @@ msgid "Approved"
 msgstr "已批准"
 
 #: includes/page_admin.php
+msgid "Average Rate vs Limit"
+msgstr "平均速率与限制"
+
+#: includes/page_admin.php
 msgid "Average per Minute"
 msgstr "每分钟平均"
 
@@ -132,6 +193,10 @@ msgstr "平均/分钟"
 #: includes/page_admin.php
 msgid "Avg ms"
 msgstr "平均毫秒"
+
+#: includes/page_admin.php
+msgid "Awaiting Approval"
+msgstr "等待批准"
 
 #: includes/page_admin.php
 msgid "Back to all users"
@@ -149,6 +214,10 @@ msgstr "阻止 API 访问"
 msgid "Blocked"
 msgstr "已阻止"
 
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "已阻止用户"
+
 #: includes/page_admin.php setup.php
 msgid "Built-in Plugin Support"
 msgstr "内置插件支持"
@@ -158,8 +227,24 @@ msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "内置插件支持已在 设置 > REST API 下关闭。"
 
 #: includes/page_admin.php
+msgid "Built-in Served"
+msgstr "内置已提供"
+
+#: includes/page_admin.php
+msgid "Built-in Unavailable"
+msgstr "内置不可用"
+
+#: includes/page_admin.php
+msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
+msgstr "内置资源随 REST API 一起提供，一旦其插件启用即可提供服务。已安装插件版本缺少的列会自动省略；凭据和机密永远不会发布。如果插件自身通过 restapi_resources 钩子发布相同的资源，则在批准后该资源优先。"
+
+#: includes/page_admin.php
 msgid "Burst"
 msgstr "突发"
+
+#: includes/page_admin.php
+msgid "Burst Tokens Left"
+msgstr "剩余突发令牌"
 
 #: includes/page_admin.php
 msgid "By Client Address"
@@ -206,12 +291,21 @@ msgid "Default"
 msgstr "默认"
 
 #: includes/page_admin.php
+msgid "Default User Limit"
+msgstr "默认用户限制"
+
+#: includes/page_admin.php
 msgid "Endpoint"
 msgstr "端点"
 
 #: includes/page_admin.php
 msgid "Errors"
 msgstr "错误"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Errors: %s of requests"
+msgstr "错误：占请求的 %s"
 
 #: includes/page_admin.php
 msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
@@ -242,12 +336,16 @@ msgid "Hide"
 msgstr "隐藏"
 
 #: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "处于宽限期"
+
+#: includes/page_admin.php
 msgid "Invalid"
 msgstr "无效"
 
-#: includes/page_admin.php includes/ui.php
-msgid "Key"
-msgstr "密钥"
+#: includes/page_admin.php
+msgid "Key Name"
+msgstr "密钥名称"
 
 #: includes/page_admin.php
 msgid "Keys"
@@ -274,10 +372,6 @@ msgstr "最近一天"
 #: includes/page_admin.php
 msgid "Last Hour"
 msgstr "最近一小时"
-
-#: includes/page_admin.php
-msgid "Last Maintenance"
-msgstr "上次维护"
 
 #: includes/page_admin.php
 msgid "Last Seen"
@@ -308,16 +402,16 @@ msgid "Maintenance completed."
 msgstr "维护已完成。"
 
 #: includes/page_admin.php
-msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "维护每小时由轮询器运行：清除旧的使用记录，结束宽限期，删除已撤销或已过期超过 90 天的密钥，并发送过期提醒邮件。"
-
-#: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "缺失或无效"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
 msgstr "名称"
+
+#: includes/page_admin.php
+msgid "Need Attention"
+msgstr "需要关注"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
@@ -348,6 +442,10 @@ msgid "No plugin has published a resource yet."
 msgstr "尚无插件发布资源。"
 
 #: includes/page_admin.php
+msgid "No resources published by this plugin."
+msgstr "此插件未发布任何资源。"
+
+#: includes/page_admin.php
 msgid "None of the plugins with built-in support is enabled."
 msgstr "没有启用任何具有内置支持的插件。"
 
@@ -369,8 +467,17 @@ msgid "Path"
 msgstr "路径"
 
 #: includes/page_admin.php
+#, php-format
+msgid "Peak %s per minute, limit %s"
+msgstr "峰值每分钟 %s，限制 %s"
+
+#: includes/page_admin.php
 msgid "Peak / Min"
 msgstr "峰值/分钟"
+
+#: includes/page_admin.php
+msgid "Peak Rate vs Limit"
+msgstr "峰值速率与限制"
 
 #: includes/page_admin.php
 msgid "Peak per Minute"
@@ -384,6 +491,10 @@ msgstr "等待批准"
 msgid "Plugin"
 msgstr "插件"
 
+#: includes/page_admin.php
+msgid "Plugin Approved"
+msgstr "插件已批准"
+
 #: includes/page_admin.php restapi.php setup.php
 msgid "Plugin Resources"
 msgstr "插件资源"
@@ -393,29 +504,32 @@ msgid "Plugin disabled"
 msgstr "插件已禁用"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Present, current pepper id %d, %d pepper(s) defined"
-msgstr "存在，当前 pepper ID %d，已定义 %d 个 pepper"
+msgid "Plugins"
+msgstr "插件"
+
+#: includes/page_admin.php
+msgid "Present"
+msgstr "存在"
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
 msgstr "通过 API 发布此资源？"
 
 #: includes/page_admin.php
-msgid "REST API Usage"
-msgstr "REST API 使用情况"
+msgid "Published by Plugins"
+msgstr "由插件发布"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
 msgstr "速率限制级别"
 
+#: includes/page_admin.php setup.php
+msgid "Rate Limits"
+msgstr "速率限制"
+
 #: includes/page_admin.php
 msgid "Realm"
 msgstr "领域"
-
-#: includes/page_admin.php
-msgid "Refresh"
-msgstr "刷新"
 
 #: includes/page_admin.php
 msgid "Remove"
@@ -431,6 +545,10 @@ msgstr "请求/分钟"
 
 #: includes/page_admin.php
 msgid "Requests per Minute"
+msgstr "每分钟请求数"
+
+#: includes/page_admin.php
+msgid "Requests per minute"
 msgstr "每分钟请求数"
 
 #: includes/page_admin.php
@@ -458,8 +576,16 @@ msgid "Revoke this key now?"
 msgstr "立即撤销此密钥？"
 
 #: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "已撤销（30 天）"
+
+#: includes/page_admin.php
 msgid "Run Now"
 msgstr "立即运行"
+
+#: includes/page_admin.php
+msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "每小时由轮询器运行：清除旧的使用记录，结束宽限期，删除已撤销或已过期超过 90 天的密钥，并发送过期提醒邮件。"
 
 #: includes/page_admin.php
 msgid "Save"
@@ -472,6 +598,10 @@ msgstr "范围"
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "搜索"
+
+#: includes/page_admin.php
+msgid "Search for a user"
+msgstr "搜索用户"
 
 #: includes/page_admin.php
 msgid "Served"
@@ -489,14 +619,21 @@ msgstr "短 API URL"
 msgid "Show"
 msgstr "显示"
 
+#: includes/page_admin.php
+msgid "Since the Last Run"
+msgstr "自上次运行以来"
+
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "状态"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Summary for %s"
-msgstr "%s 的摘要"
+msgid "Summary"
+msgstr "摘要"
+
+#: includes/page_admin.php setup.php
+msgid "System Burst"
+msgstr "系统突发"
 
 #: includes/page_admin.php
 msgid "System Limit"
@@ -507,13 +644,13 @@ msgid "System Summary"
 msgstr "系统摘要"
 
 #: includes/page_admin.php
-msgid "System Tokens Left"
-msgstr "系统剩余令牌"
-
-#: includes/page_admin.php
 #, php-format
 msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
 msgstr "系统：%s 请求/分钟，突发 %s。每用户默认：%s 请求/分钟，突发 %s。请在 设置 > REST API 下更改默认值。"
+
+#: includes/page_admin.php
+msgid "The card layout could not be saved."
+msgstr "无法保存卡片布局。"
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
@@ -529,10 +666,6 @@ msgid "The web server could not write %s. Create it with the content below (a fr
 msgstr "Web 服务器无法写入 %s。请使用以下内容创建该文件（每次查看页面都会生成新的随机 pepper），所有者为 root，并允许 Web 服务器组读取（权限 0640）。请保留备份：丢失该文件将使所有 API 密钥失效。"
 
 #: includes/page_admin.php
-msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
-msgstr "这些资源随 REST API 一起提供，一旦其插件启用即可提供服务。已安装插件版本缺少的列会自动省略；凭据和机密永远不会发布。如果插件自身通过 restapi_resources 钩子发布相同的资源，则在上方批准后该资源优先。"
-
-#: includes/page_admin.php
 msgid "Throttled"
 msgstr "已限流"
 
@@ -542,8 +675,22 @@ msgstr "已限流 (429)"
 
 #: includes/page_admin.php
 #, php-format
+msgid "Throttled: %s of requests"
+msgstr "已限流：占请求的 %s"
+
+#: includes/page_admin.php
+msgid "Throttling and Errors"
+msgstr "限流与错误"
+
+#: includes/page_admin.php
+#, php-format
 msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
 msgstr "要在 %s 而不是 %s 提供 API，请将以下规则之一添加到 Cacti 的 Web 服务器配置中，然后将 设置 > REST API > 短 API 路径 设置为 %s。长路径仍然有效。更多布局（包括专用主机名）请参见 contrib/ 和 README。"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Tokens Left of %s"
+msgstr "剩余令牌（共 %s）"
 
 #: includes/page_admin.php
 msgid "Unauthenticated"
@@ -562,6 +709,10 @@ msgid "Usable"
 msgstr "可用"
 
 #: includes/page_admin.php
+msgid "Usage Kept (Days)"
+msgstr "使用记录保留（天）"
+
+#: includes/page_admin.php
 msgid "User"
 msgstr "用户"
 
@@ -570,12 +721,24 @@ msgid "User Limit"
 msgstr "用户限制"
 
 #: includes/page_admin.php
-msgid "User Tokens Left"
-msgstr "用户剩余令牌"
+msgid "User Overrides"
+msgstr "用户覆盖设置"
+
+#: includes/page_admin.php
+msgid "User, key name, client address, or the key prefix of a leaked key"
+msgstr "用户、密钥名称、客户端地址或泄露密钥的密钥前缀"
 
 #: includes/page_admin.php
 msgid "Users"
 msgstr "用户"
+
+#: includes/page_admin.php
+msgid "Users Nearest Their Limit"
+msgstr "最接近限制的用户"
+
+#: includes/page_admin.php
+msgid "Users with Keys"
+msgstr "拥有密钥的用户"
 
 #: includes/page_admin.php
 msgid "Who Is Querying"
@@ -597,6 +760,25 @@ msgstr "config.php"
 msgid "nginx (server block, before the generic PHP location)"
 msgstr "nginx（server 块，位于通用 PHP location 之前）"
 
+#: includes/page_admin.php
+#, php-format
+msgid "of %s"
+msgstr "共 %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s/min"
+msgstr "共 %s/分钟"
+
+#: includes/page_admin.php
+#, php-format
+msgid "pepper id %d, %d pepper(s) defined"
+msgstr "pepper ID %d，已定义 %d 个 pepper"
+
+#: includes/page_admin.php
+msgid "requests per minute at the peak"
+msgstr "峰值时每分钟请求数"
+
 #: includes/page_docs.php
 #, php-format
 msgid "%d graphs"
@@ -611,6 +793,10 @@ msgstr "%s 返回 Cacti 导出的 CSV 格式，而不是 JSON。"
 #, php-format
 msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
 msgstr "%s 返回与 Cacti 图形导出（导出图形 CSV）相同的内容：标题、垂直标签、开始和结束日期、步长、总计、预期和缺失行数、图形 ID、主机 ID、第 N 百分位和求和行，然后每个步长一行，每个导出的图形项各有一个值。"
+
+#: includes/page_docs.php
+msgid "All Objects"
+msgstr "所有对象"
 
 #: includes/page_docs.php
 msgid "Authentication"
@@ -635,6 +821,10 @@ msgstr "使用 %s 选择列（或使用 %s 选择您可见的所有列）。"
 
 #: includes/page_docs.php
 msgid "Column"
+msgstr "列"
+
+#: includes/page_docs.php
+msgid "Columns"
 msgstr "列"
 
 #: includes/page_docs.php
@@ -723,6 +913,10 @@ msgstr "正在加载 API 文档..."
 #: includes/page_docs.php includes/ui.php restapi.php
 msgid "My API Keys"
 msgstr "我的 API 密钥"
+
+#: includes/page_docs.php
+msgid "Object"
+msgstr "对象"
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -823,6 +1017,11 @@ msgstr "%d 天"
 msgid "%d Year(s)"
 msgstr "%d 年"
 
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr "%s（帮助）"
+
 #: includes/ui.php restapi.php
 msgid "API Documentation"
 msgstr "API 文档"
@@ -920,6 +1119,10 @@ msgstr "立即撤销此密钥？使用该密钥的客户端将立即停止工作
 #: includes/ui.php
 msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
 msgstr "在 Authorization 标头中将密钥作为 bearer 令牌发送。密钥完全继承您的 Cacti 权限，并受其范围限制。"
+
+#: includes/ui.php
+msgid "Show or hide help"
+msgstr "显示或隐藏帮助"
 
 #: includes/ui.php
 msgid "Sort"
@@ -1060,16 +1263,12 @@ msgid "Per User Requests per Minute"
 msgstr "每用户每分钟请求数"
 
 #: setup.php
-msgid "REST API Access (API keys and documentation)"
-msgstr "REST API 访问（API 密钥和文档）"
+msgid "REST API Admin"
+msgstr "REST API 管理员"
 
 #: setup.php
-msgid "REST API Administration"
-msgstr "REST API 管理"
-
-#: setup.php
-msgid "Rate Limits"
-msgstr "速率限制"
+msgid "REST API User"
+msgstr "REST API 用户"
 
 #: setup.php
 msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
@@ -1114,10 +1313,6 @@ msgstr "每个用户的持续速率。管理员可以在 API > 限制 下按用�
 #: setup.php
 msgid "System Administration"
 msgstr "系统管理"
-
-#: setup.php
-msgid "System Burst"
-msgstr "系统突发"
 
 #: setup.php
 msgid "System Requests per Minute"

@@ -56,19 +56,12 @@ function restapi_setup_registration(): void {
 	api_plugin_register_hook('restapi', 'top_header_tabs',         'restapi_show_tab',                'setup.php');
 	api_plugin_register_hook('restapi', 'top_graph_header_tabs',   'restapi_show_tab',                'setup.php');
 
-	// 1.2.0 moved every page under restapi.php; keep the old names so their redirects stay reachable.
-	db_execute_prepared('UPDATE plugin_realms
-		SET file = ?
-		WHERE plugin = ?
-		AND file = ?',
-		['restapi.php,restapi_keys.php,docs.php', 'restapi', 'restapi_keys.php,docs.php']);
-
-	api_plugin_register_realm('restapi', 'restapi.php,restapi_keys.php,docs.php', __('REST API Access (API keys and documentation)', 'restapi'), 1);
-	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Administration', 'restapi'), 1);
+	api_plugin_register_realm('restapi', 'restapi.php,restapi_keys.php,docs.php', __('REST API User', 'restapi'), 1);
+	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Admin', 'restapi'), 1);
 }
 
 /**
- * REST API top tab, shown to users with the REST API Access realm.
+ * REST API top tab, shown to users with the REST API User realm.
  *
  * @return void
  */

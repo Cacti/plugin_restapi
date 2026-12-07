@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -17,15 +17,54 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: includes/cards.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/cards.php includes/page_admin.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/cards.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/cards.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/cards.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/cards.php
+msgid "Choose a card"
+msgstr ""
+
+#: includes/cards.php
+#, php-format
+msgid "%d min"
+msgstr ""
+
+#: includes/cards.php
+#, php-format
+msgid "%d h"
+msgstr ""
+
+#: includes/cards.php
+#, php-format
+msgid "%d d"
+msgstr ""
+
 #: includes/functions.php
 msgid "API Key"
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Active"
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Expiring Soon"
 msgstr ""
 
@@ -106,24 +145,27 @@ msgid "Last Week"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "REST API Usage"
+msgid "Configuration"
+msgstr ""
+
+#: includes/page_admin.php setup.php
+msgid "API Keys"
+msgstr ""
+
+#: includes/page_admin.php setup.php
+msgid "Rate Limits"
+msgstr ""
+
+#: includes/page_admin.php restapi.php setup.php
+msgid "Plugin Resources"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Window"
+msgid "Maintenance"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Refresh"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Back to all users"
-msgstr ""
-
-#: includes/page_admin.php
-#, php-format
-msgid "Summary for %s"
+msgid "Summary"
 msgstr ""
 
 #: includes/page_admin.php
@@ -131,7 +173,27 @@ msgid "System Summary"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Unauthenticated"
+msgid "Peak Rate vs Limit"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Average Rate vs Limit"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Burst Tokens Left"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Throttling and Errors"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Requests per Minute"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Users Nearest Their Limit"
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php
@@ -168,7 +230,7 @@ msgstr ""
 
 #: includes/page_admin.php
 #, php-format
-msgid "%s/min, burst %s"
+msgid "%s/min"
 msgstr ""
 
 #: includes/page_admin.php
@@ -176,15 +238,75 @@ msgid "System Limit"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "System Tokens Left"
-msgstr ""
-
-#: includes/page_admin.php
 msgid "User Limit"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "User Tokens Left"
+#, php-format
+msgid "Tokens Left of %s"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "requests per minute at the peak"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s/min"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "Throttled: %s of requests"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "Errors: %s of requests"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Requests per minute"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "Peak %s per minute, limit %s"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s: %s of %s per minute"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "No API requests in this window."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "API Usage"
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "API Usage for %s"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Unauthenticated"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Window"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Back to all users"
 msgstr ""
 
 #: includes/page_admin.php
@@ -232,10 +354,6 @@ msgid "Last Seen"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "No API requests in this window."
-msgstr ""
-
-#: includes/page_admin.php
 msgid "(unauthenticated)"
 msgstr ""
 
@@ -244,8 +362,8 @@ msgstr ""
 msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
 msgstr ""
 
-#: includes/page_admin.php includes/ui.php
-msgid "Key"
+#: includes/page_admin.php
+msgid "Key Name"
 msgstr ""
 
 #: includes/page_admin.php
@@ -272,12 +390,12 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-#: includes/page_admin.php setup.php
-msgid "API Keys"
-msgstr ""
-
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "User, key name, client address, or the key prefix of a leaked key"
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php restapi.php
@@ -341,28 +459,15 @@ msgid "Revoke this key now?"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Rate Limit Levels"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr ""
-
-#: includes/page_admin.php
-#, php-format
-msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
-msgstr ""
-
-#: includes/page_admin.php
 msgid "Set a Per User Override"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "0 uses the default"
+msgid "Search for a user"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Requests per Minute"
+msgid "0 uses the default"
 msgstr ""
 
 #: includes/page_admin.php
@@ -379,6 +484,19 @@ msgstr ""
 
 #: includes/page_admin.php
 msgid "Save"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Rate Limit Levels"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
+msgstr ""
+
+#: includes/page_admin.php
+#, php-format
+msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
 msgstr ""
 
 #: includes/page_admin.php
@@ -409,12 +527,36 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: includes/page_admin.php restapi.php setup.php
-msgid "Plugin Resources"
+#: includes/page_admin.php
+msgid "Plugins"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Plugin"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "All Plugins"
+msgstr ""
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "About Plugin Resources"
 msgstr ""
 
 #: includes/page_admin.php
 msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Published by Plugins"
 msgstr ""
 
 #: includes/page_admin.php
@@ -430,10 +572,6 @@ msgid "Path"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Plugin"
-msgstr ""
-
-#: includes/page_admin.php
 msgid "Realm"
 msgstr ""
 
@@ -443,6 +581,10 @@ msgstr ""
 
 #: includes/page_admin.php
 msgid "No plugin has published a resource yet."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "No resources published by this plugin."
 msgstr ""
 
 #: includes/page_admin.php
@@ -478,10 +620,6 @@ msgid "Built-in Plugin Support"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
-msgstr ""
-
-#: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr ""
 
@@ -506,10 +644,6 @@ msgstr ""
 msgid "Not in this plugin version: %s"
 msgstr ""
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr ""
-
 #: includes/page_admin.php
 msgid "Short API URL"
 msgstr ""
@@ -525,10 +659,6 @@ msgstr ""
 
 #: includes/page_admin.php
 msgid "nginx (server block, before the generic PHP location)"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Configuration"
 msgstr ""
 
 #: includes/page_admin.php
@@ -551,17 +681,12 @@ msgstr ""
 msgid "No (testing only)"
 msgstr ""
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Base URL"
-msgstr ""
-
 #: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr ""
 
 #: includes/page_admin.php
-#, php-format
-msgid "Present, current pepper id %d, %d pepper(s) defined"
+msgid "Present"
 msgstr ""
 
 #: includes/page_admin.php
@@ -569,15 +694,80 @@ msgid "config.php"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Active Keys"
+#, php-format
+msgid "pepper id %d, %d pepper(s) defined"
+msgstr ""
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Base URL"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Last Maintenance"
+msgid "In Grace Period"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Users with Keys"
+msgstr ""
+
+#: includes/page_admin.php setup.php
+msgid "System Burst"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Default User Limit"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "User Overrides"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Built-in Served"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Built-in Unavailable"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Plugin Approved"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Awaiting Approval"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Need Attention"
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Since the Last Run"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Usage Kept (Days)"
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "Run Now"
 msgstr ""
 
 #: includes/page_admin.php
@@ -590,15 +780,7 @@ msgid "The web server could not write %s. Create it with the content below (a fr
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Maintenance"
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr ""
-
-#: includes/page_admin.php
-msgid "Run Now"
+msgid "The card layout could not be saved."
 msgstr ""
 
 #: includes/page_docs.php
@@ -631,6 +813,18 @@ msgstr ""
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
+msgstr ""
+
+#: includes/page_docs.php
+msgid "Columns"
+msgstr ""
+
+#: includes/page_docs.php
+msgid "Object"
+msgstr ""
+
+#: includes/page_docs.php
+msgid "All Objects"
 msgstr ""
 
 #: includes/page_docs.php
@@ -670,6 +864,19 @@ msgid "Your account cannot view graphs or graph templates."
 msgstr ""
 
 #: includes/page_docs.php
+msgid "Export Columns by Graph Template"
+msgstr ""
+
+#: includes/page_docs.php
+msgid "Graph Template"
+msgstr ""
+
+#: includes/page_docs.php
+#, php-format
+msgid "%d graphs"
+msgstr ""
+
+#: includes/page_docs.php
 msgid "Graph Data Export"
 msgstr ""
 
@@ -696,19 +903,6 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
-msgstr ""
-
-#: includes/page_docs.php
-msgid "Export Columns by Graph Template"
-msgstr ""
-
-#: includes/page_docs.php
-msgid "Graph Template"
-msgstr ""
-
-#: includes/page_docs.php
-#, php-format
-msgid "%d graphs"
 msgstr ""
 
 #: includes/page_docs.php
@@ -815,6 +1009,15 @@ msgstr ""
 #: includes/registry.php
 #, php-format
 msgid "Plugin: %s"
+msgstr ""
+
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr ""
+
+#: includes/ui.php
+msgid "Show or hide help"
 msgstr ""
 
 #: includes/ui.php
@@ -967,11 +1170,11 @@ msgid "Limits"
 msgstr ""
 
 #: setup.php
-msgid "REST API Access (API keys and documentation)"
+msgid "REST API User"
 msgstr ""
 
 #: setup.php
-msgid "REST API Administration"
+msgid "REST API Admin"
 msgstr ""
 
 #: setup.php
@@ -1080,10 +1283,6 @@ msgid "Email the key owner this many days before a key expires. 0 disables remin
 msgstr ""
 
 #: setup.php
-msgid "Rate Limits"
-msgstr ""
-
-#: setup.php
 msgid "Per User Requests per Minute"
 msgstr ""
 
@@ -1105,10 +1304,6 @@ msgstr ""
 
 #: setup.php
 msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
-msgstr ""
-
-#: setup.php
-msgid "System Burst"
 msgstr ""
 
 #: setup.php

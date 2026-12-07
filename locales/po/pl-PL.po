@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Polish\n"
@@ -13,11 +13,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
+#: includes/cards.php
+#, php-format
+msgid "%d d"
+msgstr "%d d"
+
+#: includes/cards.php
+#, php-format
+msgid "%d h"
+msgstr "%d h"
+
+#: includes/cards.php
+#, php-format
+msgid "%d min"
+msgstr "%d min"
+
+#: includes/cards.php
+msgid "Add Card"
+msgstr "Dodaj kartę"
+
+#: includes/cards.php
+msgid "Choose a card"
+msgstr "Wybierz kartę"
+
+#: includes/cards.php
+msgid "Drag to reorder card"
+msgstr "Przeciągnij, aby zmienić kolejność karty"
+
+#: includes/cards.php
+msgid "Open in a dialog"
+msgstr "Otwórz w oknie dialogowym"
+
+#: includes/cards.php includes/page_admin.php
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: includes/cards.php
+msgid "Remove from page"
+msgstr "Usuń ze strony"
+
 #: includes/functions.php
 msgid "API Key"
 msgstr "Klucz API"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Active"
 msgstr "Aktywny"
 
@@ -30,7 +69,7 @@ msgstr "Klucz API Cacti \"%s\" wygasa %s"
 msgid "Expired"
 msgstr "Wygasł"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Expiring Soon"
 msgstr "Wkrótce wygasa"
 
@@ -49,8 +88,13 @@ msgstr "Twój klucz API Cacti \"%s\" (cacti_%s_...) wygasa %s. Otwórz swój pro
 
 #: includes/page_admin.php
 #, php-format
-msgid "%s/min, burst %s"
-msgstr "%s/min, seria %s"
+msgid "%s/min"
+msgstr "%s/min"
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s: %s of %s per minute"
+msgstr "%s: %s z %s na minutę"
 
 #: includes/page_admin.php
 msgid "(deleted)"
@@ -77,13 +121,22 @@ msgstr "API włączone"
 msgid "API Keys"
 msgstr "Klucze API"
 
+#: includes/page_admin.php
+msgid "API Usage"
+msgstr "Użycie API"
+
+#: includes/page_admin.php
+#, php-format
+msgid "API Usage for %s"
+msgstr "Użycie API dla %s"
+
+#: includes/page_admin.php
+msgid "About Plugin Resources"
+msgstr "Informacje o zasobach wtyczek"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Actions"
 msgstr "Akcje"
-
-#: includes/page_admin.php
-msgid "Active Keys"
-msgstr "Aktywne klucze"
 
 #: includes/page_admin.php
 msgid "Active Users"
@@ -100,6 +153,10 @@ msgstr "Adresy"
 #: includes/page_admin.php includes/ui.php
 msgid "All"
 msgstr "Wszystkie"
+
+#: includes/page_admin.php
+msgid "All Plugins"
+msgstr "Wszystkie wtyczki"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -122,6 +179,10 @@ msgid "Approved"
 msgstr "Zatwierdzony"
 
 #: includes/page_admin.php
+msgid "Average Rate vs Limit"
+msgstr "Średnie tempo a limit"
+
+#: includes/page_admin.php
 msgid "Average per Minute"
 msgstr "Średnio na minutę"
 
@@ -132,6 +193,10 @@ msgstr "Śr. / min"
 #: includes/page_admin.php
 msgid "Avg ms"
 msgstr "Śr. ms"
+
+#: includes/page_admin.php
+msgid "Awaiting Approval"
+msgstr "Oczekuje na zatwierdzenie"
 
 #: includes/page_admin.php
 msgid "Back to all users"
@@ -149,6 +214,10 @@ msgstr "Zablokuj dostęp do API"
 msgid "Blocked"
 msgstr "Zablokowany"
 
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Zablokowani użytkownicy"
+
 #: includes/page_admin.php setup.php
 msgid "Built-in Plugin Support"
 msgstr "Wbudowana obsługa wtyczek"
@@ -158,8 +227,24 @@ msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Wbudowana obsługa wtyczek jest wyłączona w Ustawienia > REST API."
 
 #: includes/page_admin.php
+msgid "Built-in Served"
+msgstr "Wbudowane udostępniane"
+
+#: includes/page_admin.php
+msgid "Built-in Unavailable"
+msgstr "Wbudowane niedostępne"
+
+#: includes/page_admin.php
+msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
+msgstr "Wbudowane zasoby są dostarczane z REST API i udostępniane, gdy tylko ich wtyczka zostanie włączona. Kolumny, których brakuje w zainstalowanej wersji wtyczki, są automatycznie pomijane; dane uwierzytelniające i sekrety nigdy nie są publikowane. Wtyczka, która sama publikuje ten sam zasób przez hook restapi_resources, ma pierwszeństwo po zatwierdzeniu."
+
+#: includes/page_admin.php
 msgid "Burst"
 msgstr "Seria"
+
+#: includes/page_admin.php
+msgid "Burst Tokens Left"
+msgstr "Pozostałe tokeny serii"
 
 #: includes/page_admin.php
 msgid "By Client Address"
@@ -206,12 +291,21 @@ msgid "Default"
 msgstr "Domyślny"
 
 #: includes/page_admin.php
+msgid "Default User Limit"
+msgstr "Domyślny limit użytkownika"
+
+#: includes/page_admin.php
 msgid "Endpoint"
 msgstr "Endpoint"
 
 #: includes/page_admin.php
 msgid "Errors"
 msgstr "Błędy"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Errors: %s of requests"
+msgstr "Błędy: %s żądań"
 
 #: includes/page_admin.php
 msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
@@ -242,12 +336,16 @@ msgid "Hide"
 msgstr "Ukryj"
 
 #: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "W okresie karencji"
+
+#: includes/page_admin.php
 msgid "Invalid"
 msgstr "Nieprawidłowy"
 
-#: includes/page_admin.php includes/ui.php
-msgid "Key"
-msgstr "Klucz"
+#: includes/page_admin.php
+msgid "Key Name"
+msgstr "Nazwa klucza"
 
 #: includes/page_admin.php
 msgid "Keys"
@@ -274,10 +372,6 @@ msgstr "Ostatni dzień"
 #: includes/page_admin.php
 msgid "Last Hour"
 msgstr "Ostatnia godzina"
-
-#: includes/page_admin.php
-msgid "Last Maintenance"
-msgstr "Ostatnia konserwacja"
 
 #: includes/page_admin.php
 msgid "Last Seen"
@@ -308,16 +402,16 @@ msgid "Maintenance completed."
 msgstr "Konserwacja zakończona."
 
 #: includes/page_admin.php
-msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Konserwacja jest uruchamiana co godzinę przez poller: usuwa stare dane o użyciu, kończy okresy karencji, usuwa klucze unieważnione lub wygasłe ponad 90 dni temu i wysyła e-mailem przypomnienia o wygaśnięciu."
-
-#: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "Brak lub nieprawidłowy"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
 msgstr "Nazwa"
+
+#: includes/page_admin.php
+msgid "Need Attention"
+msgstr "Wymagają uwagi"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
@@ -348,6 +442,10 @@ msgid "No plugin has published a resource yet."
 msgstr "Żadna wtyczka nie opublikowała jeszcze zasobu."
 
 #: includes/page_admin.php
+msgid "No resources published by this plugin."
+msgstr "Brak zasobów opublikowanych przez tę wtyczkę."
+
+#: includes/page_admin.php
 msgid "None of the plugins with built-in support is enabled."
 msgstr "Żadna z wtyczek z wbudowaną obsługą nie jest włączona."
 
@@ -369,8 +467,17 @@ msgid "Path"
 msgstr "Ścieżka"
 
 #: includes/page_admin.php
+#, php-format
+msgid "Peak %s per minute, limit %s"
+msgstr "Szczyt %s na minutę, limit %s"
+
+#: includes/page_admin.php
 msgid "Peak / Min"
 msgstr "Szczyt / min"
+
+#: includes/page_admin.php
+msgid "Peak Rate vs Limit"
+msgstr "Szczytowe tempo a limit"
 
 #: includes/page_admin.php
 msgid "Peak per Minute"
@@ -384,6 +491,10 @@ msgstr "Oczekuje na zatwierdzenie"
 msgid "Plugin"
 msgstr "Wtyczka"
 
+#: includes/page_admin.php
+msgid "Plugin Approved"
+msgstr "Wtyczka zatwierdzona"
+
 #: includes/page_admin.php restapi.php setup.php
 msgid "Plugin Resources"
 msgstr "Zasoby wtyczek"
@@ -393,29 +504,32 @@ msgid "Plugin disabled"
 msgstr "Wtyczka wyłączona"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Present, current pepper id %d, %d pepper(s) defined"
-msgstr "Obecny, bieżący id pepper %d, zdefiniowane pepper: %d"
+msgid "Plugins"
+msgstr "Wtyczki"
+
+#: includes/page_admin.php
+msgid "Present"
+msgstr "Obecny"
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
 msgstr "Opublikować ten zasób przez API?"
 
 #: includes/page_admin.php
-msgid "REST API Usage"
-msgstr "Użycie REST API"
+msgid "Published by Plugins"
+msgstr "Opublikowane przez wtyczki"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
 msgstr "Poziomy limitów żądań"
 
+#: includes/page_admin.php setup.php
+msgid "Rate Limits"
+msgstr "Limity żądań"
+
 #: includes/page_admin.php
 msgid "Realm"
 msgstr "Obszar (realm)"
-
-#: includes/page_admin.php
-msgid "Refresh"
-msgstr "Odśwież"
 
 #: includes/page_admin.php
 msgid "Remove"
@@ -431,6 +545,10 @@ msgstr "Żądania / min"
 
 #: includes/page_admin.php
 msgid "Requests per Minute"
+msgstr "Żądania na minutę"
+
+#: includes/page_admin.php
+msgid "Requests per minute"
 msgstr "Żądania na minutę"
 
 #: includes/page_admin.php
@@ -458,8 +576,16 @@ msgid "Revoke this key now?"
 msgstr "Unieważnić ten klucz teraz?"
 
 #: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "Unieważnione (30 dni)"
+
+#: includes/page_admin.php
 msgid "Run Now"
 msgstr "Uruchom teraz"
+
+#: includes/page_admin.php
+msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "Uruchamiane co godzinę przez poller: usuwa stare dane użycia, kończy okresy karencji, usuwa klucze unieważnione lub wygasłe ponad 90 dni temu i wysyła e-mailem przypomnienia o wygaśnięciu."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -472,6 +598,10 @@ msgstr "Zakresy"
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Szukaj"
+
+#: includes/page_admin.php
+msgid "Search for a user"
+msgstr "Wyszukaj użytkownika"
 
 #: includes/page_admin.php
 msgid "Served"
@@ -489,14 +619,21 @@ msgstr "Krótki URL API"
 msgid "Show"
 msgstr "Pokaż"
 
+#: includes/page_admin.php
+msgid "Since the Last Run"
+msgstr "Od ostatniego uruchomienia"
+
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Status"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Summary for %s"
-msgstr "Podsumowanie dla %s"
+msgid "Summary"
+msgstr "Podsumowanie"
+
+#: includes/page_admin.php setup.php
+msgid "System Burst"
+msgstr "Seria systemu"
 
 #: includes/page_admin.php
 msgid "System Limit"
@@ -507,13 +644,13 @@ msgid "System Summary"
 msgstr "Podsumowanie systemu"
 
 #: includes/page_admin.php
-msgid "System Tokens Left"
-msgstr "Pozostałe tokeny systemu"
-
-#: includes/page_admin.php
 #, php-format
 msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
 msgstr "System: %s żądań/minutę, seria %s. Domyślnie na użytkownika: %s żądań/minutę, seria %s. Zmień wartości domyślne w Ustawienia > REST API."
+
+#: includes/page_admin.php
+msgid "The card layout could not be saved."
+msgstr "Nie udało się zapisać układu kart."
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
@@ -529,10 +666,6 @@ msgid "The web server could not write %s. Create it with the content below (a fr
 msgstr "Serwer WWW nie mógł zapisać %s. Utwórz go z poniższą zawartością (przy każdym wyświetleniu strony generowany jest nowy losowy pepper), z właścicielem root i z prawem odczytu dla grupy serwera WWW (tryb 0640). Zachowaj kopię zapasową: jej utrata unieważnia wszystkie klucze API."
 
 #: includes/page_admin.php
-msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
-msgstr "Te zasoby są dostarczane z REST API i udostępniane, gdy tylko ich wtyczka zostanie włączona. Kolumny, których brakuje w zainstalowanej wersji wtyczki, są automatycznie pomijane; dane uwierzytelniające i sekrety nigdy nie są publikowane. Wtyczka, która sama publikuje ten sam zasób przez hook restapi_resources, ma pierwszeństwo po zatwierdzeniu powyżej."
-
-#: includes/page_admin.php
 msgid "Throttled"
 msgstr "Ograniczone"
 
@@ -542,8 +675,22 @@ msgstr "Ograniczone (429)"
 
 #: includes/page_admin.php
 #, php-format
+msgid "Throttled: %s of requests"
+msgstr "Ograniczone: %s żądań"
+
+#: includes/page_admin.php
+msgid "Throttling and Errors"
+msgstr "Ograniczanie i błędy"
+
+#: includes/page_admin.php
+#, php-format
 msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
 msgstr "Aby udostępniać API pod %s zamiast %s, dodaj jedną z tych reguł do konfiguracji serwera WWW dla Cacti, a następnie ustaw Ustawienia > REST API > Krótka ścieżka API na %s. Długa ścieżka nadal działa. Więcej układów, w tym dedykowana nazwa hosta, znajduje się w contrib/ i w README."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Tokens Left of %s"
+msgstr "Pozostałe tokeny z %s"
 
 #: includes/page_admin.php
 msgid "Unauthenticated"
@@ -562,6 +709,10 @@ msgid "Usable"
 msgstr "Używalne"
 
 #: includes/page_admin.php
+msgid "Usage Kept (Days)"
+msgstr "Przechowywanie użycia (dni)"
+
+#: includes/page_admin.php
 msgid "User"
 msgstr "Użytkownik"
 
@@ -570,12 +721,24 @@ msgid "User Limit"
 msgstr "Limit użytkownika"
 
 #: includes/page_admin.php
-msgid "User Tokens Left"
-msgstr "Pozostałe tokeny użytkownika"
+msgid "User Overrides"
+msgstr "Nadpisania użytkowników"
+
+#: includes/page_admin.php
+msgid "User, key name, client address, or the key prefix of a leaked key"
+msgstr "Użytkownik, nazwa klucza, adres klienta lub prefiks klucza, który wyciekł"
 
 #: includes/page_admin.php
 msgid "Users"
 msgstr "Użytkownicy"
+
+#: includes/page_admin.php
+msgid "Users Nearest Their Limit"
+msgstr "Użytkownicy najbliżej limitu"
+
+#: includes/page_admin.php
+msgid "Users with Keys"
+msgstr "Użytkownicy z kluczami"
 
 #: includes/page_admin.php
 msgid "Who Is Querying"
@@ -597,6 +760,25 @@ msgstr "config.php"
 msgid "nginx (server block, before the generic PHP location)"
 msgstr "nginx (blok server, przed ogólną location PHP)"
 
+#: includes/page_admin.php
+#, php-format
+msgid "of %s"
+msgstr "z %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s/min"
+msgstr "z %s/min"
+
+#: includes/page_admin.php
+#, php-format
+msgid "pepper id %d, %d pepper(s) defined"
+msgstr "id pepper %d, zdefiniowane pepper: %d"
+
+#: includes/page_admin.php
+msgid "requests per minute at the peak"
+msgstr "żądania na minutę w szczycie"
+
 #: includes/page_docs.php
 #, php-format
 msgid "%d graphs"
@@ -611,6 +793,10 @@ msgstr "%s zwraca układ CSV eksportu Cacti zamiast JSON."
 #, php-format
 msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
 msgstr "%s zwraca tę samą zawartość co eksport wykresu w Cacti (Eksportuj CSV wykresu): Tytuł, Etykieta pionowa, Data początkowa i końcowa, Krok, Suma, Oczekiwane i brakujące wiersze, ID wykresu, ID hosta, linie N-tego percentyla i sumowania, a następnie jeden wiersz na krok z wartością dla każdego eksportowanego elementu wykresu."
+
+#: includes/page_docs.php
+msgid "All Objects"
+msgstr "Wszystkie obiekty"
 
 #: includes/page_docs.php
 msgid "Authentication"
@@ -636,6 +822,10 @@ msgstr "Wybierz kolumny za pomocą %s (lub %s dla wszystkich kolumn, które moż
 #: includes/page_docs.php
 msgid "Column"
 msgstr "Kolumna"
+
+#: includes/page_docs.php
+msgid "Columns"
+msgstr "Kolumny"
 
 #: includes/page_docs.php
 msgid "Columns Returned by /graphs/{id}/data"
@@ -723,6 +913,10 @@ msgstr "Ładowanie dokumentacji API..."
 #: includes/page_docs.php includes/ui.php restapi.php
 msgid "My API Keys"
 msgstr "Moje klucze API"
+
+#: includes/page_docs.php
+msgid "Object"
+msgstr "Obiekt"
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -823,6 +1017,11 @@ msgstr "%d dni"
 msgid "%d Year(s)"
 msgstr "Lata: %d"
 
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr "%s (pomoc)"
+
 #: includes/ui.php restapi.php
 msgid "API Documentation"
 msgstr "Dokumentacja API"
@@ -920,6 +1119,10 @@ msgstr "Unieważnić ten klucz teraz? Klienci, którzy go używają, natychmiast
 #: includes/ui.php
 msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
 msgstr "Wyślij klucz w nagłówku Authorization jako token bearer. Klucze dziedziczą dokładnie Twoje uprawnienia Cacti, zawężone przez ich zakresy."
+
+#: includes/ui.php
+msgid "Show or hide help"
+msgstr "Pokaż lub ukryj pomoc"
 
 #: includes/ui.php
 msgid "Sort"
@@ -1060,16 +1263,12 @@ msgid "Per User Requests per Minute"
 msgstr "Żądania na minutę na użytkownika"
 
 #: setup.php
-msgid "REST API Access (API keys and documentation)"
-msgstr "Dostęp do REST API (klucze API i dokumentacja)"
+msgid "REST API Admin"
+msgstr "Administrator REST API"
 
 #: setup.php
-msgid "REST API Administration"
-msgstr "Administracja REST API"
-
-#: setup.php
-msgid "Rate Limits"
-msgstr "Limity żądań"
+msgid "REST API User"
+msgstr "Użytkownik REST API"
 
 #: setup.php
 msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
@@ -1114,10 +1313,6 @@ msgstr "Stała szybkość dla każdego użytkownika. Administratorzy mogą ją n
 #: setup.php
 msgid "System Administration"
 msgstr "Administracja systemem"
-
-#: setup.php
-msgid "System Burst"
-msgstr "Seria systemu"
 
 #: setup.php
 msgid "System Requests per Minute"

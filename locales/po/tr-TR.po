@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Turkish\n"
@@ -13,11 +13,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
+#: includes/cards.php
+#, php-format
+msgid "%d d"
+msgstr "%d gün"
+
+#: includes/cards.php
+#, php-format
+msgid "%d h"
+msgstr "%d sa"
+
+#: includes/cards.php
+#, php-format
+msgid "%d min"
+msgstr "%d dk"
+
+#: includes/cards.php
+msgid "Add Card"
+msgstr "Kart Ekle"
+
+#: includes/cards.php
+msgid "Choose a card"
+msgstr "Bir kart seçin"
+
+#: includes/cards.php
+msgid "Drag to reorder card"
+msgstr "Kartı yeniden sıralamak için sürükleyin"
+
+#: includes/cards.php
+msgid "Open in a dialog"
+msgstr "İletişim kutusunda aç"
+
+#: includes/cards.php includes/page_admin.php
+msgid "Refresh"
+msgstr "Yenile"
+
+#: includes/cards.php
+msgid "Remove from page"
+msgstr "Sayfadan kaldır"
+
 #: includes/functions.php
 msgid "API Key"
 msgstr "API Anahtarı"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Active"
 msgstr "Etkin"
 
@@ -30,7 +69,7 @@ msgstr "Cacti API anahtarı \"%s\" %s tarihinde sona eriyor"
 msgid "Expired"
 msgstr "Süresi Doldu"
 
-#: includes/functions.php
+#: includes/functions.php includes/page_admin.php
 msgid "Expiring Soon"
 msgstr "Yakında Sona Erecek"
 
@@ -49,8 +88,13 @@ msgstr "Cacti API anahtarınız \"%s\" (cacti_%s_...) %s tarihinde sona eriyor. 
 
 #: includes/page_admin.php
 #, php-format
-msgid "%s/min, burst %s"
-msgstr "%s/dk, ani yük %s"
+msgid "%s/min"
+msgstr "%s/dk"
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s: %s of %s per minute"
+msgstr "%s: dakikada %s / %s"
 
 #: includes/page_admin.php
 msgid "(deleted)"
@@ -77,13 +121,22 @@ msgstr "API Etkin"
 msgid "API Keys"
 msgstr "API Anahtarları"
 
+#: includes/page_admin.php
+msgid "API Usage"
+msgstr "API Kullanımı"
+
+#: includes/page_admin.php
+#, php-format
+msgid "API Usage for %s"
+msgstr "%s için API Kullanımı"
+
+#: includes/page_admin.php
+msgid "About Plugin Resources"
+msgstr "Eklenti Kaynakları Hakkında"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Actions"
 msgstr "Eylemler"
-
-#: includes/page_admin.php
-msgid "Active Keys"
-msgstr "Etkin Anahtarlar"
 
 #: includes/page_admin.php
 msgid "Active Users"
@@ -100,6 +153,10 @@ msgstr "Adresler"
 #: includes/page_admin.php includes/ui.php
 msgid "All"
 msgstr "Tümü"
+
+#: includes/page_admin.php
+msgid "All Plugins"
+msgstr "Tüm Eklentiler"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Allowed From"
@@ -122,6 +179,10 @@ msgid "Approved"
 msgstr "Onaylandı"
 
 #: includes/page_admin.php
+msgid "Average Rate vs Limit"
+msgstr "Ortalama Hız ve Sınır"
+
+#: includes/page_admin.php
 msgid "Average per Minute"
 msgstr "Dakika Başına Ortalama"
 
@@ -132,6 +193,10 @@ msgstr "Ort / Dk"
 #: includes/page_admin.php
 msgid "Avg ms"
 msgstr "Ort ms"
+
+#: includes/page_admin.php
+msgid "Awaiting Approval"
+msgstr "Onay Bekliyor"
 
 #: includes/page_admin.php
 msgid "Back to all users"
@@ -149,6 +214,10 @@ msgstr "API Erişimini Engelle"
 msgid "Blocked"
 msgstr "Engellendi"
 
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Engellenen Kullanıcılar"
+
 #: includes/page_admin.php setup.php
 msgid "Built-in Plugin Support"
 msgstr "Yerleşik Eklenti Desteği"
@@ -158,8 +227,24 @@ msgid "Built-in Plugin Support is turned off under Settings > REST API."
 msgstr "Yerleşik Eklenti Desteği Ayarlar > REST API altında kapatılmış."
 
 #: includes/page_admin.php
+msgid "Built-in Served"
+msgstr "Sunulan Yerleşik"
+
+#: includes/page_admin.php
+msgid "Built-in Unavailable"
+msgstr "Kullanılamayan Yerleşik"
+
+#: includes/page_admin.php
+msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
+msgstr "Yerleşik kaynaklar REST API ile birlikte gelir ve eklentileri etkinleştirilir etkinleştirilmez sunulur. Kurulu eklenti sürümünde bulunmayan sütunlar otomatik olarak dışarıda bırakılır; kimlik bilgileri ve gizli bilgiler asla yayımlanmaz. Aynı kaynağı restapi_resources kancası aracılığıyla kendisi yayımlayan bir eklenti, onaylandığında önceliklidir."
+
+#: includes/page_admin.php
 msgid "Burst"
 msgstr "Ani Yük"
+
+#: includes/page_admin.php
+msgid "Burst Tokens Left"
+msgstr "Kalan Ani Yük Jetonları"
 
 #: includes/page_admin.php
 msgid "By Client Address"
@@ -206,12 +291,21 @@ msgid "Default"
 msgstr "Varsayılan"
 
 #: includes/page_admin.php
+msgid "Default User Limit"
+msgstr "Varsayılan Kullanıcı Sınırı"
+
+#: includes/page_admin.php
 msgid "Endpoint"
 msgstr "Uç Nokta"
 
 #: includes/page_admin.php
 msgid "Errors"
 msgstr "Hatalar"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Errors: %s of requests"
+msgstr "Hatalar: isteklerin %s kadarı"
 
 #: includes/page_admin.php
 msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
@@ -242,12 +336,16 @@ msgid "Hide"
 msgstr "Gizle"
 
 #: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "Ek Süre İçinde"
+
+#: includes/page_admin.php
 msgid "Invalid"
 msgstr "Geçersiz"
 
-#: includes/page_admin.php includes/ui.php
-msgid "Key"
-msgstr "Anahtar"
+#: includes/page_admin.php
+msgid "Key Name"
+msgstr "Anahtar Adı"
 
 #: includes/page_admin.php
 msgid "Keys"
@@ -274,10 +372,6 @@ msgstr "Son Gün"
 #: includes/page_admin.php
 msgid "Last Hour"
 msgstr "Son Saat"
-
-#: includes/page_admin.php
-msgid "Last Maintenance"
-msgstr "Son Bakım"
 
 #: includes/page_admin.php
 msgid "Last Seen"
@@ -308,16 +402,16 @@ msgid "Maintenance completed."
 msgstr "Bakım tamamlandı."
 
 #: includes/page_admin.php
-msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
-msgstr "Bakım poller tarafından saatte bir çalıştırılır: eski kullanım verilerini temizler, ek süreleri sonlandırır, 90 günden önce iptal edilmiş veya süresi dolmuş anahtarları siler ve süre sonu hatırlatmalarını e-postayla gönderir."
-
-#: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "Eksik veya geçersiz"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
 msgstr "Ad"
+
+#: includes/page_admin.php
+msgid "Need Attention"
+msgstr "İlgi Gerektiren"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
@@ -348,6 +442,10 @@ msgid "No plugin has published a resource yet."
 msgstr "Henüz hiçbir eklenti kaynak yayımlamadı."
 
 #: includes/page_admin.php
+msgid "No resources published by this plugin."
+msgstr "Bu eklenti tarafından yayımlanan kaynak yok."
+
+#: includes/page_admin.php
 msgid "None of the plugins with built-in support is enabled."
 msgstr "Yerleşik desteği olan eklentilerin hiçbiri etkin değil."
 
@@ -369,8 +467,17 @@ msgid "Path"
 msgstr "Yol"
 
 #: includes/page_admin.php
+#, php-format
+msgid "Peak %s per minute, limit %s"
+msgstr "Zirve dakikada %s, sınır %s"
+
+#: includes/page_admin.php
 msgid "Peak / Min"
 msgstr "Zirve / Dk"
+
+#: includes/page_admin.php
+msgid "Peak Rate vs Limit"
+msgstr "Zirve Hız ve Sınır"
 
 #: includes/page_admin.php
 msgid "Peak per Minute"
@@ -384,6 +491,10 @@ msgstr "Onay bekliyor"
 msgid "Plugin"
 msgstr "Eklenti"
 
+#: includes/page_admin.php
+msgid "Plugin Approved"
+msgstr "Eklenti Onaylandı"
+
 #: includes/page_admin.php restapi.php setup.php
 msgid "Plugin Resources"
 msgstr "Eklenti Kaynakları"
@@ -393,29 +504,32 @@ msgid "Plugin disabled"
 msgstr "Eklenti devre dışı"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Present, current pepper id %d, %d pepper(s) defined"
-msgstr "Mevcut, geçerli pepper kimliği %d, tanımlı %d pepper"
+msgid "Plugins"
+msgstr "Eklentiler"
+
+#: includes/page_admin.php
+msgid "Present"
+msgstr "Mevcut"
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
 msgstr "Bu kaynak API üzerinden yayımlansın mı?"
 
 #: includes/page_admin.php
-msgid "REST API Usage"
-msgstr "REST API Kullanımı"
+msgid "Published by Plugins"
+msgstr "Eklentilerce Yayımlanan"
 
 #: includes/page_admin.php
 msgid "Rate Limit Levels"
 msgstr "Hız Sınırı Düzeyleri"
 
+#: includes/page_admin.php setup.php
+msgid "Rate Limits"
+msgstr "Hız Sınırları"
+
 #: includes/page_admin.php
 msgid "Realm"
 msgstr "Yetki Alanı"
-
-#: includes/page_admin.php
-msgid "Refresh"
-msgstr "Yenile"
 
 #: includes/page_admin.php
 msgid "Remove"
@@ -431,6 +545,10 @@ msgstr "İstek / Dk"
 
 #: includes/page_admin.php
 msgid "Requests per Minute"
+msgstr "Dakika Başına İstek"
+
+#: includes/page_admin.php
+msgid "Requests per minute"
 msgstr "Dakika Başına İstek"
 
 #: includes/page_admin.php
@@ -458,8 +576,16 @@ msgid "Revoke this key now?"
 msgstr "Bu anahtar şimdi iptal edilsin mi?"
 
 #: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "İptal Edilen (30 Gün)"
+
+#: includes/page_admin.php
 msgid "Run Now"
 msgstr "Şimdi Çalıştır"
+
+#: includes/page_admin.php
+msgid "Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "Poller tarafından saatlik çalışır: eski kullanım verilerini temizler, ek süreleri sonlandırır, 90 günden daha önce iptal edilmiş veya süresi dolmuş anahtarları siler ve süre sonu hatırlatmalarını e-postayla gönderir."
 
 #: includes/page_admin.php
 msgid "Save"
@@ -472,6 +598,10 @@ msgstr "Kapsamlar"
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Ara"
+
+#: includes/page_admin.php
+msgid "Search for a user"
+msgstr "Bir kullanıcı arayın"
 
 #: includes/page_admin.php
 msgid "Served"
@@ -489,14 +619,21 @@ msgstr "Kısa API URL'si"
 msgid "Show"
 msgstr "Göster"
 
+#: includes/page_admin.php
+msgid "Since the Last Run"
+msgstr "Son Çalıştırmadan Beri"
+
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Durum"
 
 #: includes/page_admin.php
-#, php-format
-msgid "Summary for %s"
-msgstr "%s için Özet"
+msgid "Summary"
+msgstr "Özet"
+
+#: includes/page_admin.php setup.php
+msgid "System Burst"
+msgstr "Sistem Ani Yükü"
 
 #: includes/page_admin.php
 msgid "System Limit"
@@ -507,13 +644,13 @@ msgid "System Summary"
 msgstr "Sistem Özeti"
 
 #: includes/page_admin.php
-msgid "System Tokens Left"
-msgstr "Kalan Sistem Jetonları"
-
-#: includes/page_admin.php
 #, php-format
 msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
 msgstr "Sistem: %s istek/dakika, ani yük %s. Kullanıcı başına varsayılan: %s istek/dakika, ani yük %s. Varsayılanları Ayarlar > REST API altında değiştirin."
+
+#: includes/page_admin.php
+msgid "The card layout could not be saved."
+msgstr "Kart düzeni kaydedilemedi."
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
@@ -529,10 +666,6 @@ msgid "The web server could not write %s. Create it with the content below (a fr
 msgstr "Web sunucusu %s dosyasına yazamadı. Dosyayı aşağıdaki içerikle oluşturun (her sayfa görüntülemede yeni bir rastgele pepper üretilir), sahibi root olsun ve web sunucusu grubu tarafından okunabilsin (mod 0640). Bir yedeğini saklayın: kaybedilmesi tüm API anahtarlarını geçersiz kılar."
 
 #: includes/page_admin.php
-msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
-msgstr "Bu kaynaklar REST API ile birlikte gelir ve eklentileri etkinleştirilir etkinleştirilmez sunulur. Kurulu eklenti sürümünde bulunmayan sütunlar otomatik olarak dışarıda bırakılır; kimlik bilgileri ve gizli bilgiler asla yayımlanmaz. Aynı kaynağı restapi_resources kancası aracılığıyla kendisi yayımlayan bir eklenti, yukarıda onaylandığında önceliklidir."
-
-#: includes/page_admin.php
 msgid "Throttled"
 msgstr "Kısıtlanan"
 
@@ -542,8 +675,22 @@ msgstr "Kısıtlanan (429)"
 
 #: includes/page_admin.php
 #, php-format
+msgid "Throttled: %s of requests"
+msgstr "Kısıtlanan: isteklerin %s kadarı"
+
+#: includes/page_admin.php
+msgid "Throttling and Errors"
+msgstr "Kısıtlama ve Hatalar"
+
+#: includes/page_admin.php
+#, php-format
 msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
 msgstr "API'yi %s adresinde (%s yerine) sunmak için Cacti'nin web sunucusu yapılandırmasına bu kurallardan birini ekleyin, ardından Ayarlar > REST API > Kısa API Yolu değerini %s olarak ayarlayın. Uzun yol çalışmaya devam eder. Özel bir ana bilgisayar adı dahil daha fazla düzen contrib/ ve README içinde bulunur."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Tokens Left of %s"
+msgstr "Kalan Jetonlar / %s"
 
 #: includes/page_admin.php
 msgid "Unauthenticated"
@@ -562,6 +709,10 @@ msgid "Usable"
 msgstr "Kullanılabilir"
 
 #: includes/page_admin.php
+msgid "Usage Kept (Days)"
+msgstr "Kullanım Saklama (Gün)"
+
+#: includes/page_admin.php
 msgid "User"
 msgstr "Kullanıcı"
 
@@ -570,12 +721,24 @@ msgid "User Limit"
 msgstr "Kullanıcı Sınırı"
 
 #: includes/page_admin.php
-msgid "User Tokens Left"
-msgstr "Kalan Kullanıcı Jetonları"
+msgid "User Overrides"
+msgstr "Kullanıcı Geçersiz Kılmaları"
+
+#: includes/page_admin.php
+msgid "User, key name, client address, or the key prefix of a leaked key"
+msgstr "Kullanıcı, anahtar adı, istemci adresi veya sızdırılmış bir anahtarın ön eki"
 
 #: includes/page_admin.php
 msgid "Users"
 msgstr "Kullanıcılar"
+
+#: includes/page_admin.php
+msgid "Users Nearest Their Limit"
+msgstr "Sınırına En Yakın Kullanıcılar"
+
+#: includes/page_admin.php
+msgid "Users with Keys"
+msgstr "Anahtarı Olan Kullanıcılar"
 
 #: includes/page_admin.php
 msgid "Who Is Querying"
@@ -597,6 +760,25 @@ msgstr "config.php"
 msgid "nginx (server block, before the generic PHP location)"
 msgstr "nginx (server bloğu, genel PHP location bloğundan önce)"
 
+#: includes/page_admin.php
+#, php-format
+msgid "of %s"
+msgstr "/ %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid "of %s/min"
+msgstr "/ %s/dk"
+
+#: includes/page_admin.php
+#, php-format
+msgid "pepper id %d, %d pepper(s) defined"
+msgstr "pepper kimliği %d, tanımlı %d pepper"
+
+#: includes/page_admin.php
+msgid "requests per minute at the peak"
+msgstr "zirvede dakika başına istek"
+
 #: includes/page_docs.php
 #, php-format
 msgid "%d graphs"
@@ -611,6 +793,10 @@ msgstr "%s, JSON yerine Cacti dışa aktarımının CSV düzenini döndürür."
 #, php-format
 msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
 msgstr "%s, Cacti'nin grafik dışa aktarımıyla (Export Graph CSV) aynı içeriği döndürür: Başlık, Dikey Etiket, Başlangıç ve Bitiş Tarihi, Adım, Toplam, Beklenen ve Eksik Satırlar, Grafik ID, Host ID, Nth Percentile ve Summation satırları, ardından her adım için dışa aktarılan her grafik öğesine ait bir değer içeren bir satır."
+
+#: includes/page_docs.php
+msgid "All Objects"
+msgstr "Tüm Nesneler"
 
 #: includes/page_docs.php
 msgid "Authentication"
@@ -636,6 +822,10 @@ msgstr "Sütunları %s ile seçin (veya görebildiğiniz tüm sütunlar için %s
 #: includes/page_docs.php
 msgid "Column"
 msgstr "Sütun"
+
+#: includes/page_docs.php
+msgid "Columns"
+msgstr "Sütunlar"
 
 #: includes/page_docs.php
 msgid "Columns Returned by /graphs/{id}/data"
@@ -723,6 +913,10 @@ msgstr "API belgeleri yükleniyor..."
 #: includes/page_docs.php includes/ui.php restapi.php
 msgid "My API Keys"
 msgstr "API Anahtarlarım"
+
+#: includes/page_docs.php
+msgid "Object"
+msgstr "Nesne"
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -823,6 +1017,11 @@ msgstr "%d Gün"
 msgid "%d Year(s)"
 msgstr "%d Yıl"
 
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr "%s (yardım)"
+
 #: includes/ui.php restapi.php
 msgid "API Documentation"
 msgstr "API Belgeleri"
@@ -920,6 +1119,10 @@ msgstr "Bu anahtar şimdi iptal edilsin mi? Onu kullanan istemciler hemen çalı
 #: includes/ui.php
 msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
 msgstr "Anahtarı Authorization başlığında bearer token olarak gönderin. Anahtarlar Cacti izinlerinizi aynen devralır ve kapsamlarıyla daraltılır."
+
+#: includes/ui.php
+msgid "Show or hide help"
+msgstr "Yardımı göster veya gizle"
 
 #: includes/ui.php
 msgid "Sort"
@@ -1060,16 +1263,12 @@ msgid "Per User Requests per Minute"
 msgstr "Kullanıcı Başına Dakikalık İstek"
 
 #: setup.php
-msgid "REST API Access (API keys and documentation)"
-msgstr "REST API Erişimi (API anahtarları ve belgeler)"
+msgid "REST API Admin"
+msgstr "REST API Yöneticisi"
 
 #: setup.php
-msgid "REST API Administration"
-msgstr "REST API Yönetimi"
-
-#: setup.php
-msgid "Rate Limits"
-msgstr "Hız Sınırları"
+msgid "REST API User"
+msgstr "REST API Kullanıcısı"
 
 #: setup.php
 msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
@@ -1114,10 +1313,6 @@ msgstr "Her kullanıcı için sürekli hız. Yöneticiler bunu API > Sınırlar 
 #: setup.php
 msgid "System Administration"
 msgstr "Sistem Yönetimi"
-
-#: setup.php
-msgid "System Burst"
-msgstr "Sistem Ani Yükü"
 
 #: setup.php
 msgid "System Requests per Minute"

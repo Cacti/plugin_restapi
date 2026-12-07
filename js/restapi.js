@@ -68,4 +68,189 @@
 	$(document).on('change', 'select.restapiAutoSubmit', function () {
 		this.form.submit();
 	});
+
+	/* help boxes fold away; the choice is remembered per box, like the syslog filters */
+	$(document).on('click', '.restapiHelpBox .cactiTableTitleRow', function (event) {
+		var box = $(this).closest('.restapiHelpBox');
+
+		event.preventDefault();
+		restapiHelpShow(box, box.hasClass('restapiFolded'), true);
+	});
+
+	/* the toggle is a link with role=button: Space activates it like Enter */
+	$(document).on('keydown', '.restapiHelpBox a[role="button"]', function (event) {
+		if (event.key === ' ' || event.key === 'Spacebar') {
+			event.preventDefault();
+			$(this).trigger('click');
+		}
+	});
 })(window.jQuery);
+
+/**
+ * Open or fold a help box, update its chevron and keep its toggle
+ * accessible: named after the section, with aria-expanded and
+ * aria-controls describing the folded content.
+ *
+ * @param {jQuery}  box      The .restapiHelpBox.
+ * @param {boolean} open     Whether to open it.
+ * @param {boolean} remember Whether to store the choice.
+ */
+function restapiHelpShow(box, open, remember) {
+	var icon    = box.find('.restapiHelpIcon');
+	var toggle  = icon.closest('a');
+	var content = box.find('table.cactiTable').first();
+
+	box.toggleClass('restapiFolded', !open);
+	icon.toggleClass('fa-chevron-down', !open).toggleClass('fa-chevron-up', open).attr('aria-hidden', 'true');
+
+	toggle.attr({
+		'role': 'button',
+		'aria-label': box.attr('data-label') || '',
+		'aria-expanded': open ? 'true' : 'false'
+	});
+
+	if (content.attr('id')) {
+		toggle.attr('aria-controls', content.attr('id'));
+	}
+
+	if (remember) {
+		try {
+			localStorage.setItem('restapi.help.' + box.attr('data-help'), open ? 'open' : 'folded');
+		} catch (error) {
+			/* storage may be disabled */
+		}
+	}
+}
+
+/**
+ * Connect the card dashboard (Usage, Status) to Cacti's shared card
+ * controller, include/js/cards.js: refresh, maximize, remove, re-add and
+ * drag to reorder, with the layout saved per user.
+ */
+function restapiCardsInit() {
+	var grid = document.getElementById('restapi_cards');
+
+	if (!grid || !window.CactiCards || grid.__ccInit) {
+		return;
+	}
+
+	var params  = {};
+	var catalog = {};
+
+	try {
+		params  = JSON.parse(grid.getAttribute('data-params') || '{}');
+		catalog = JSON.parse(grid.getAttribute('data-catalog') || '{}');
+	} catch (error) {
+		return;
+	}
+
+	var post = function (extra) {
+		var data = $.extend({ __csrf_magic: window.csrfMagicToken, dash: grid.getAttribute('data-dash') }, params, extra);
+
+		return $.post('restapi.php', data, null, 'json');
+	};
+
+	var fetchCard = function (id) {
+		return post({ action: 'card', card: id }).then(function (data) {
+			return data && data.html ? data.html : null;
+		});
+	};
+
+	/* the "add card" list offers exactly the cards that are not on the grid */
+	var syncAdd = function () {
+		var add = document.getElementById('restapi_cards_add');
+		var present = {};
+
+		if (!add) {
+			return;
+		}
+
+		grid.querySelectorAll('.ccCard').forEach(function (card) {
+			present[card.getAttribute('data-card')] = true;
+		});
+
+		while (add.options.length > 1) {
+			add.remove(1);
+		}
+
+		Object.keys(catalog).forEach(function (key) {
+			if (!present[key]) {
+				var option = document.createElement('option');
+
+				option.value = key;
+				option.textContent = catalog[key];
+				add.appendChild(option);
+			}
+		});
+	};
+
+	var adapter = {
+		addControl: 'restapi_cards_add',
+		fetchCard: function (id) {
+			return fetchCard(id);
+		},
+		onAddCard: function (id) {
+			return fetchCard(id);
+		},
+		onLayoutChange: function (state) {
+			post({ action: 'cards_layout', layout: JSON.stringify({ order: state.order }) });
+			syncAdd();
+		},
+		maximize: function (id, mode, card) {
+			var dialog = document.getElementById('restapi_cards_dialog');
+			var title  = card.querySelector('.ccTitle');
+			var body   = card.querySelector('.ccCardBody');
+
+			if (!dialog) {
+				return;
+			}
+
+			dialog.innerHTML = '<div class="ccDialogBody">' + (body ? body.innerHTML : '') + '</div>';
+			dialog.hidden = false;
+
+			$(dialog).dialog({
+				modal: true,
+				appendTo: 'body',
+				width: Math.min(900, $(window).width() - 40),
+				title: title ? title.textContent : ''
+			});
+		}
+	};
+
+	CactiCards.init(grid, adapter);
+	syncAdd();
+
+	/* Cacti turns the select into Select2, which fires a jQuery change but not
+	 * the native event cards.js listens for; forward it once. */
+	var add = document.getElementById('restapi_cards_add');
+
+	if (add) {
+		$(add).off('change.restapi').on('change.restapi', function () {
+			if (add.__restapiBridging || !add.value) {
+				return;
+			}
+
+			add.__restapiBridging = true;
+			add.dispatchEvent(new Event('change', { bubbles: true }));
+			add.__restapiBridging = false;
+		});
+	}
+}
+
+/* runs on every page load, including Cacti's ajax navigation */
+window.jQuery(function () {
+	window.jQuery('.restapiHelpBox').each(function () {
+		var box = window.jQuery(this);
+		var state = null;
+
+		try {
+			state = localStorage.getItem('restapi.help.' + box.attr('data-help'));
+		} catch (error) {
+			/* storage may be disabled */
+		}
+
+		restapiHelpShow(box, state === 'open', false);
+	});
+
+	restapiCardsInit();
+});

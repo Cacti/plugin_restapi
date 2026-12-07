@@ -44,7 +44,7 @@ A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3
 2. Open **Console > Configuration > Plugins**, then **Install** and **Enable** *REST API*.
    Or from the shell: `php cli/plugin_manage.php --plugin=restapi --install --enable`
 3. Installation creates `plugins/restapi/config.php` from `config.php.dist` with a random pepper. If the web server cannot write it, see [the next section](#the-pepper-file-configphp).
-4. Grant the **REST API Access (API keys and documentation)** realm to every user or group that should use the API. Grant **REST API Administration** to administrators. The admin account receives both on install.
+4. Grant the **REST API User** realm (under *Normal User* in the user's permissions) to every user or group that should use the API. Grant **REST API Admin** (under *System Administration*) to administrators. The admin account receives both on install.
 5. Review **Console > Configuration > Settings > REST API**. HTTPS is required by default.
 
 Upgrades: replace the plugin files and **keep `config.php`**. It is not part of the release and losing it invalidates every key. Schema changes are applied automatically when the version in `INFO` changes.
@@ -203,7 +203,7 @@ The API never grants more than the Cacti UI does:
 | Check | Source | Result when it fails |
 |---|---|---|
 | Key valid, not expired, not revoked, allowed from this address | `plugin_restapi_keys` | `401` |
-| Owner enabled, not blocked, holds *REST API Access* | `user_auth`, realms, Limits tab | `401` |
+| Owner enabled, not blocked, holds *REST API User* | `user_auth`, realms, Limits tab | `401` |
 | Resource realm (any of the listed realms) | `user_auth_realm`, group realms | `404` (the resource is hidden) |
 | Key scope covers the resource | key scopes | `404` |
 | Row permissions (devices, graphs, trees, sites) | `get_policies()`, `get_policy_where()`, `get_allowed_trees()`, the user's *hide disabled* setting | the row is not returned and not counted |
@@ -396,7 +396,7 @@ Every response carries `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaini
 
 ## The API tab
 
-Everything lives under the **API** top tab, shown to users with the *REST API Access* realm:
+Everything lives under the **API** top tab, shown to users with the *REST API User* realm:
 
 | Sub-tab | Who | Shows |
 |---|---|---|
@@ -410,7 +410,7 @@ Everything lives under the **API** top tab, shown to users with the *REST API Ac
 | **Plugin Resources** | administrators | Resources published by other plugins (approve, hide, or see why one was rejected) and built-in plugin support (hide or show each resource, see what is unavailable). |
 | **Status** | administrators | Configuration check (pepper present, HTTPS requirement, base URL), active keys, and a button to run maintenance now. |
 
-Administrators are users with the *REST API Administration* realm. The old page addresses (`docs.php`, `restapi_keys.php`, `restapi_admin.php`) redirect to the matching sub-tab.
+Administrators are users with the *REST API Admin* realm. The old page addresses (`docs.php`, `restapi_keys.php`, `restapi_admin.php`) redirect to the matching sub-tab.
 
 Settings live under **Configuration > Settings > REST API**.
 
