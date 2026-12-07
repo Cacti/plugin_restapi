@@ -88,7 +88,7 @@ $restapi_tabs = restapi_page_tabs($restapi_admin);
 $restapi_tab  = get_nfilter_request_var('tab');
 
 if (!isset($restapi_tabs[$restapi_tab])) {
-	$restapi_tab = 'docs';
+	$restapi_tab = (string) array_key_first($restapi_tabs);
 }
 
 general_header();
@@ -143,29 +143,31 @@ switch ($restapi_tab) {
 bottom_footer();
 
 /**
- * Sub-tabs of the REST API tab the user may open.
+ * Sub-tabs of the REST API tab the user may open, in display order; the
+ * first is the default. Administrators start on Status, followed by the
+ * other administration tabs and then the tabs every API user has.
  *
  * @param bool $admin User holds the REST API Admin realm.
  *
  * @return array<string,string> tab => label
  */
 function restapi_page_tabs(bool $admin): array {
-	$tabs = [
-		'docs'    => __('API Documentation', 'restapi'),
-		'columns' => __('Column Reference', 'restapi'),
-		'export'  => __('Graph Export', 'restapi'),
-		'mykeys'  => __('My API Keys', 'restapi'),
-	];
+	$tabs = [];
 
 	if ($admin) {
-		$tabs += [
-			'usage'     => __('Usage', 'restapi'),
-			'keys'      => __('All Keys', 'restapi'),
-			'limits'    => __('Limits', 'restapi'),
-			'resources' => __('Plugin Resources', 'restapi'),
+		$tabs = [
 			'status'    => __('Status', 'restapi'),
+			'usage'     => __('Usage', 'restapi'),
+			'limits'    => __('Limits', 'restapi'),
+			'keys'      => __('All Keys', 'restapi'),
+			'resources' => __('Plugin Resources', 'restapi'),
 		];
 	}
 
-	return $tabs;
+	return $tabs + [
+		'docs'    => __('Endpoints', 'restapi'),
+		'export'  => __('Graph Export', 'restapi'),
+		'mykeys'  => __('My API Keys', 'restapi'),
+		'columns' => __('Column Reference', 'restapi'),
+	];
 }

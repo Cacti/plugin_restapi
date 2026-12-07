@@ -432,7 +432,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	print '<p>' . __('Base URL:', 'restapi') . " <code class='restapiMono'>" . html_escape(restapi_ui_absolute_base()) . '</code></p>';
 	print '<p>' . __('Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes.', 'restapi') . '</p>';
-	print "<p><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=docs')) . "'>" . __('API Documentation', 'restapi') . '</a> &middot; ';
+	print "<p><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=docs')) . "'>" . __('Endpoints', 'restapi') . '</a> &middot; ';
 	print "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=columns')) . "'>" . __('Column Reference', 'restapi') . '</a></p>';
 
 	restapi_ui_help_end();
