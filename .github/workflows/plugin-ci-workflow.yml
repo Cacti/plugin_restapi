@@ -297,7 +297,9 @@ jobs:
     - name: Check PHP Syntax for Plugin
       run: |
         cd ${{ github.workspace }}/cacti/plugins/restapi
-        find . -path './node_modules' -prune -o -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+        # config.php is generated at install, readable only by its owner, and
+        # comes from config.php.dist, which is linted instead.
+        find . \( -path './node_modules' -o -path './config.php' \) -prune -o -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
         php -l config.php.dist
 
     - name: Verify translation template is up to date
