@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:08-0500\n"
+"POT-Creation-Date: 2026-12-06 22:26-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -250,6 +250,10 @@ msgid "Built-in Unavailable"
 msgstr "内置不可用"
 
 #: includes/page_admin.php
+msgid "Built-in resources need no approval."
+msgstr "内置资源无需批准。"
+
+#: includes/page_admin.php
 msgid ""
 "Built-in resources ship with the REST API and are served as soon as their "
 "plugin is enabled. Columns the installed plugin version lacks are left out "
@@ -431,6 +435,10 @@ msgstr "维护已完成。"
 #: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "缺失或无效"
+
+#: includes/page_admin.php
+msgid "N/A"
+msgstr "不适用"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"

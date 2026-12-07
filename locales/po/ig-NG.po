@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:08-0500\n"
+"POT-Creation-Date: 2026-12-06 22:26-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Igbo\n"
@@ -252,6 +252,10 @@ msgid "Built-in Unavailable"
 msgstr "Ndị Ewuru-n'ime Adịghị"
 
 #: includes/page_admin.php
+msgid "Built-in resources need no approval."
+msgstr "Akụrụngwa e wuru n’ime adịghị achọ nkwado."
+
+#: includes/page_admin.php
 msgid ""
 "Built-in resources ship with the REST API and are served as soon as their "
 "plugin is enabled. Columns the installed plugin version lacks are left out "
@@ -437,6 +441,10 @@ msgstr "Nlekọta emechaala."
 #: includes/page_admin.php
 msgid "Missing or invalid"
 msgstr "Efuola ma ọ bụ adịghị mma"
+
+#: includes/page_admin.php
+msgid "N/A"
+msgstr "Adịghị"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"

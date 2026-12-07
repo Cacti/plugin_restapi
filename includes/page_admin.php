@@ -1065,7 +1065,12 @@ function restapi_admin_resources(): void {
 		print '<td>' . html_escape($row['realm']) . '</td>';
 		print "<td class='restapiFields'>" . html_escape($row['fields']) . '</td>';
 		print '<td>' . restapi_admin_resource_badge($row['status']) . ($row['detail'] !== '' ? "<br><span class='restapiMuted'>" . html_escape($row['detail']) . '</span>' : '') . '</td>';
-		$approved = $row['publisher'] === 'plugin' && !empty($row['source']['approved_at']) ? restapi_ui_date($row['source']['approved_at']) . ' ' . html_escape($row['source']['username'] ?? '') : '';
+
+		if ($row['publisher'] === 'api') {
+			$approved = "<span class='restapiMuted' title='" . __esc('Built-in resources need no approval.', 'restapi') . "'>" . __('N/A', 'restapi') . '</span>';
+		} else {
+			$approved = !empty($row['source']['approved_at']) ? restapi_ui_date($row['source']['approved_at']) . ' ' . html_escape($row['source']['username'] ?? '') : '';
+		}
 
 		print "<td class='nowrap'>" . $approved . '</td>';
 		print "<td class='nowrap'>";
