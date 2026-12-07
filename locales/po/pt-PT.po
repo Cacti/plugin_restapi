@@ -1,0 +1,1140 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"PO-Revision-Date: 2026-12-06 19:34-0500\n"
+"Last-Translator: Machine translation (review in Weblate)\n"
+"Language-Team: Portuguese (Portugal)\n"
+"Language: pt-PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/functions.php
+msgid "API Key"
+msgstr "Chave API"
+
+#: includes/functions.php
+msgid "Active"
+msgstr "Ativa"
+
+#: includes/functions.php
+#, php-format
+msgid "Cacti API key \"%s\" expires on %s"
+msgstr "A chave API do Cacti \"%s\" expira em %s"
+
+#: includes/functions.php
+msgid "Expired"
+msgstr "Expirada"
+
+#: includes/functions.php
+msgid "Expiring Soon"
+msgstr "A expirar em breve"
+
+#: includes/functions.php
+msgid "Renewed (Grace Period)"
+msgstr "Renovada (período de tolerância)"
+
+#: includes/functions.php includes/page_admin.php
+msgid "Revoked"
+msgstr "Revogada"
+
+#: includes/functions.php
+#, php-format
+msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr "A sua chave API do Cacti \"%s\" (cacti_%s_...) expira em %s. Abra o seu perfil do Cacti, separador Chaves API, e escolha Renovar para emitir uma chave de substituição."
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s/min, burst %s"
+msgstr "%s/min, rajada %s"
+
+#: includes/page_admin.php
+msgid "(deleted)"
+msgstr "(eliminada)"
+
+#: includes/page_admin.php
+msgid "(unauthenticated)"
+msgstr "(não autenticado)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgstr "* o utilizador tem uma substituição do administrador. Os picos iguais ou superiores a %d%% do limite são realçados."
+
+#: includes/page_admin.php
+msgid "0 uses the default"
+msgstr "0 usa a predefinição"
+
+#: includes/page_admin.php
+msgid "API Enabled"
+msgstr "API ativada"
+
+#: includes/page_admin.php setup.php
+msgid "API Keys"
+msgstr "Chaves API"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Actions"
+msgstr "Ações"
+
+#: includes/page_admin.php
+msgid "Active Keys"
+msgstr "Chaves ativas"
+
+#: includes/page_admin.php
+msgid "Active Users"
+msgstr "Utilizadores ativos"
+
+#: includes/page_admin.php
+msgid "Address"
+msgstr "Endereço"
+
+#: includes/page_admin.php
+msgid "Addresses"
+msgstr "Endereços"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Todas"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Allowed From"
+msgstr "Permitido a partir de"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Anywhere"
+msgstr "Qualquer lugar"
+
+#: includes/page_admin.php
+msgid "Apache (VirtualHost, requires mod_rewrite)"
+msgstr "Apache (VirtualHost, requer mod_rewrite)"
+
+#: includes/page_admin.php
+msgid "Approve"
+msgstr "Aprovar"
+
+#: includes/page_admin.php
+msgid "Approved"
+msgstr "Aprovado"
+
+#: includes/page_admin.php
+msgid "Average per Minute"
+msgstr "Média por minuto"
+
+#: includes/page_admin.php
+msgid "Avg / Min"
+msgstr "Média / min"
+
+#: includes/page_admin.php
+msgid "Avg ms"
+msgstr "Média ms"
+
+#: includes/page_admin.php
+msgid "Back to all users"
+msgstr "Voltar a todos os utilizadores"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Base URL"
+msgstr "URL base"
+
+#: includes/page_admin.php
+msgid "Block API Access"
+msgstr "Bloquear acesso à API"
+
+#: includes/page_admin.php
+msgid "Blocked"
+msgstr "Bloqueado"
+
+#: includes/page_admin.php setup.php
+msgid "Built-in Plugin Support"
+msgstr "Suporte integrado de plugins"
+
+#: includes/page_admin.php
+msgid "Built-in Plugin Support is turned off under Settings > REST API."
+msgstr "O suporte integrado de plugins está desligado em Definições > REST API."
+
+#: includes/page_admin.php
+msgid "Burst"
+msgstr "Rajada"
+
+#: includes/page_admin.php
+msgid "By Client Address"
+msgstr "Por endereço de cliente"
+
+#: includes/page_admin.php
+msgid "By Endpoint"
+msgstr "Por endpoint"
+
+#: includes/page_admin.php
+msgid "Changed since approval"
+msgstr "Alterado desde a aprovação"
+
+#: includes/page_admin.php
+msgid "Choose a user and non negative limits."
+msgstr "Escolha um utilizador e limites não negativos."
+
+#: includes/page_admin.php
+msgid "Client Addresses"
+msgstr "Endereços de cliente"
+
+#: includes/page_admin.php
+msgid "Configuration"
+msgstr "Configuração"
+
+#: includes/page_admin.php
+msgid "Create config.php"
+msgstr "Criar config.php"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Created"
+msgstr "Criada"
+
+#: includes/page_admin.php
+msgid "Current Overrides"
+msgstr "Substituições atuais"
+
+#: includes/page_admin.php
+msgid "Data"
+msgstr "Dados"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Default"
+msgstr "Predefinição"
+
+#: includes/page_admin.php
+msgid "Endpoint"
+msgstr "Endpoint"
+
+#: includes/page_admin.php
+msgid "Errors"
+msgstr "Erros"
+
+#: includes/page_admin.php
+msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
+msgstr "Cada pedido é debitado primeiro ao balde do utilizador que efetua a chamada e depois ao balde partilhado do sistema. As imagens de gráficos custam 10 tokens, os dados de gráficos 5 e tudo o resto 1, a menos que um plugin defina um custo superior."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Expires"
+msgstr "Expira"
+
+#: includes/page_admin.php
+msgid "Fields"
+msgstr "Campos"
+
+#: includes/page_admin.php
+msgid "Go"
+msgstr "Ir"
+
+#: includes/page_admin.php
+msgid "HTTPS Required"
+msgstr "HTTPS obrigatório"
+
+#: includes/page_admin.php
+msgid "Hidden"
+msgstr "Oculto"
+
+#: includes/page_admin.php
+msgid "Hide"
+msgstr "Ocultar"
+
+#: includes/page_admin.php
+msgid "Invalid"
+msgstr "Inválido"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Key"
+msgstr "Chave"
+
+#: includes/page_admin.php
+msgid "Keys"
+msgstr "Chaves"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Hours"
+msgstr "Últimas %d horas"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Minutes"
+msgstr "Últimos %d minutos"
+
+#: includes/page_admin.php
+msgid "Last 2 Minutes"
+msgstr "Últimos 2 minutos"
+
+#: includes/page_admin.php
+msgid "Last Day"
+msgstr "Último dia"
+
+#: includes/page_admin.php
+msgid "Last Hour"
+msgstr "Última hora"
+
+#: includes/page_admin.php
+msgid "Last Maintenance"
+msgstr "Última manutenção"
+
+#: includes/page_admin.php
+msgid "Last Seen"
+msgstr "Visto pela última vez"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Last Used"
+msgstr "Última utilização"
+
+#: includes/page_admin.php
+msgid "Last Week"
+msgstr "Última semana"
+
+#: includes/page_admin.php
+msgid "Limit / Min"
+msgstr "Limite / min"
+
+#: includes/page_admin.php
+msgid "Limit saved."
+msgstr "Limite guardado."
+
+#: includes/page_admin.php
+msgid "Maintenance"
+msgstr "Manutenção"
+
+#: includes/page_admin.php
+msgid "Maintenance completed."
+msgstr "Manutenção concluída."
+
+#: includes/page_admin.php
+msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "A manutenção é executada de hora a hora a partir do poller: elimina a utilização antiga, termina os períodos de tolerância, elimina as chaves revogadas ou expiradas há mais de 90 dias e envia lembretes de expiração por email."
+
+#: includes/page_admin.php
+msgid "Missing or invalid"
+msgstr "Em falta ou inválido"
+
+#: includes/page_admin.php includes/page_docs.php includes/ui.php
+msgid "Name"
+msgstr "Nome"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Never"
+msgstr "Nunca"
+
+#: includes/page_admin.php
+msgid "No"
+msgstr "Não"
+
+#: includes/page_admin.php
+msgid "No (testing only)"
+msgstr "Não (apenas para testes)"
+
+#: includes/page_admin.php
+msgid "No API requests in this window."
+msgstr "Não há pedidos à API nesta janela."
+
+#: includes/page_admin.php
+msgid "No keys found."
+msgstr "Nenhuma chave encontrada."
+
+#: includes/page_admin.php
+msgid "No overrides. Every user has the default limits."
+msgstr "Sem substituições. Todos os utilizadores têm os limites predefinidos."
+
+#: includes/page_admin.php
+msgid "No plugin has published a resource yet."
+msgstr "Nenhum plugin publicou ainda um recurso."
+
+#: includes/page_admin.php
+msgid "None of the plugins with built-in support is enabled."
+msgstr "Nenhum dos plugins com suporte integrado está ativado."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Não existe nesta versão do plugin: %s"
+
+#: includes/page_admin.php
+msgid "Notes"
+msgstr "Notas"
+
+#: includes/page_admin.php
+msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
+msgstr "Outros plugins podem publicar recursos só de leitura através do hook restapi_resources. Um recurso só é servido depois de um administrador o aprovar aqui, e precisa de nova aprovação sempre que a sua definição muda. Consulte docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+msgid "Path"
+msgstr "Caminho"
+
+#: includes/page_admin.php
+msgid "Peak / Min"
+msgstr "Pico / min"
+
+#: includes/page_admin.php
+msgid "Peak per Minute"
+msgstr "Pico por minuto"
+
+#: includes/page_admin.php
+msgid "Pending approval"
+msgstr "Aprovação pendente"
+
+#: includes/page_admin.php
+msgid "Plugin"
+msgstr "Plugin"
+
+#: includes/page_admin.php restapi.php setup.php
+msgid "Plugin Resources"
+msgstr "Recursos de plugins"
+
+#: includes/page_admin.php
+msgid "Plugin disabled"
+msgstr "Plugin desativado"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Present, current pepper id %d, %d pepper(s) defined"
+msgstr "Presente, id de pepper atual %d, %d pepper(s) definido(s)"
+
+#: includes/page_admin.php
+msgid "Publish this resource through the API?"
+msgstr "Publicar este recurso através da API?"
+
+#: includes/page_admin.php
+msgid "REST API Usage"
+msgstr "Utilização da REST API"
+
+#: includes/page_admin.php
+msgid "Rate Limit Levels"
+msgstr "Níveis de limite de taxa"
+
+#: includes/page_admin.php
+msgid "Realm"
+msgstr "Domínio"
+
+#: includes/page_admin.php
+msgid "Refresh"
+msgstr "Atualizar"
+
+#: includes/page_admin.php
+msgid "Remove"
+msgstr "Remover"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Requests"
+msgstr "Pedidos"
+
+#: includes/page_admin.php
+msgid "Requests / Min"
+msgstr "Pedidos / min"
+
+#: includes/page_admin.php
+msgid "Requests per Minute"
+msgstr "Pedidos por minuto"
+
+#: includes/page_admin.php
+msgid "Resource"
+msgstr "Recurso"
+
+#: includes/page_admin.php
+msgid "Resource approved."
+msgstr "Recurso aprovado."
+
+#: includes/page_admin.php
+msgid "Resource hidden from the API."
+msgstr "Recurso ocultado da API."
+
+#: includes/page_admin.php
+msgid "Resource published."
+msgstr "Recurso publicado."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Revoke"
+msgstr "Revogar"
+
+#: includes/page_admin.php
+msgid "Revoke this key now?"
+msgstr "Revogar esta chave agora?"
+
+#: includes/page_admin.php
+msgid "Run Now"
+msgstr "Executar agora"
+
+#: includes/page_admin.php
+msgid "Save"
+msgstr "Guardar"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Scopes"
+msgstr "Âmbitos"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Search"
+msgstr "Pesquisar"
+
+#: includes/page_admin.php
+msgid "Served"
+msgstr "Servido"
+
+#: includes/page_admin.php
+msgid "Set a Per User Override"
+msgstr "Definir uma substituição por utilizador"
+
+#: includes/page_admin.php
+msgid "Short API URL"
+msgstr "URL curto da API"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Mostrar"
+
+#: includes/page_admin.php includes/ui.php restapi.php
+msgid "Status"
+msgstr "Estado"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Summary for %s"
+msgstr "Resumo de %s"
+
+#: includes/page_admin.php
+msgid "System Limit"
+msgstr "Limite do sistema"
+
+#: includes/page_admin.php
+msgid "System Summary"
+msgstr "Resumo do sistema"
+
+#: includes/page_admin.php
+msgid "System Tokens Left"
+msgstr "Tokens restantes do sistema"
+
+#: includes/page_admin.php
+#, php-format
+msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
+msgstr "Sistema: %s pedidos/minuto, rajada %s. Predefinição por utilizador: %s pedidos/minuto, rajada %s. Altere as predefinições em Definições > REST API."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key was revoked."
+msgstr "A chave foi revogada."
+
+#: includes/page_admin.php
+msgid "The user now uses the default limits."
+msgstr "O utilizador usa agora os limites predefinidos."
+
+#: includes/page_admin.php
+#, php-format
+msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
+msgstr "O servidor web não conseguiu escrever %s. Crie-o com o conteúdo abaixo (é gerado um novo pepper aleatório em cada visualização da página), pertencente a root e legível pelo grupo do servidor web (modo 0640). Guarde uma cópia de segurança: perdê-lo invalida todas as chaves API."
+
+#: includes/page_admin.php
+msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
+msgstr "Estes recursos são incluídos com a REST API e são servidos assim que o respetivo plugin é ativado. As colunas que a versão instalada do plugin não tem são omitidas automaticamente; as credenciais e os segredos nunca são publicados. Um plugin que publique o mesmo recurso através do hook restapi_resources tem precedência depois de aprovado acima."
+
+#: includes/page_admin.php
+msgid "Throttled"
+msgstr "Limitados"
+
+#: includes/page_admin.php
+msgid "Throttled (429)"
+msgstr "Limitados (429)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
+msgstr "Para servir a API em %s em vez de %s, adicione uma destas regras à configuração do servidor web do Cacti e depois defina Definições > REST API > Caminho curto da API como %s. O caminho longo continua a funcionar. Mais configurações, incluindo um nome de anfitrião dedicado, estão em contrib/ e no README."
+
+#: includes/page_admin.php
+msgid "Unauthenticated"
+msgstr "Não autenticado"
+
+#: includes/page_admin.php
+msgid "Unavailable"
+msgstr "Indisponível"
+
+#: includes/page_admin.php
+msgid "Updated"
+msgstr "Atualizado"
+
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "Utilizáveis"
+
+#: includes/page_admin.php
+msgid "User"
+msgstr "Utilizador"
+
+#: includes/page_admin.php
+msgid "User Limit"
+msgstr "Limite do utilizador"
+
+#: includes/page_admin.php
+msgid "User Tokens Left"
+msgstr "Tokens restantes do utilizador"
+
+#: includes/page_admin.php
+msgid "Users"
+msgstr "Utilizadores"
+
+#: includes/page_admin.php
+msgid "Who Is Querying"
+msgstr "Quem está a consultar"
+
+#: includes/page_admin.php
+msgid "Window"
+msgstr "Janela"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Yes"
+msgstr "Sim"
+
+#: includes/page_admin.php
+msgid "config.php"
+msgstr "config.php"
+
+#: includes/page_admin.php
+msgid "nginx (server block, before the generic PHP location)"
+msgstr "nginx (bloco server, antes da location genérica de PHP)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%d graphs"
+msgstr "%d gráficos"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the CSV layout of Cacti's export instead of JSON."
+msgstr "%s devolve o formato CSV da exportação do Cacti em vez de JSON."
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
+msgstr "%s devolve o mesmo conteúdo que a exportação de gráficos do Cacti (Exportar gráfico CSV): título, etiqueta vertical, data de início e de fim, passo, total, linhas esperadas e em falta, ID do gráfico, ID do anfitrião, linhas de N-ésimo percentil e de soma, e depois uma linha por passo com um valor para cada item de gráfico exportado."
+
+#: includes/page_docs.php
+msgid "Authentication"
+msgstr "Autenticação"
+
+#: includes/page_docs.php
+msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
+msgstr "Authorization: Bearer &lt;key&gt; &mdash; gira as chaves em"
+
+#: includes/page_docs.php
+msgid "CDEF"
+msgstr "CDEF"
+
+#: includes/page_docs.php
+msgid "Cacti REST API"
+msgstr "Cacti REST API"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Choose columns with %s (or %s for every column you may see)."
+msgstr "Escolha as colunas com %s (ou %s para todas as colunas que pode ver)."
+
+#: includes/page_docs.php
+msgid "Column"
+msgstr "Coluna"
+
+#: includes/page_docs.php
+msgid "Columns Returned by /graphs/{id}/data"
+msgstr "Colunas devolvidas por /graphs/{id}/data"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
+msgstr "Colunas: %s devolve apenas essas colunas. As colunas são numeradas pela ordem dos itens do gráfico; a tabela abaixo lista-as para cada gráfico do modelo escolhido."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Combine filters freely, e.g. %s."
+msgstr "Combine filtros livremente, p. ex. %s."
+
+#: includes/page_docs.php
+msgid "Consolidation"
+msgstr "Consolidação"
+
+#: includes/page_docs.php
+msgid "Current End"
+msgstr "Fim atual"
+
+#: includes/page_docs.php
+msgid "Current Start"
+msgstr "Início atual"
+
+#: includes/page_docs.php
+msgid "Data Source"
+msgstr "Origem de dados"
+
+#: includes/page_docs.php
+msgid "Download OpenAPI JSON"
+msgstr "Transferir JSON OpenAPI"
+
+#: includes/page_docs.php
+msgid "Examples"
+msgstr "Exemplos"
+
+#: includes/page_docs.php
+msgid "Export Columns by Graph Template"
+msgstr "Colunas de exportação por modelo de gráfico"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
+msgstr "Filtre com %s para igualdade, ou %s com um operador da coluna Filtros (eq, ne, in, like, gt, gte, lt, lte)."
+
+#: includes/page_docs.php
+msgid "Graph Data Export"
+msgstr "Exportação de dados de gráficos"
+
+#: includes/page_docs.php restapi.php
+msgid "Graph Export"
+msgstr "Exportação de gráficos"
+
+#: includes/page_docs.php
+msgid "Graph Template"
+msgstr "Modelo de gráfico"
+
+#: includes/page_docs.php
+msgid "How to Query"
+msgstr "Como consultar"
+
+#: includes/page_docs.php
+msgid "Id"
+msgstr "Id"
+
+#: includes/page_docs.php
+msgid "Item Type"
+msgstr "Tipo de item"
+
+#: includes/page_docs.php
+msgid "Legend (CSV header)"
+msgstr "Legenda (cabeçalho CSV)"
+
+#: includes/page_docs.php
+msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
+msgstr "As variáveis de legenda como |host_description| ou |query_ifName| são preenchidas por gráfico. Gráficos deste modelo que pode ver:"
+
+#: includes/page_docs.php
+msgid "Loading API documentation..."
+msgstr "A carregar a documentação da API..."
+
+#: includes/page_docs.php includes/ui.php restapi.php
+msgid "My API Keys"
+msgstr "As minhas chaves API"
+
+#: includes/page_docs.php
+msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
+msgstr "Só são listadas e devolvidas as colunas e linhas que as suas permissões do Cacti permitem. Credenciais como comunidades SNMP e palavras-passe nunca estão disponíveis."
+
+#: includes/page_docs.php
+msgid "OpenAPI"
+msgstr "OpenAPI"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgstr "Por gráfico, %s fornece as colunas com as legendas preenchidas; por modelo, %s."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr "Ordene com %s (menos para descendente), pesquise com %s e pagine com %s e %s."
+
+#: includes/page_docs.php
+msgid "The API documentation could not be loaded."
+msgstr "Não foi possível carregar a documentação da API."
+
+#: includes/page_docs.php
+msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
+msgstr "Este modelo não tem itens exportáveis (só são exportados os itens AREA, STACK e LINE sem VDEF)."
+
+#: includes/page_docs.php
+msgid "Time Spans (timespan=)"
+msgstr "Intervalos de tempo (timespan=)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
+msgstr "Intervalo de tempo: %s com um nome ou id de intervalo do Cacti (o seletor de tempo da página de gráficos, ancorado na última execução do poller como no Cacti, ou %s), ou %s e %s como tempo unix, relativo (%s) ou uma data (%s). Sem nenhum deles, é usado o seu intervalo de tempo predefinido do Cacti."
+
+#: includes/page_docs.php
+msgid "Your account cannot view graphs or graph templates."
+msgstr "A sua conta não pode ver gráficos nem modelos de gráficos."
+
+#: includes/page_docs.php
+msgid "timespan="
+msgstr "timespan="
+
+#: includes/page_keys.php
+#, php-format
+msgid "A replacement key was issued. The old key keeps working for %d days."
+msgstr "Foi emitida uma chave de substituição. A chave antiga continua a funcionar durante %d dias."
+
+#: includes/page_keys.php
+msgid "Allowed Networks must be IP addresses or CIDR ranges."
+msgstr "As redes permitidas têm de ser endereços IP ou intervalos CIDR."
+
+#: includes/page_keys.php
+msgid "Choose a valid lifetime."
+msgstr "Escolha uma duração válida."
+
+#: includes/page_keys.php
+msgid "Give the key a name of up to 64 characters."
+msgstr "Dê à chave um nome com até 64 caracteres."
+
+#: includes/page_keys.php
+msgid "That key does not exist."
+msgstr "Essa chave não existe."
+
+#: includes/page_keys.php
+msgid "The REST API is not configured yet."
+msgstr "A REST API ainda não está configurada."
+
+#: includes/page_keys.php
+msgid "The key could not be created. See the Cacti log."
+msgstr "Não foi possível criar a chave. Consulte o registo do Cacti."
+
+#: includes/page_keys.php
+msgid "The key could not be renewed."
+msgstr "Não foi possível renovar a chave."
+
+#: includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "Não foi possível revogar a chave."
+
+#: includes/page_keys.php
+msgid "You already have the maximum number of active keys."
+msgstr "Já tem o número máximo de chaves ativas."
+
+#: includes/registry.php
+#, php-format
+msgid "Plugin: %s"
+msgstr "Plugin: %s"
+
+#: includes/ui.php setup.php
+#, php-format
+msgid "%d Days"
+msgstr "%d dias"
+
+#: includes/ui.php
+#, php-format
+msgid "%d Year(s)"
+msgstr "%d ano(s)"
+
+#: includes/ui.php restapi.php
+msgid "API Documentation"
+msgstr "Documentação da API"
+
+#: includes/ui.php
+msgid "All resources I can see"
+msgstr "Todos os recursos que posso ver"
+
+#: includes/ui.php
+msgid "Allowed Networks"
+msgstr "Redes permitidas"
+
+#: includes/ui.php
+msgid "Base URL:"
+msgstr "URL base:"
+
+#: includes/ui.php restapi.php
+msgid "Column Reference"
+msgstr "Referência de colunas"
+
+#: includes/ui.php
+msgid "Copy"
+msgstr "Copiar"
+
+#: includes/ui.php
+msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr "Copie esta chave agora. Só é mostrada uma vez e não pode ser recuperada mais tarde."
+
+#: includes/ui.php
+msgid "Create Key"
+msgstr "Criar chave"
+
+#: includes/ui.php
+msgid "Create an API Key"
+msgstr "Criar uma chave API"
+
+#: includes/ui.php
+#, php-format
+msgid "Default sort: %s. Scope: %s. Request cost: %d."
+msgstr "Ordenação predefinida: %s. Âmbito: %s. Custo do pedido: %d."
+
+#: includes/ui.php
+msgid "Description"
+msgstr "Descrição"
+
+#: includes/ui.php
+msgid "Example:"
+msgstr "Exemplo:"
+
+#: includes/ui.php
+msgid "Field"
+msgstr "Campo"
+
+#: includes/ui.php
+msgid "Filters"
+msgstr "Filtros"
+
+#: includes/ui.php
+msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgstr "Emitir uma chave de substituição? A chave atual continua a funcionar durante o período de tolerância."
+
+#: includes/ui.php
+msgid "Leave empty to allow the key from anywhere."
+msgstr "Deixe vazio para permitir a chave a partir de qualquer lugar."
+
+#: includes/ui.php
+msgid "Lifetime"
+msgstr "Duração"
+
+#: includes/ui.php
+#, php-format
+msgid "New API Key: %s"
+msgstr "Nova chave API: %s"
+
+#: includes/ui.php
+msgid "Optional, e.g. 10.0.0.0/8, 192.168.1.20"
+msgstr "Opcional, p. ex. 10.0.0.0/8, 192.168.1.20"
+
+#: includes/ui.php setup.php
+msgid "REST API"
+msgstr "REST API"
+
+#: includes/ui.php
+msgid "Related collections:"
+msgstr "Coleções relacionadas:"
+
+#: includes/ui.php
+msgid "Renew"
+msgstr "Renovar"
+
+#: includes/ui.php
+msgid "Revoke this key now? Clients using it will stop working immediately."
+msgstr "Revogar esta chave agora? Os clientes que a utilizam deixarão de funcionar imediatamente."
+
+#: includes/ui.php
+msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
+msgstr "Envie a chave no cabeçalho Authorization como token bearer. As chaves herdam exatamente as suas permissões do Cacti, restringidas pelos respetivos âmbitos."
+
+#: includes/ui.php
+msgid "Sort"
+msgstr "Ordenar"
+
+#: includes/ui.php
+msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
+msgstr "A REST API ainda não está configurada (falta plugins/restapi/config.php). Peça ao seu administrador do Cacti para abrir o separador API."
+
+#: includes/ui.php
+msgid "Type"
+msgstr "Tipo"
+
+#: includes/ui.php
+msgid "Using the API"
+msgstr "Utilizar a API"
+
+#: includes/ui.php
+#, php-format
+msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgstr "Já tem o máximo de %d chaves ativas. Revogue uma para criar outra."
+
+#: includes/ui.php
+msgid "You have no API keys yet."
+msgstr "Ainda não tem chaves API."
+
+#: includes/ui.php
+msgid "e.g. Grafana dashboard"
+msgstr "p. ex. painel do Grafana"
+
+#: restapi.php
+msgid "All Keys"
+msgstr "Todas as chaves"
+
+#: restapi.php
+msgid "Limits"
+msgstr "Limites"
+
+#: restapi.php
+msgid "Usage"
+msgstr "Utilização"
+
+#: setup.php
+#, php-format
+msgid "%d Years"
+msgstr "%d anos"
+
+#: setup.php
+msgid "1 Year"
+msgstr "1 ano"
+
+#: setup.php
+msgid "API"
+msgstr "API"
+
+#: setup.php
+msgid "Active keys a user may hold at once."
+msgstr "Chaves ativas que um utilizador pode ter em simultâneo."
+
+#: setup.php
+msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
+msgstr "Depois de uma chave ser renovada, a chave antiga continua a funcionar este número de dias para que os clientes possam mudar. 0 revoga-a imediatamente."
+
+#: setup.php
+msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
+msgstr "Depois deste número de chaves inválidas a partir de um endereço em 5 minutos, esse endereço é recusado até o orçamento ser reposto."
+
+#: setup.php
+msgid "Automatically Approve Plugin Resources"
+msgstr "Aprovar automaticamente os recursos de plugins"
+
+#: setup.php
+msgid "Default Key Lifetime"
+msgstr "Duração predefinida das chaves"
+
+#: setup.php
+msgid "Default Page Size"
+msgstr "Tamanho de página predefinido"
+
+#: setup.php
+msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgstr "Enviar um email ao proprietário da chave este número de dias antes de a chave expirar. 0 desativa os lembretes."
+
+#: setup.php
+msgid "Enable the REST API"
+msgstr "Ativar a REST API"
+
+#: setup.php
+msgid "Expiry Reminder (Days)"
+msgstr "Lembrete de expiração (dias)"
+
+#: setup.php
+msgid "Failed Authentications per IP (5 Minutes)"
+msgstr "Autenticações falhadas por IP (5 minutos)"
+
+#: setup.php
+msgid "General"
+msgstr "Geral"
+
+#: setup.php
+msgid "How long per minute usage statistics are kept."
+msgstr "Durante quanto tempo são mantidas as estatísticas de utilização por minuto."
+
+#: setup.php
+msgid "Largest per_page a client may request."
+msgstr "Maior per_page que um cliente pode pedir."
+
+#: setup.php
+msgid "Lifetime of new and renewed keys."
+msgstr "Duração das chaves novas e renovadas."
+
+#: setup.php
+msgid "Maximum Key Lifetime"
+msgstr "Duração máxima das chaves"
+
+#: setup.php
+msgid "Maximum Keys per User"
+msgstr "Máximo de chaves por utilizador"
+
+#: setup.php
+msgid "Maximum Page Size"
+msgstr "Tamanho de página máximo"
+
+#: setup.php
+msgid "Normal User"
+msgstr "Utilizador normal"
+
+#: setup.php
+msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
+msgstr "Caminho público opcional da API sem a versão, por exemplo /cacti/api. Tem de ser mapeado para plugins/restapi/api.php por uma reescrita do servidor web (consulte o README). Usado nos exemplos de chaves, na documentação e na lista de servidores OpenAPI; as respostas da API usam sempre o caminho chamado pelo cliente. Deixe vazio para /plugins/restapi/api.php."
+
+#: setup.php
+msgid "Per User Burst"
+msgstr "Rajada por utilizador"
+
+#: setup.php
+msgid "Per User Requests per Minute"
+msgstr "Pedidos por minuto por utilizador"
+
+#: setup.php
+msgid "REST API Access (API keys and documentation)"
+msgstr "Acesso à REST API (chaves API e documentação)"
+
+#: setup.php
+msgid "REST API Administration"
+msgstr "Administração da REST API"
+
+#: setup.php
+msgid "Rate Limits"
+msgstr "Limites de taxa"
+
+#: setup.php
+msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
+msgstr "Recusar pedidos à API que não tenham chegado por HTTPS (respeita os cabeçalhos de proxies de confiança). Desative apenas para testes."
+
+#: setup.php
+msgid "Renewal Grace Period (Days)"
+msgstr "Período de tolerância da renovação (dias)"
+
+#: setup.php
+msgid "Requests a user may make back to back before the sustained rate applies."
+msgstr "Pedidos que um utilizador pode fazer seguidos antes de se aplicar a taxa sustentada."
+
+#: setup.php
+msgid "Requests all users together may make back to back."
+msgstr "Pedidos que todos os utilizadores em conjunto podem fazer seguidos."
+
+#: setup.php
+msgid "Require HTTPS"
+msgstr "Exigir HTTPS"
+
+#: setup.php
+msgid "Rows returned when a request does not set per_page."
+msgstr "Linhas devolvidas quando um pedido não define per_page."
+
+#: setup.php
+msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
+msgstr "Servir os dados de plugins do Cacti conhecidos (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap e muitos mais) assim que forem ativados, usando definições incluídas com este plugin. Os recursos individuais podem ser ocultados em API > Recursos de plugins."
+
+#: setup.php
+msgid "Short API Path"
+msgstr "Caminho curto da API"
+
+#: setup.php
+msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
+msgstr "Taxa sustentada para todos os utilizadores em conjunto. Protege o Cacti de sobrecarga quando muitos clientes estão ativos em simultâneo."
+
+#: setup.php
+msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
+msgstr "Taxa sustentada para cada utilizador. Os administradores podem substituí-la por utilizador em API > Limites."
+
+#: setup.php
+msgid "System Administration"
+msgstr "Administração do sistema"
+
+#: setup.php
+msgid "System Burst"
+msgstr "Rajada do sistema"
+
+#: setup.php
+msgid "System Requests per Minute"
+msgstr "Pedidos por minuto do sistema"
+
+#: setup.php
+msgid "Usage History (Days)"
+msgstr "Histórico de utilização (dias)"
+
+#: setup.php
+msgid "Users cannot choose a longer lifetime."
+msgstr "Os utilizadores não podem escolher uma duração maior."
+
+#: setup.php
+msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgstr "Quando desmarcado, todos os pedidos à API devolvem 503. As chaves e as definições são mantidas."
+
+#: setup.php
+msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
+msgstr "Quando desmarcado, os recursos publicados por outros plugins permanecem ocultos até serem aprovados em API > Recursos de plugins. As definições alteradas precisam sempre de nova aprovação, a menos que esta opção esteja marcada."

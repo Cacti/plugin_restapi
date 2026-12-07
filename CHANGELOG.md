@@ -7,6 +7,7 @@
 * Database fetch errors are handled explicitly rather than cast to arrays.
 * `manifest.json` and upgrade pruning of files that are no longer shipped (`composer.json`, `composer.lock`, `vendor/`, and the `tests/` tree). Pruning never runs in a Git checkout.
 * Translation template `locales/po/cacti.pot`.
+* Translations for all 42 Cacti locales (`locales/po/*.po`, compiled to `locales/LC_MESSAGES/*.mo`), machine translated as a starting point for review in Weblate.
 
 ## 1.2.0
 

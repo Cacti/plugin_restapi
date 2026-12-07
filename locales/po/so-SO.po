@@ -1,0 +1,1140 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"PO-Revision-Date: 2026-12-06 19:34-0500\n"
+"Last-Translator: Machine translation (review in Weblate)\n"
+"Language-Team: Somali\n"
+"Language: so-SO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/functions.php
+msgid "API Key"
+msgstr "Furaha API"
+
+#: includes/functions.php
+msgid "Active"
+msgstr "Firfircoon"
+
+#: includes/functions.php
+#, php-format
+msgid "Cacti API key \"%s\" expires on %s"
+msgstr "Furaha API ee Cacti \"%s\" wuxuu dhacayaa %s"
+
+#: includes/functions.php
+msgid "Expired"
+msgstr "Wakhtigiisu Dhacay"
+
+#: includes/functions.php
+msgid "Expiring Soon"
+msgstr "Dhowaan Dhacaya"
+
+#: includes/functions.php
+msgid "Renewed (Grace Period)"
+msgstr "La Cusboonaysiiyay (Muddada Raaxada)"
+
+#: includes/functions.php includes/page_admin.php
+msgid "Revoked"
+msgstr "La Buriyay"
+
+#: includes/functions.php
+#, php-format
+msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr "Furahaaga API ee Cacti \"%s\" (cacti_%s_...) wuxuu dhacayaa %s. Fur astaantaada Cacti, tabka Furayaasha API, oo dooro Cusboonaysii si laguugu siiyo furo beddel ah."
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s/min, burst %s"
+msgstr "%s/daq, burst %s"
+
+#: includes/page_admin.php
+msgid "(deleted)"
+msgstr "(la tirtiray)"
+
+#: includes/page_admin.php
+msgid "(unauthenticated)"
+msgstr "(aan la xaqiijin)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgstr "* isticmaaluhu wuxuu leeyahay ka-gudub maamule. Heerarka ugu sarreeya ee gaara ama ka badan %d%% xadka waa la iftiimiyay."
+
+#: includes/page_admin.php
+msgid "0 uses the default"
+msgstr "0 wuxuu isticmaalaa caadiga"
+
+#: includes/page_admin.php
+msgid "API Enabled"
+msgstr "API-ga Waa Shidan Yahay"
+
+#: includes/page_admin.php setup.php
+msgid "API Keys"
+msgstr "Furayaasha API"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Actions"
+msgstr "Ficillada"
+
+#: includes/page_admin.php
+msgid "Active Keys"
+msgstr "Furayaasha Firfircoon"
+
+#: includes/page_admin.php
+msgid "Active Users"
+msgstr "Isticmaalayaasha Firfircoon"
+
+#: includes/page_admin.php
+msgid "Address"
+msgstr "Cinwaan"
+
+#: includes/page_admin.php
+msgid "Addresses"
+msgstr "Cinwaannada"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Dhammaan"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Allowed From"
+msgstr "Laga Oggol Yahay"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Anywhere"
+msgstr "Meel Kasta"
+
+#: includes/page_admin.php
+msgid "Apache (VirtualHost, requires mod_rewrite)"
+msgstr "Apache (VirtualHost, wuxuu u baahan yahay mod_rewrite)"
+
+#: includes/page_admin.php
+msgid "Approve"
+msgstr "Ansixi"
+
+#: includes/page_admin.php
+msgid "Approved"
+msgstr "La Ansixiyay"
+
+#: includes/page_admin.php
+msgid "Average per Minute"
+msgstr "Celceliska Daqiiqaddii"
+
+#: includes/page_admin.php
+msgid "Avg / Min"
+msgstr "Celcelis / Daq"
+
+#: includes/page_admin.php
+msgid "Avg ms"
+msgstr "Celcelis ms"
+
+#: includes/page_admin.php
+msgid "Back to all users"
+msgstr "Ku noqo dhammaan isticmaalayaasha"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Base URL"
+msgstr "URL-ka Saldhigga"
+
+#: includes/page_admin.php
+msgid "Block API Access"
+msgstr "Xannib Gelitaanka API"
+
+#: includes/page_admin.php
+msgid "Blocked"
+msgstr "La Xannibay"
+
+#: includes/page_admin.php setup.php
+msgid "Built-in Plugin Support"
+msgstr "Taageerada Plugin-ka ee Ku Dhex Jirta"
+
+#: includes/page_admin.php
+msgid "Built-in Plugin Support is turned off under Settings > REST API."
+msgstr "Taageerada Plugin-ka ee Ku Dhex Jirta waa la damiyay hoosta Settings > REST API."
+
+#: includes/page_admin.php
+msgid "Burst"
+msgstr "Burst"
+
+#: includes/page_admin.php
+msgid "By Client Address"
+msgstr "Cinwaanka Macmiilka ahaan"
+
+#: includes/page_admin.php
+msgid "By Endpoint"
+msgstr "Endpoint ahaan"
+
+#: includes/page_admin.php
+msgid "Changed since approval"
+msgstr "Wuu isbeddelay tan iyo ansixinta"
+
+#: includes/page_admin.php
+msgid "Choose a user and non negative limits."
+msgstr "Dooro isticmaale iyo xadad aan taban ahayn."
+
+#: includes/page_admin.php
+msgid "Client Addresses"
+msgstr "Cinwaannada Macmiilka"
+
+#: includes/page_admin.php
+msgid "Configuration"
+msgstr "Qaabeynta"
+
+#: includes/page_admin.php
+msgid "Create config.php"
+msgstr "Abuur config.php"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Created"
+msgstr "La Abuuray"
+
+#: includes/page_admin.php
+msgid "Current Overrides"
+msgstr "Ka-gudubyada Hadda"
+
+#: includes/page_admin.php
+msgid "Data"
+msgstr "Xog"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Default"
+msgstr "Caadi"
+
+#: includes/page_admin.php
+msgid "Endpoint"
+msgstr "Endpoint"
+
+#: includes/page_admin.php
+msgid "Errors"
+msgstr "Khaladaadka"
+
+#: includes/page_admin.php
+msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
+msgstr "Codsi kasta waxaa marka hore lagu dallacaa baaldiga isticmaalaha codsaday kadibna baaldiga wadaagga ah ee nidaamka. Sawirrada garaafku waxay ku kacaan 10 token, xogta garaafka 5, wax kasta oo kale 1 haddii aysan plugin dejin kharash ka sarreeya."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Expires"
+msgstr "Wuxuu Dhacayaa"
+
+#: includes/page_admin.php
+msgid "Fields"
+msgstr "Goobaha"
+
+#: includes/page_admin.php
+msgid "Go"
+msgstr "Tag"
+
+#: includes/page_admin.php
+msgid "HTTPS Required"
+msgstr "HTTPS Waa Loo Baahan Yahay"
+
+#: includes/page_admin.php
+msgid "Hidden"
+msgstr "La Qariyay"
+
+#: includes/page_admin.php
+msgid "Hide"
+msgstr "Qari"
+
+#: includes/page_admin.php
+msgid "Invalid"
+msgstr "Aan Sax Ahayn"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Key"
+msgstr "Furo"
+
+#: includes/page_admin.php
+msgid "Keys"
+msgstr "Furayaal"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Hours"
+msgstr "%d Saacadood ee Ugu Dambeeyay"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Minutes"
+msgstr "%d Daqiiqo ee Ugu Dambeeyay"
+
+#: includes/page_admin.php
+msgid "Last 2 Minutes"
+msgstr "2 Daqiiqo ee Ugu Dambeeyay"
+
+#: includes/page_admin.php
+msgid "Last Day"
+msgstr "Maalintii Ugu Dambeysay"
+
+#: includes/page_admin.php
+msgid "Last Hour"
+msgstr "Saacaddii Ugu Dambeysay"
+
+#: includes/page_admin.php
+msgid "Last Maintenance"
+msgstr "Dayactirkii Ugu Dambeeyay"
+
+#: includes/page_admin.php
+msgid "Last Seen"
+msgstr "Markii Ugu Dambeysay La Arkay"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Last Used"
+msgstr "Markii Ugu Dambeysay La Isticmaalay"
+
+#: includes/page_admin.php
+msgid "Last Week"
+msgstr "Toddobaadkii Ugu Dambeeyay"
+
+#: includes/page_admin.php
+msgid "Limit / Min"
+msgstr "Xad / Daq"
+
+#: includes/page_admin.php
+msgid "Limit saved."
+msgstr "Xadka waa la keydiyay."
+
+#: includes/page_admin.php
+msgid "Maintenance"
+msgstr "Dayactir"
+
+#: includes/page_admin.php
+msgid "Maintenance completed."
+msgstr "Dayactirka waa la dhammeeyay."
+
+#: includes/page_admin.php
+msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "Dayactirku wuxuu saacad kasta ka shaqeeyaa poller-ka: wuxuu nadiifiyaa isticmaalkii hore, wuxuu soo afjaraa muddooyinka raaxada, wuxuu tirtiraa furayaasha la buriyay ama dhacay in ka badan 90 maalmood ka hor wuxuuna iimayl u diraa xusuusinta dhicitaanka."
+
+#: includes/page_admin.php
+msgid "Missing or invalid"
+msgstr "Maqan ama aan sax ahayn"
+
+#: includes/page_admin.php includes/page_docs.php includes/ui.php
+msgid "Name"
+msgstr "Magac"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Never"
+msgstr "Weligiis"
+
+#: includes/page_admin.php
+msgid "No"
+msgstr "Maya"
+
+#: includes/page_admin.php
+msgid "No (testing only)"
+msgstr "Maya (tijaabo oo keliya)"
+
+#: includes/page_admin.php
+msgid "No API requests in this window."
+msgstr "Ma jiraan codsiyo API ah muddadan."
+
+#: includes/page_admin.php
+msgid "No keys found."
+msgstr "Lama helin furayaal."
+
+#: includes/page_admin.php
+msgid "No overrides. Every user has the default limits."
+msgstr "Ma jiraan ka-gudubyo. Isticmaale kasta wuxuu leeyahay xadadka caadiga ah."
+
+#: includes/page_admin.php
+msgid "No plugin has published a resource yet."
+msgstr "Weli plugin kuma daabicin kheyraad."
+
+#: includes/page_admin.php
+msgid "None of the plugins with built-in support is enabled."
+msgstr "Midna plugin-yada leh taageero ku dhex jirta lama shidin."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "Kuma jiro nooca plugin-kan: %s"
+
+#: includes/page_admin.php
+msgid "Notes"
+msgstr "Qoraallo"
+
+#: includes/page_admin.php
+msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
+msgstr "Plugin-yada kale waxay ku daabici karaan kheyraad akhris-kaliya ah iyagoo adeegsanaya hook-ga restapi_resources. Kheyraad waxaa la bixiyaa oo keliya kadib marka maamule halkan ku ansixiyo, wuxuuna mar kale u baahan yahay ansixin mar kasta oo qeexiddiisu isbeddesho. Eeg docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+msgid "Path"
+msgstr "Waddo"
+
+#: includes/page_admin.php
+msgid "Peak / Min"
+msgstr "Ugu Sarreeya / Daq"
+
+#: includes/page_admin.php
+msgid "Peak per Minute"
+msgstr "Heerka Ugu Sarreeya Daqiiqaddii"
+
+#: includes/page_admin.php
+msgid "Pending approval"
+msgstr "Sugaya ansixin"
+
+#: includes/page_admin.php
+msgid "Plugin"
+msgstr "Plugin"
+
+#: includes/page_admin.php restapi.php setup.php
+msgid "Plugin Resources"
+msgstr "Kheyraadka Plugin-ka"
+
+#: includes/page_admin.php
+msgid "Plugin disabled"
+msgstr "Plugin-ka waa la damiyay"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Present, current pepper id %d, %d pepper(s) defined"
+msgstr "Waa jiraa, aqoonsiga pepper-ka hadda %d, %d pepper ayaa la qeexay"
+
+#: includes/page_admin.php
+msgid "Publish this resource through the API?"
+msgstr "Ku daabac kheyraadkan API-ga?"
+
+#: includes/page_admin.php
+msgid "REST API Usage"
+msgstr "Isticmaalka REST API"
+
+#: includes/page_admin.php
+msgid "Rate Limit Levels"
+msgstr "Heerarka Xadka Xawaaraha"
+
+#: includes/page_admin.php
+msgid "Realm"
+msgstr "Realm"
+
+#: includes/page_admin.php
+msgid "Refresh"
+msgstr "Cusboonaysii Muuqaalka"
+
+#: includes/page_admin.php
+msgid "Remove"
+msgstr "Ka saar"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Requests"
+msgstr "Codsiyada"
+
+#: includes/page_admin.php
+msgid "Requests / Min"
+msgstr "Codsiyo / Daq"
+
+#: includes/page_admin.php
+msgid "Requests per Minute"
+msgstr "Codsiyada Daqiiqaddii"
+
+#: includes/page_admin.php
+msgid "Resource"
+msgstr "Kheyraad"
+
+#: includes/page_admin.php
+msgid "Resource approved."
+msgstr "Kheyraadka waa la ansixiyay."
+
+#: includes/page_admin.php
+msgid "Resource hidden from the API."
+msgstr "Kheyraadka waa laga qariyay API-ga."
+
+#: includes/page_admin.php
+msgid "Resource published."
+msgstr "Kheyraadka waa la daabacay."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Revoke"
+msgstr "Buri"
+
+#: includes/page_admin.php
+msgid "Revoke this key now?"
+msgstr "Hadda buri furahan?"
+
+#: includes/page_admin.php
+msgid "Run Now"
+msgstr "Hadda Socodsii"
+
+#: includes/page_admin.php
+msgid "Save"
+msgstr "Keydi"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Scopes"
+msgstr "Baaxadaha"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Search"
+msgstr "Raadi"
+
+#: includes/page_admin.php
+msgid "Served"
+msgstr "La Bixiyay"
+
+#: includes/page_admin.php
+msgid "Set a Per User Override"
+msgstr "Deji Ka-gudub Isticmaale Kasta"
+
+#: includes/page_admin.php
+msgid "Short API URL"
+msgstr "URL Gaaban ee API"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Muuji"
+
+#: includes/page_admin.php includes/ui.php restapi.php
+msgid "Status"
+msgstr "Xaaladda"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Summary for %s"
+msgstr "Soo koobid %s"
+
+#: includes/page_admin.php
+msgid "System Limit"
+msgstr "Xadka Nidaamka"
+
+#: includes/page_admin.php
+msgid "System Summary"
+msgstr "Soo Koobidda Nidaamka"
+
+#: includes/page_admin.php
+msgid "System Tokens Left"
+msgstr "Tokens-ka Nidaamka ee Haray"
+
+#: includes/page_admin.php
+#, php-format
+msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
+msgstr "Nidaamka: %s codsi/daqiiqo, burst %s. Caadiga isticmaale kasta: %s codsi/daqiiqo, burst %s. Ku beddel caadiga hoosta Settings > REST API."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key was revoked."
+msgstr "Furaha waa la buriyay."
+
+#: includes/page_admin.php
+msgid "The user now uses the default limits."
+msgstr "Isticmaaluhu hadda wuxuu isticmaalayaa xadadka caadiga ah."
+
+#: includes/page_admin.php
+#, php-format
+msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
+msgstr "Web server-ku ma qori karin %s. Ku abuur waxa hoose (pepper cusub oo random ah ayaa la sameeyaa mar kasta oo bogga la eego), uu leeyahay root oo ay akhrin karto kooxda web server-ka (mode 0640). Hayso nuqul kayd ah: luminta waxay burinaysaa furo kasta oo API ah."
+
+#: includes/page_admin.php
+msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
+msgstr "Kheyraadkan waxay la socdaan REST API-ga waxaana la bixiyaa isla marka plugin-koodu la shido. Tiirarka uu ka maqan yahay nooca plugin-ka la rakibay si toos ah ayaa looga tagaa; aqoonsiyada gelitaanka iyo sirta weligood lama daabaco. Plugin isagu ku daabaca isla kheyraadka hook-ga restapi_resources ayaa mudnaan leh marka kor lagu ansixiyo."
+
+#: includes/page_admin.php
+msgid "Throttled"
+msgstr "La Xakameeyay"
+
+#: includes/page_admin.php
+msgid "Throttled (429)"
+msgstr "La Xakameeyay (429)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
+msgstr "Si API-ga loogu bixiyo %s halkii %s, ku dar mid ka mid ah xeerarkan qaabeynta web server-ka ee Cacti, kadibna deji Settings > REST API > Waddada Gaaban ee API una dhig %s. Waddada dheer way sii shaqeysaa. Qaabab kale, oo ay ku jirto magac host gaar ah, waxay ku jiraan contrib/ iyo README."
+
+#: includes/page_admin.php
+msgid "Unauthenticated"
+msgstr "Aan La Xaqiijin"
+
+#: includes/page_admin.php
+msgid "Unavailable"
+msgstr "Lama Heli Karo"
+
+#: includes/page_admin.php
+msgid "Updated"
+msgstr "La Cusboonaysiiyay"
+
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "La Isticmaali Karo"
+
+#: includes/page_admin.php
+msgid "User"
+msgstr "Isticmaale"
+
+#: includes/page_admin.php
+msgid "User Limit"
+msgstr "Xadka Isticmaalaha"
+
+#: includes/page_admin.php
+msgid "User Tokens Left"
+msgstr "Tokens-ka Isticmaalaha ee Haray"
+
+#: includes/page_admin.php
+msgid "Users"
+msgstr "Isticmaalayaasha"
+
+#: includes/page_admin.php
+msgid "Who Is Querying"
+msgstr "Yaa Weydiinaya"
+
+#: includes/page_admin.php
+msgid "Window"
+msgstr "Muddada"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Yes"
+msgstr "Haa"
+
+#: includes/page_admin.php
+msgid "config.php"
+msgstr "config.php"
+
+#: includes/page_admin.php
+msgid "nginx (server block, before the generic PHP location)"
+msgstr "nginx (server block, ka hor location-ka guud ee PHP)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%d graphs"
+msgstr "%d garaaf"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the CSV layout of Cacti's export instead of JSON."
+msgstr "%s wuxuu soo celiyaa qaabka CSV ee dhoofinta Cacti halkii JSON."
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
+msgstr "%s wuxuu soo celiyaa isla waxa uu dhoofinta garaafka ee Cacti (Export Graph CSV): Cinwaan, Calaamad Toosan, Taariikhda Bilowga iyo Dhammaadka, Tallaabo, Wadarta, Safafka La Filayo iyo Kuwa Maqan, Graph ID, Host ID, khadadka Nth Percentile iyo Summation, kadibna saf tallaabo kasta oo leh qiime shay kasta oo garaaf ah oo la dhoofiyay."
+
+#: includes/page_docs.php
+msgid "Authentication"
+msgstr "Xaqiijinta"
+
+#: includes/page_docs.php
+msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
+msgstr "Authorization: Bearer &lt;key&gt; &mdash; ku maamul furayaasha hoosta"
+
+#: includes/page_docs.php
+msgid "CDEF"
+msgstr "CDEF"
+
+#: includes/page_docs.php
+msgid "Cacti REST API"
+msgstr "Cacti REST API"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Choose columns with %s (or %s for every column you may see)."
+msgstr "Ku dooro tiirarka %s (ama %s tiir kasta oo aad arki karto)."
+
+#: includes/page_docs.php
+msgid "Column"
+msgstr "Tiir"
+
+#: includes/page_docs.php
+msgid "Columns Returned by /graphs/{id}/data"
+msgstr "Tiirarka uu Soo Celiyo /graphs/{id}/data"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
+msgstr "Tiirarka: %s wuxuu soo celiyaa oo keliya tiirarkaas. Tiirarka waxaa loo lambareeyay sida ay u kala horreeyaan walxaha garaafka; jadwalka hoose wuxuu u taxayaa garaaf kasta oo ka mid ah qaabka la doortay."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Combine filters freely, e.g. %s."
+msgstr "Isku dar shaandhooyinka si xor ah, tusaale %s."
+
+#: includes/page_docs.php
+msgid "Consolidation"
+msgstr "Isku-dubbaridka"
+
+#: includes/page_docs.php
+msgid "Current End"
+msgstr "Dhammaadka Hadda"
+
+#: includes/page_docs.php
+msgid "Current Start"
+msgstr "Bilowga Hadda"
+
+#: includes/page_docs.php
+msgid "Data Source"
+msgstr "Isha Xogta"
+
+#: includes/page_docs.php
+msgid "Download OpenAPI JSON"
+msgstr "Soo Deji OpenAPI JSON"
+
+#: includes/page_docs.php
+msgid "Examples"
+msgstr "Tusaalooyin"
+
+#: includes/page_docs.php
+msgid "Export Columns by Graph Template"
+msgstr "Tiirarka Dhoofinta iyadoo loo eegayo Qaabka Garaafka"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
+msgstr "Ku shaandhee %s sinnaanta, ama %s oo leh hawl-wade ka yimid tiirka Shaandhooyinka (eq, ne, in, like, gt, gte, lt, lte)."
+
+#: includes/page_docs.php
+msgid "Graph Data Export"
+msgstr "Dhoofinta Xogta Garaafka"
+
+#: includes/page_docs.php restapi.php
+msgid "Graph Export"
+msgstr "Dhoofinta Garaafka"
+
+#: includes/page_docs.php
+msgid "Graph Template"
+msgstr "Qaabka Garaafka"
+
+#: includes/page_docs.php
+msgid "How to Query"
+msgstr "Sida Loo Weydiiyo"
+
+#: includes/page_docs.php
+msgid "Id"
+msgstr "Aqoonsi"
+
+#: includes/page_docs.php
+msgid "Item Type"
+msgstr "Nooca Shayga"
+
+#: includes/page_docs.php
+msgid "Legend (CSV header)"
+msgstr "Sharraxaad (madaxa CSV)"
+
+#: includes/page_docs.php
+msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
+msgstr "Doorsoomayaasha sharraxaadda sida |host_description| ama |query_ifName| waxaa loo buuxiyaa garaaf kasta. Garaafyada qaabkan ee aad arki karto:"
+
+#: includes/page_docs.php
+msgid "Loading API documentation..."
+msgstr "Waa la rarayaa dukumentiyada API..."
+
+#: includes/page_docs.php includes/ui.php restapi.php
+msgid "My API Keys"
+msgstr "Furayaashayda API"
+
+#: includes/page_docs.php
+msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
+msgstr "Kaliya tiirarka iyo safafka ay oggol yihiin ogolaanshahaaga Cacti ayaa la taxaa lana soo celiyaa. Aqoonsiyada gelitaanka sida bulshooyinka SNMP iyo furaha-sirta weligood lama heli karo."
+
+#: includes/page_docs.php
+msgid "OpenAPI"
+msgstr "OpenAPI"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgstr "Garaaf kasta, %s wuxuu bixiyaa tiirarka oo sharraxaadyada la buuxiyay; qaab kasta, %s."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr "Ku kala sooc %s (minus si hoos loogu dego), ku raadi %s, bog-bogee %s iyo %s."
+
+#: includes/page_docs.php
+msgid "The API documentation could not be loaded."
+msgstr "Dukumentiyada API lama rari karin."
+
+#: includes/page_docs.php
+msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
+msgstr "Qaabkani ma laha walxo la dhoofin karo (kaliya walxaha AREA, STACK iyo LINE ee aan lahayn VDEF ayaa la dhoofiyaa)."
+
+#: includes/page_docs.php
+msgid "Time Spans (timespan=)"
+msgstr "Muddooyinka Wakhtiga (timespan=)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
+msgstr "Xadka wakhtiga: %s oo leh magac ama aqoonsi muddo-wakhti Cacti (doorahaha wakhtiga ee bogga garaafka, oo ku xiran socodsiintii ugu dambeysay ee poller-ka sida Cacti, ama %s), ama %s iyo %s sida wakhti unix, qaraabo (%s) ama taariikh (%s). Haddii midna aan la bixin, muddada wakhtiga caadiga ah ee Cacti ayaa la isticmaalaa."
+
+#: includes/page_docs.php
+msgid "Your account cannot view graphs or graph templates."
+msgstr "Akoonkaagu ma arki karo garaafyo ama qaababka garaafka."
+
+#: includes/page_docs.php
+msgid "timespan="
+msgstr "timespan="
+
+#: includes/page_keys.php
+#, php-format
+msgid "A replacement key was issued. The old key keeps working for %d days."
+msgstr "Furo beddel ah ayaa la bixiyay. Furaha hore wuxuu sii shaqeynayaa %d maalmood."
+
+#: includes/page_keys.php
+msgid "Allowed Networks must be IP addresses or CIDR ranges."
+msgstr "Shabakadaha La Oggol Yahay waa inay noqdaan cinwaanno IP ama baaxado CIDR."
+
+#: includes/page_keys.php
+msgid "Choose a valid lifetime."
+msgstr "Dooro cimri sax ah."
+
+#: includes/page_keys.php
+msgid "Give the key a name of up to 64 characters."
+msgstr "Sii furaha magac ilaa 64 xaraf ah."
+
+#: includes/page_keys.php
+msgid "That key does not exist."
+msgstr "Furahaas ma jiro."
+
+#: includes/page_keys.php
+msgid "The REST API is not configured yet."
+msgstr "REST API-ga weli lama qaabeyn."
+
+#: includes/page_keys.php
+msgid "The key could not be created. See the Cacti log."
+msgstr "Furaha lama abuuri karin. Eeg diiwaanka Cacti."
+
+#: includes/page_keys.php
+msgid "The key could not be renewed."
+msgstr "Furaha lama cusboonaysiin karin."
+
+#: includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "Furaha lama burin karin."
+
+#: includes/page_keys.php
+msgid "You already have the maximum number of active keys."
+msgstr "Waxaad horeba u haysataa tirada ugu badan ee furayaasha firfircoon."
+
+#: includes/registry.php
+#, php-format
+msgid "Plugin: %s"
+msgstr "Plugin: %s"
+
+#: includes/ui.php setup.php
+#, php-format
+msgid "%d Days"
+msgstr "%d Maalmood"
+
+#: includes/ui.php
+#, php-format
+msgid "%d Year(s)"
+msgstr "%d Sannad"
+
+#: includes/ui.php restapi.php
+msgid "API Documentation"
+msgstr "Dukumentiyada API"
+
+#: includes/ui.php
+msgid "All resources I can see"
+msgstr "Dhammaan kheyraadka aan arki karo"
+
+#: includes/ui.php
+msgid "Allowed Networks"
+msgstr "Shabakadaha La Oggol Yahay"
+
+#: includes/ui.php
+msgid "Base URL:"
+msgstr "URL-ka Saldhigga:"
+
+#: includes/ui.php restapi.php
+msgid "Column Reference"
+msgstr "Tixraaca Tiirarka"
+
+#: includes/ui.php
+msgid "Copy"
+msgstr "Koobiyee"
+
+#: includes/ui.php
+msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr "Hadda koobiyee furahan. Hal mar oo keliya ayaa la muujinayaa mana la soo celin karo hadhow."
+
+#: includes/ui.php
+msgid "Create Key"
+msgstr "Abuur Furo"
+
+#: includes/ui.php
+msgid "Create an API Key"
+msgstr "Abuur Furo API"
+
+#: includes/ui.php
+#, php-format
+msgid "Default sort: %s. Scope: %s. Request cost: %d."
+msgstr "Kala soocid caadi ah: %s. Baaxad: %s. Kharashka codsiga: %d."
+
+#: includes/ui.php
+msgid "Description"
+msgstr "Sharraxaad"
+
+#: includes/ui.php
+msgid "Example:"
+msgstr "Tusaale:"
+
+#: includes/ui.php
+msgid "Field"
+msgstr "Goob"
+
+#: includes/ui.php
+msgid "Filters"
+msgstr "Shaandhooyin"
+
+#: includes/ui.php
+msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgstr "Bixi furo beddel ah? Furaha hadda wuxuu sii shaqeynayaa muddada raaxada."
+
+#: includes/ui.php
+msgid "Leave empty to allow the key from anywhere."
+msgstr "Bannaan uga tag si furaha looga oggolaado meel kasta."
+
+#: includes/ui.php
+msgid "Lifetime"
+msgstr "Cimriga"
+
+#: includes/ui.php
+#, php-format
+msgid "New API Key: %s"
+msgstr "Furo API Cusub: %s"
+
+#: includes/ui.php
+msgid "Optional, e.g. 10.0.0.0/8, 192.168.1.20"
+msgstr "Ikhtiyaari, tusaale 10.0.0.0/8, 192.168.1.20"
+
+#: includes/ui.php setup.php
+msgid "REST API"
+msgstr "REST API"
+
+#: includes/ui.php
+msgid "Related collections:"
+msgstr "Ururrada la xiriira:"
+
+#: includes/ui.php
+msgid "Renew"
+msgstr "Cusboonaysii"
+
+#: includes/ui.php
+msgid "Revoke this key now? Clients using it will stop working immediately."
+msgstr "Hadda buri furahan? Macmiilada isticmaalaya way joojin doonaan shaqada isla markiiba."
+
+#: includes/ui.php
+msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
+msgstr "U dir furaha madaxa Authorization sida bearer token. Furayaashu waxay si sax ah u dhaxlaan ogolaanshahaaga Cacti, iyagoo lagu yareeyay baaxadahooda."
+
+#: includes/ui.php
+msgid "Sort"
+msgstr "Kala sooc"
+
+#: includes/ui.php
+msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
+msgstr "REST API-ga weli lama qaabeyn (plugins/restapi/config.php waa maqan yahay). Weydii maamulahaaga Cacti inuu furo tabka API."
+
+#: includes/ui.php
+msgid "Type"
+msgstr "Nooc"
+
+#: includes/ui.php
+msgid "Using the API"
+msgstr "Isticmaalka API-ga"
+
+#: includes/ui.php
+#, php-format
+msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgstr "Waxaad horeba u haysataa ugu badnaan %d furayaal firfircoon. Buri mid si aad u abuurto mid kale."
+
+#: includes/ui.php
+msgid "You have no API keys yet."
+msgstr "Weli ma lihid furayaal API."
+
+#: includes/ui.php
+msgid "e.g. Grafana dashboard"
+msgstr "tusaale dashboard Grafana"
+
+#: restapi.php
+msgid "All Keys"
+msgstr "Dhammaan Furayaasha"
+
+#: restapi.php
+msgid "Limits"
+msgstr "Xadad"
+
+#: restapi.php
+msgid "Usage"
+msgstr "Isticmaal"
+
+#: setup.php
+#, php-format
+msgid "%d Years"
+msgstr "%d Sannadood"
+
+#: setup.php
+msgid "1 Year"
+msgstr "1 Sannad"
+
+#: setup.php
+msgid "API"
+msgstr "API"
+
+#: setup.php
+msgid "Active keys a user may hold at once."
+msgstr "Furayaasha firfircoon ee isticmaale hal mar haysan karo."
+
+#: setup.php
+msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
+msgstr "Kadib marka furo la cusboonaysiiyo, furaha hore wuxuu sii shaqeynayaa maalmahan si macmiiladu u beddeli karaan. 0 isla markiiba wuu buriyaa."
+
+#: setup.php
+msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
+msgstr "Kadib inta furayaal xun ah oo ka yimaada hal cinwaan 5 daqiiqo gudahood, cinwaankaas waa la diidaa ilaa miisaaniyaddu dib u buuxsanto."
+
+#: setup.php
+msgid "Automatically Approve Plugin Resources"
+msgstr "Si Toos ah u Ansixi Kheyraadka Plugin-ka"
+
+#: setup.php
+msgid "Default Key Lifetime"
+msgstr "Cimriga Furaha ee Caadiga ah"
+
+#: setup.php
+msgid "Default Page Size"
+msgstr "Cabbirka Bogga ee Caadiga ah"
+
+#: setup.php
+msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgstr "Iimayl u dir milkiilaha furaha maalmahan ka hor inta furuhu dhicin. 0 wuxuu damiyaa xusuusinta."
+
+#: setup.php
+msgid "Enable the REST API"
+msgstr "Shid REST API-ga"
+
+#: setup.php
+msgid "Expiry Reminder (Days)"
+msgstr "Xusuusinta Dhicitaanka (Maalmo)"
+
+#: setup.php
+msgid "Failed Authentications per IP (5 Minutes)"
+msgstr "Xaqiijinta Fashilantay IP Kasta (5 Daqiiqo)"
+
+#: setup.php
+msgid "General"
+msgstr "Guud"
+
+#: setup.php
+msgid "How long per minute usage statistics are kept."
+msgstr "Inta lagu hayo tirakoobka isticmaalka daqiiqad kasta."
+
+#: setup.php
+msgid "Largest per_page a client may request."
+msgstr "per_page-ka ugu weyn ee macmiil codsan karo."
+
+#: setup.php
+msgid "Lifetime of new and renewed keys."
+msgstr "Cimriga furayaasha cusub iyo kuwa la cusboonaysiiyay."
+
+#: setup.php
+msgid "Maximum Key Lifetime"
+msgstr "Cimriga Furaha ee Ugu Badan"
+
+#: setup.php
+msgid "Maximum Keys per User"
+msgstr "Furayaasha Ugu Badan Isticmaale Kasta"
+
+#: setup.php
+msgid "Maximum Page Size"
+msgstr "Cabbirka Bogga ee Ugu Badan"
+
+#: setup.php
+msgid "Normal User"
+msgstr "Isticmaale Caadi ah"
+
+#: setup.php
+msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
+msgstr "Waddo dadweyne oo ikhtiyaari ah oo API-ga ah oo aan lahayn nooca, tusaale /cacti/api. Waa in loo jiheeyaa plugins/restapi/api.php iyadoo la adeegsanayo rewrite web server (eeg README). Waxaa lagu isticmaalaa tusaalooyinka furayaasha, dukumentiyada iyo liiska server-yada OpenAPI; jawaabaha API had iyo jeer waxay isticmaalaan waddada uu macmiilku wacay. Bannaan uga tag /plugins/restapi/api.php."
+
+#: setup.php
+msgid "Per User Burst"
+msgstr "Burst Isticmaale Kasta"
+
+#: setup.php
+msgid "Per User Requests per Minute"
+msgstr "Codsiyada Daqiiqaddii Isticmaale Kasta"
+
+#: setup.php
+msgid "REST API Access (API keys and documentation)"
+msgstr "Gelitaanka REST API (furayaasha API iyo dukumentiyada)"
+
+#: setup.php
+msgid "REST API Administration"
+msgstr "Maamulka REST API"
+
+#: setup.php
+msgid "Rate Limits"
+msgstr "Xadadka Xawaaraha"
+
+#: setup.php
+msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
+msgstr "Diid codsiyada API ee aan ku iman HTTPS (wuxuu tixgeliyaa madaxyada proxy-ga la aaminsan yahay). Kaliya u dami tijaabo."
+
+#: setup.php
+msgid "Renewal Grace Period (Days)"
+msgstr "Muddada Raaxada Cusboonaysiinta (Maalmo)"
+
+#: setup.php
+msgid "Requests a user may make back to back before the sustained rate applies."
+msgstr "Codsiyada uu isticmaale isku xigxig u samayn karo ka hor inta xawaaraha joogtada ahi uusan dhaqan gelin."
+
+#: setup.php
+msgid "Requests all users together may make back to back."
+msgstr "Codsiyada ay dhammaan isticmaalayaashu wadajir isku xigxig u samayn karaan."
+
+#: setup.php
+msgid "Require HTTPS"
+msgstr "U Baahan HTTPS"
+
+#: setup.php
+msgid "Rows returned when a request does not set per_page."
+msgstr "Safafka la soo celiyo marka codsigu uusan dejin per_page."
+
+#: setup.php
+msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
+msgstr "Bixi xogta plugin-yada Cacti ee caanka ah (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap iyo kuwo kale oo badan) isla marka la shido, iyadoo la adeegsanayo qeexitaannada la socda plugin-kan. Kheyraad gaar ah waa laga qarin karaa hoosta API > Kheyraadka Plugin-ka."
+
+#: setup.php
+msgid "Short API Path"
+msgstr "Waddada Gaaban ee API"
+
+#: setup.php
+msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
+msgstr "Xawaare joogto ah oo dhammaan isticmaalayaasha wadajir. Wuxuu Cacti ka ilaaliyaa culays xad-dhaaf ah marka macmiillo badan ay hal mar mashquul yihiin."
+
+#: setup.php
+msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
+msgstr "Xawaare joogto ah oo isticmaale kasta. Maamulayaashu way ka gudbi karaan isticmaale kasta hoosta API > Xadad."
+
+#: setup.php
+msgid "System Administration"
+msgstr "Maamulka Nidaamka"
+
+#: setup.php
+msgid "System Burst"
+msgstr "Burst-ka Nidaamka"
+
+#: setup.php
+msgid "System Requests per Minute"
+msgstr "Codsiyada Nidaamka Daqiiqaddii"
+
+#: setup.php
+msgid "Usage History (Days)"
+msgstr "Taariikhda Isticmaalka (Maalmo)"
+
+#: setup.php
+msgid "Users cannot choose a longer lifetime."
+msgstr "Isticmaalayaashu ma dooran karaan cimri ka dheer."
+
+#: setup.php
+msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgstr "Marka aan la calaamadin codsi kasta oo API ah wuxuu soo celiyaa 503. Furayaasha iyo dejimaha waa la hayaa."
+
+#: setup.php
+msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
+msgstr "Marka aan la calaamadin, kheyraadka ay daabaceen plugin-yada kale way qarsoonaanayaan ilaa laga ansixiyo hoosta API > Kheyraadka Plugin-ka. Qeexitaannada la beddelay had iyo jeer waxay u baahan yihiin ansixin mar kale haddii aan tan la calaamadin."

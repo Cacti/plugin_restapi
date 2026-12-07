@@ -453,6 +453,10 @@ api_plugin_register_hook('myplugin', 'restapi_resources', 'myplugin_restapi_reso
 
 The resource definition, validation rules, the permission helpers available to handler functions, and the approval workflow are documented in **[docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)**. A complete working plugin is in [examples/restapiexample](examples/restapiexample).
 
+## Translations
+
+The interface is translated into every language Cacti supports, and follows the user's Cacti language when *Language Support* is enabled under **Configuration > Settings > General**. The catalogs live in `locales/po/<locale>.po` and are compiled to `locales/LC_MESSAGES/<locale>.mo`. They started as machine translations; corrections are welcome through Cacti's Weblate. After changing translatable strings, run `locales/build_gettext.sh` to refresh `cacti.pot`, merge it into every catalog and rebuild the `.mo` files. API responses are not translated, so clients can rely on them.
+
 ## Development
 
 The plugin follows the Cacti plugin CI conventions (see `.github/copilot-instructions.md`). There is no plugin-local Composer project: tests run on Cacti's own vendor tree through Cacti's shared plugin test harness, from the Cacti root.

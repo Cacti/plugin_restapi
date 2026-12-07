@@ -1,0 +1,1140 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"PO-Revision-Date: 2026-12-06 19:34-0500\n"
+"Last-Translator: Machine translation (review in Weblate)\n"
+"Language-Team: Georgian\n"
+"Language: ka-GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/functions.php
+msgid "API Key"
+msgstr "API გასაღები"
+
+#: includes/functions.php
+msgid "Active"
+msgstr "აქტიური"
+
+#: includes/functions.php
+#, php-format
+msgid "Cacti API key \"%s\" expires on %s"
+msgstr "Cacti-ის API გასაღებს \"%s\" ვადა გასდის %s"
+
+#: includes/functions.php
+msgid "Expired"
+msgstr "ვადაგასული"
+
+#: includes/functions.php
+msgid "Expiring Soon"
+msgstr "მალე ვადა გასდის"
+
+#: includes/functions.php
+msgid "Renewed (Grace Period)"
+msgstr "განახლებული (საშეღავათო პერიოდი)"
+
+#: includes/functions.php includes/page_admin.php
+msgid "Revoked"
+msgstr "გაუქმებული"
+
+#: includes/functions.php
+#, php-format
+msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
+msgstr "თქვენს Cacti-ის API გასაღებს \"%s\" (cacti_%s_...) ვადა გასდის %s. ახალი გასაღების მისაღებად გახსენით თქვენი Cacti-ის პროფილი, ჩანართი API გასაღებები და აირჩიეთ განახლება."
+
+#: includes/page_admin.php
+#, php-format
+msgid "%s/min, burst %s"
+msgstr "%s/წთ, პიკური %s"
+
+#: includes/page_admin.php
+msgid "(deleted)"
+msgstr "(წაშლილი)"
+
+#: includes/page_admin.php
+msgid "(unauthenticated)"
+msgstr "(ავთენტიკაციის გარეშე)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
+msgstr "* მომხმარებელს აქვს ადმინისტრატორის მიერ დაწესებული გადაფარვა. მონიშნულია პიკები, რომლებიც ლიმიტის %d%%-ს აღწევს ან აჭარბებს."
+
+#: includes/page_admin.php
+msgid "0 uses the default"
+msgstr "0 იყენებს ნაგულისხმევს"
+
+#: includes/page_admin.php
+msgid "API Enabled"
+msgstr "API ჩართულია"
+
+#: includes/page_admin.php setup.php
+msgid "API Keys"
+msgstr "API გასაღებები"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Actions"
+msgstr "მოქმედებები"
+
+#: includes/page_admin.php
+msgid "Active Keys"
+msgstr "აქტიური გასაღებები"
+
+#: includes/page_admin.php
+msgid "Active Users"
+msgstr "აქტიური მომხმარებლები"
+
+#: includes/page_admin.php
+msgid "Address"
+msgstr "მისამართი"
+
+#: includes/page_admin.php
+msgid "Addresses"
+msgstr "მისამართები"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "ყველა"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Allowed From"
+msgstr "დაშვებულია მისამართიდან"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Anywhere"
+msgstr "ნებისმიერი ადგილიდან"
+
+#: includes/page_admin.php
+msgid "Apache (VirtualHost, requires mod_rewrite)"
+msgstr "Apache (VirtualHost, საჭიროებს mod_rewrite-ს)"
+
+#: includes/page_admin.php
+msgid "Approve"
+msgstr "დამტკიცება"
+
+#: includes/page_admin.php
+msgid "Approved"
+msgstr "დამტკიცებული"
+
+#: includes/page_admin.php
+msgid "Average per Minute"
+msgstr "საშუალო წუთში"
+
+#: includes/page_admin.php
+msgid "Avg / Min"
+msgstr "საშ. / წთ"
+
+#: includes/page_admin.php
+msgid "Avg ms"
+msgstr "საშ. ms"
+
+#: includes/page_admin.php
+msgid "Back to all users"
+msgstr "ყველა მომხმარებელთან დაბრუნება"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Base URL"
+msgstr "საბაზისო URL"
+
+#: includes/page_admin.php
+msgid "Block API Access"
+msgstr "API წვდომის დაბლოკვა"
+
+#: includes/page_admin.php
+msgid "Blocked"
+msgstr "დაბლოკილი"
+
+#: includes/page_admin.php setup.php
+msgid "Built-in Plugin Support"
+msgstr "დამატებების ჩაშენებული მხარდაჭერა"
+
+#: includes/page_admin.php
+msgid "Built-in Plugin Support is turned off under Settings > REST API."
+msgstr "დამატებების ჩაშენებული მხარდაჭერა გამორთულია აქ: პარამეტრები > REST API."
+
+#: includes/page_admin.php
+msgid "Burst"
+msgstr "პიკური"
+
+#: includes/page_admin.php
+msgid "By Client Address"
+msgstr "კლიენტის მისამართის მიხედვით"
+
+#: includes/page_admin.php
+msgid "By Endpoint"
+msgstr "საბოლოო წერტილის მიხედვით"
+
+#: includes/page_admin.php
+msgid "Changed since approval"
+msgstr "შეიცვალა დამტკიცების შემდეგ"
+
+#: includes/page_admin.php
+msgid "Choose a user and non negative limits."
+msgstr "აირჩიეთ მომხმარებელი და არაუარყოფითი ლიმიტები."
+
+#: includes/page_admin.php
+msgid "Client Addresses"
+msgstr "კლიენტის მისამართები"
+
+#: includes/page_admin.php
+msgid "Configuration"
+msgstr "კონფიგურაცია"
+
+#: includes/page_admin.php
+msgid "Create config.php"
+msgstr "config.php-ის შექმნა"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Created"
+msgstr "შექმნილია"
+
+#: includes/page_admin.php
+msgid "Current Overrides"
+msgstr "მიმდინარე გადაფარვები"
+
+#: includes/page_admin.php
+msgid "Data"
+msgstr "მონაცემები"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Default"
+msgstr "ნაგულისხმევი"
+
+#: includes/page_admin.php
+msgid "Endpoint"
+msgstr "საბოლოო წერტილი"
+
+#: includes/page_admin.php
+msgid "Errors"
+msgstr "შეცდომები"
+
+#: includes/page_admin.php
+msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
+msgstr "ყოველი მოთხოვნა ჯერ გამომძახებლის მომხმარებლის კალათიდან იხარჯება, შემდეგ კი სისტემის საერთო კალათიდან. გრაფიკის სურათი ღირს 10 ტოკენი, გრაფიკის მონაცემები 5, ყველაფერი დანარჩენი 1, თუ დამატება უფრო მაღალ ღირებულებას არ დააწესებს."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Expires"
+msgstr "ვადა"
+
+#: includes/page_admin.php
+msgid "Fields"
+msgstr "ველები"
+
+#: includes/page_admin.php
+msgid "Go"
+msgstr "გადასვლა"
+
+#: includes/page_admin.php
+msgid "HTTPS Required"
+msgstr "HTTPS სავალდებულოა"
+
+#: includes/page_admin.php
+msgid "Hidden"
+msgstr "დამალული"
+
+#: includes/page_admin.php
+msgid "Hide"
+msgstr "დამალვა"
+
+#: includes/page_admin.php
+msgid "Invalid"
+msgstr "არასწორი"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Key"
+msgstr "გასაღები"
+
+#: includes/page_admin.php
+msgid "Keys"
+msgstr "გასაღებები"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Hours"
+msgstr "ბოლო %d საათი"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Last %d Minutes"
+msgstr "ბოლო %d წუთი"
+
+#: includes/page_admin.php
+msgid "Last 2 Minutes"
+msgstr "ბოლო 2 წუთი"
+
+#: includes/page_admin.php
+msgid "Last Day"
+msgstr "ბოლო დღე"
+
+#: includes/page_admin.php
+msgid "Last Hour"
+msgstr "ბოლო საათი"
+
+#: includes/page_admin.php
+msgid "Last Maintenance"
+msgstr "ბოლო მომსახურება"
+
+#: includes/page_admin.php
+msgid "Last Seen"
+msgstr "ბოლოს ნანახი"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Last Used"
+msgstr "ბოლო გამოყენება"
+
+#: includes/page_admin.php
+msgid "Last Week"
+msgstr "ბოლო კვირა"
+
+#: includes/page_admin.php
+msgid "Limit / Min"
+msgstr "ლიმიტი / წთ"
+
+#: includes/page_admin.php
+msgid "Limit saved."
+msgstr "ლიმიტი შენახულია."
+
+#: includes/page_admin.php
+msgid "Maintenance"
+msgstr "მომსახურება"
+
+#: includes/page_admin.php
+msgid "Maintenance completed."
+msgstr "მომსახურება დასრულდა."
+
+#: includes/page_admin.php
+msgid "Maintenance runs hourly from the poller: it purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders."
+msgstr "მომსახურება poller-იდან ყოველ საათში ეშვება: შლის ძველ გამოყენების მონაცემებს, ასრულებს საშეღავათო პერიოდებს, შლის 90 დღეზე მეტი ხნის წინ გაუქმებულ ან ვადაგასულ გასაღებებს და ელფოსტით აგზავნის ვადის ამოწურვის შეხსენებებს."
+
+#: includes/page_admin.php
+msgid "Missing or invalid"
+msgstr "აკლია ან არასწორია"
+
+#: includes/page_admin.php includes/page_docs.php includes/ui.php
+msgid "Name"
+msgstr "სახელი"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Never"
+msgstr "არასოდეს"
+
+#: includes/page_admin.php
+msgid "No"
+msgstr "არა"
+
+#: includes/page_admin.php
+msgid "No (testing only)"
+msgstr "არა (მხოლოდ ტესტირებისთვის)"
+
+#: includes/page_admin.php
+msgid "No API requests in this window."
+msgstr "ამ ფანჯარაში API მოთხოვნები არ არის."
+
+#: includes/page_admin.php
+msgid "No keys found."
+msgstr "გასაღებები ვერ მოიძებნა."
+
+#: includes/page_admin.php
+msgid "No overrides. Every user has the default limits."
+msgstr "გადაფარვები არ არის. ყველა მომხმარებელს ნაგულისხმევი ლიმიტები აქვს."
+
+#: includes/page_admin.php
+msgid "No plugin has published a resource yet."
+msgstr "ჯერ არცერთ დამატებას არ გამოუქვეყნებია რესურსი."
+
+#: includes/page_admin.php
+msgid "None of the plugins with built-in support is enabled."
+msgstr "ჩაშენებული მხარდაჭერის მქონე არცერთი დამატება არ არის ჩართული."
+
+#: includes/page_admin.php
+#, php-format
+msgid "Not in this plugin version: %s"
+msgstr "არ არის დამატების ამ ვერსიაში: %s"
+
+#: includes/page_admin.php
+msgid "Notes"
+msgstr "შენიშვნები"
+
+#: includes/page_admin.php
+msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
+msgstr "სხვა დამატებებს შეუძლიათ მხოლოდ წაკითხვადი რესურსების გამოქვეყნება restapi_resources hook-ის მეშვეობით. რესურსი მხოლოდ მას შემდეგ მიეწოდება, რაც ადმინისტრატორი აქ დაამტკიცებს, და ხელახალ დამტკიცებას საჭიროებს ყოველი განსაზღვრების შეცვლისას. იხილეთ docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+msgid "Path"
+msgstr "ბილიკი"
+
+#: includes/page_admin.php
+msgid "Peak / Min"
+msgstr "პიკი / წთ"
+
+#: includes/page_admin.php
+msgid "Peak per Minute"
+msgstr "პიკი წუთში"
+
+#: includes/page_admin.php
+msgid "Pending approval"
+msgstr "ელოდება დამტკიცებას"
+
+#: includes/page_admin.php
+msgid "Plugin"
+msgstr "დამატება"
+
+#: includes/page_admin.php restapi.php setup.php
+msgid "Plugin Resources"
+msgstr "დამატებების რესურსები"
+
+#: includes/page_admin.php
+msgid "Plugin disabled"
+msgstr "დამატება გამორთულია"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Present, current pepper id %d, %d pepper(s) defined"
+msgstr "არსებობს, მიმდინარე pepper-ის id %d, განსაზღვრულია %d pepper"
+
+#: includes/page_admin.php
+msgid "Publish this resource through the API?"
+msgstr "გამოვაქვეყნოთ ეს რესურსი API-ის მეშვეობით?"
+
+#: includes/page_admin.php
+msgid "REST API Usage"
+msgstr "REST API-ის გამოყენება"
+
+#: includes/page_admin.php
+msgid "Rate Limit Levels"
+msgstr "სიჩქარის ლიმიტის დონეები"
+
+#: includes/page_admin.php
+msgid "Realm"
+msgstr "სფერო"
+
+#: includes/page_admin.php
+msgid "Refresh"
+msgstr "განახლება"
+
+#: includes/page_admin.php
+msgid "Remove"
+msgstr "წაშლა"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Requests"
+msgstr "მოთხოვნები"
+
+#: includes/page_admin.php
+msgid "Requests / Min"
+msgstr "მოთხოვნები / წთ"
+
+#: includes/page_admin.php
+msgid "Requests per Minute"
+msgstr "მოთხოვნები წუთში"
+
+#: includes/page_admin.php
+msgid "Resource"
+msgstr "რესურსი"
+
+#: includes/page_admin.php
+msgid "Resource approved."
+msgstr "რესურსი დამტკიცდა."
+
+#: includes/page_admin.php
+msgid "Resource hidden from the API."
+msgstr "რესურსი დაიმალა API-დან."
+
+#: includes/page_admin.php
+msgid "Resource published."
+msgstr "რესურსი გამოქვეყნდა."
+
+#: includes/page_admin.php includes/ui.php
+msgid "Revoke"
+msgstr "გაუქმება"
+
+#: includes/page_admin.php
+msgid "Revoke this key now?"
+msgstr "გავაუქმოთ ეს გასაღები ახლავე?"
+
+#: includes/page_admin.php
+msgid "Run Now"
+msgstr "ახლავე გაშვება"
+
+#: includes/page_admin.php
+msgid "Save"
+msgstr "შენახვა"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Scopes"
+msgstr "არეალები"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Search"
+msgstr "ძებნა"
+
+#: includes/page_admin.php
+msgid "Served"
+msgstr "მიეწოდება"
+
+#: includes/page_admin.php
+msgid "Set a Per User Override"
+msgstr "მომხმარებლისთვის გადაფარვის დაყენება"
+
+#: includes/page_admin.php
+msgid "Short API URL"
+msgstr "API-ის მოკლე URL"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "ჩვენება"
+
+#: includes/page_admin.php includes/ui.php restapi.php
+msgid "Status"
+msgstr "სტატუსი"
+
+#: includes/page_admin.php
+#, php-format
+msgid "Summary for %s"
+msgstr "შეჯამება: %s"
+
+#: includes/page_admin.php
+msgid "System Limit"
+msgstr "სისტემის ლიმიტი"
+
+#: includes/page_admin.php
+msgid "System Summary"
+msgstr "სისტემის შეჯამება"
+
+#: includes/page_admin.php
+msgid "System Tokens Left"
+msgstr "სისტემის დარჩენილი ტოკენები"
+
+#: includes/page_admin.php
+#, php-format
+msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minute, burst %s. Change the defaults under Settings > REST API."
+msgstr "სისტემა: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი თითო მომხმარებელზე: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი მნიშვნელობები შეცვალეთ აქ: პარამეტრები > REST API."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key was revoked."
+msgstr "გასაღები გაუქმდა."
+
+#: includes/page_admin.php
+msgid "The user now uses the default limits."
+msgstr "მომხმარებელი ახლა ნაგულისხმევ ლიმიტებს იყენებს."
+
+#: includes/page_admin.php
+#, php-format
+msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
+msgstr "ვებსერვერმა ვერ ჩაწერა %s. შექმენით ის ქვემოთ მოცემული შიგთავსით (ახალი შემთხვევითი pepper გენერირდება გვერდის ყოველი ნახვისას), მფლობელით root და ვებსერვერის ჯგუფისთვის წაკითხვადი (mode 0640). შეინახეთ სარეზერვო ასლი: მისი დაკარგვა ყველა API გასაღებს აუქმებს."
+
+#: includes/page_admin.php
+msgid "These resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved above."
+msgstr "ეს რესურსები REST API-სთან ერთად მოდის და მიეწოდება, როგორც კი მათი დამატება ჩაირთვება. სვეტები, რომლებიც დამატების დაინსტალირებულ ვერსიას არ აქვს, ავტომატურად გამოიტოვება; ავტორიზაციის მონაცემები და საიდუმლოებები არასოდეს ქვეყნდება. დამატებას, რომელიც იმავე რესურსს თავად აქვეყნებს restapi_resources hook-ის მეშვეობით, უპირატესობა ენიჭება ზემოთ დამტკიცების შემდეგ."
+
+#: includes/page_admin.php
+msgid "Throttled"
+msgstr "შეზღუდული"
+
+#: includes/page_admin.php
+msgid "Throttled (429)"
+msgstr "შეზღუდული (429)"
+
+#: includes/page_admin.php
+#, php-format
+msgid "To serve the API at %s instead of %s, add one of these rules to the web server configuration for Cacti, then set Settings > REST API > Short API Path to %s. The long path keeps working. More layouts, including a dedicated host name, are in contrib/ and the README."
+msgstr "API-ის მისაწოდებლად მისამართზე %s, ნაცვლად %s-ისა, დაამატეთ ერთ-ერთი ეს წესი Cacti-ის ვებსერვერის კონფიგურაციაში, შემდეგ დააყენეთ პარამეტრები > REST API > API-ის მოკლე ბილიკი მნიშვნელობაზე %s. გრძელი ბილიკი კვლავ იმუშავებს. სხვა ვარიანტები, მათ შორის ცალკე ჰოსტის სახელით, იხილეთ contrib/-სა და README-ში."
+
+#: includes/page_admin.php
+msgid "Unauthenticated"
+msgstr "ავთენტიკაციის გარეშე"
+
+#: includes/page_admin.php
+msgid "Unavailable"
+msgstr "მიუწვდომელი"
+
+#: includes/page_admin.php
+msgid "Updated"
+msgstr "განახლებულია"
+
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "გამოსაყენებელი"
+
+#: includes/page_admin.php
+msgid "User"
+msgstr "მომხმარებელი"
+
+#: includes/page_admin.php
+msgid "User Limit"
+msgstr "მომხმარებლის ლიმიტი"
+
+#: includes/page_admin.php
+msgid "User Tokens Left"
+msgstr "მომხმარებლის დარჩენილი ტოკენები"
+
+#: includes/page_admin.php
+msgid "Users"
+msgstr "მომხმარებლები"
+
+#: includes/page_admin.php
+msgid "Who Is Querying"
+msgstr "ვინ აგზავნის მოთხოვნებს"
+
+#: includes/page_admin.php
+msgid "Window"
+msgstr "ფანჯარა"
+
+#: includes/page_admin.php includes/ui.php
+msgid "Yes"
+msgstr "დიახ"
+
+#: includes/page_admin.php
+msgid "config.php"
+msgstr "config.php"
+
+#: includes/page_admin.php
+msgid "nginx (server block, before the generic PHP location)"
+msgstr "nginx (server ბლოკი, ზოგადი PHP location-ის წინ)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%d graphs"
+msgstr "%d გრაფიკი"
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the CSV layout of Cacti's export instead of JSON."
+msgstr "%s აბრუნებს Cacti-ის ექსპორტის CSV ფორმატს JSON-ის ნაცვლად."
+
+#: includes/page_docs.php
+#, php-format
+msgid "%s returns the same content as Cacti's graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item."
+msgstr "%s აბრუნებს იმავე შიგთავსს, რასაც Cacti-ის გრაფიკის ექსპორტი (Export Graph CSV): სათაური, ვერტიკალური წარწერა, დაწყების და დასრულების თარიღი, ბიჯი, ჯამი, მოსალოდნელი და გამოტოვებული სტრიქონები, გრაფიკის ID, ჰოსტის ID, Nth Percentile და Summation სტრიქონები, შემდეგ კი თითო სტრიქონი ყოველ ბიჯზე, მნიშვნელობით გრაფიკის თითოეული ექსპორტირებული ელემენტისთვის."
+
+#: includes/page_docs.php
+msgid "Authentication"
+msgstr "ავთენტიკაცია"
+
+#: includes/page_docs.php
+msgid "Authorization: Bearer &lt;key&gt; &mdash; manage keys under"
+msgstr "Authorization: Bearer &lt;key&gt; &mdash; გასაღებების მართვა აქ"
+
+#: includes/page_docs.php
+msgid "CDEF"
+msgstr "CDEF"
+
+#: includes/page_docs.php
+msgid "Cacti REST API"
+msgstr "Cacti REST API"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Choose columns with %s (or %s for every column you may see)."
+msgstr "აირჩიეთ სვეტები %s-ით (ან %s ყველა თქვენთვის ხილული სვეტისთვის)."
+
+#: includes/page_docs.php
+msgid "Column"
+msgstr "სვეტი"
+
+#: includes/page_docs.php
+msgid "Columns Returned by /graphs/{id}/data"
+msgstr "სვეტები, რომლებსაც აბრუნებს /graphs/{id}/data"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template."
+msgstr "სვეტები: %s აბრუნებს მხოლოდ ამ სვეტებს. სვეტები დანომრილია გრაფიკის ელემენტების რიგით; ქვემოთ მოცემული ცხრილი მათ ჩამოთვლის არჩეული შაბლონის ყველა გრაფიკისთვის."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Combine filters freely, e.g. %s."
+msgstr "ფილტრების თავისუფლად კომბინირება შეიძლება, მაგ. %s."
+
+#: includes/page_docs.php
+msgid "Consolidation"
+msgstr "კონსოლიდაცია"
+
+#: includes/page_docs.php
+msgid "Current End"
+msgstr "მიმდინარე დასასრული"
+
+#: includes/page_docs.php
+msgid "Current Start"
+msgstr "მიმდინარე დასაწყისი"
+
+#: includes/page_docs.php
+msgid "Data Source"
+msgstr "მონაცემთა წყარო"
+
+#: includes/page_docs.php
+msgid "Download OpenAPI JSON"
+msgstr "OpenAPI JSON-ის ჩამოტვირთვა"
+
+#: includes/page_docs.php
+msgid "Examples"
+msgstr "მაგალითები"
+
+#: includes/page_docs.php
+msgid "Export Columns by Graph Template"
+msgstr "ექსპორტის სვეტები გრაფიკის შაბლონის მიხედვით"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
+msgstr "გაფილტრეთ %s-ით ტოლობისთვის, ან %s-ით ოპერატორით სვეტიდან ფილტრები (eq, ne, in, like, gt, gte, lt, lte)."
+
+#: includes/page_docs.php
+msgid "Graph Data Export"
+msgstr "გრაფიკის მონაცემების ექსპორტი"
+
+#: includes/page_docs.php restapi.php
+msgid "Graph Export"
+msgstr "გრაფიკის ექსპორტი"
+
+#: includes/page_docs.php
+msgid "Graph Template"
+msgstr "გრაფიკის შაბლონი"
+
+#: includes/page_docs.php
+msgid "How to Query"
+msgstr "როგორ გავაგზავნოთ მოთხოვნა"
+
+#: includes/page_docs.php
+msgid "Id"
+msgstr "Id"
+
+#: includes/page_docs.php
+msgid "Item Type"
+msgstr "ელემენტის ტიპი"
+
+#: includes/page_docs.php
+msgid "Legend (CSV header)"
+msgstr "ლეგენდა (CSV სათაური)"
+
+#: includes/page_docs.php
+msgid "Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:"
+msgstr "ლეგენდის ცვლადები, როგორიცაა |host_description| ან |query_ifName|, ივსება თითოეული გრაფიკისთვის. ამ შაბლონის გრაფიკები, რომელთა ნახვაც შეგიძლიათ:"
+
+#: includes/page_docs.php
+msgid "Loading API documentation..."
+msgstr "API დოკუმენტაცია იტვირთება..."
+
+#: includes/page_docs.php includes/ui.php restapi.php
+msgid "My API Keys"
+msgstr "ჩემი API გასაღებები"
+
+#: includes/page_docs.php
+msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
+msgstr "ჩამოითვლება და ბრუნდება მხოლოდ ის სვეტები და სტრიქონები, რომლებსაც თქვენი Cacti-ის უფლებები იძლევა. ავტორიზაციის მონაცემები, როგორიცაა SNMP community-ები და პაროლები, არასოდეს არის ხელმისაწვდომი."
+
+#: includes/page_docs.php
+msgid "OpenAPI"
+msgstr "OpenAPI"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Per graph, %s gives the columns with the legends filled in; per template, %s."
+msgstr "გრაფიკის მიხედვით %s გვაძლევს სვეტებს შევსებული ლეგენდებით; შაბლონის მიხედვით — %s."
+
+#: includes/page_docs.php
+#, php-format
+msgid "Sort with %s (minus for descending), search with %s, page with %s and %s."
+msgstr "დალაგება %s-ით (მინუსი კლებადობისთვის), ძებნა %s-ით, გვერდები %s-ით და %s-ით."
+
+#: includes/page_docs.php
+msgid "The API documentation could not be loaded."
+msgstr "API დოკუმენტაციის ჩატვირთვა ვერ მოხერხდა."
+
+#: includes/page_docs.php
+msgid "This template has no exportable items (only AREA, STACK and LINE items without a VDEF are exported)."
+msgstr "ამ შაბლონს არ აქვს ექსპორტირებადი ელემენტები (ექსპორტირდება მხოლოდ AREA, STACK და LINE ელემენტები VDEF-ის გარეშე)."
+
+#: includes/page_docs.php
+msgid "Time Spans (timespan=)"
+msgstr "დროის მონაკვეთები (timespan=)"
+
+#: includes/page_docs.php
+#, php-format
+msgid "Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used."
+msgstr "დროის დიაპაზონი: %s Cacti-ის დროის მონაკვეთის სახელით ან id-ით (გრაფიკის გვერდის დროის ამრჩევი, მიბმული poller-ის ბოლო გაშვებაზე, როგორც Cacti-ში, ან %s), ან %s და %s unix დროის სახით, ფარდობითი (%s) ან თარიღი (%s). თუ არცერთი არ არის მითითებული, გამოიყენება თქვენი Cacti-ის ნაგულისხმევი დროის მონაკვეთი."
+
+#: includes/page_docs.php
+msgid "Your account cannot view graphs or graph templates."
+msgstr "თქვენს ანგარიშს არ შეუძლია გრაფიკების ან გრაფიკის შაბლონების ნახვა."
+
+#: includes/page_docs.php
+msgid "timespan="
+msgstr "timespan="
+
+#: includes/page_keys.php
+#, php-format
+msgid "A replacement key was issued. The old key keeps working for %d days."
+msgstr "გაიცა შემცვლელი გასაღები. ძველი გასაღები კიდევ %d დღე იმუშავებს."
+
+#: includes/page_keys.php
+msgid "Allowed Networks must be IP addresses or CIDR ranges."
+msgstr "დაშვებული ქსელები უნდა იყოს IP მისამართები ან CIDR დიაპაზონები."
+
+#: includes/page_keys.php
+msgid "Choose a valid lifetime."
+msgstr "აირჩიეთ სწორი მოქმედების ვადა."
+
+#: includes/page_keys.php
+msgid "Give the key a name of up to 64 characters."
+msgstr "მიეცით გასაღებს სახელი, არაუმეტეს 64 სიმბოლოსი."
+
+#: includes/page_keys.php
+msgid "That key does not exist."
+msgstr "ეს გასაღები არ არსებობს."
+
+#: includes/page_keys.php
+msgid "The REST API is not configured yet."
+msgstr "REST API ჯერ არ არის კონფიგურირებული."
+
+#: includes/page_keys.php
+msgid "The key could not be created. See the Cacti log."
+msgstr "გასაღების შექმნა ვერ მოხერხდა. იხილეთ Cacti-ის ჟურნალი."
+
+#: includes/page_keys.php
+msgid "The key could not be renewed."
+msgstr "გასაღების განახლება ვერ მოხერხდა."
+
+#: includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "გასაღების გაუქმება ვერ მოხერხდა."
+
+#: includes/page_keys.php
+msgid "You already have the maximum number of active keys."
+msgstr "უკვე გაქვთ აქტიური გასაღებების მაქსიმალური რაოდენობა."
+
+#: includes/registry.php
+#, php-format
+msgid "Plugin: %s"
+msgstr "დამატება: %s"
+
+#: includes/ui.php setup.php
+#, php-format
+msgid "%d Days"
+msgstr "%d დღე"
+
+#: includes/ui.php
+#, php-format
+msgid "%d Year(s)"
+msgstr "%d წელი"
+
+#: includes/ui.php restapi.php
+msgid "API Documentation"
+msgstr "API დოკუმენტაცია"
+
+#: includes/ui.php
+msgid "All resources I can see"
+msgstr "ყველა რესურსი, რომელსაც ვხედავ"
+
+#: includes/ui.php
+msgid "Allowed Networks"
+msgstr "დაშვებული ქსელები"
+
+#: includes/ui.php
+msgid "Base URL:"
+msgstr "საბაზისო URL:"
+
+#: includes/ui.php restapi.php
+msgid "Column Reference"
+msgstr "სვეტების ცნობარი"
+
+#: includes/ui.php
+msgid "Copy"
+msgstr "კოპირება"
+
+#: includes/ui.php
+msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgstr "დააკოპირეთ ეს გასაღები ახლავე. ის მხოლოდ ერთხელ ჩანს და მოგვიანებით მისი მიღება შეუძლებელია."
+
+#: includes/ui.php
+msgid "Create Key"
+msgstr "გასაღების შექმნა"
+
+#: includes/ui.php
+msgid "Create an API Key"
+msgstr "API გასაღების შექმნა"
+
+#: includes/ui.php
+#, php-format
+msgid "Default sort: %s. Scope: %s. Request cost: %d."
+msgstr "ნაგულისხმევი დალაგება: %s. არეალი: %s. მოთხოვნის ღირებულება: %d."
+
+#: includes/ui.php
+msgid "Description"
+msgstr "აღწერა"
+
+#: includes/ui.php
+msgid "Example:"
+msgstr "მაგალითი:"
+
+#: includes/ui.php
+msgid "Field"
+msgstr "ველი"
+
+#: includes/ui.php
+msgid "Filters"
+msgstr "ფილტრები"
+
+#: includes/ui.php
+msgid "Issue a replacement key? The current key keeps working for the grace period."
+msgstr "გავცეთ შემცვლელი გასაღები? მიმდინარე გასაღები საშეღავათო პერიოდის განმავლობაში კვლავ იმუშავებს."
+
+#: includes/ui.php
+msgid "Leave empty to allow the key from anywhere."
+msgstr "დატოვეთ ცარიელი, რათა გასაღები ნებისმიერი ადგილიდან იყოს დაშვებული."
+
+#: includes/ui.php
+msgid "Lifetime"
+msgstr "მოქმედების ვადა"
+
+#: includes/ui.php
+#, php-format
+msgid "New API Key: %s"
+msgstr "ახალი API გასაღები: %s"
+
+#: includes/ui.php
+msgid "Optional, e.g. 10.0.0.0/8, 192.168.1.20"
+msgstr "არასავალდებულო, მაგ. 10.0.0.0/8, 192.168.1.20"
+
+#: includes/ui.php setup.php
+msgid "REST API"
+msgstr "REST API"
+
+#: includes/ui.php
+msgid "Related collections:"
+msgstr "დაკავშირებული კოლექციები:"
+
+#: includes/ui.php
+msgid "Renew"
+msgstr "განახლება"
+
+#: includes/ui.php
+msgid "Revoke this key now? Clients using it will stop working immediately."
+msgstr "გავაუქმოთ ეს გასაღები ახლავე? მისი გამომყენებელი კლიენტები მაშინვე შეწყვეტენ მუშაობას."
+
+#: includes/ui.php
+msgid "Send the key in the Authorization header as a bearer token. Keys inherit exactly your Cacti permissions, narrowed by their scopes."
+msgstr "გაგზავნეთ გასაღები Authorization სათაურში, როგორც bearer token. გასაღებები ზუსტად თქვენს Cacti-ის უფლებებს იღებენ, შეზღუდულს მათი არეალებით."
+
+#: includes/ui.php
+msgid "Sort"
+msgstr "დალაგება"
+
+#: includes/ui.php
+msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
+msgstr "REST API ჯერ არ არის კონფიგურირებული (plugins/restapi/config.php აკლია). სთხოვეთ Cacti-ის ადმინისტრატორს, გახსნას API ჩანართი."
+
+#: includes/ui.php
+msgid "Type"
+msgstr "ტიპი"
+
+#: includes/ui.php
+msgid "Using the API"
+msgstr "API-ის გამოყენება"
+
+#: includes/ui.php
+#, php-format
+msgid "You already have the maximum of %d active keys. Revoke one to create another."
+msgstr "უკვე გაქვთ მაქსიმუმ %d აქტიური გასაღები. ახლის შესაქმნელად გააუქმეთ ერთ-ერთი."
+
+#: includes/ui.php
+msgid "You have no API keys yet."
+msgstr "ჯერ არ გაქვთ API გასაღებები."
+
+#: includes/ui.php
+msgid "e.g. Grafana dashboard"
+msgstr "მაგ. Grafana-ს დაფა"
+
+#: restapi.php
+msgid "All Keys"
+msgstr "ყველა გასაღები"
+
+#: restapi.php
+msgid "Limits"
+msgstr "ლიმიტები"
+
+#: restapi.php
+msgid "Usage"
+msgstr "გამოყენება"
+
+#: setup.php
+#, php-format
+msgid "%d Years"
+msgstr "%d წელი"
+
+#: setup.php
+msgid "1 Year"
+msgstr "1 წელი"
+
+#: setup.php
+msgid "API"
+msgstr "API"
+
+#: setup.php
+msgid "Active keys a user may hold at once."
+msgstr "აქტიური გასაღებები, რომლებიც მომხმარებელს ერთდროულად შეიძლება ჰქონდეს."
+
+#: setup.php
+msgid "After a key is renewed the old key keeps working this many days so clients can switch over. 0 revokes it immediately."
+msgstr "გასაღების განახლების შემდეგ ძველი გასაღები ამდენი დღე კიდევ იმუშავებს, რათა კლიენტებმა გადართვა მოასწრონ. 0 მას მაშინვე აუქმებს."
+
+#: setup.php
+msgid "After this many bad keys from one address within 5 minutes, that address is refused until the budget refills."
+msgstr "ერთი მისამართიდან 5 წუთში ამდენი არასწორი გასაღების შემდეგ ეს მისამართი უარყოფილი იქნება, სანამ ლიმიტი არ აღდგება."
+
+#: setup.php
+msgid "Automatically Approve Plugin Resources"
+msgstr "დამატებების რესურსების ავტომატური დამტკიცება"
+
+#: setup.php
+msgid "Default Key Lifetime"
+msgstr "გასაღების ნაგულისხმევი მოქმედების ვადა"
+
+#: setup.php
+msgid "Default Page Size"
+msgstr "გვერდის ნაგულისხმევი ზომა"
+
+#: setup.php
+msgid "Email the key owner this many days before a key expires. 0 disables reminders."
+msgstr "ელფოსტის გაგზავნა გასაღების მფლობელისთვის გასაღების ვადის ამოწურვამდე ამდენი დღით ადრე. 0 შეხსენებებს გამორთავს."
+
+#: setup.php
+msgid "Enable the REST API"
+msgstr "REST API-ის ჩართვა"
+
+#: setup.php
+msgid "Expiry Reminder (Days)"
+msgstr "ვადის ამოწურვის შეხსენება (დღე)"
+
+#: setup.php
+msgid "Failed Authentications per IP (5 Minutes)"
+msgstr "წარუმატებელი ავთენტიკაციები თითო IP-ზე (5 წუთი)"
+
+#: setup.php
+msgid "General"
+msgstr "ზოგადი"
+
+#: setup.php
+msgid "How long per minute usage statistics are kept."
+msgstr "რამდენ ხანს ინახება წუთობრივი გამოყენების სტატისტიკა."
+
+#: setup.php
+msgid "Largest per_page a client may request."
+msgstr "უდიდესი per_page, რომელიც კლიენტს შეუძლია მოითხოვოს."
+
+#: setup.php
+msgid "Lifetime of new and renewed keys."
+msgstr "ახალი და განახლებული გასაღებების მოქმედების ვადა."
+
+#: setup.php
+msgid "Maximum Key Lifetime"
+msgstr "გასაღების მაქსიმალური მოქმედების ვადა"
+
+#: setup.php
+msgid "Maximum Keys per User"
+msgstr "გასაღებების მაქსიმუმი თითო მომხმარებელზე"
+
+#: setup.php
+msgid "Maximum Page Size"
+msgstr "გვერდის მაქსიმალური ზომა"
+
+#: setup.php
+msgid "Normal User"
+msgstr "ჩვეულებრივი მომხმარებელი"
+
+#: setup.php
+msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
+msgstr "API-ის არასავალდებულო საჯარო ბილიკი ვერსიის გარეშე, მაგალითად /cacti/api. ის უნდა იყოს მიბმული plugins/restapi/api.php-ზე ვებსერვერის rewrite-ით (იხილეთ README). გამოიყენება გასაღების მაგალითებში, დოკუმენტაციასა და OpenAPI-ის სერვერების სიაში; API პასუხები ყოველთვის იყენებს ბილიკს, რომელსაც კლიენტმა მიმართა. /plugins/restapi/api.php-ისთვის დატოვეთ ცარიელი."
+
+#: setup.php
+msgid "Per User Burst"
+msgstr "პიკური მოთხოვნები თითო მომხმარებელზე"
+
+#: setup.php
+msgid "Per User Requests per Minute"
+msgstr "მოთხოვნები წუთში თითო მომხმარებელზე"
+
+#: setup.php
+msgid "REST API Access (API keys and documentation)"
+msgstr "REST API წვდომა (API გასაღებები და დოკუმენტაცია)"
+
+#: setup.php
+msgid "REST API Administration"
+msgstr "REST API-ის ადმინისტრირება"
+
+#: setup.php
+msgid "Rate Limits"
+msgstr "სიჩქარის ლიმიტები"
+
+#: setup.php
+msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing."
+msgstr "უარყავით API მოთხოვნები, რომლებიც HTTPS-ით არ მოვიდა (ითვალისწინებს სანდო proxy-ს სათაურებს). გამორთეთ მხოლოდ ტესტირებისთვის."
+
+#: setup.php
+msgid "Renewal Grace Period (Days)"
+msgstr "განახლების საშეღავათო პერიოდი (დღე)"
+
+#: setup.php
+msgid "Requests a user may make back to back before the sustained rate applies."
+msgstr "მოთხოვნები, რომლებიც მომხმარებელს შეუძლია ზედიზედ გააგზავნოს, სანამ მდგრადი სიჩქარე ამოქმედდება."
+
+#: setup.php
+msgid "Requests all users together may make back to back."
+msgstr "მოთხოვნები, რომლებიც ყველა მომხმარებელს ერთად შეუძლია ზედიზედ გააგზავნოს."
+
+#: setup.php
+msgid "Require HTTPS"
+msgstr "HTTPS-ის მოთხოვნა"
+
+#: setup.php
+msgid "Rows returned when a request does not set per_page."
+msgstr "დაბრუნებული სტრიქონები, როცა მოთხოვნა per_page-ს არ აყენებს."
+
+#: setup.php
+msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
+msgstr "ცნობილი Cacti-ის დამატებების (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap და მრავალი სხვა) მონაცემების მიწოდება, როგორც კი ისინი ჩაირთვება, ამ დამატებასთან ერთად მოწოდებული განსაზღვრებების გამოყენებით. ცალკეული რესურსების დამალვა შესაძლებელია აქ: API > დამატებების რესურსები."
+
+#: setup.php
+msgid "Short API Path"
+msgstr "API-ის მოკლე ბილიკი"
+
+#: setup.php
+msgid "Sustained rate for all users together. Protects Cacti from overload when many clients are busy at once."
+msgstr "მდგრადი სიჩქარე ყველა მომხმარებლისთვის ერთად. იცავს Cacti-ს გადატვირთვისგან, როცა ბევრი კლიენტი ერთდროულად არის დაკავებული."
+
+#: setup.php
+msgid "Sustained rate for each user. Administrators can override it per user under API > Limits."
+msgstr "მდგრადი სიჩქარე თითოეული მომხმარებლისთვის. ადმინისტრატორებს შეუძლიათ მისი გადაფარვა მომხმარებლის მიხედვით აქ: API > ლიმიტები."
+
+#: setup.php
+msgid "System Administration"
+msgstr "სისტემის ადმინისტრირება"
+
+#: setup.php
+msgid "System Burst"
+msgstr "სისტემის პიკური მოთხოვნები"
+
+#: setup.php
+msgid "System Requests per Minute"
+msgstr "სისტემის მოთხოვნები წუთში"
+
+#: setup.php
+msgid "Usage History (Days)"
+msgstr "გამოყენების ისტორია (დღე)"
+
+#: setup.php
+msgid "Users cannot choose a longer lifetime."
+msgstr "მომხმარებლებს არ შეუძლიათ უფრო ხანგრძლივი ვადის არჩევა."
+
+#: setup.php
+msgid "When unchecked every API request returns 503. Keys and settings are kept."
+msgstr "როცა მონიშნული არ არის, ყოველი API მოთხოვნა აბრუნებს 503-ს. გასაღებები და პარამეტრები შენარჩუნდება."
+
+#: setup.php
+msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
+msgstr "როცა მონიშნული არ არის, სხვა დამატებების მიერ გამოქვეყნებული რესურსები დამალული რჩება, სანამ არ დამტკიცდება აქ: API > დამატებების რესურსები. შეცვლილი განსაზღვრებები ყოველთვის ხელახალ დამტკიცებას საჭიროებს, თუ ეს არ არის მონიშნული."
