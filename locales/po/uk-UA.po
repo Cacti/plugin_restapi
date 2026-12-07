@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:29-0500\n"
-"PO-Revision-Date: 2026-12-06 19:29-0500\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Ukrainian\n"
 "Language: uk-UA\n"
@@ -816,12 +816,12 @@ msgstr "Плагін: %s"
 #: includes/ui.php setup.php
 #, php-format
 msgid "%d Days"
-msgstr "%d дн."
+msgstr "Днів: %d"
 
 #: includes/ui.php
 #, php-format
 msgid "%d Year(s)"
-msgstr "%d р."
+msgstr "Років: %d"
 
 #: includes/ui.php restapi.php
 msgid "API Documentation"

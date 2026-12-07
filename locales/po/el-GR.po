@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 19:29-0500\n"
-"PO-Revision-Date: 2026-12-06 19:29-0500\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
+"PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Greek\n"
 "Language: el-GR\n"
@@ -399,7 +399,7 @@ msgstr "Υπάρχει, τρέχον αναγνωριστικό pepper %d, %d ο
 
 #: includes/page_admin.php
 msgid "Publish this resource through the API?"
-msgstr "Δημοσίευση αυτού του πόρου μέσω του API;"
+msgstr "Δημοσίευση αυτού του πόρου μέσω του API;"
 
 #: includes/page_admin.php
 msgid "REST API Usage"
@@ -455,7 +455,7 @@ msgstr "Ανάκληση"
 
 #: includes/page_admin.php
 msgid "Revoke this key now?"
-msgstr "Ανάκληση αυτού του κλειδιού τώρα;"
+msgstr "Ανάκληση αυτού του κλειδιού τώρα;"
 
 #: includes/page_admin.php
 msgid "Run Now"
