@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -318,6 +318,10 @@ msgstr "Dados"
 msgid "Default"
 msgstr "Padrão"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Tamanho padrão da página"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Limite padrão do usuário"
@@ -334,6 +338,20 @@ msgstr "Erros"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Erros: %s das requisições"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Cada solicitação de coleção retorna no máximo o Tamanho máximo de página. Os"
+" clientes leem resultados maiores uma página por vez com %s e %s, ou "
+"qualquer intervalo de linhas com %s e %s: %s retorna as linhas 201 a 400. "
+"Uma solicitação acima do máximo é recusada com 400. São os mesmos valores de"
+" Configurações > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -385,6 +403,10 @@ msgstr "Nome da chave"
 msgid "Keys"
 msgstr "Chaves"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Maior per_page ou limit que um cliente pode solicitar."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -434,6 +456,10 @@ msgstr "Manutenção"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Manutenção concluída."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Tamanho máximo da página"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -494,6 +520,19 @@ msgstr ""
 "restapi_resources. Um recurso só é servido depois que um administrador o "
 "aprova aqui, e precisa de nova aprovação sempre que sua definição mudar. "
 "Veja docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Os tamanhos de página devem ser números inteiros de 1 a %s, e o padrão não "
+"pode exceder o máximo."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Paginação e limites de linhas"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -611,6 +650,19 @@ msgstr "Revogar esta chave agora?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Revogadas (30 dias)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Limites de linhas salvos."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Linhas por solicitação"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"Linhas retornadas quando uma solicitação não define per_page nem limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1033,9 +1085,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Ordene com %s (menos para decrescente), pesquise com %s, pagine com %s e %s."
+"Ordene com %s (menos para decrescente) e pesquise com %s. Pagine com %s e "
+"%s, ou leia qualquer intervalo de linhas com %s e %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1342,10 +1396,6 @@ msgid "Default Key Lifetime"
 msgstr "Validade padrão da chave"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Tamanho padrão da página"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1374,10 +1424,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Por quanto tempo as estatísticas de uso por minuto são mantidas."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Maior per_page que um cliente pode solicitar."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Validade das chaves novas e renovadas."
 
@@ -1388,10 +1434,6 @@ msgstr "Validade máxima da chave"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Máximo de chaves por usuário"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Tamanho máximo da página"
 
 #: setup.php
 msgid "Normal User"
@@ -1453,10 +1495,6 @@ msgstr "Requisições que todos os usuários juntos podem fazer em sequência."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Exigir HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Linhas retornadas quando uma requisição não define per_page."
 
 #: setup.php
 msgid ""

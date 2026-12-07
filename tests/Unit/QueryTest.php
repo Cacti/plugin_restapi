@@ -108,7 +108,94 @@ describe('query parsing', function () {
 
 		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['per_page' => '501']))->status)->toBe(400);
 		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['page' => '0']))->status)->toBe(400);
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['limit' => '5']))->status)->toBe(400);
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['page' => '99999999999999999999']))->status)->toBe(400);
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['start' => '5']))->status)->toBe(400);
+	});
+
+	it('returns any row range with offset and limit', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		expect(restapi_parse_query($fields, $res, ['offset' => '200', 'limit' => '200']))
+			->offset->toBe(200)
+			->per_page->toBe(200)
+			->page->toBe(2)
+			->paging->toBe('offset');
+
+		expect(restapi_parse_query($fields, $res, ['offset' => '199']))
+			->offset->toBe(199)
+			->per_page->toBe(50)
+			->page->toBe(4);
+
+		expect(restapi_parse_query($fields, $res, ['limit' => '10']))
+			->offset->toBe(0)
+			->per_page->toBe(10);
+
+		expect(restapi_parse_query($fields, $res, ['page' => '3', 'per_page' => '20']))
+			->offset->toBe(40)
+			->paging->toBe('page');
+	});
+
+	it('rejects bad offsets and limits, and mixing them with page and per_page', function (array $params) {
+		[$res, $fields] = restapi_test_devices();
+
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, $params))->status)->toBe(400);
+	})->with([
+		'limit over max'      => [['limit' => '501']],
+		'zero limit'          => [['limit' => '0']],
+		'negative offset'     => [['offset' => '-1']],
+		'offset not integer'  => [['offset' => '1.5']],
+		'offset too large'    => [['offset' => '1000000001']],
+		'offset with page'    => [['offset' => '10', 'page' => '2']],
+		'limit with per_page' => [['limit' => '10', 'per_page' => '10']],
+	]);
+
+	it('follows the configured default and maximum page size', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		$GLOBALS['restapi_test_settings']['restapi_page_size_default'] = '25';
+		$GLOBALS['restapi_test_settings']['restapi_page_size_max']     = '100';
+
+		expect(restapi_parse_query($fields, $res, [])['per_page'])->toBe(25);
+		expect(restapi_parse_query($fields, $res, ['limit' => '100'])['per_page'])->toBe(100);
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['limit' => '101']))->getMessage())->toContain('between 1 and 100');
+	});
+});
+
+describe('page size settings', function () {
+	it('keeps the default within the maximum', function () {
+		$GLOBALS['restapi_test_settings']['restapi_page_size_default'] = '800';
+		$GLOBALS['restapi_test_settings']['restapi_page_size_max']     = '200';
+
+		expect(restapi_page_size_limits())->toBe(['default' => 200, 'max' => 200]);
+	});
+
+	it('saves valid values from the Limits tab', function () {
+		expect(restapi_page_size_save('0100', '1000'))->toBeTrue();
+		expect(restapi_page_size_limits())->toBe(['default' => 100, 'max' => 1000]);
+	});
+
+	it('refuses values out of range or a default above the maximum', function (mixed $default, mixed $max) {
+		expect(restapi_page_size_save($default, $max))->toBeFalse();
+		expect($GLOBALS['restapi_test_settings']['restapi_page_size_max'])->toBe('500');
+	})->with([
+		'default above max' => ['600', '500'],
+		'zero'              => ['0', '500'],
+		'over the ceiling'  => ['50', '10001'],
+		'not a number'      => ['abc', '500'],
+		'not scalar'        => [['50'], '500'],
+	]);
+
+	it('names offset and limit next to per_page on the Settings tab', function () {
+		$GLOBALS['restapi_test_page'] = 'settings.php';
+		$GLOBALS['tabs']              = [];
+		$GLOBALS['settings']          = [];
+
+		restapi_config_settings();
+
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_default']['description'])->toContain('per_page or limit');
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_max']['description'])->toContain('per_page or limit');
+
+		unset($GLOBALS['restapi_test_page'], $GLOBALS['tabs'], $GLOBALS['settings']);
 	});
 });
 
@@ -139,6 +226,11 @@ describe('handler row filtering', function () {
 		[$out] = restapi_filter_rows($rows, $res['fields'], ['filters' => [['name', 'like', ['Inlet%']]], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 10]);
 
 		expect(array_column($out, 'id'))->toBe([1, 3]);
+
+		[$out, $total] = restapi_filter_rows($rows, $res['fields'], ['filters' => [], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 2, 'offset' => 1]);
+
+		expect($total)->toBe(3);
+		expect(array_column($out, 'id'))->toBe([2, 3]);
 	});
 });
 
@@ -206,5 +298,30 @@ describe('paging links', function () {
 		expect($links['last'])->toContain('page=4');
 		expect($links['prev'])->toContain('page=1');
 		expect($links['next'])->toContain('page=3');
+	});
+
+	it('links offset windows when the request used offset and limit', function () {
+		$links = restapi_page_links('devices', ['offset' => '199', 'limit' => '100'], 2, 100, 450, 199);
+
+		expect(array_keys($links))->toBe(['self', 'first', 'last', 'prev', 'next']);
+		expect($links['self'])->toEndWith('/devices?offset=199&limit=100');
+		expect($links['first'])->toEndWith('offset=0&limit=100');
+		expect($links['last'])->toEndWith('offset=350&limit=100');
+		expect($links['prev'])->toEndWith('offset=99&limit=100');
+		expect($links['next'])->toEndWith('offset=299&limit=100');
+
+		$links = restapi_page_links('devices', [], 1, 100, 40, 0);
+
+		expect(array_keys($links))->toBe(['self', 'first', 'last']);
+		expect($links['last'])->toEndWith('offset=0&limit=100');
+
+		expect(restapi_page_links('devices', [], 1, 10, 30, 500)['prev'])->toEndWith('offset=20&limit=10');
+	});
+
+	it('reports the offset and limit in the paging metadata', function () {
+		$query = ['page' => 3, 'per_page' => 20, 'offset' => 40];
+
+		expect(restapi_page_meta($query, 45))->toBe(['total' => 45, 'page' => 3, 'per_page' => 20, 'pages' => 3, 'offset' => 40, 'limit' => 20]);
+		expect(restapi_page_meta($query, 0)['pages'])->toBe(1);
 	});
 });

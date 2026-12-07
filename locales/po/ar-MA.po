@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Arabic (Morocco)\n"
@@ -316,6 +316,10 @@ msgstr "البيانات"
 msgid "Default"
 msgstr "افتراضي"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "حجم الصفحة الافتراضي"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "الحد الافتراضي للمستخدم"
@@ -332,6 +336,19 @@ msgstr "الأخطاء"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "الأخطاء: %s من الطلبات"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"يُعيد كل طلب مجموعة على الأكثر الحد الأقصى لحجم الصفحة. يقرأ العملاء النتائج"
+" الأكبر صفحةً تلو الأخرى باستخدام %s و%s، أو أي نطاق من الصفوف باستخدام %s "
+"و%s: يُعيد %s الصفوف من 201 إلى 400. يُرفض الطلب الذي يتجاوز الحد الأقصى "
+"بالرمز 400. هذه هي نفس القيم الموجودة ضمن الإعدادات > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -383,6 +400,10 @@ msgstr "اسم المفتاح"
 msgid "Keys"
 msgstr "المفاتيح"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "أكبر قيمة per_page أو limit يمكن للعميل طلبها."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -432,6 +453,10 @@ msgstr "الصيانة"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "اكتملت الصيانة."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "الحد الأقصى لحجم الصفحة"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -491,6 +516,19 @@ msgstr ""
 "يمكن للإضافات الأخرى نشر موارد للقراءة فقط عبر الخطاف restapi_resources. لا "
 "يُقدَّم المورد إلا بعد موافقة المسؤول عليه هنا، ويحتاج إلى موافقة جديدة كلما"
 " تغير تعريفه. راجع docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"يجب أن تكون أحجام الصفحات أعدادًا صحيحة من 1 إلى %s، ولا يمكن أن تتجاوز "
+"القيمة الافتراضية الحد الأقصى."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "التقسيم إلى صفحات وحدود الصفوف"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -608,6 +646,18 @@ msgstr "إلغاء هذا المفتاح الآن؟"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "مُلغاة (30 يومًا)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "تم حفظ حدود الصفوف."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "الصفوف لكل طلب"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "الصفوف المُعادة عندما لا يحدد الطلب per_page أو limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1022,10 +1072,11 @@ msgstr "لكل رسم بياني، يعطي %s الأعمدة مع ملء وسا
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"رتّب باستخدام %s (علامة الطرح للترتيب التنازلي)، وابحث باستخدام %s، وتنقّل "
-"بين الصفحات باستخدام %s و%s."
+"رتّب باستخدام %s (علامة الطرح للترتيب التنازلي) وابحث باستخدام %s. قسّم إلى "
+"صفحات باستخدام %s و%s، أو اقرأ أي نطاق من الصفوف باستخدام %s و%s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1323,10 +1374,6 @@ msgid "Default Key Lifetime"
 msgstr "مدة صلاحية المفتاح الافتراضية"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "حجم الصفحة الافتراضي"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1355,10 +1402,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "مدة الاحتفاظ بإحصاءات الاستخدام لكل دقيقة."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "أكبر قيمة per_page يمكن للعميل طلبها."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "مدة صلاحية المفاتيح الجديدة والمُجدَّدة."
 
@@ -1369,10 +1412,6 @@ msgstr "الحد الأقصى لمدة صلاحية المفتاح"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "الحد الأقصى للمفاتيح لكل مستخدم"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "الحد الأقصى لحجم الصفحة"
 
 #: setup.php
 msgid "Normal User"
@@ -1433,10 +1472,6 @@ msgstr "عدد الطلبات التي يمكن لجميع المستخدمين 
 #: setup.php
 msgid "Require HTTPS"
 msgstr "طلب HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "عدد الصفوف المُرجعة عندما لا يحدد الطلب per_page."
 
 #: setup.php
 msgid ""

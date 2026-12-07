@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Latvian\n"
@@ -318,6 +318,10 @@ msgstr "Dati"
 msgid "Default"
 msgstr "Noklusējums"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Noklusējuma lapas izmērs"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Noklusējuma lietotāja ierobežojums"
@@ -334,6 +338,20 @@ msgstr "Kļūdas"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Kļūdas: %s no pieprasījumiem"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Katrs kolekcijas pieprasījums atgriež ne vairāk kā Maksimālo lapas izmēru. "
+"Klienti lielākus rezultātus lasa pa lapai ar %s un %s vai jebkuru rindu "
+"diapazonu ar %s un %s: %s atgriež rindas no 201 līdz 400. Pieprasījums virs "
+"maksimuma tiek noraidīts ar 400. Tās ir tās pašas vērtības, kas sadaļā "
+"Iestatījumi > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -385,6 +403,10 @@ msgstr "Atslēgas nosaukums"
 msgid "Keys"
 msgstr "Atslēgas"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "Lielākais per_page vai limit, ko klients var pieprasīt."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -434,6 +456,10 @@ msgstr "Apkope"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Apkope pabeigta."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Maksimālais lapas izmērs"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -496,6 +522,19 @@ msgstr ""
 "restapi_resources āķi. Resurss tiek pasniegts tikai pēc tam, kad "
 "administrators to šeit apstiprina, un tam atkal nepieciešams apstiprinājums "
 "ikreiz, kad mainās tā definīcija. Skatiet docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Lapas izmēriem jābūt veseliem skaitļiem no 1 līdz %s, un noklusējuma vērtība"
+" nedrīkst pārsniegt maksimālo."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Lapošana un rindu ierobežojumi"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -613,6 +652,18 @@ msgstr "Atsaukt šo atslēgu tūlīt?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Atsauktas (30 dienas)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Rindu ierobežojumi saglabāti."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Rindas vienā pieprasījumā"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Atgrieztās rindas, ja pieprasījumā nav iestatīts per_page vai limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1038,10 +1089,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Kārtojiet ar %s (mīnuss dilstošai secībai), meklējiet ar %s, lapojiet ar %s "
-"un %s."
+"Kārtojiet ar %s (mīnuss dilstošai secībai) un meklējiet ar %s. Lapojiet ar "
+"%s un %s vai lasiet jebkuru rindu diapazonu ar %s un %s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1347,10 +1399,6 @@ msgid "Default Key Lifetime"
 msgstr "Noklusējuma atslēgas darbības laiks"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Noklusējuma lapas izmērs"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1379,10 +1427,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Cik ilgi tiek glabāta minūtes lietojuma statistika."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "Lielākais per_page, ko klients drīkst pieprasīt."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Jaunu un atjaunotu atslēgu darbības laiks."
 
@@ -1393,10 +1437,6 @@ msgstr "Maksimālais atslēgas darbības laiks"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Maksimālais atslēgu skaits lietotājam"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Maksimālais lapas izmērs"
 
 #: setup.php
 msgid "Normal User"
@@ -1458,10 +1498,6 @@ msgstr "Pieprasījumi, ko visi lietotāji kopā drīkst veikt pēc kārtas."
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Pieprasīt HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Atgriezto rindu skaits, ja pieprasījumā nav iestatīts per_page."
 
 #: setup.php
 msgid ""

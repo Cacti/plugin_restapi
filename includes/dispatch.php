@@ -396,13 +396,8 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 
 			restapi_send(200, [
 				'data'  => $result['data'],
-				'meta'  => [
-					'total'    => $result['total'],
-					'page'     => $query['page'],
-					'per_page' => $query['per_page'],
-					'pages'    => max(1, (int) ceil($result['total'] / $query['per_page'])),
-				],
-				'links' => restapi_page_links($route['res']['path'], $_GET, $query['page'], $query['per_page'], $result['total']),
+				'meta'  => restapi_page_meta($query, $result['total']),
+				'links' => restapi_page_links($route['res']['path'], $_GET, $query['page'], $query['per_page'], $result['total'], $query['paging'] === 'offset' ? $query['offset'] : null),
 			], $headers);
 		case 'item':
 			$result = restapi_run_query($route['res'], $user_id, $_GET, [['id', 'eq', [$route['id']]]], true);
@@ -424,13 +419,8 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 
 			restapi_send(200, [
 				'data'  => $result['data'],
-				'meta'  => [
-					'total'    => $result['total'],
-					'page'     => $query['page'],
-					'per_page' => $query['per_page'],
-					'pages'    => max(1, (int) ceil($result['total'] / $query['per_page'])),
-				],
-				'links' => restapi_page_links($route['res']['path'] . '/' . $route['id'] . '/' . $route['child'], $_GET, $query['page'], $query['per_page'], $result['total']),
+				'meta'  => restapi_page_meta($query, $result['total']),
+				'links' => restapi_page_links($route['res']['path'] . '/' . $route['id'] . '/' . $route['child'], $_GET, $query['page'], $query['per_page'], $result['total'], $query['paging'] === 'offset' ? $query['offset'] : null),
 			], $headers);
 		case 'graph-image':
 			restapi_graph_image($route, $user_id);

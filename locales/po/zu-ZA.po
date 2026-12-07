@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Zulu\n"
@@ -319,6 +319,10 @@ msgstr "Idatha"
 msgid "Default"
 msgstr "Okuzenzakalelayo"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "Usayizi Wekhasi Ozenzakalelayo"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "Umkhawulo womsebenzisi ozenzakalelayo"
@@ -335,6 +339,20 @@ msgstr "Amaphutha"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "Amaphutha: %s wezicelo"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"Isicelo ngasinye seqoqo sibuyisa imigqa engeqi kuSayizi Wekhasi Ophezulu. "
+"Amaklayenti afunda imiphumela emikhulu ikhasi ngekhasi nge-%s ne-%s, noma "
+"yibuphi ububanzi bemigqa nge-%s ne-%s: %s ibuyisa imigqa engu-201 kuya "
+"ku-400. Isicelo esingaphezu kokuphezulu siyenqatshwa nge-400. Lawa ngamanani"
+" afanayo nalawo angaphansi kokuthi Izilungiselelo > REST API."
 
 #: includes/page_admin.php
 msgid ""
@@ -387,6 +405,10 @@ msgstr "Igama lokhiye"
 msgid "Keys"
 msgstr "Okhiye"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "I-per_page noma i-limit enkulu kakhulu iklayenti elingayicela."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -436,6 +458,10 @@ msgstr "Ukunakekelwa"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "Ukunakekelwa kuqediwe."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "Usayizi Wekhasi Omkhulu"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -496,6 +522,19 @@ msgstr ""
 "restapi_resources. Insiza inikezwa kuphela ngemva kokuba umlawuli eyigunyaze"
 " lapha, futhi idinga ukugunyazwa futhi noma nini lapho incazelo yayo "
 "ishintsha. Bheka docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"Osayizi bekhasi kumele babe izinombolo eziphelele kusuka ku-1 kuya ku-%s, "
+"futhi okuzenzakalelayo akukwazi ukweqa okuphezulu."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "Ukwahlukanisa ngamakhasi nemikhawulo yemigqa"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -613,6 +652,18 @@ msgstr "Hoxisa lo khiye manje?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "Kuhoxisiwe (izinsuku ezingu-30)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "Imikhawulo yemigqa ilondoloziwe."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "Imigqa ngesicelo ngasinye"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "Imigqa ebuyiswayo uma isicelo singasethi per_page noma limit."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1037,10 +1088,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"Hlela nge-%s (khipha ukuze kwehle), sesha nge-%s, amakhasi nge-%s kanye "
-"ne-%s."
+"Hlunga nge-%s (susa ukuze kwehle) bese usesha nge-%s. Hlukanisa ngamakhasi "
+"nge-%s ne-%s, noma ufunde noma yibuphi ububanzi bemigqa nge-%s ne-%s."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1349,10 +1401,6 @@ msgid "Default Key Lifetime"
 msgstr "Isikhathi Sokuphila Sokhiye Esizenzakalelayo"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "Usayizi Wekhasi Ozenzakalelayo"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1381,10 +1429,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "Isikhathi okugcinwa ngaso izibalo zokusetshenziswa ngomzuzu."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "I-per_page enkulu kakhulu iklayenti elingayicela."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "Isikhathi sokuphila sokhiye abasha nabavuselelwe."
 
@@ -1395,10 +1439,6 @@ msgstr "Isikhathi Sokuphila Sokhiye Esiphezulu"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "Okhiye Abaphezulu Ngomsebenzisi"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "Usayizi Wekhasi Omkhulu"
 
 #: setup.php
 msgid "Normal User"
@@ -1462,10 +1502,6 @@ msgstr ""
 #: setup.php
 msgid "Require HTTPS"
 msgstr "Dinga i-HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "Imigqa ebuyiswayo lapho isicelo singasethi i-per_page."
 
 #: setup.php
 msgid ""

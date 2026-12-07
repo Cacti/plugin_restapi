@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Korean\n"
@@ -312,6 +312,10 @@ msgstr "데이터"
 msgid "Default"
 msgstr "기본값"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "기본 페이지 크기"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "기본 사용자 제한"
@@ -328,6 +332,18 @@ msgstr "오류"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "오류: 요청의 %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"모든 컬렉션 요청은 최대 페이지 크기까지만 반환합니다. 클라이언트는 더 큰 결과를 %s 및 %s(으)로 한 페이지씩 읽거나 %s 및 "
+"%s(으)로 원하는 행 범위를 읽습니다. %s는 201~400번째 행을 반환합니다. 최댓값을 초과하는 요청은 400으로 거부됩니다. 이 "
+"값은 설정 > REST API의 값과 같습니다."
 
 #: includes/page_admin.php
 msgid ""
@@ -378,6 +394,10 @@ msgstr "키 이름"
 msgid "Keys"
 msgstr "키"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "클라이언트가 요청할 수 있는 최대 per_page 또는 limit 값입니다."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -427,6 +447,10 @@ msgstr "유지 관리"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "유지 관리가 완료되었습니다."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "최대 페이지 크기"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -485,6 +509,17 @@ msgid ""
 msgstr ""
 "다른 플러그인은 restapi_resources 훅을 통해 읽기 전용 리소스를 게시할 수 있습니다. 리소스는 관리자가 여기에서 승인한 "
 "후에만 제공되며, 정의가 변경될 때마다 다시 승인해야 합니다. docs/PLUGIN_DEVELOPERS.md를 참조하십시오."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr "페이지 크기는 1부터 %s까지의 정수여야 하며 기본값은 최댓값을 초과할 수 없습니다."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "페이징 및 행 제한"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -602,6 +637,18 @@ msgstr "지금 이 키를 폐기하시겠습니까?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "폐기됨 (30일)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "행 제한을 저장했습니다."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "요청당 행 수"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "요청에서 per_page 또는 limit를 지정하지 않을 때 반환되는 행 수입니다."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1009,8 +1056,11 @@ msgstr "그래프별로는 %s이(가) 범례가 채워진 열을 제공하고, �
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "%s(으)로 정렬(빼기 기호는 내림차순), %s(으)로 검색, %s 및 %s(으)로 페이지를 지정합니다."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr ""
+"%s(으)로 정렬하고(내림차순은 마이너스) %s(으)로 검색합니다. %s 및 %s(으)로 페이징하거나 %s 및 %s(으)로 원하는 행 "
+"범위를 읽습니다."
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1300,10 +1350,6 @@ msgid "Default Key Lifetime"
 msgstr "기본 키 수명"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "기본 페이지 크기"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1330,10 +1376,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "분 단위 사용량 통계를 보관하는 기간입니다."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "클라이언트가 요청할 수 있는 최대 per_page입니다."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "새로 생성되거나 갱신된 키의 수명입니다."
 
@@ -1344,10 +1386,6 @@ msgstr "최대 키 수명"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "사용자당 최대 키 수"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "최대 페이지 크기"
 
 #: setup.php
 msgid "Normal User"
@@ -1405,10 +1443,6 @@ msgstr "모든 사용자가 합쳐서 연속으로 보낼 수 있는 요청 수�
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS 필요"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "요청에 per_page가 설정되지 않았을 때 반환되는 행 수입니다."
 
 #: setup.php
 msgid ""

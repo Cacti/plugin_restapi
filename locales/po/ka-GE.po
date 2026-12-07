@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Georgian\n"
@@ -318,6 +318,10 @@ msgstr "მონაცემები"
 msgid "Default"
 msgstr "ნაგულისხმევი"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "გვერდის ნაგულისხმევი ზომა"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "მომხმარებლის ნაგულისხმევი ლიმიტი"
@@ -334,6 +338,20 @@ msgstr "შეცდომები"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "შეცდომები: მოთხოვნების %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"კოლექციის ყოველი მოთხოვნა აბრუნებს არაუმეტეს მაქსიმალური გვერდის ზომისა. "
+"კლიენტები დიდ შედეგებს კითხულობენ გვერდ-გვერდ %s-ით და %s-ით, ან სტრიქონების"
+" ნებისმიერ დიაპაზონს %s-ით და %s-ით: %s აბრუნებს სტრიქონებს 201-დან 400-მდე."
+" მაქსიმუმზე მეტი მოთხოვნა უარყოფილია 400-ით. ეს იგივე მნიშვნელობებია, რაც "
+"პარამეტრები > REST API-ში."
 
 #: includes/page_admin.php
 msgid ""
@@ -386,6 +404,10 @@ msgstr "გასაღების სახელი"
 msgid "Keys"
 msgstr "გასაღებები"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "უდიდესი per_page ან limit, რომელიც კლიენტს შეუძლია მოითხოვოს."
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -435,6 +457,10 @@ msgstr "მომსახურება"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "მომსახურება დასრულდა."
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "გვერდის მაქსიმალური ზომა"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -495,6 +521,19 @@ msgstr ""
 "restapi_resources hook-ის მეშვეობით. რესურსი მხოლოდ მას შემდეგ მიეწოდება, "
 "რაც ადმინისტრატორი აქ დაამტკიცებს, და ხელახალ დამტკიცებას საჭიროებს ყოველი "
 "განსაზღვრების შეცვლისას. იხილეთ docs/PLUGIN_DEVELOPERS.md."
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr ""
+"გვერდის ზომები უნდა იყოს მთელი რიცხვები 1-დან %s-მდე, ხოლო ნაგულისხმევი არ "
+"შეიძლება აღემატებოდეს მაქსიმუმს."
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "გვერდებად დაყოფა და სტრიქონების ლიმიტები"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -612,6 +651,19 @@ msgstr "გავაუქმოთ ეს გასაღები ახლა
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "გაუქმებული (30 დღე)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "სტრიქონების ლიმიტები შენახულია."
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "სტრიქონები თითო მოთხოვნაზე"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr ""
+"დაბრუნებული სტრიქონები, როცა მოთხოვნა არ აყენებს per_page-ს ან limit-ს."
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1034,9 +1086,11 @@ msgstr ""
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
 msgstr ""
-"დალაგება %s-ით (მინუსი კლებადობისთვის), ძებნა %s-ით, გვერდები %s-ით და "
+"დაალაგეთ %s-ით (მინუსი კლებადობისთვის) და მოძებნეთ %s-ით. დაყავით გვერდებად "
+"%s-ით და %s-ით, ან წაიკითხეთ სტრიქონების ნებისმიერი დიაპაზონი %s-ით და "
 "%s-ით."
 
 #: includes/page_docs.php
@@ -1344,10 +1398,6 @@ msgid "Default Key Lifetime"
 msgstr "გასაღების ნაგულისხმევი მოქმედების ვადა"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "გვერდის ნაგულისხმევი ზომა"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1376,10 +1426,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "რამდენ ხანს ინახება წუთობრივი გამოყენების სტატისტიკა."
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "უდიდესი per_page, რომელიც კლიენტს შეუძლია მოითხოვოს."
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "ახალი და განახლებული გასაღებების მოქმედების ვადა."
 
@@ -1390,10 +1436,6 @@ msgstr "გასაღების მაქსიმალური მოქ�
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "გასაღებების მაქსიმუმი თითო მომხმარებელზე"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "გვერდის მაქსიმალური ზომა"
 
 #: setup.php
 msgid "Normal User"
@@ -1456,10 +1498,6 @@ msgstr ""
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS-ის მოთხოვნა"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "დაბრუნებული სტრიქონები, როცა მოთხოვნა per_page-ს არ აყენებს."
 
 #: setup.php
 msgid ""

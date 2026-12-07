@@ -107,7 +107,7 @@ function restapi_docs_columns(int $user_id): void {
 	print '<li>' . __('Choose columns with %s (or %s for every column you may see).', '<code>fields=id,description,status</code>', '<code>fields=*</code>', 'restapi') . '</li>';
 	print '<li>' . __('Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte).', '<code>filter[host_template_id]=5</code>', '<code>filter[last_updated][gte]=2026-12-01</code>', 'restapi') . '</li>';
 	print '<li>' . __('Combine filters freely, e.g. %s.', '<code>/devices?filter[site_id]=3&amp;filter[location][like]=NYC*&amp;filter[status][in]=1,2</code>', 'restapi') . '</li>';
-	print '<li>' . __('Sort with %s (minus for descending), search with %s, page with %s and %s.', '<code>sort=-availability,description</code>', '<code>search=core</code>', '<code>page</code>', '<code>per_page</code>', 'restapi') . '</li>';
+	print '<li>' . __('Sort with %s (minus for descending) and search with %s. Page with %s and %s, or read any row range with %s and %s.', '<code>sort=-availability,description</code>', '<code>search=core</code>', '<code>page</code>', '<code>per_page</code>', '<code>offset</code>', '<code>limit</code>', 'restapi') . '</li>';
 	print '<li>' . __('Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available.', 'restapi') . '</li>';
 	print '</ul>';
 

@@ -113,6 +113,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 		}
 	}
 
+	$sizes  = restapi_page_size_limits();
 	$params = [
 		[
 			'name'        => 'fields',
@@ -132,14 +133,26 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 		[
 			'name'        => 'page',
 			'in'          => 'query',
-			'description' => 'Page number, starting at 1.',
-			'schema'      => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
+			'description' => 'Page number, starting at 1. Cannot be combined with offset or limit.',
+			'schema'      => ['type' => 'integer', 'minimum' => 1, 'maximum' => RESTAPI_OFFSET_CEILING, 'default' => 1],
 		],
 		[
 			'name'        => 'per_page',
 			'in'          => 'query',
 			'description' => 'Rows per page.',
-			'schema'      => ['type' => 'integer', 'minimum' => 1, 'maximum' => restapi_setting_int('restapi_page_size_max', 1, 10000), 'default' => restapi_setting_int('restapi_page_size_default', 1, 10000)],
+			'schema'      => ['type' => 'integer', 'minimum' => 1, 'maximum' => $sizes['max'], 'default' => $sizes['default']],
+		],
+		[
+			'name'        => 'offset',
+			'in'          => 'query',
+			'description' => 'Rows to skip before the first row returned, starting at 0. With limit, returns any row range: offset=200&limit=200 returns rows 201 to 400. Cannot be combined with page or per_page.',
+			'schema'      => ['type' => 'integer', 'minimum' => 0, 'maximum' => RESTAPI_OFFSET_CEILING, 'default' => 0],
+		],
+		[
+			'name'        => 'limit',
+			'in'          => 'query',
+			'description' => 'Rows to return from offset.',
+			'schema'      => ['type' => 'integer', 'minimum' => 1, 'maximum' => $sizes['max'], 'default' => $sizes['default']],
 		],
 	];
 
@@ -223,7 +236,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			'version'     => $info['version'] ?? '1.0',
 			'description' => "Read-only REST API for Cacti. Only GET (and HEAD/OPTIONS) is supported.\n\n" .
 				"Authenticate with `Authorization: Bearer <key>`. Create keys under Profile > API Keys.\n\n" .
-				'Collections accept `fields`, `filter[field]` or `filter[field][op]`, `sort`, `search`, `page` and `per_page`. ' .
+				'Collections accept `fields`, `filter[field]` or `filter[field][op]`, `sort`, `search`, and either `page` and `per_page` or `offset` and `limit`. ' .
 				'Only the endpoints and fields your account may see are listed here.',
 			'license'     => ['name' => 'GPL-2.0-or-later', 'identifier' => 'GPL-2.0-or-later'],
 		],
@@ -257,6 +270,8 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 						'page'     => ['type' => 'integer'],
 						'per_page' => ['type' => 'integer'],
 						'pages'    => ['type' => 'integer'],
+						'offset'   => ['type' => 'integer', 'description' => 'Rows skipped before the first row returned.'],
+						'limit'    => ['type' => 'integer', 'description' => 'Rows requested, the same as per_page.'],
 					],
 				],
 				'ExportColumn' => [

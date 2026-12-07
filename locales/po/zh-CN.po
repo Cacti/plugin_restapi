@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -311,6 +311,10 @@ msgstr "数据"
 msgid "Default"
 msgstr "默认"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "默认页面大小"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "默认用户限制"
@@ -327,6 +331,17 @@ msgstr "错误"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "错误：占请求的 %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"每个集合请求最多返回最大页面大小的行数。客户端可以使用 %s 和 %s 逐页读取较大的结果，或使用 %s 和 %s 读取任意行范围：%s 返回第 201"
+" 到 400 行。超过最大值的请求将以 400 拒绝。这些值与 设置 > REST API 中的相同。"
 
 #: includes/page_admin.php
 msgid ""
@@ -377,6 +392,10 @@ msgstr "密钥名称"
 msgid "Keys"
 msgstr "密钥"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "客户端可请求的最大 per_page 或 limit。"
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -426,6 +445,10 @@ msgstr "维护"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "维护已完成。"
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "最大页面大小"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -484,6 +507,17 @@ msgid ""
 msgstr ""
 "其他插件可以通过 restapi_resources 钩子发布只读资源。资源只有在管理员在此处批准后才会提供，并且每当其定义更改时都需要重新批准。请参阅"
 " docs/PLUGIN_DEVELOPERS.md。"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr "页面大小必须是 1 到 %s 之间的整数，且默认值不能超过最大值。"
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "分页和行数限制"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -601,6 +635,18 @@ msgstr "立即撤销此密钥？"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "已撤销（30 天）"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "行数限制已保存。"
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "每次请求的行数"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "请求未设置 per_page 或 limit 时返回的行数。"
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -995,8 +1041,9 @@ msgstr "对于单个图形，%s 给出已填入图例的列；对于模板，使
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "使用 %s 排序（减号表示降序），使用 %s 搜索，使用 %s 和 %s 分页。"
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr "使用 %s 排序（减号表示降序），使用 %s 搜索。使用 %s 和 %s 分页，或使用 %s 和 %s 读取任意行范围。"
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1282,10 +1329,6 @@ msgid "Default Key Lifetime"
 msgstr "默认密钥有效期"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "默认页面大小"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1312,10 +1355,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "每分钟使用统计数据的保留时长。"
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "客户端可请求的最大 per_page。"
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "新密钥和续期密钥的有效期。"
 
@@ -1326,10 +1365,6 @@ msgstr "最大密钥有效期"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "每用户最大密钥数"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "最大页面大小"
 
 #: setup.php
 msgid "Normal User"
@@ -1385,10 +1420,6 @@ msgstr "所有用户合计可以连续发出的请求数。"
 #: setup.php
 msgid "Require HTTPS"
 msgstr "要求 HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "请求未设置 per_page 时返回的行数。"
 
 #: setup.php
 msgid ""

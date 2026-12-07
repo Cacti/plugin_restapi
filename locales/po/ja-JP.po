@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Japanese\n"
@@ -312,6 +312,10 @@ msgstr "データ"
 msgid "Default"
 msgstr "デフォルト"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "デフォルトのページサイズ"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "デフォルトのユーザー制限"
@@ -328,6 +332,18 @@ msgstr "エラー"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "エラー: リクエストの %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"コレクションへの各リクエストが返す行数は最大ページサイズまでです。クライアントは、より大きな結果を %s と %s で 1 ページずつ、または %s と"
+" %s で任意の行範囲として読み取ります。%s は 201 行目から 400 行目を返します。最大値を超えるリクエストは 400 "
+"で拒否されます。これらは 設定 > REST API と同じ値です。"
 
 #: includes/page_admin.php
 msgid ""
@@ -378,6 +394,10 @@ msgstr "キー名"
 msgid "Keys"
 msgstr "キー"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "クライアントが要求できる per_page または limit の最大値。"
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -427,6 +447,10 @@ msgstr "メンテナンス"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "メンテナンスが完了しました。"
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "最大ページサイズ"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -486,6 +510,17 @@ msgstr ""
 "他のプラグインは restapi_resources "
 "フックを通じて読み取り専用リソースを公開できます。リソースは管理者がここで承認した後にのみ提供され、定義が変更されるたびに再承認が必要です。docs/PLUGIN_DEVELOPERS.md"
 " を参照してください。"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr "ページサイズは 1 から %s までの整数で、デフォルトは最大値を超えることはできません。"
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "ページングと行数の制限"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -603,6 +638,18 @@ msgstr "このキーを今すぐ失効させますか?"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "失効 (30 日)"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "行数の制限を保存しました。"
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "リクエストあたりの行数"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "リクエストで per_page または limit が指定されていない場合に返される行数。"
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -1008,8 +1055,10 @@ msgstr "グラフごとには %s で凡例が埋め込まれた列が得られ�
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "%s で並べ替え (マイナスで降順)、%s で検索、%s と %s でページ指定します。"
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr ""
+"%s で並べ替え (降順はマイナス)、%s で検索します。%s と %s でページングするか、%s と %s で任意の行範囲を読み取ります。"
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1300,10 +1349,6 @@ msgid "Default Key Lifetime"
 msgstr "デフォルトのキー有効期間"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "デフォルトのページサイズ"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1330,10 +1375,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "1 分ごとの使用統計を保持する期間。"
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "クライアントが要求できる per_page の最大値。"
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "新規および更新されたキーの有効期間。"
 
@@ -1344,10 +1385,6 @@ msgstr "最大キー有効期間"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "ユーザーあたりの最大キー数"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "最大ページサイズ"
 
 #: setup.php
 msgid "Normal User"
@@ -1405,10 +1442,6 @@ msgstr "全ユーザー合計で連続して送信できるリクエスト数。
 #: setup.php
 msgid "Require HTTPS"
 msgstr "HTTPS を必須にする"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "リクエストで per_page が指定されていない場合に返される行数。"
 
 #: setup.php
 msgid ""

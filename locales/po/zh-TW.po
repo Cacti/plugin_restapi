@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:46-0500\n"
+"POT-Creation-Date: 2026-12-07 12:51-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Traditional Han script)\n"
@@ -311,6 +311,10 @@ msgstr "資料"
 msgid "Default"
 msgstr "預設"
 
+#: includes/page_admin.php setup.php
+msgid "Default Page Size"
+msgstr "預設頁面大小"
+
 #: includes/page_admin.php
 msgid "Default User Limit"
 msgstr "預設使用者限制"
@@ -327,6 +331,17 @@ msgstr "錯誤"
 #, php-format
 msgid "Errors: %s of requests"
 msgstr "錯誤：佔請求的 %s"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Every collection request returns at most the Maximum Page Size. Clients read"
+" larger results a page at a time with %s and %s, or any row range with %s "
+"and %s: %s returns rows 201 to 400. A request over the maximum is refused "
+"with 400. These are the same values as under Settings > REST API."
+msgstr ""
+"每個集合請求最多傳回最大頁面大小的列數。用戶端可使用 %s 和 %s 逐頁讀取較大的結果，或使用 %s 和 %s 讀取任意列範圍：%s 傳回第 201 "
+"到 400 列。超過最大值的請求會以 400 拒絕。這些值與 設定 > REST API 中的相同。"
 
 #: includes/page_admin.php
 msgid ""
@@ -377,6 +392,10 @@ msgstr "金鑰名稱"
 msgid "Keys"
 msgstr "金鑰"
 
+#: includes/page_admin.php setup.php
+msgid "Largest per_page or limit a client may request."
+msgstr "用戶端可請求的最大 per_page 或 limit。"
+
 #: includes/page_admin.php
 #, php-format
 msgid "Last %d Hours"
@@ -426,6 +445,10 @@ msgstr "維護"
 #: includes/page_admin.php
 msgid "Maintenance completed."
 msgstr "維護已完成。"
+
+#: includes/page_admin.php setup.php
+msgid "Maximum Page Size"
+msgstr "最大頁面大小"
 
 #: includes/page_admin.php
 msgid "Missing or invalid"
@@ -484,6 +507,17 @@ msgid ""
 msgstr ""
 "其他外掛程式可以透過 restapi_resources "
 "掛鉤發佈唯讀資源。資源只有在管理員於此處核准後才會提供，且每當其定義變更時都需要重新核准。請參閱 docs/PLUGIN_DEVELOPERS.md。"
+
+#: includes/page_admin.php
+#, php-format
+msgid ""
+"Page sizes must be whole numbers from 1 to %s, and the default cannot exceed"
+" the maximum."
+msgstr "頁面大小必須是 1 到 %s 之間的整數，且預設值不能超過最大值。"
+
+#: includes/page_admin.php
+msgid "Paging and Row Limits"
+msgstr "分頁與列數限制"
 
 #: includes/page_admin.php
 msgid "Path"
@@ -601,6 +635,18 @@ msgstr "立即撤銷此金鑰？"
 #: includes/page_admin.php
 msgid "Revoked (30 Days)"
 msgstr "已撤銷（30 天）"
+
+#: includes/page_admin.php
+msgid "Row limits saved."
+msgstr "列數限制已儲存。"
+
+#: includes/page_admin.php
+msgid "Rows per Request"
+msgstr "每次請求的列數"
+
+#: includes/page_admin.php setup.php
+msgid "Rows returned when a request does not set per_page or limit."
+msgstr "請求未設定 per_page 或 limit 時傳回的列數。"
 
 #: includes/page_admin.php
 msgid "Run Now"
@@ -995,8 +1041,9 @@ msgstr "針對單一圖表，%s 會提供已填入圖例的欄位；針對範本
 #: includes/page_docs.php
 #, php-format
 msgid ""
-"Sort with %s (minus for descending), search with %s, page with %s and %s."
-msgstr "使用 %s 排序（減號表示遞減），使用 %s 搜尋，使用 %s 和 %s 分頁。"
+"Sort with %s (minus for descending) and search with %s. Page with %s and %s,"
+" or read any row range with %s and %s."
+msgstr "使用 %s 排序（減號表示遞減），使用 %s 搜尋。使用 %s 和 %s 分頁，或使用 %s 和 %s 讀取任意列範圍。"
 
 #: includes/page_docs.php
 msgid "The API documentation could not be loaded."
@@ -1282,10 +1329,6 @@ msgid "Default Key Lifetime"
 msgstr "預設金鑰有效期限"
 
 #: setup.php
-msgid "Default Page Size"
-msgstr "預設頁面大小"
-
-#: setup.php
 msgid ""
 "Email the key owner this many days before a key expires. 0 disables "
 "reminders."
@@ -1312,10 +1355,6 @@ msgid "How long per minute usage statistics are kept."
 msgstr "每分鐘使用統計資料的保留時間。"
 
 #: setup.php
-msgid "Largest per_page a client may request."
-msgstr "用戶端可要求的最大 per_page。"
-
-#: setup.php
 msgid "Lifetime of new and renewed keys."
 msgstr "新金鑰與續期金鑰的有效期限。"
 
@@ -1326,10 +1365,6 @@ msgstr "最大金鑰有效期限"
 #: setup.php
 msgid "Maximum Keys per User"
 msgstr "每位使用者的最大金鑰數"
-
-#: setup.php
-msgid "Maximum Page Size"
-msgstr "最大頁面大小"
 
 #: setup.php
 msgid "Normal User"
@@ -1385,10 +1420,6 @@ msgstr "所有使用者合計可連續發出的請求數。"
 #: setup.php
 msgid "Require HTTPS"
 msgstr "要求 HTTPS"
-
-#: setup.php
-msgid "Rows returned when a request does not set per_page."
-msgstr "請求未設定 per_page 時傳回的資料列數。"
 
 #: setup.php
 msgid ""
