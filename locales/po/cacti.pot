@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:26-0500\n"
+"POT-Creation-Date: 2026-12-06 22:46-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -23,10 +23,14 @@ msgid "Not in this plugin version: %s"
 msgstr ""
 
 #: includes/cards.php
+msgid "No Refresh"
+msgstr ""
+
+#: includes/cards.php
 msgid "Open in a dialog"
 msgstr ""
 
-#: includes/cards.php includes/page_admin.php
+#: includes/cards.php
 msgid "Refresh"
 msgstr ""
 
@@ -294,12 +298,7 @@ msgid "No API requests in this window."
 msgstr ""
 
 #: includes/page_admin.php
-msgid "API Usage"
-msgstr ""
-
-#: includes/page_admin.php
-#, php-format
-msgid "API Usage for %s"
+msgid "User"
 msgstr ""
 
 #: includes/page_admin.php
@@ -307,19 +306,15 @@ msgid "Unauthenticated"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Window"
-msgstr ""
-
-#: includes/page_admin.php
 msgid "Back to all users"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "Who Is Querying"
+msgid "Window"
 msgstr ""
 
 #: includes/page_admin.php
-msgid "User"
+msgid "Who Is Querying"
 msgstr ""
 
 #: includes/page_admin.php
@@ -781,6 +776,10 @@ msgstr ""
 #: includes/page_admin.php
 #, php-format
 msgid "The web server could not write %s. Create it with the content below (a fresh random pepper is generated on every page view), owned by root and readable by the web server group (mode 0640). Keep a backup: losing it invalidates every API key."
+msgstr ""
+
+#: includes/page_admin.php
+msgid "The refresh interval could not be saved."
 msgstr ""
 
 #: includes/page_admin.php

@@ -488,32 +488,24 @@ function restapi_admin_usage(): void {
 
 	$windows = restapi_admin_windows();
 
-	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>";
-	print "<input type='hidden' name='tab' value='usage'>";
+	$lead = "<form method='get' class='restapiFilter restapiCardsFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>"
+		. "<input type='hidden' name='tab' value='usage'>";
 
 	if ($drill >= 0) {
-		print "<input type='hidden' name='user_id' value='" . $drill . "'>";
+		$lead .= "<input type='hidden' name='user_id' value='" . $drill . "'>"
+			. "<span class='ccToolbarLabel'>" . __('User', 'restapi') . '</span>'
+			. '<strong>' . html_escape(get_username($drill) ?: __('Unauthenticated', 'restapi')) . '</strong>'
+			. "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=usage&window=' . $window)) . "'>" . __('Back to all users', 'restapi') . '</a>';
 	}
 
-	html_start_box($drill >= 0 ? __('API Usage for %s', html_escape(get_username($drill) ?: __('Unauthenticated', 'restapi')), 'restapi') : __('API Usage', 'restapi'), '100%', false, 3, 'center', '');
-
-	print "<tr class='even'><td><table class='filterTable'><tr><td>" . __('Window', 'restapi') . "</td><td><select name='window' class='restapiAutoSubmit'>";
+	$lead .= "<label class='ccToolbarLabel' for='restapi_cards_window'>" . __('Window', 'restapi') . '</label>'
+		. "<select id='restapi_cards_window' name='window' class='restapiAutoSubmit'>";
 
 	foreach ($windows as $minutes => $label) {
-		print "<option value='" . $minutes . "'" . ($minutes === $window ? ' selected' : '') . '>' . html_escape($label) . '</option>';
+		$lead .= "<option value='" . $minutes . "'" . ($minutes === $window ? ' selected' : '') . '>' . html_escape($label) . '</option>';
 	}
 
-	print "</select></td><td><button type='submit' class='ui-button ui-corner-all ui-widget'>" . __esc('Refresh', 'restapi') . '</button></td>';
-
-	if ($drill >= 0) {
-		print "<td><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=usage&window=' . $window)) . "'>" . __('Back to all users', 'restapi') . '</a></td>';
-	}
-
-	print '</tr></table></td></tr>';
-
-	html_end_box();
-
-	print '</form>';
+	$lead .= '</select></form>';
 
 	$ctx     = restapi_admin_usage_context($window, $drill);
 	$dash    = restapi_admin_usage_dash($drill);
@@ -521,7 +513,7 @@ function restapi_admin_usage(): void {
 
 	print restapi_cards_grid($dash, $catalog, restapi_cards_layout($dash, $catalog), function (string $key) use ($ctx): string {
 		return restapi_admin_usage_card($key, $ctx);
-	}, ['window' => $window, 'user_id' => $drill]);
+	}, ['window' => $window, 'user_id' => $drill], $lead);
 
 	$user_where = $drill >= 0 ? ' AND u.user_id = ' . $drill : '';
 
@@ -1306,9 +1298,10 @@ function restapi_admin_status(): void {
 
 /**
  * Answer a card dashboard request: action=card returns one card as JSON
- * {"html": ...}, action=cards_layout saves the caller's layout.
+ * {"html": ...}, action=cards_layout saves the caller's layout and
+ * action=cards_refresh the caller's auto-refresh interval.
  *
- * @param string $action  card or cards_layout.
+ * @param string $action  card, cards_layout or cards_refresh.
  * @param int    $user_id Administrator.
  *
  * @return never
@@ -1321,6 +1314,28 @@ function restapi_admin_cards_ajax(string $action, int $user_id): never {
 
 	if (!in_array($dash, ['usage', 'usage_user', 'status'], true)) {
 		$dash = 'usage';
+	}
+
+	if ($action === 'cards_refresh') {
+		// csrf-magic documents csrf_check() as returning true; it returns false for a bad token.
+		/** @var bool $csrf_ok */
+		$csrf_ok = csrf_check(false);
+		$posted  = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+		$seconds = $posted && $csrf_ok ? restapi_cards_refresh_parse((string) get_nfilter_request_var('refresh')) : null;
+
+		if ($seconds === null) {
+			http_response_code(400);
+
+			print json_encode(['error' => __('The refresh interval could not be saved.', 'restapi')]);
+
+			exit;
+		}
+
+		set_user_setting(restapi_cards_setting($dash) . '_refresh', (string) $seconds, $user_id);
+
+		print json_encode(['ok' => true]);
+
+		exit;
 	}
 
 	if ($action === 'cards_layout') {

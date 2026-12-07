@@ -104,6 +104,45 @@ describe('card markup', function () {
 		expect($html)->toContain("data-params='{&quot;window&quot;:15}'");
 		expect($html)->toContain('[trend][summary]</div>');
 	});
+
+	it('puts the page pickers first and the refresh controls last in the toolbar', function () {
+		$GLOBALS['restapi_test_settings']['user:restapi_cards_status_refresh'] = '60';
+
+		$html = restapi_cards_grid('status', ['a' => 'A'], ['order' => ['a'], 'hidden' => []], fn (string $key): string => '', [], '<i>lead</i>');
+
+		expect($html)->toStartWith("<div class='ccToolbar restapiCardsToolbar'><i>lead</i><label")
+			->and($html)->toContain("<option value='60' selected>")
+			->and($html)->toContain("id='restapi_cards_refresh_now'")
+			->and($html)->toContain("data-refresh='60'");
+	});
+});
+
+describe('auto-refresh interval', function () {
+	it('offers No Refresh and the intervals shorter than a day', function () {
+		$GLOBALS['page_refresh_interval'] = [30 => '30 Seconds', 300 => '5 Minutes', 9999999 => 'Never'];
+
+		expect(restapi_cards_refresh_options())->toBe([0 => 'No Refresh', 30 => '30 Seconds', 300 => '5 Minutes']);
+
+		unset($GLOBALS['page_refresh_interval']);
+
+		expect(array_keys(restapi_cards_refresh_options()))->toBe([0, 30, 60, 300]);
+	});
+
+	it('accepts only offered intervals', function () {
+		expect(restapi_cards_refresh_parse('0'))->toBe(0)
+			->and(restapi_cards_refresh_parse('300'))->toBe(300)
+			->and(restapi_cards_refresh_parse('45'))->toBeNull()
+			->and(restapi_cards_refresh_parse('9999999'))->toBeNull()
+			->and(restapi_cards_refresh_parse('-30'))->toBeNull()
+			->and(restapi_cards_refresh_parse('1e2'))->toBeNull();
+	});
+
+	it('falls back to No Refresh for a saved value that is no longer offered', function () {
+		$GLOBALS['restapi_test_settings']['user:restapi_cards_usage_refresh'] = '45';
+
+		expect(restapi_cards_refresh('usage'))->toBe(0)
+			->and(restapi_cards_refresh('status'))->toBe(0);
+	});
 });
 
 describe('requests per minute', function () {

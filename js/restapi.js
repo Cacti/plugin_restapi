@@ -139,7 +139,8 @@ function restapiHelpShow(box, open, remember) {
 /**
  * Connect the card dashboard (Usage, Status) to Cacti's shared card
  * controller, include/js/cards.js: refresh, maximize, remove, re-add and
- * drag to reorder, with the layout saved per user.
+ * drag to reorder, with the layout saved per user, plus refresh-all and an
+ * auto-refresh interval saved per user, as apcupsd's dashboards have.
  */
 function restapiCardsInit() {
 	var grid = document.getElementById('restapi_cards');
@@ -233,6 +234,81 @@ function restapiCardsInit() {
 
 	CactiCards.init(grid, adapter);
 	syncAdd();
+
+	/* refresh every card in place; the button icon spins until all are back */
+	var refreshNow = document.getElementById('restapi_cards_refresh_now');
+
+	var refreshAll = function () {
+		var icon  = refreshNow ? refreshNow.querySelector('.fas') : null;
+		var cards = Array.prototype.slice.call(grid.querySelectorAll('.ccCard'));
+		var pending = cards.length;
+
+		if (!pending || grid.__restapiRefreshing) {
+			return;
+		}
+
+		grid.__restapiRefreshing = true;
+
+		if (icon) {
+			icon.classList.add('fa-spin');
+		}
+
+		cards.forEach(function (card) {
+			var expanded = card.classList.contains('ccCardExpanded');
+
+			fetchCard(card.getAttribute('data-card')).then(function (html) {
+				if (html && card.parentNode) {
+					CactiCards.replaceCard(grid, adapter, card, html, expanded);
+				}
+			}).always(function () {
+				if (--pending <= 0) {
+					grid.__restapiRefreshing = false;
+
+					if (icon) {
+						icon.classList.remove('fa-spin');
+					}
+				}
+			});
+		});
+	};
+
+	if (refreshNow) {
+		$(refreshNow).off('click.restapi').on('click.restapi', refreshAll);
+	}
+
+	/* auto-refresh runs while this grid is on the page, at the saved interval */
+	var arm = function (seconds) {
+		if (window.restapiCardsTimer) {
+			clearInterval(window.restapiCardsTimer);
+			window.restapiCardsTimer = null;
+		}
+
+		if (seconds > 0) {
+			window.restapiCardsTimer = setInterval(function () {
+				if (!document.body.contains(grid)) {
+					clearInterval(window.restapiCardsTimer);
+					window.restapiCardsTimer = null;
+				} else if (!document.hidden) {
+					refreshAll();
+				}
+			}, seconds * 1000);
+		}
+	};
+
+	arm(parseInt(grid.getAttribute('data-refresh') || '0', 10));
+
+	var interval = document.getElementById('restapi_cards_refresh');
+
+	if (interval) {
+		$(interval).off('change.restapi').on('change.restapi', function () {
+			var seconds = parseInt(interval.value || '0', 10);
+
+			post({ action: 'cards_refresh', refresh: interval.value }).done(function () {
+				grid.setAttribute('data-refresh', String(seconds));
+				arm(seconds);
+			});
+		});
+	}
 
 	/* Cacti turns the select into Select2, which fires a jQuery change but not
 	 * the native event cards.js listens for; forward it once. */

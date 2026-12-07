@@ -243,7 +243,7 @@ function restapi_docs_export(int $user_id): void {
 
 	restapi_ui_help_start('timespans', __('Time Spans (timespan=)', 'restapi'), true);
 
-	restapi_ui_header([__('Id', 'restapi'), __('Name', 'restapi'), __('timespan=', 'restapi'), __('Current Start', 'restapi'), __('Current End', 'restapi')]);
+	restapi_ui_header([__('Id', 'restapi'), __('Name', 'restapi'), __('timespan=', 'restapi'), restapi_ui_num(__('Current Start', 'restapi')), restapi_ui_num(__('Current End', 'restapi'))]);
 
 	foreach (restapi_timespans() as $span) {
 		[$start, $end] = restapi_timespan_window($span['id'], 'poller', $user_id);
@@ -253,8 +253,8 @@ function restapi_docs_export(int $user_id): void {
 		print '<td>' . (int) $span['id'] . '</td>';
 		print '<td>' . html_escape($span['name']) . '</td>';
 		print "<td class='restapiMono'>" . html_escape($span['slug']) . '</td>';
-		print '<td>' . date('Y-m-d H:i:s', $start) . '</td>';
-		print '<td>' . date('Y-m-d H:i:s', $end) . '</td>';
+		print "<td class='right'>" . date('Y-m-d H:i:s', $start) . '</td>';
+		print "<td class='right'>" . date('Y-m-d H:i:s', $end) . '</td>';
 
 		form_end_row();
 	}
