@@ -28,10 +28,10 @@
 
 	/* copy a freshly created key */
 	$(document).on('click', 'button.restapiCopy', function () {
-		var input = document.getElementById($(this).attr('data-target'));
+		var input  = $('#' + $(this).attr('data-target'));
 		var button = $(this);
 
-		if (!input) {
+		if (!input.length) {
 			return;
 		}
 
@@ -42,9 +42,9 @@
 		};
 
 		if (navigator.clipboard && window.isSecureContext) {
-			navigator.clipboard.writeText(input.value).then(done);
+			navigator.clipboard.writeText(input.val()).then(done);
 		} else {
-			input.select();
+			input.trigger('select');
 			document.execCommand('copy');
 			done();
 		}
@@ -109,7 +109,7 @@
 			$(this).trigger('click');
 		}
 	});
-})(window.jQuery);
+})($);
 
 /**
  * Open or fold a help box, update its chevron and keep its toggle
@@ -152,26 +152,28 @@ function restapiHelpShow(box, open, remember) {
  * controller, include/js/cards.js: refresh, maximize, remove, re-add and
  * drag to reorder, with the layout saved per user, plus refresh-all and an
  * auto-refresh interval saved per user, as apcupsd's dashboards have.
+ * cards.js works on DOM elements, so the grid and cards are passed to it
+ * unwrapped.
  */
 function restapiCardsInit() {
-	var grid = document.getElementById('restapi_cards');
+	var $grid = $('#restapi_cards');
+	var grid  = $grid.get(0);
 
-	if (!grid || !window.CactiCards || grid.__ccInit) {
+	if (!grid || !window.CactiCards || $grid.data('restapiInit')) {
 		return;
 	}
 
-	var params  = {};
-	var catalog = {};
+	var params  = $grid.data('params') || {};
+	var catalog = $grid.data('catalog') || {};
 
-	try {
-		params  = JSON.parse(grid.getAttribute('data-params') || '{}');
-		catalog = JSON.parse(grid.getAttribute('data-catalog') || '{}');
-	} catch (error) {
+	if (typeof params !== 'object' || typeof catalog !== 'object') {
 		return;
 	}
+
+	$grid.data('restapiInit', true);
 
 	var post = function (extra) {
-		var data = $.extend({ __csrf_magic: window.csrfMagicToken, dash: grid.getAttribute('data-dash') }, params, extra);
+		var data = $.extend({ __csrf_magic: window.csrfMagicToken, dash: $grid.attr('data-dash') }, params, extra);
 
 		return $.post('restapi.php', data, null, 'json');
 	};
@@ -184,28 +186,22 @@ function restapiCardsInit() {
 
 	/* the "add card" list offers exactly the cards that are not on the grid */
 	var syncAdd = function () {
-		var add = document.getElementById('restapi_cards_add');
+		var $add    = $('#restapi_cards_add');
 		var present = {};
 
-		if (!add) {
+		if (!$add.length) {
 			return;
 		}
 
-		grid.querySelectorAll('.ccCard').forEach(function (card) {
-			present[card.getAttribute('data-card')] = true;
+		$grid.find('.ccCard').each(function () {
+			present[$(this).attr('data-card')] = true;
 		});
 
-		while (add.options.length > 1) {
-			add.remove(1);
-		}
+		$add.find('option').slice(1).remove();
 
-		Object.keys(catalog).forEach(function (key) {
+		$.each(catalog, function (key, title) {
 			if (!present[key]) {
-				var option = document.createElement('option');
-
-				option.value = key;
-				option.textContent = catalog[key];
-				add.appendChild(option);
+				$add.append($('<option>').val(key).text(title));
 			}
 		});
 	};
@@ -223,22 +219,20 @@ function restapiCardsInit() {
 			syncAdd();
 		},
 		maximize: function (id, mode, card) {
-			var dialog = document.getElementById('restapi_cards_dialog');
-			var title  = card.querySelector('.ccTitle');
-			var body   = card.querySelector('.ccCardBody');
+			var $dialog = $('#restapi_cards_dialog');
+			var $card   = $(card);
 
-			if (!dialog) {
+			if (!$dialog.length) {
 				return;
 			}
 
-			dialog.innerHTML = '<div class="ccDialogBody">' + (body ? body.innerHTML : '') + '</div>';
-			dialog.hidden = false;
+			$dialog.empty().append($('<div class="ccDialogBody">').html($card.find('.ccCardBody').html() || '')).prop('hidden', false);
 
-			$(dialog).dialog({
+			$dialog.dialog({
 				modal: true,
 				appendTo: 'body',
 				width: Math.min(900, $(window).width() - 40),
-				title: title ? title.textContent : ''
+				title: $card.find('.ccTitle').text()
 			});
 		}
 	};
@@ -247,45 +241,38 @@ function restapiCardsInit() {
 	syncAdd();
 
 	/* refresh every card in place; the button icon spins until all are back */
-	var refreshNow = document.getElementById('restapi_cards_refresh_now');
+	var $refreshNow = $('#restapi_cards_refresh_now');
 
 	var refreshAll = function () {
-		var icon  = refreshNow ? refreshNow.querySelector('.fas') : null;
-		var cards = Array.prototype.slice.call(grid.querySelectorAll('.ccCard'));
-		var pending = cards.length;
+		var $icon   = $refreshNow.find('.fas');
+		var $cards  = $grid.find('.ccCard');
+		var pending = $cards.length;
 
-		if (!pending || grid.__restapiRefreshing) {
+		if (!pending || $grid.data('restapiRefreshing')) {
 			return;
 		}
 
-		grid.__restapiRefreshing = true;
+		$grid.data('restapiRefreshing', true);
+		$icon.addClass('fa-spin');
 
-		if (icon) {
-			icon.classList.add('fa-spin');
-		}
+		$cards.each(function () {
+			var card     = this;
+			var expanded = $(card).hasClass('ccCardExpanded');
 
-		cards.forEach(function (card) {
-			var expanded = card.classList.contains('ccCardExpanded');
-
-			fetchCard(card.getAttribute('data-card')).then(function (html) {
-				if (html && card.parentNode) {
+			fetchCard($(card).attr('data-card')).then(function (html) {
+				if (html && $(card).closest('body').length) {
 					CactiCards.replaceCard(grid, adapter, card, html, expanded);
 				}
 			}).always(function () {
 				if (--pending <= 0) {
-					grid.__restapiRefreshing = false;
-
-					if (icon) {
-						icon.classList.remove('fa-spin');
-					}
+					$grid.data('restapiRefreshing', false);
+					$icon.removeClass('fa-spin');
 				}
 			});
 		});
 	};
 
-	if (refreshNow) {
-		$(refreshNow).off('click.restapi').on('click.restapi', refreshAll);
-	}
+	$refreshNow.off('click.restapi').on('click.restapi', refreshAll);
 
 	/* auto-refresh runs while this grid is on the page, at the saved interval */
 	var arm = function (seconds) {
@@ -296,7 +283,7 @@ function restapiCardsInit() {
 
 		if (seconds > 0) {
 			window.restapiCardsTimer = setInterval(function () {
-				if (!document.body.contains(grid)) {
+				if (!$grid.closest('body').length) {
 					clearInterval(window.restapiCardsTimer);
 					window.restapiCardsTimer = null;
 				} else if (!document.hidden) {
@@ -306,36 +293,32 @@ function restapiCardsInit() {
 		}
 	};
 
-	arm(parseInt(grid.getAttribute('data-refresh') || '0', 10));
+	arm(parseInt($grid.attr('data-refresh') || '0', 10));
 
-	var interval = document.getElementById('restapi_cards_refresh');
+	$('#restapi_cards_refresh').off('change.restapi').on('change.restapi', function () {
+		var value   = $(this).val();
+		var seconds = parseInt(value || '0', 10);
 
-	if (interval) {
-		$(interval).off('change.restapi').on('change.restapi', function () {
-			var seconds = parseInt(interval.value || '0', 10);
-
-			post({ action: 'cards_refresh', refresh: interval.value }).done(function () {
-				grid.setAttribute('data-refresh', String(seconds));
-				arm(seconds);
-			});
+		post({ action: 'cards_refresh', refresh: value }).done(function () {
+			$grid.attr('data-refresh', String(seconds));
+			arm(seconds);
 		});
-	}
+	});
 
 	/* Cacti turns the select into Select2, which fires a jQuery change but not
-	 * the native event cards.js listens for; forward it once. */
-	var add = document.getElementById('restapi_cards_add');
+	 * the native event cards.js listens for (trigger() does not reach native
+	 * listeners); forward it once. */
+	$('#restapi_cards_add').off('change.restapi').on('change.restapi', function () {
+		var $add = $(this);
 
-	if (add) {
-		$(add).off('change.restapi').on('change.restapi', function () {
-			if (add.__restapiBridging || !add.value) {
-				return;
-			}
+		if ($add.data('restapiBridging') || !$add.val()) {
+			return;
+		}
 
-			add.__restapiBridging = true;
-			add.dispatchEvent(new Event('change', { bubbles: true }));
-			add.__restapiBridging = false;
-		});
-	}
+		$add.data('restapiBridging', true);
+		this.dispatchEvent(new Event('change', { bubbles: true }));
+		$add.data('restapiBridging', false);
+	});
 }
 
 /**
@@ -347,9 +330,9 @@ function restapiCardsInit() {
  * through their own timer.
  */
 function restapiResetPageTimeout() {
-	var marker = document.getElementById('restapi_page_timeout');
+	var $marker = $('#restapi_page_timeout');
 
-	if (!marker) {
+	if (!$marker.length) {
 		return;
 	}
 
@@ -359,7 +342,7 @@ function restapiResetPageTimeout() {
 
 	window.refreshIsLogout = true;
 	window.refreshPage     = (window.urlPath || '/') + 'logout.php?action=timeout';
-	window.refreshMSeconds = (parseInt(marker.getAttribute('data-seconds'), 10) || 1440) * 1000;
+	window.refreshMSeconds = (parseInt($marker.attr('data-seconds'), 10) || 1440) * 1000;
 	window.previousPage    = '';
 
 	if (typeof window.setupPageTimeout === 'function') {
@@ -368,11 +351,11 @@ function restapiResetPageTimeout() {
 }
 
 /* runs on every page load, including Cacti's ajax navigation */
-window.jQuery(function () {
+$(function () {
 	restapiResetPageTimeout();
 
-	window.jQuery('.restapiHelpBox').each(function () {
-		var box = window.jQuery(this);
+	$('.restapiHelpBox').each(function () {
+		var box   = $(this);
 		var state = null;
 
 		try {

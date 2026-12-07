@@ -15,15 +15,15 @@
  * elements already on the page, so any theme (including custom ones) is
  * followed without per-theme configuration.
  */
-(function () {
+(function ($) {
 	'use strict';
 
 	function css(el, prop) {
-		if (!el) {
+		if (!el || !$(el).length) {
 			return '';
 		}
 
-		var value = window.getComputedStyle(el).getPropertyValue(prop);
+		var value = $(el).css(prop);
 
 		if (!value || value === 'transparent' || value === 'rgba(0, 0, 0, 0)') {
 			return '';
@@ -31,7 +31,6 @@
 
 		return value.trim();
 	}
-
 	function isDark(color) {
 		var m = (color || '').match(/\d+(\.\d+)?/g);
 
@@ -121,15 +120,14 @@
 	}
 
 	function theme() {
-		var body   = document.body;
-		var row    = document.querySelector('#restapi_docs_row');
-		var title  = document.querySelector('.cactiTable .cactiTableTitle');
-		var header = document.querySelector('.tableHeader th');
-		var link   = document.querySelector('#restapi_docs_row a.linkEditMain') || document.querySelector('a.linkEditMain');
-		var main   = document.getElementById('main') || body;
-
+		var body   = $('body').get(0);
+		var row    = $('#restapi_docs_row').get(0);
+		var title  = $('.cactiTable .cactiTableTitle').get(0);
+		var header = $('.tableHeader th').get(0);
+		var link   = $('#restapi_docs_row a.linkEditMain').get(0) || $('a.linkEditMain').get(0);
+		var main   = $('#main').get(0) || body;
 		var page = pair([row, main, body], { bg: 'rgb(255, 255, 255)', fg: 'rgb(34, 34, 34)' });
-		var nav  = pair([title ? title.parentNode : null, title, header, header ? header.parentNode : null], page);
+		var nav  = pair([$(title).parent().get(0), title, header, $(header).parent().get(0)], page);
 
 		var accent = toHex(css(link, 'color')) || '#1a73e8';
 		var font   = firstColor(css(body, 'font-family'), 'sans-serif');
@@ -187,86 +185,73 @@
 			return;
 		}
 
-		var existing = document.querySelector('script[data-restapi-rapidoc]');
+		var $existing = $('script[data-restapi-rapidoc]');
 
-		if (existing) {
-			existing.addEventListener('load', done);
-			existing.addEventListener('error', fail);
+		if ($existing.length) {
+			$existing.on('load', done).on('error', fail);
 
 			return;
 		}
 
-		var s = document.createElement('script');
-		s.type = 'module';
-		s.src = src;
-		s.setAttribute('data-restapi-rapidoc', '1');
-		s.addEventListener('load', done);
-		s.addEventListener('error', fail);
-		document.head.appendChild(s);
+		// A bare tag is built with createElement; markup with attributes goes
+		// through innerHTML, and the browser never runs scripts made that way.
+		var $script = $('<script>').attr({ type: 'module', src: src, 'data-restapi-rapidoc': '1' }).on('load', done).on('error', fail);
+
+		/* jQuery's append() runs scripts itself and never loads the src of a
+		 * module script, so the element is handed to the browser directly. */
+		$('head').get(0).appendChild($script.get(0));
 	}
 
 	function mount() {
-		var host = document.getElementById('restapi-docs');
+		var $host = $('#restapi-docs');
 
-		if (!host || host.getAttribute('data-mounted') === '1') {
+		if (!$host.length || $host.attr('data-mounted') === '1') {
 			return;
 		}
 
-		host.setAttribute('data-mounted', '1');
-		host.textContent = host.getAttribute('data-loading') || '';
+		$host.attr('data-mounted', '1').text($host.attr('data-loading') || '');
 
 		var fail = function () {
-			host.textContent = host.getAttribute('data-failed') || 'Error';
+			$host.text($host.attr('data-failed') || 'Error');
 		};
 
-		loadScript(host.getAttribute('data-rapidoc'), function () {
-			fetch(host.getAttribute('data-spec'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-				.then(function (response) {
-					if (!response.ok) {
-						throw new Error('HTTP ' + response.status);
+		loadScript($host.attr('data-rapidoc'), function () {
+			$.ajax({
+				url: $host.attr('data-spec'),
+				dataType: 'json',
+				headers: { 'Accept': 'application/json' }
+			}).done(function (spec) {
+				var $doc = $('<rapi-doc>');
+				var look = theme();
+
+				$.each(look.attributes, function (name, value) {
+					if (value !== '') {
+						$doc.attr(name, value);
 					}
+				});
 
-					return response.json();
-				})
-				.then(function (spec) {
-					var doc   = document.createElement('rapi-doc');
-					var look  = theme();
+				$.each(look.properties, function (name, value) {
+					if (value !== '') {
+						$doc.css(name, value);
+					}
+				});
 
-					Object.keys(look.attributes).forEach(function (name) {
-						if (look.attributes[name] !== '') {
-							doc.setAttribute(name, look.attributes[name]);
-						}
-					});
+				$host.empty().append($doc);
 
-					Object.keys(look.properties).forEach(function (name) {
-						if (look.properties[name] !== '') {
-							doc.style.setProperty(name, look.properties[name]);
-						}
-					});
+				$doc.css({
+					height: 'calc(100vh - ' + Math.max(120, Math.round($host.offset().top) + 20) + 'px)',
+					width: '100%',
+					display: 'block'
+				});
 
-					host.textContent = '';
-					host.appendChild(doc);
-
-					var top = host.getBoundingClientRect().top + window.scrollY;
-					doc.style.height = 'calc(100vh - ' + Math.max(120, Math.round(top) + 20) + 'px)';
-					doc.style.width = '100%';
-					doc.style.display = 'block';
-
-					window.customElements.whenDefined('rapi-doc').then(function () {
-						doc.loadSpec(spec);
-					});
-				})
-				.catch(fail);
+				window.customElements.whenDefined('rapi-doc').then(function () {
+					$doc.get(0).loadSpec(spec);
+				});
+			}).fail(fail);
 		}, fail);
 	}
 
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', mount);
-	} else {
-		mount();
-	}
+	$(mount);
 
-	if (window.jQuery) {
-		window.jQuery(document).on('ajaxComplete.restapi', mount);
-	}
-})();
+	$(document).off('ajaxComplete.restapi').on('ajaxComplete.restapi', mount);
+})($);
