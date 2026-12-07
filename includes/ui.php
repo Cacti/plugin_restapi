@@ -111,9 +111,11 @@ function restapi_ui_num(string $display): array {
  * @return void
  */
 function restapi_ui_help_start(string $key, string $title, bool $rows = false): void {
-	print "<div class='restapiHelpBox restapiFolded' data-help='" . html_escape($key) . "'>";
+	print "<div class='restapiHelpBox restapiFolded' data-help='" . html_escape($key) . "' data-label='" . html_escape(__('%s (help)', $title, 'restapi')) . "'>";
 
+	// js/restapi.js names this toggle after the section and keeps aria-expanded and aria-controls current.
 	html_start_box(html_escape($title), '100%', false, 3, 'center', [[
+		'id'    => 'restapi_help_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($key)),
 		'class' => 'fa fa-chevron-down restapiHelpIcon',
 		'title' => __('Show or hide help', 'restapi'),
 	]]);

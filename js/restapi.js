@@ -76,18 +76,42 @@
 		event.preventDefault();
 		restapiHelpShow(box, box.hasClass('restapiFolded'), true);
 	});
+
+	/* the toggle is a link with role=button: Space activates it like Enter */
+	$(document).on('keydown', '.restapiHelpBox a[role="button"]', function (event) {
+		if (event.key === ' ' || event.key === 'Spacebar') {
+			event.preventDefault();
+			$(this).trigger('click');
+		}
+	});
 })(window.jQuery);
 
 /**
- * Open or fold a help box and update its chevron.
+ * Open or fold a help box, update its chevron and keep its toggle
+ * accessible: named after the section, with aria-expanded and
+ * aria-controls describing the folded content.
  *
  * @param {jQuery}  box      The .restapiHelpBox.
  * @param {boolean} open     Whether to open it.
  * @param {boolean} remember Whether to store the choice.
  */
 function restapiHelpShow(box, open, remember) {
+	var icon    = box.find('.restapiHelpIcon');
+	var toggle  = icon.closest('a');
+	var content = box.find('table.cactiTable').first();
+
 	box.toggleClass('restapiFolded', !open);
-	box.find('.restapiHelpIcon').toggleClass('fa-chevron-down', !open).toggleClass('fa-chevron-up', open);
+	icon.toggleClass('fa-chevron-down', !open).toggleClass('fa-chevron-up', open).attr('aria-hidden', 'true');
+
+	toggle.attr({
+		'role': 'button',
+		'aria-label': box.attr('data-label') || '',
+		'aria-expanded': open ? 'true' : 'false'
+	});
+
+	if (content.attr('id')) {
+		toggle.attr('aria-controls', content.attr('id'));
+	}
 
 	if (remember) {
 		try {

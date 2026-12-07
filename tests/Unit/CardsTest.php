@@ -108,21 +108,38 @@ describe('card markup', function () {
 
 describe('requests per minute', function () {
 	it('places each minute in its own column for short windows', function () {
-		$now    = 1_800_000_000;
-		$series = restapi_card_series([$now - 15 * 60 => 4, $now - 60 => 9, $now + 600 => 2, $now - 20 * 60 => 99], 15, $now);
+		$now    = 1_800_000_030;
+		$minute = 1_800_000_000;
+		$series = restapi_card_series([$minute - 14 * 60 => 4, $minute - 60 => 9, $minute => 2, $minute + 60 => 5, $minute - 20 * 60 => 99], 15, $now);
 
 		expect($series)->toHaveCount(15);
 		expect($series[0])->toBe(4.0);
-		expect($series[14])->toBe(11.0);
+		expect($series[13])->toBe(9.0);
+		expect($series[14])->toBe(2.0);
 		expect(array_sum($series))->toBe(15.0);
+	});
+
+	it('keeps the current minute in its own column at an exact minute boundary', function () {
+		$now    = 1_800_000_000;
+		$totals = [];
+
+		// the Usage query returns six minutes here: both ends of the window
+		for ($m = 0; $m <= 5; $m++) {
+			$totals[$now - $m * 60] = 1;
+		}
+
+		expect(restapi_card_series($totals, 5, $now))->toBe([1.0, 1.0, 1.0, 1.0, 1.0]);
+		expect(array_keys(restapi_card_in_window($totals, 5, $now)))->toBe([$now, $now - 60, $now - 120, $now - 180, $now - 240]);
 	});
 
 	it('averages per minute over wider columns for long windows', function () {
 		$now    = 1_800_000_000;
-		$series = restapi_card_series([$now - 1440 * 60 => 48, $now - 1440 * 60 + 60 => 24], 1440, $now);
+		$first  = $now - 1439 * 60;
+		$series = restapi_card_series([$first => 48, $first + 60 => 24, $first - 60 => 1000], 1440, $now);
 
 		expect($series)->toHaveCount(60);
 		expect($series[0])->toBe(3.0);
+		expect(array_sum($series))->toBe(3.0);
 	});
 });
 

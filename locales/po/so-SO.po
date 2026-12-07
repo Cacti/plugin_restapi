@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 20:36-0500\n"
+"POT-Creation-Date: 2026-12-06 21:02-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Somali\n"
@@ -1016,6 +1016,11 @@ msgstr "%d Maalmood"
 #, php-format
 msgid "%d Year(s)"
 msgstr "%d Sannad"
+
+#: includes/ui.php
+#, php-format
+msgid "%s (help)"
+msgstr "%s (caawimaad)"
 
 #: includes/ui.php restapi.php
 msgid "API Documentation"

@@ -247,8 +247,30 @@ function restapi_cards_grid(string $dash, array $catalog, array $layout, callabl
 }
 
 /**
+ * The requests per minute that fall in a window: the $window whole minutes
+ * ending with the current minute. The Usage query can return one minute
+ * more at an exact minute boundary, and nothing after the current minute
+ * belongs to the window, so both are left out.
+ *
+ * @param array<int,mixed> $totals Requests keyed by the unix time of their minute.
+ * @param int              $window Window in minutes.
+ * @param int              $now    Unix time at the end of the window.
+ *
+ * @return array<int,mixed>
+ */
+function restapi_card_in_window(array $totals, int $window, int $now): array {
+	$last  = intdiv($now, 60) * 60;
+	$first = $last - (max(1, $window) - 1) * 60;
+
+	return array_filter($totals, function (int $ts) use ($first, $last): bool {
+		return $ts >= $first && $ts <= $last;
+	}, ARRAY_FILTER_USE_KEY);
+}
+
+/**
  * Requests per minute across a window, as at most 60 columns: each column
- * is the average per minute over its share of the window, oldest first.
+ * is the average per minute over its share of the window, oldest first,
+ * and the last column ends with the current minute.
  *
  * @param array<int,mixed> $totals Requests keyed by the unix time of their minute.
  * @param int              $window Window in minutes.
@@ -260,15 +282,11 @@ function restapi_card_series(array $totals, int $window, int $now): array {
 	$window = max(1, $window);
 	$bucket = (int) ceil($window / 60);
 	$count  = (int) ceil($window / $bucket);
-	$start  = $now - $window * 60;
+	$first  = intdiv($now, 60) * 60 - ($window - 1) * 60;
 	$values = array_fill(0, $count, 0.0);
 
-	foreach ($totals as $ts => $total) {
-		$index = (int) floor(($ts - $start) / ($bucket * 60));
-
-		if ($index >= 0) {
-			$values[min($count - 1, $index)] += (float) $total / $bucket;
-		}
+	foreach (restapi_card_in_window($totals, $window, $now) as $ts => $total) {
+		$values[intdiv($ts - $first, $bucket * 60)] += (float) $total / $bucket;
 	}
 
 	return $values;

@@ -313,7 +313,8 @@ function restapi_admin_usage_context(int $window, int $drill): array {
 		WHERE u.ts_minute >= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 MINUTE), '%Y-%m-%d %H:%i:00')
 		$user_where");
 
-	$per_minute = array_column($minutes, 'total', 'ts');
+	$now        = time();
+	$per_minute = restapi_card_in_window(array_column($minutes, 'total', 'ts'), $window, $now);
 
 	if ($drill >= 0) {
 		$limits = restapi_user_limits($drill);
@@ -334,7 +335,7 @@ function restapi_admin_usage_context(int $window, int $drill): array {
 		'average'   => ($totals['requests'] ?? 0) / $window,
 		'peak'      => $per_minute === [] ? 0 : (int) max($per_minute),
 		'current'   => (int) $current,
-		'series'    => restapi_card_series($per_minute, $window, time()),
+		'series'    => restapi_card_series($per_minute, $window, $now),
 		'rpm'       => (int) $limits['rpm'],
 		'burst'     => (int) $limits['burst'],
 		'level'     => $level,
