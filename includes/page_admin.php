@@ -488,24 +488,24 @@ function restapi_admin_usage(): void {
 
 	$windows = restapi_admin_windows();
 
-	$lead = "<form method='get' class='restapiFilter restapiCardsFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'>"
-		. "<input type='hidden' name='tab' value='usage'>";
+	// Direct toolbar children, like Add Card and Refresh, so they share its flex gap and centring.
+	$reload = 'restapi.php?tab=usage' . ($drill >= 0 ? '&user_id=' . $drill : '');
+	$lead   = '';
 
 	if ($drill >= 0) {
-		$lead .= "<input type='hidden' name='user_id' value='" . $drill . "'>"
-			. "<span class='ccToolbarLabel'>" . __('User', 'restapi') . '</span>'
+		$lead .= "<span class='ccToolbarLabel'>" . __('User', 'restapi') . '</span>'
 			. '<strong>' . html_escape(get_username($drill) ?: __('Unauthenticated', 'restapi')) . '</strong>'
 			. "<a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=usage&window=' . $window)) . "'>" . __('Back to all users', 'restapi') . '</a>';
 	}
 
 	$lead .= "<label class='ccToolbarLabel' for='restapi_cards_window'>" . __('Window', 'restapi') . '</label>'
-		. "<select id='restapi_cards_window' name='window' class='restapiAutoSubmit'>";
+		. "<select id='restapi_cards_window' class='restapiCardsReload' data-param='window' data-url='" . html_escape(restapi_ui_url($reload)) . "'>";
 
 	foreach ($windows as $minutes => $label) {
 		$lead .= "<option value='" . $minutes . "'" . ($minutes === $window ? ' selected' : '') . '>' . html_escape($label) . '</option>';
 	}
 
-	$lead .= '</select></form>';
+	$lead .= '</select>';
 
 	$ctx     = restapi_admin_usage_context($window, $drill);
 	$dash    = restapi_admin_usage_dash($drill);
