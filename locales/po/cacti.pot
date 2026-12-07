@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Cacti restapi plugin 1.2.0\n"
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:50-0500\n"
+"POT-Creation-Date: 2026-12-06 19:08-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -241,7 +241,7 @@ msgstr ""
 
 #: includes/page_admin.php
 #, php-format
-msgid "* the user has an administrator override. Peaks at or above 80%% of the limit are highlighted."
+msgid "* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted."
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php

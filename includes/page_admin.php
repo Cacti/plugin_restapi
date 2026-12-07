@@ -398,7 +398,7 @@ function restapi_admin_usage_by_user(int $window): void {
 
 	html_end_box();
 
-	print "<p class='restapiMuted'>" . __('* the user has an administrator override. Peaks at or above 80%% of the limit are highlighted.', 'restapi') . '</p>';
+	print "<p class='restapiMuted'>" . __('* the user has an administrator override. Peaks at or above %d%% of the limit are highlighted.', 80, 'restapi') . '</p>';
 }
 
 /**
