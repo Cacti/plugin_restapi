@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:26-0500\n"
+"POT-Creation-Date: 2026-12-06 22:46-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Bulgarian\n"
@@ -46,10 +46,14 @@ msgid "Drag to reorder card"
 msgstr "Плъзнете, за да пренаредите"
 
 #: includes/cards.php
+msgid "No Refresh"
+msgstr "Без опресняване"
+
+#: includes/cards.php
 msgid "Open in a dialog"
 msgstr "Отваряне в диалог"
 
-#: includes/cards.php includes/page_admin.php
+#: includes/cards.php
 msgid "Refresh"
 msgstr "Опресни"
 
@@ -138,15 +142,6 @@ msgstr "API е активиран"
 #: includes/page_admin.php setup.php
 msgid "API Keys"
 msgstr "API ключове"
-
-#: includes/page_admin.php
-msgid "API Usage"
-msgstr "Използване на API"
-
-#: includes/page_admin.php
-#, php-format
-msgid "API Usage for %s"
-msgstr "Използване на API: %s"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -703,6 +698,10 @@ msgstr "Подредбата на картите не можа да бъде з�
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "Ключът е отменен."
+
+#: includes/page_admin.php
+msgid "The refresh interval could not be saved."
+msgstr "Интервалът на опресняване не можа да бъде запазен."
 
 #: includes/page_admin.php
 msgid "The user now uses the default limits."

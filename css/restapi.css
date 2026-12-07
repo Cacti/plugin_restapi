@@ -143,6 +143,11 @@
 	--cc-header-bg: color-mix(in srgb, currentColor 9%, transparent);
 }
 
+/* the page's own pickers sit in the card toolbar, as apcupsd's do */
+.restapiCardsFilter {
+	display: contents;
+}
+
 .restapiCards .ccCardBody .ccBar + .ccBarLabel {
 	display: block;
 	margin-bottom: 6px;

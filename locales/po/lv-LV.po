@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 22:26-0500\n"
+"POT-Creation-Date: 2026-12-06 22:46-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Latvian\n"
@@ -46,10 +46,14 @@ msgid "Drag to reorder card"
 msgstr "Velciet, lai mainītu kartes secību"
 
 #: includes/cards.php
+msgid "No Refresh"
+msgstr "Bez atsvaidzināšanas"
+
+#: includes/cards.php
 msgid "Open in a dialog"
 msgstr "Atvērt dialoglodziņā"
 
-#: includes/cards.php includes/page_admin.php
+#: includes/cards.php
 msgid "Refresh"
 msgstr "Atsvaidzināt"
 
@@ -138,15 +142,6 @@ msgstr "API iespējots"
 #: includes/page_admin.php setup.php
 msgid "API Keys"
 msgstr "API atslēgas"
-
-#: includes/page_admin.php
-msgid "API Usage"
-msgstr "API lietojums"
-
-#: includes/page_admin.php
-#, php-format
-msgid "API Usage for %s"
-msgstr "API lietojums: %s"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -706,6 +701,10 @@ msgstr "Karšu izkārtojumu neizdevās saglabāt."
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "Atslēga tika atsaukta."
+
+#: includes/page_admin.php
+msgid "The refresh interval could not be saved."
+msgstr "Atsvaidzināšanas intervālu nevarēja saglabāt."
 
 #: includes/page_admin.php
 msgid "The user now uses the default limits."

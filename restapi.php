@@ -51,14 +51,14 @@ if (in_array($restapi_action, ['create', 'renew', 'revoke'], true)) {
 	restapi_keys_post($restapi_action, $restapi_user);
 }
 
-if (in_array($restapi_action, ['revoke_key', 'save_limit', 'delete_limit', 'approve', 'unapprove', 'builtin_hide', 'builtin_show', 'run_maintenance', 'card', 'cards_layout', 'ajax_users'], true)) {
+if (in_array($restapi_action, ['revoke_key', 'save_limit', 'delete_limit', 'approve', 'unapprove', 'builtin_hide', 'builtin_show', 'run_maintenance', 'card', 'cards_layout', 'cards_refresh', 'ajax_users'], true)) {
 	if (!$restapi_admin) {
 		http_response_code(403);
 
 		exit;
 	}
 
-	if ($restapi_action === 'card' || $restapi_action === 'cards_layout') {
+	if (in_array($restapi_action, ['card', 'cards_layout', 'cards_refresh'], true)) {
 		restapi_admin_cards_ajax($restapi_action, $restapi_user);
 	}
 

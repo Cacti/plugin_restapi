@@ -177,6 +177,53 @@ function restapi_cards_parse(string $json, array $catalog): ?array {
 }
 
 /**
+ * The auto-refresh choices of a card dashboard: No Refresh, then Cacti's
+ * page refresh intervals shorter than a day.
+ *
+ * @return array<int,string> Seconds => label.
+ */
+function restapi_cards_refresh_options(): array {
+	global $page_refresh_interval;
+
+	$options = [0 => __('No Refresh', 'restapi')];
+
+	foreach (is_array($page_refresh_interval ?? null) && cacti_sizeof($page_refresh_interval) ? $page_refresh_interval : [30 => '30 Seconds', 60 => '1 Minute', 300 => '5 Minutes'] as $seconds => $label) {
+		// Cacti's "Never" is a 9999999 second interval; No Refresh covers it.
+		if ((int) $seconds > 0 && (int) $seconds < 86400) {
+			$options[(int) $seconds] = (string) $label;
+		}
+	}
+
+	return $options;
+}
+
+/**
+ * A posted auto-refresh interval, if it is one of the choices.
+ *
+ * @param string $value Posted seconds.
+ *
+ * @return int|null Seconds, null when not offered.
+ */
+function restapi_cards_refresh_parse(string $value): ?int {
+	if (!preg_match('/^\d+$/', $value) || !isset(restapi_cards_refresh_options()[(int) $value])) {
+		return null;
+	}
+
+	return (int) $value;
+}
+
+/**
+ * The caller's auto-refresh interval of a dashboard in seconds, 0 for none.
+ *
+ * @param string $dash Dashboard name.
+ *
+ * @return int
+ */
+function restapi_cards_refresh(string $dash): int {
+	return restapi_cards_refresh_parse((string) read_user_setting(restapi_cards_setting($dash) . '_refresh', '0')) ?? 0;
+}
+
+/**
  * A card: the shared chrome (drag handle, title, maximize, refresh and
  * remove tools) around a body.
  *
@@ -211,7 +258,7 @@ function restapi_card_chrome(string $key, string $title, int $span, string $seve
 }
 
 /**
- * A card dashboard: the "add card" toolbar, the grid with the cards of the
+ * A card dashboard: the toolbar (add card, auto-refresh interval, refresh now), the grid with the cards of the
  * layout, and the dialog used to maximize a card. js/restapi.js connects it
  * to include/js/cards.js.
  *
@@ -220,11 +267,12 @@ function restapi_card_chrome(string $key, string $title, int $span, string $seve
  * @param array{order:array<int,string>,hidden:array<int,string>} $layout  Layout from restapi_cards_layout().
  * @param callable(string):string                                 $render  Renders a whole card by key.
  * @param array<string,int|string>                                $params  Request parameters the cards depend on.
+ * @param string                                                  $lead    Toolbar controls before Add Card, such as the page's own pickers.
  *
  * @return string
  */
-function restapi_cards_grid(string $dash, array $catalog, array $layout, callable $render, array $params): string {
-	$html = "<div class='ccToolbar restapiCardsToolbar'>"
+function restapi_cards_grid(string $dash, array $catalog, array $layout, callable $render, array $params, string $lead = ''): string {
+	$html = "<div class='ccToolbar restapiCardsToolbar'>" . $lead
 		. "<label class='ccToolbarLabel' for='restapi_cards_add'>" . __('Add Card', 'restapi') . '</label>'
 		. "<select id='restapi_cards_add' class='ccAdd'><option value=''>" . __esc('Choose a card', 'restapi') . '</option>';
 
@@ -232,9 +280,23 @@ function restapi_cards_grid(string $dash, array $catalog, array $layout, callabl
 		$html .= "<option value='" . html_escape($key) . "'>" . html_escape($catalog[$key]) . '</option>';
 	}
 
-	$html .= '</select></div>';
+	$html .= '</select>';
+
+	$refresh = restapi_cards_refresh($dash);
+
+	$html .= "<div class='ccRefresh'><label class='ccToolbarLabel' for='restapi_cards_refresh'>" . __('Refresh', 'restapi') . '</label>'
+		. "<select id='restapi_cards_refresh' class='ccRefreshInterval'>";
+
+	foreach (restapi_cards_refresh_options() as $seconds => $label) {
+		$html .= "<option value='" . $seconds . "'" . ($seconds === $refresh ? ' selected' : '') . '>' . html_escape($label) . '</option>';
+	}
+
+	$html .= '</select>'
+		. "<button type='button' id='restapi_cards_refresh_now' class='ccTool' aria-label='" . __esc('Refresh', 'restapi') . "' title='" . __esc('Refresh', 'restapi') . "'><i class='fas fa-sync-alt' aria-hidden='true'></i></button>"
+		. '</div></div>';
 
 	$html .= "<div id='restapi_cards' class='ccGrid restapiCards'"
+		. " data-refresh='" . $refresh . "'"
 		. " data-dash='" . html_escape($dash) . "'"
 		. " data-params='" . html_escape((string) json_encode($params)) . "'"
 		. " data-catalog='" . html_escape((string) json_encode($catalog)) . "'>";

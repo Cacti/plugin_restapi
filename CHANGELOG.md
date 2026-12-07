@@ -10,6 +10,7 @@
 * Translations for all 42 Cacti locales (`locales/po/*.po`, compiled to `locales/LC_MESSAGES/*.mo`), machine translated as a starting point for review in Weblate.
 * API tab presentation:
   * Usage and Status are card dashboards on Cacti's Card API: tiles, gauges, rings, bars and columns coloured by how close the readings are to the rate limits. Cards can be refreshed, maximized, removed, re-added and dragged; the layout is saved per user.
+  * Their toolbar follows apcupsd's dashboards: the page's own pickers (Usage's Window) first, then Add Card, then a Refresh interval (saved per user, paused while the browser tab is hidden) and a refresh-all button whose icon spins until every card is back.
   * Numeric table headers are right aligned over their columns.
   * Help sections fold away and remember the choice in the browser, like the syslog filters.
   * Column Reference shows one object at a time from an Object dropdown. Plugin Resources gains a Plugin filter.
