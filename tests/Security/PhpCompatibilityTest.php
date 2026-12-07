@@ -53,7 +53,8 @@ foreach ($iterator as $file) {
 	$relativeFile = ltrim(str_replace($pluginRoot, '', $file->getPathname()), DIRECTORY_SEPARATOR);
 	$relativeFile = str_replace(DIRECTORY_SEPARATOR, '/', $relativeFile);
 
-	if (preg_match('#^(tests|vendor|node_modules|assets)/#', $relativeFile)) {
+	// config.php is the site's generated secret (often readable only by the web user), not shipped code.
+	if (preg_match('#^(tests|vendor|node_modules|assets)/#', $relativeFile) || $relativeFile === 'config.php') {
 		continue;
 	}
 
