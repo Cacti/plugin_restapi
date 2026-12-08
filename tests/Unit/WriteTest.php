@@ -242,6 +242,40 @@ describe('retry keys', function () {
 		'locked'       => [409, '{"reason":"CONCURRENT_UPDATE"}', 'DELETE FROM plugin_restapi_requests'],
 		'etag'         => [409, '{"reason":"ETAG_MISMATCH"}', 'UPDATE plugin_restapi_requests'],
 	]);
+
+	it('shows a new key once and keeps its answer for retries without the secret', function () {
+		$state = &restapi_request_state();
+		$key   = ['id' => 9, 'name' => 'keys/9', 'display_name' => 'ci'];
+
+		try {
+			// without a retry key nothing is stored here
+			expect(restapi_request_created($key, ['key' => 'cacti_abc_secret']))->toBe($key + ['key' => 'cacti_abc_secret']);
+			expect($GLOBALS['restapi_test_sql'])->toBe([]);
+
+			// a create without extra members is stored by restapi_send() as usual
+			$state['key_id']     = 7;
+			$state['request_id'] = 'request-0001';
+
+			expect(restapi_request_created(['id' => 3], []))->toBe(['id' => 3]);
+			expect([$GLOBALS['restapi_test_sql'], $state['request_id']])->toBe([[], 'request-0001']);
+
+			$body = restapi_request_created($key, ['key' => 'cacti_abc_secret']);
+
+			expect($body['key'])->toBe('cacti_abc_secret');
+			expect($state['request_id'])->toBe('');
+
+			[$sql, $params] = end($GLOBALS['restapi_test_sql']);
+
+			expect($sql)->toContain('UPDATE plugin_restapi_requests');
+			expect($params[0])->toBe(200);
+			expect($params[1])->not->toContain('cacti_abc_secret');
+			expect(json_decode($params[1], true))->toBe(['id' => 9, 'name' => 'keys/9', 'displayName' => 'ci']);
+			expect(array_slice($params, 2))->toBe([7, 'request-0001']);
+		} finally {
+			$state['key_id']     = 0;
+			$state['request_id'] = '';
+		}
+	});
 });
 
 describe('who may write', function () {

@@ -470,6 +470,31 @@ function restapi_request_finish(int $key_id, string $request_id, int $status, st
 }
 
 /**
+ * The body of a successful Create. Members the create handler returns as
+ * extra, such as a new key's secret, are shown in this response only: with
+ * a retry key, the answer kept for retries is stored here without them, so
+ * a secret never reaches plugin_restapi_requests and a retry returns the
+ * object without it.
+ *
+ * @param array<string,mixed> $data  The created object, as a Get returns it.
+ * @param array<string,mixed> $extra Members shown once.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_request_created(array $data, array $extra): array {
+	$state = &restapi_request_state();
+
+	if ($extra !== [] && $state['request_id'] !== '') {
+		restapi_request_finish($state['key_id'], $state['request_id'], 200, restapi_response_body($data));
+
+		// already stored: restapi_send() must not store the body again with the extra members
+		$state['request_id'] = '';
+	}
+
+	return $data + $extra;
+}
+
+/**
  * Check that the caller may make a change: writes are enabled, the account
  * holds REST API Edit and the Cacti permission for the object.
  *

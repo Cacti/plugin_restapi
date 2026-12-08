@@ -755,7 +755,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
 
-		restapi_send(200, is_array($created) ? $data + (array) ($created['extra'] ?? []) : $data, $headers);
+		restapi_send(200, restapi_request_created($data, is_array($created) ? (array) ($created['extra'] ?? []) : []), $headers);
 	}
 
 	$id = $route['id'];
