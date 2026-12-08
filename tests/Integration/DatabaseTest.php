@@ -55,9 +55,13 @@ function restapi_it_user(string $name, int $policy, array $realms, array $device
  * @return array{0:int,1:int} Device and graph ids.
  */
 function restapi_it_device(string $name, int $template_id): array {
+	// monitor_text exists only where the monitor plugin added it, without a default
+	$extra = db_column_exists('host', 'monitor_text') ? ', monitor_text' : '';
+	$value = $extra !== '' ? ", ''" : '';
+
 	db_execute_prepared("INSERT INTO host
-		(description, hostname, monitor_text, notes, deleted, disabled, status, availability, site_id, location)
-		VALUES (?, ?, '', '', '', '', 3, 100, 0, '')",
+		(description, hostname, notes, deleted, disabled, status, availability, site_id, location$extra)
+		VALUES (?, ?, '', '', '', 3, 100, 0, ''$value)",
 		[$name, $name . '.example.net']);
 
 	$device_id = (int) db_fetch_insert_id();
