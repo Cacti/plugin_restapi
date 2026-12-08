@@ -233,9 +233,11 @@ curl -H "Authorization: Bearer cacti_1a2b3c4d_..." https://cacti.example.com/cac
 
 Under **Profile > API Keys** (or **API > My API Keys**) a user can:
 
-* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**.
-* **Renew** a key. This issues a replacement with the same name, scopes and networks. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
+* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**, with **Copy** and **Download** buttons. *Download* saves a `cacti-api-key-<name>.env` file holding `CACTI_API_URL` and `CACTI_API_KEY`. The browser builds the file, so the key is not sent to the server again. Cacti stores only a hash of the key and cannot show it again. Keep it in a password manager or a secrets store. If it is lost, renew the key.
+* **Renew** a key. This issues a replacement with the same name, scopes and networks, shown once in the same way. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
 * **Revoke** a key immediately.
+
+Renew, Revoke and other changes made from the API tab ask for confirmation in a dialog first.
 
 Owners get an email reminder before a key expires (*Expiry Reminder*, default 14 days) if their account has an email address. Administrators can revoke any key, and can create keys from the command line (useful for service accounts).
 

@@ -13,6 +13,8 @@
   * `openapi.json` documents every change with request bodies, and `restapi.proto` adds Create, Update, Delete and custom rpcs with `google.api.field_behavior` and `google.longrunning.operation_info`, plus the Operations rpcs.
   * Unused methods (`PUT`, ...) still get `405` before Cacti loads; a path that does not support a method answers `405` with an `Allow` header. Cacti's CSRF check is deferred for `api.php`, whose requests carry a bearer key and no session cookie.
   * New tables `plugin_restapi_operations` and `plugin_restapi_requests`; finished operations are kept a week and retry keys a day.
+* A new or renewed key can be downloaded as a `cacti-api-key-<name>.env` file (`CACTI_API_URL`, `CACTI_API_KEY`). The browser builds the file, so the key is not sent again.
+* Confirmations on the API tab (Renew, Revoke, Approve) use a jQuery UI dialog instead of the browser's `confirm()`. Cancelling now re-enables the page's buttons, which Cacti's submit debounce had left disabled.
 
 ## 1.2.1
 

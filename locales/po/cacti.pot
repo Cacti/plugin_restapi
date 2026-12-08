@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.3.0\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 10:41-0500\n"
+"POT-Creation-Date: 2026-12-08 11:04-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1062,16 +1062,24 @@ msgid "Show or hide help"
 msgstr ""
 
 #: includes/ui.php
+msgid "Cancel"
+msgstr ""
+
+#: includes/ui.php
 #, php-format
 msgid "New API Key: %s"
 msgstr ""
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgid "Copy or download this key now. It is shown only once and cannot be retrieved later. Keep it in a password manager or a secrets store."
 msgstr ""
 
 #: includes/ui.php
 msgid "Copy"
+msgstr ""
+
+#: includes/ui.php
+msgid "Download"
 msgstr ""
 
 #: includes/ui.php

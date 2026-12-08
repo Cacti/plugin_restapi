@@ -761,6 +761,40 @@ function restapi_plugin_status_names(): array {
 }
 
 /**
+ * Name of the file a new key is downloaded as: cacti-api-key-<name>.env.
+ *
+ * @param string $name Key name.
+ *
+ * @return string
+ */
+function restapi_key_filename(string $name): string {
+	$slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
+
+	return 'cacti-api-key' . ($slug === '' ? '' : '-' . substr($slug, 0, 40)) . '.env';
+}
+
+/**
+ * Contents of the file a new key is downloaded as, in .env form for
+ * scripts and tools that read environment files.
+ *
+ * @param string $name  Key name.
+ * @param string $token The key.
+ * @param string $base  API base URL.
+ *
+ * @return string
+ */
+function restapi_key_file(string $name, string $token, string $base): string {
+	$name = (string) preg_replace('/[\r\n]+/', ' ', $name);
+
+	return '# Cacti REST API key "' . $name . '", created ' . date('Y-m-d H:i T') . "\n" .
+		"# Cacti shows a key only once. Keep this file in a password manager or a secrets\n" .
+		"# store, never in version control. If it is lost, renew or revoke the key under\n" .
+		"# API > My API Keys.\n" .
+		'CACTI_API_URL=' . $base . "\n" .
+		'CACTI_API_KEY=' . $token . "\n";
+}
+
+/**
  * ACL of the keys collection: a caller only ever sees its own keys.
  *
  * @param int $user_id Caller.

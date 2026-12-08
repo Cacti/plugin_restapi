@@ -98,3 +98,23 @@ describe('network allowlists', function () {
 		'garbage address'       => ['nope', '10.0.0.0/8', false],
 	]);
 });
+
+describe('key download', function () {
+	it('names the file after the key, safely', function () {
+		expect(restapi_key_filename('Grafana Prod #2'))->toBe('cacti-api-key-grafana-prod-2.env');
+		expect(restapi_key_filename('../../etc/passwd'))->toBe('cacti-api-key-etc-passwd.env');
+		expect(restapi_key_filename('***'))->toBe('cacti-api-key.env');
+		expect(strlen(restapi_key_filename(str_repeat('a', 100))))->toBe(strlen('cacti-api-key-.env') + 40);
+	});
+
+	it('writes the URL and key as environment variables with storage advice', function () {
+		$file = restapi_key_file("ci\nINJECTED=1", 'cacti_1a2b3c4d_' . str_repeat('x', 43), 'https://cacti.example.com/cacti/api/v1');
+
+		expect($file)->toStartWith('# Cacti REST API key "ci INJECTED=1", created ')
+			->toContain("CACTI_API_URL=https://cacti.example.com/cacti/api/v1\n")
+			->toContain('CACTI_API_KEY=cacti_1a2b3c4d_' . str_repeat('x', 43) . "\n")
+			->toContain('password manager')
+			->toContain('never in version control');
+		expect(preg_match_all('/^[A-Z_]+=/m', $file))->toBe(2);
+	});
+});

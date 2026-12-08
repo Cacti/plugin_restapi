@@ -18,12 +18,21 @@
 
 	$(document).data('restapiBound', true);
 
-	/* confirm destructive single button forms */
+	/* confirm single button forms in a modal jQuery UI dialog; once confirmed, the form submits for real */
 	$(document).on('submit', 'form.restapiInline[data-confirm]', function (event) {
-		if (!window.confirm($(this).attr('data-confirm'))) {
-			event.preventDefault();
-			event.stopImmediatePropagation();
+		var form = $(this);
+
+		if (form.data('restapiConfirmed')) {
+			form.removeData('restapiConfirmed');
+			return;
 		}
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+
+		restapiConfirm(form, function () {
+			form.data('restapiConfirmed', true).trigger('submit');
+		});
 	});
 
 	/* copy a freshly created key */
@@ -48,6 +57,20 @@
 			document.execCommand('copy');
 			done();
 		}
+	});
+
+	/* download a freshly created key as a .env file, built in the browser so the key is not sent again */
+	$(document).on('click', 'button.restapiDownload', function () {
+		var button = $(this);
+		var blob   = new Blob([button.attr('data-content')], { type: 'text/plain;charset=utf-8' });
+		var url    = URL.createObjectURL(blob);
+		var link   = $('<a>').attr({ href: url, download: button.attr('data-filename') }).css('display', 'none').appendTo('body');
+
+		// native click: jQuery's trigger does not follow an anchor's href
+		link[0].click();
+		link.remove();
+
+		setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 	});
 
 	/* "All resources" and individual scopes are mutually exclusive */
@@ -110,6 +133,60 @@
 		}
 	});
 })($);
+
+/**
+ * Ask for confirmation of a single button form in a modal jQuery UI
+ * dialog titled and labelled after the form's button. A destructive
+ * button (restapiDanger) gives the dialog's confirm button the same style.
+ *
+ * @param {jQuery}   form      The form with data-confirm.
+ * @param {Function} onConfirm Called when the user confirms.
+ */
+function restapiConfirm(form, onConfirm) {
+	var label     = form.attr('data-confirm-title') || form.find('button').first().text();
+	var danger    = form.find('button.restapiDanger').length > 0;
+	var confirmed = false;
+	var $dialog   = $('<div class="restapiConfirm">').append($('<p>').text(form.attr('data-confirm')));
+
+	$dialog.dialog({
+		modal: true,
+		appendTo: 'body',
+		title: label,
+		width: Math.min(460, $(window).width() - 40),
+		resizable: false,
+		close: function () {
+			$dialog.dialog('destroy').remove();
+
+			/* Cacti's submit debounce (layout.js) already disabled every submit button */
+			if (!confirmed) {
+				$('input[type="submit"], button[type="submit"]').each(function () {
+					if ($(this).is(':data(ui-button)')) {
+						$(this).button('enable');
+					} else {
+						$(this).prop('disabled', false);
+					}
+				});
+			}
+		},
+		buttons: [
+			{
+				text: form.attr('data-cancel') || 'Cancel',
+				click: function () {
+					$dialog.dialog('close');
+				}
+			},
+			{
+				text: label,
+				'class': danger ? 'restapiDanger' : '',
+				click: function () {
+					confirmed = true;
+					$dialog.dialog('close');
+					onConfirm();
+				}
+			}
+		]
+	});
+}
 
 /**
  * Open or fold a help box, update its chevron and keep its toggle
