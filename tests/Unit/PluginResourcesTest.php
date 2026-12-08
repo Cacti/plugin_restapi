@@ -95,6 +95,9 @@ describe('OpenAPI document', function () {
 		foreach ($refs as [, $kind, $name]) {
 			expect($spec['components'][$kind])->toHaveKey($name);
 		}
+
+		expect(array_keys($spec['components']['schemas']['DeviceList']['properties']))->toBe(['devices', 'nextPageToken', 'totalSize']);
+		expect($GLOBALS['restapi_test_log'] ?? [])->each->not->toContain('scrubbed');
 	});
 });
 

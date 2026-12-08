@@ -313,8 +313,8 @@ function restapi_scrub(mixed $data): mixed {
 	}
 
 	foreach ($data as $key => $value) {
-		// AIP-158 paging member; it carries an offset, not a credential
-		if ($key === 'next_page_token') {
+		// AIP-158 paging member, under its protobuf or JSON name (openapi.json); it carries an offset, not a credential
+		if ($key === 'next_page_token' || $key === 'nextPageToken') {
 			continue;
 		}
 
