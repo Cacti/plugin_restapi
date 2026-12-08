@@ -538,6 +538,8 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
 
+Each request parameter has a caret next to its name that opens and folds its help: the description, the allowed values (for example the fields `read_mask` accepts) and any limits, all shown below the input rather than beside it. Help starts folded, like the help boxes on the other API tabs, and the browser remembers per parameter name (`restapi.help.param.<name>` in local storage) which help you opened, so opening `filter` once keeps it open on every collection and on later visits.
+
 ## Command line
 
 ```text

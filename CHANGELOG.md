@@ -32,6 +32,7 @@
   * My API Keys and All Keys no longer show any part of a key; Last Used stays on one line, with the client address in its tooltip.
   * The Limits user picker searches through a callback instead of loading every user.
 * The OpenAPI description lists filters as one `filter` parameter instead of one parameter per column, so the documentation's Try button sits right below the inputs.
+* API > Endpoints: each request parameter's help (description, allowed values and limits) sits below its input and opens or folds with a caret next to the parameter name. Help starts folded and the choice is remembered per parameter in local storage (`restapi.help.param.<name>`), like the other API help boxes.
 * Realms renamed to **REST API User** (Normal User) and **REST API Admin** (System Administration).
 * The API tab resets Cacti's page timer on every load, so an auto-refresh armed by another dashboard (apcupsd, flowview) no longer reloads that dashboard while the API tab is shown.
 * The API tab's JavaScript uses jQuery (`$`) for every DOM lookup, change and request, per the Cacti convention now written in `.github/instructions/javascript.instructions.md`.
