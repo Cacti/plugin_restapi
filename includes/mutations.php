@@ -156,8 +156,8 @@ function restapi_write_definitions(): array {
 			'fields' => [
 				'display_name'   => ['type' => 'string', 'required' => true, 'max' => 64, 'description' => 'Key name.'],
 				'scopes'         => ['type' => 'string', 'default' => '*', 'create_only' => true, 'max' => 2048, 'description' => 'Collections the key may use, comma separated, or *. Never more than the key making the request.'],
-				'allowed_cidrs'  => ['type' => 'string', 'create_only' => true, 'max' => 1024, 'description' => 'Networks the key may be used from, comma separated; empty for any.'],
-				'lifetime_days'  => ['type' => 'int', 'create_only' => true, 'input_only' => true, 'min' => 1, 'description' => 'Lifetime in days, up to the administrator\'s maximum. Default: the configured default.'],
+				'allowed_cidrs'  => ['type' => 'string', 'create_only' => true, 'max' => 1024, 'description' => 'Networks the key may be used from, comma separated; empty for any. Never more than the key making the request, whose networks are the default.'],
+				'lifetime_days'  => ['type' => 'int', 'create_only' => true, 'input_only' => true, 'min' => 1, 'description' => 'Lifetime in days, up to the administrator\'s maximum. Default: the configured default. Never past the expiry of the key making the request.'],
 			],
 			'create'  => 'restapi_key_create_api',
 			'update'  => 'restapi_key_update_api',
@@ -985,8 +985,9 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 // ------------------------------------------------------------------- keys
 
 /**
- * Create a key for the caller. Its scopes may not exceed those of the key
- * making the request; the secret is returned this once.
+ * Create a key for the caller. Its scopes and networks may not exceed those
+ * of the key making the request, and it expires no later than that key; the
+ * secret is returned this once.
  *
  * @param array<string,mixed> $values Values.
  * @param array<string,mixed> $ctx    Caller.
@@ -1010,6 +1011,30 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		throw new RestApiError(400, 'INVALID_VALUE', 'allowedCidrs must be IP addresses or CIDR ranges', ['field' => 'allowedCidrs'], [], 'allowedCidrs');
 	}
 
+	// a key made by another key is never usable from more networks, or for longer, than that key
+	$expires_max = '';
+
+	if (restapi_int($ctx['key_id'] ?? 0) > 0) {
+		$outer = restapi_str($ctx['allowed_cidrs'] ?? '');
+
+		if ($cidrs === '') {
+			$cidrs = $outer;
+		} elseif (!restapi_cidrs_within($cidrs, $outer)) {
+			throw new RestApiError(403, 'CIDR_ESCALATION', 'A key can only create keys limited to networks within its own: ' . $outer, ['allowed' => $outer], [], 'allowedCidrs');
+		}
+
+		// a renewed key stops working at the end of its grace period, before its expiry
+		foreach (['grace_until', 'expires'] as $column) {
+			$end = restapi_str($ctx[$column] ?? '');
+
+			if ($end !== '') {
+				$expires_max = $end;
+
+				break;
+			}
+		}
+	}
+
 	$active = (int) db_fetch_cell_prepared("SELECT COUNT(*)
 		FROM plugin_restapi_keys
 		WHERE user_id = ?
@@ -1029,7 +1054,7 @@ function restapi_key_create_api(array $values, array $ctx): array {
 
 	$days = restapi_int($values['lifetime_days'] ?? 0);
 	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$key  = restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id);
+	$key  = restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
 
 	if ($key === false) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be created. See the Cacti log for details.');

@@ -665,7 +665,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	$user_id = (int) $user['id'];
 	$key_id  = (int) $key['id'];
 	$type    = $route['type'];
-	$ctx     = ['user_id' => $user_id, 'key_id' => $key_id, 'scopes' => (string) $key['scopes'], 'username' => (string) $user['username']];
+	$ctx     = ['user_id' => $user_id, 'key_id' => $key_id, 'scopes' => (string) $key['scopes'], 'allowed_cidrs' => (string) $key['allowed_cidrs'], 'expires' => $key['expires'] ?? null, 'grace_until' => $key['grace_until'] ?? null, 'username' => (string) $user['username']];
 
 	restapi_write_allowed($write, $user_id);
 

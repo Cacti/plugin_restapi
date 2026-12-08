@@ -488,7 +488,7 @@ Accounts that hold **REST API Edit** (under General Administration in User Manag
 | `trees` | yes | yes | yes, with its items | | Trees, and Cacti's per-tree authorization |
 | `treeItems` | yes, usually as `/trees/{id}/items` | title, sorting, grouping | yes (a branch with its contents) | | Trees |
 | `graphs` | yes, also `/devices/{id}/graphs` | | yes; `keepDataSources=true` keeps its data sources | | Graphs |
-| `keys` | yes, for yourself, never with more scopes than the calling key; the secret is returned once | name | revokes | `:revoke` | REST API User |
+| `keys` | yes, for yourself, never with more scopes or networks than the calling key nor outliving it; the secret is returned once | name | revokes | `:revoke` | REST API User |
 | `operations` | | | yes, once done | `:cancel` | REST API User |
 
 ```sh
