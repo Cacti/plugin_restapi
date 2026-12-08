@@ -276,21 +276,42 @@ function restapi_proto_document(array $resources, int $user_id): string {
 		}
 
 		$custom = [];
+		$window = [
+			['string', 'timespan', 'A Cacti time span id or name, from /v1/timespans. Not with start or end.'],
+			['string', 'anchor', 'What a time span ends at: poller (the last poller run, the default) or now.'],
+			['string', 'start', 'Start of the window: unix time, an ISO 8601 date or a relative time such as -1d.'],
+			['string', 'end', 'End of the window, in the same forms as start.'],
+			['int32', 'rra_id', 'Round robin archive to read, instead of the one Cacti chooses.'],
+		];
 
 		if ($res['path'] === 'graphs') {
 			$custom = [
-				'Render' . $msg           => ['render', 'google.api.HttpBody', 'A rendered PNG or SVG image. Query: format, width, height, legend, timespan, anchor, start, end, rraId.'],
-				'Export' . $msg           => ['export', 'google.protobuf.Struct', 'The data behind the graph, as Cacti\'s graph export. Query: columns, format, timespan, anchor, start, end, rraId.'],
-				'List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns of one graph.'],
+				'Render' . $msg           => ['render', 'google.api.HttpBody', 'A rendered PNG or SVG image.', array_merge([
+					['string', 'format', 'png (the default) or svg.'],
+					['int32', 'width', 'Graph width in pixels, 50 to 3000.'],
+					['int32', 'height', 'Graph height in pixels, 30 to 3000.'],
+					['bool', 'legend', 'False to draw the graph without its legend.'],
+				], $window)],
+				'Export' . $msg           => ['export', 'google.protobuf.Struct', 'The data behind the graph, as Cacti\'s graph export.', array_merge([
+					['string', 'columns', 'Comma separated export columns to return, from :listColumns; all by default.'],
+					['string', 'format', 'json (the default) or csv.'],
+				], $window)],
+				'List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns of one graph.', []],
 			];
 		} elseif ($res['path'] === 'graphTemplates') {
-			$custom = ['List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns every graph of this template returns.']];
+			$custom = ['List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns every graph of this template returns.', []]];
 		}
 
-		foreach ($custom as $rpc => [$method, $returns, $doc]) {
+		foreach ($custom as $rpc => [$method, $returns, $doc, $options]) {
 			$request = $rpc . 'Request';
+			$fields  = '';
 
-			$messages .= "message $request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    (google.api.resource_reference).type = \"$type\"\n  ];\n}\n\n";
+			// query parameters bind to the request fields not in the path (gRPC transcoding)
+			foreach ($options as $number => [$field_type, $field_name, $field_doc]) {
+				$fields .= restapi_proto_comment($field_doc, '  ') . '  ' . $field_type . ' ' . $field_name . ' = ' . ($number + 2) . ";\n";
+			}
+
+			$messages .= "message $request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    (google.api.resource_reference).type = \"$type\"\n  ];\n" . $fields . "}\n\n";
 			$rpcs .= restapi_proto_comment($doc, '  ');
 			$rpcs .= "  rpc $rpc($request) returns ($returns) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . "/*}:$method\"" . $bindings(':' . $method) . " };\n  }\n\n";
 		}
