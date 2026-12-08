@@ -223,7 +223,7 @@ describe('user picker callback', function () {
 	});
 });
 
-describe('OpenAPI filter parameter', function () {
+describe('OpenAPI list parameters', function () {
 	$res    = ['default_fields' => ['id'], 'default_sort' => 'id'];
 	$fields = [
 		'id'     => ['type' => 'int', 'ops' => ['eq', 'in'], 'sort' => true, 'search' => false],
@@ -231,17 +231,16 @@ describe('OpenAPI filter parameter', function () {
 		'status' => ['type' => 'int', 'ops' => ['eq'], 'sort' => false, 'search' => false],
 	];
 
-	it('describes every filter as one deepObject parameter', function () use ($res, $fields) {
+	it('describes the AIP-160 filter as one string with the comparators of each field', function () use ($res, $fields) {
 		$params = array_column(restapi_openapi_list_params($res, $fields), null, 'name');
 		$filter = $params['filter'];
 
-		expect(array_keys($params))->toBe(['fields', 'sort', 'page', 'per_page', 'offset', 'limit', 'search', 'filter']);
-		expect($filter['style'])->toBe('deepObject');
-		expect($filter['explode'])->toBeTrue();
-		expect(array_keys($filter['schema']['properties']))->toBe(['id', 'status']);
-		expect($filter['schema']['properties']['id']['type'])->toBe('integer');
-		expect($filter['schema']['properties']['id']['description'])->toContain('`filter[id][in]`');
-		expect(json_encode($filter['example']))->toBe('{}');
+		expect(array_keys($params))->toBe(['read_mask', 'filter', 'order_by', 'page_size', 'page_token', 'skip']);
+		expect($filter['schema'])->toBe(['type' => 'string', 'maxLength' => RESTAPI_FILTER_MAX_LENGTH]);
+		expect($filter['description'])->toContain('`id` (int): = :*')->toContain('`status` (int): = :*')->toContain('matches any of: note')->not->toContain('`note`');
+		expect($filter['example'])->toBe('id = 1');
+		expect($params['order_by']['description'])->toContain('Sortable: id.');
+		expect($params['page_size']['schema']['default'])->toBe(50);
 	});
 
 	it('has no filter parameter when no field can be filtered', function () use ($res) {

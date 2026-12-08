@@ -98,7 +98,9 @@ function myplugin_restapi_resources($data) {
 }
 ```
 
-The resource above is served at `GET /v1/plugins/myplugin/ups` and `GET /v1/plugins/myplugin/ups/{id}`. Fields, filters, sorting, search and paging work exactly as they do for core resources.
+The resource above is served at `GET /v1/plugins/myplugin/ups` (List) and `GET /v1/plugins/myplugin/ups/{id}` (Get). `read_mask`, AIP-160 `filter`, `order_by` and page tokens work exactly as they do for core resources, and every row carries its resource name, such as `plugins/myplugin/ups/4`.
+
+AIP-122 reserves `name` for that resource name, so a field you call `name` (as above) is published as `display_name`, including in `default_fields`, `default_sort` and the column reference. Your SQL and handler rows keep using `name`.
 
 ## Resource keys
 
@@ -113,12 +115,11 @@ The resource above is served at `GET /v1/plugins/myplugin/ups` and `GET /v1/plug
 | `acl` | recommended | Row permissions, see [Permissions](#permissions). |
 | `acl_callback` | no | Name of a function `fn(int $user_id): string` returning extra SQL to AND in. Return `'1 = 0'` to show nothing. |
 | `fields` | **yes** | Published columns, see [Field keys](#field-keys). An `id` field is required unless `item` is `false`. |
-| `item` | no | Set to `false` for tables with several rows per object and no single integer key (per device processes, interfaces, ...). The collection and its parent's child path are served, but there is no `/{id}` endpoint and no `self` link. |
+| `item` | no | Set to `false` for tables with several rows per object and no single integer key (per device processes, interfaces, ...). The collection and its parent's child path are served, but there is no Get method (`/{id}`) and rows carry no resource `name`. |
 | `key` | no | Extra plain column references (`['t.name']`) appended to `ORDER BY` after `id` so paging is stable when `id` is not unique. |
 | `default_fields` | no | Fields returned when the request has no `fields` parameter. Defaults to all fields. |
-| `default_sort` | no | Comma list, `-` prefix for descending. Defaults to `id`. |
+| `default_sort` | no | Default `order_by`: `"time desc, host"`, or a comma list with a `-` prefix for descending (`-time,host`). Defaults to `id`. |
 | `children` | no | Related collections: `'readings' => ['resource' => 'ups-readings', 'field' => 'ups_id']` serves `/plugins/myplugin/ups/{id}/readings`. The child must be one of your own resources. |
-| `links` | no | Extra hypermedia links, for example `['graphs' => 'devices/{id}/graphs']`. |
 | `cost` | no | Rate limit tokens per request (1 to 50, default 1). Use more for expensive queries. |
 | `handler` | no | Name of a function that returns the rows, instead of `from`. See [Handler resources](#handler-resources). |
 | `schema` | no | OpenAPI schema name. Defaults to `<Plugin>.<Resource>`. |
@@ -130,9 +131,9 @@ The resource above is served at `GET /v1/plugins/myplugin/ups` and `GET /v1/plug
 | `sql` | SQL expression (column, `CASE`, comparison or function). Required unless the resource uses a `handler`. |
 | `type` | `int`, `float`, `string`, `bool` or `datetime`. Output is cast to it: `bool` from `1`/`on`, and `datetime` as ISO 8601 with zero dates becoming `null`. |
 | `description` | Shown in the documentation and the Column Reference. |
-| `ops` | Filter operators allowed. Default by type: int `eq ne in gt gte lt lte`; float `eq gt gte lt lte`; string `eq ne in like`; bool `eq`; datetime `gt gte lt lte`. Use `[]` to make a field unfilterable (do this for free text such as notes). |
-| `sort` | Set `false` to forbid sorting on the field. |
-| `search` | `true` to include the field in `search=` matching. |
+| `ops` | Filter operators allowed; they map to AIP-160 comparators: `eq` or `in` to `=`, `ne` to `!=`, `gt gte lt lte` to `> >= < <=`, and `like` to `=` with `*` wildcards and to `:` (substring). Every filterable field also accepts `:*` (has a value). Default by type: int `eq ne in gt gte lt lte`; float `eq gt gte lt lte`; string `eq ne in like`; bool `eq`; datetime `gt gte lt lte`. Use `[]` to make a field unfilterable (do this for free text such as notes). |
+| `sort` | Set `false` to forbid ordering on the field (`order_by`). |
+| `search` | `true` to include the field in free text matching: a bare word in `filter`, such as `filter=core`. |
 | `enum` | Documented list of possible values. |
 | `link` | Core resource the value refers to (`devices`, `sites`, `graphs`, ...), for documentation. |
 | `realm` | Extra realm(s) needed to see this field. Callers without it get `400 Unknown field`. |
@@ -199,10 +200,10 @@ function myplugin_restapi_summary(RestApiContext $ctx): array {
 | `resourceName()` | Your resource name |
 | `aclWhere($device_col, $site_col, $graph_col, $tree_col)` | SQL limiting rows to what the caller may see (pass `''` to skip a type) |
 | `aclParams()` | Parameters for `aclWhere()` (currently always empty; merge it anyway) |
-| `filters()` | Validated filters as `[field, op, values]` if you want to push them into SQL |
-| `search()` | Validated search term |
+| `filters()` | Conditions every returned row must meet, as `[field, op, values]` with op `eq ne gt gte lt lte like`: the parent id of a nested collection, the id of a Get, and the comparisons joined by `AND` at the top of the filter. Push them into SQL if you want; restapi applies the whole filter afterwards anyway |
+| `search()` | The free text term when the filter has exactly one at the top level, else `''` |
 
-Return an array of associative arrays. restapi then casts every value to its declared type, keeps only declared fields, and applies filters, search, sort and paging to the rows you return, so a handler only has to get permissions right. Handlers never see the raw request.
+Return an array of associative arrays. restapi then casts every value to its declared type, keeps only declared fields, and applies the filter, order and page to the rows you return, so a handler only has to get permissions right. Handlers never see the raw request.
 
 ## What restapi enforces
 
@@ -218,7 +219,7 @@ Every definition is validated whenever the registry is built. **Any error reject
 
 When serving:
 
-* Clients cannot inject SQL. Fields, operators and sort keys are checked against your definition, and values are bound parameters.
+* Clients cannot inject SQL. The filter is parsed into a tree, its fields and comparators are checked against your definition, and values are bound parameters. Fields, order keys and filter size are all checked before any SQL is built.
 * Only `GET`, `HEAD` and `OPTIONS` reach your resources. There is no way to declare a write.
 * Responses pass through a scrubber that drops any member matching the sensitive pattern.
 * Rate limits (user, then system) are charged with your `cost`.

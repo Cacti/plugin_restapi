@@ -148,7 +148,7 @@ function restapiexample_restapi_resources(array $data): array {
 
 /**
  * Handler for the summary resource. The context provides the caller's
- * permission SQL; restapi then applies fields, filters, sort and paging to
+ * permission SQL; restapi then applies read_mask, filter, order_by and paging to
  * the rows returned here.
  *
  * @param RestApiContext $ctx Request context.

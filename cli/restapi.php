@@ -235,8 +235,10 @@ function restapi_cli_markdown(): string {
 	$out .= 'Paths are relative to `/plugins/restapi/api.php/v1`. A caller only sees the resources and fields their Cacti realms allow; ';
 	$out .= "fields marked with a realm need that realm in addition to the resource realm.\n\n";
 	$out .= "`/plugins/...` resources are built-in plugin support: they are served only while that plugin is enabled, and columns an older plugin version lacks are left out.\n\n";
-	$out .= 'Filter operators: `eq` equals, `ne` not equal, `in` comma list, `like` pattern with `*`, `gt`/`gte`/`lt`/`lte` comparisons. ';
-	$out .= "Use `filter[field]=value` for `eq` or `filter[field][op]=value`.\n\n";
+	$out .= 'Every row of a collection with a Get method has a `name` such as `devices/12` (AIP-122); a column called name is published as `display_name`. ';
+	$out .= 'The Filters column lists the AIP-160 comparators a field accepts in `filter`: `=` (with `*` wildcards on strings), `!=`, `<`, `<=`, `>`, `>=`, ';
+	$out .= '`:` for a case insensitive substring of a string, and `:*` for a non-empty value. Combine them with `AND`, `OR`, `NOT` and parentheses, ';
+	$out .= "for example `filter=status = 3 AND description:core`. A bare word searches the Search fields. Default order is in `order_by` syntax.\n\n";
 
 	$registry = [];
 
@@ -257,7 +259,7 @@ function restapi_cli_markdown(): string {
 		}
 	}
 
-	$out .= "| Resource | Path | Realms (any of) | Default sort | Related |\n|---|---|---|---|---|\n";
+	$out .= "| Resource | Path | Realms (any of) | Default order | Related |\n|---|---|---|---|---|\n";
 
 	foreach ($registry as $res) {
 		$out .= '| ' . $res['title'] . ' | `/' . $res['path'] . '` | ' . implode(', ', $res['realm']) . ' | `' . $res['default_sort'] . '` | ' . implode(', ', array_map(function (int|string $c) use ($res): string {
@@ -266,7 +268,13 @@ function restapi_cli_markdown(): string {
 	}
 
 	foreach ($registry as $res) {
-		$paths = $res['item'] ? '`GET /' . $res['path'] . '`, `GET /' . $res['path'] . '/{id}`' : '`GET /' . $res['path'] . '` (collection only)';
+		$paths = $res['item'] ? '`GET /' . $res['path'] . '` (List), `GET /' . $res['path'] . '/{id}` (Get)' : '`GET /' . $res['path'] . '` (List only)';
+
+		if ($res['path'] === 'graphs') {
+			$paths .= ', `GET /graphs/{id}:render`, `GET /graphs/{id}:export`, `GET /graphs/{id}:listColumns`';
+		} elseif ($res['path'] === 'graph-templates') {
+			$paths .= ', `GET /graph-templates/{id}:listColumns`';
+		}
 
 		$out .= "\n## " . $res['title'] . "\n\n" . $paths . "\n\n" . $res['description'] . "\n\n";
 		$out .= "| Field | Type | Default | Filters | Sort | Search | Description |\n|---|---|---|---|---|---|---|\n";
@@ -286,7 +294,9 @@ function restapi_cli_markdown(): string {
 				$desc .= ' See `/' . $field['link'] . '`.';
 			}
 
-			$out .= '| `' . $name . '` | ' . $field['type'] . ' | ' . (in_array($name, $res['default_fields'], true) ? 'yes' : '') . ' | ' . implode(' ', $field['ops']) . ' | ' . ($field['sort'] ? 'yes' : '') . ' | ' . ($field['search'] ? 'yes' : '') . ' | ' . str_replace('|', '\\|', $desc) . " |\n";
+			$out .= '| `' . $name . '` | ' . $field['type'] . ' | ' . (in_array($name, $res['default_fields'], true) ? 'yes' : '') . ' | ' . implode(' ', array_map(function (string $symbol): string {
+				return '`' . $symbol . '`';
+			}, restapi_filter_symbols($field['ops'], $field['type']))) . ' | ' . ($field['sort'] ? 'yes' : '') . ' | ' . ($field['search'] ? 'yes' : '') . ' | ' . str_replace('|', '\\|', $desc) . " |\n";
 		}
 	}
 

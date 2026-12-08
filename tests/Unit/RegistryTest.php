@@ -115,5 +115,46 @@ describe('response scrubbing', function () {
 				['id' => 2, 'nested' => ['ok' => true]],
 			],
 		]);
+
+		expect(restapi_scrub(['devices' => [], 'next_page_token' => 'abc', 'token' => 'x', 'properties' => ['next_page_token' => ['type' => 'string']]]))
+			->toBe(['devices' => [], 'next_page_token' => 'abc', 'properties' => ['next_page_token' => ['type' => 'string']]]);
 	});
+});
+
+describe('AIP resource normalization', function () {
+	it('publishes a name column as display_name and keeps the handler key as its source', function () {
+		$res = restapi_normalize_resource([
+			'name'           => 'x',
+			'fields'         => ['id' => ['type' => 'int'], 'name' => ['sql' => 't.name', 'search' => true], 'kind' => []],
+			'default_fields' => ['id', 'name'],
+			'default_sort'   => '-name,kind',
+			'links'          => ['image' => 'x/{id}/image'],
+		]);
+
+		expect(array_keys($res['fields']))->toBe(['id', 'display_name', 'kind']);
+		expect($res['fields']['display_name'])->toMatchArray(['sql' => 't.name', 'source' => 'name', 'search' => true]);
+		expect($res['default_fields'])->toBe(['id', 'display_name']);
+		expect($res['default_sort'])->toBe('display_name desc, kind');
+		expect($res)->not->toHaveKey('links');
+		expect(restapi_normalize_resource($res)['fields'])->toBe($res['fields']);
+	});
+
+	it('drops a name column when display_name is already defined', function () {
+		$res = restapi_normalize_resource(['name' => 'x', 'fields' => ['name' => [], 'display_name' => ['sql' => 'a']]]);
+
+		expect(array_keys($res['fields']))->toBe(['display_name']);
+		expect($res['fields']['display_name']['sql'])->toBe('a');
+		expect($res['default_fields'])->toBe(['display_name']);
+	});
+
+	it('converts default sorts to order_by syntax', function (string $sort, string $order_by) {
+		expect(restapi_order_by_normalize($sort))->toBe($order_by);
+	})->with([
+		['', 'id'],
+		['-time', 'time desc'],
+		['+host, -time', 'host, time desc'],
+		['time desc, host', 'time desc, host'],
+		['name desc', 'display_name desc'],
+		['tree_id,parent_id,position', 'tree_id, parent_id, position'],
+	]);
 });

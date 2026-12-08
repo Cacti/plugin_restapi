@@ -900,8 +900,8 @@ function restapi_admin_page_size(): void {
 	html_start_box(__('Rows per Request', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td><table class='restapiForm'>";
-	print "<tr><td><label for='restapi_page_size_default'>" . __('Default Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_default' name='page_size_default' value='" . $sizes['default'] . "' aria-describedby='restapi_page_size_default_hint'> <span class='restapiMuted' id='restapi_page_size_default_hint'>" . __('Rows returned when a request does not set per_page or limit.', 'restapi') . '</span></td></tr>';
-	print "<tr><td><label for='restapi_page_size_max'>" . __('Maximum Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_max' name='page_size_max' value='" . $sizes['max'] . "' aria-describedby='restapi_page_size_max_hint'> <span class='restapiMuted' id='restapi_page_size_max_hint'>" . __('Largest per_page or limit a client may request.', 'restapi') . '</span></td></tr>';
+	print "<tr><td><label for='restapi_page_size_default'>" . __('Default Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_default' name='page_size_default' value='" . $sizes['default'] . "' aria-describedby='restapi_page_size_default_hint'> <span class='restapiMuted' id='restapi_page_size_default_hint'>" . __('Rows returned when a request does not set page_size, or sets it to 0.', 'restapi') . '</span></td></tr>';
+	print "<tr><td><label for='restapi_page_size_max'>" . __('Maximum Page Size', 'restapi') . "</label></td><td><input type='number' min='1' max='" . RESTAPI_PAGE_SIZE_CEILING . "' id='restapi_page_size_max' name='page_size_max' value='" . $sizes['max'] . "' aria-describedby='restapi_page_size_max_hint'> <span class='restapiMuted' id='restapi_page_size_max_hint'>" . __('Largest page_size a client receives; larger requests are reduced to it.', 'restapi') . '</span></td></tr>';
 	print "<tr><td></td><td><button type='submit' class='ui-button ui-corner-all ui-widget ui-state-active'>" . __esc('Save', 'restapi') . '</button></td></tr>';
 	print '</table></td></tr>';
 
@@ -911,7 +911,7 @@ function restapi_admin_page_size(): void {
 
 	restapi_ui_help_start('page_size', __('Paging and Row Limits', 'restapi'));
 
-	print '<p>' . __('Every collection request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and %s, or any row range with %s and %s: %s returns rows 201 to 400. A request over the maximum is refused with 400. These are the same values as under Settings > REST API.', '<code>page</code>', '<code>per_page</code>', '<code>offset</code>', '<code>limit</code>', '<code>offset=200&amp;limit=200</code>', 'restapi') . '</p>';
+	print '<p>' . __('Every List request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and the %s of the previous response, or any row range with %s: %s returns rows 201 to 400. A larger %s is reduced to the maximum. These are the same values as under Settings > REST API.', '<code>page_size</code>', '<code>next_page_token</code>', '<code>skip</code>', '<code>skip=200&amp;page_size=200</code>', '<code>page_size</code>', 'restapi') . '</p>';
 
 	restapi_ui_help_end();
 }

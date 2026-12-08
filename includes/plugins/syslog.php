@@ -34,7 +34,7 @@ function restapi_builtin_syslog(): array {
 
 	$r['messages'] = [
 		'title'       => 'Syslog Messages',
-		'description' => 'Syslog messages. The table can be very large: filter on logtime, host or priority, and keep per_page small.',
+		'description' => 'Syslog messages. The table can be very large: filter on logtime, host or priority, and keep page_size small.',
 		'realm'       => ['syslog.php'],
 		'from'        => 'syslog AS s
 			LEFT JOIN syslog_hosts AS sh

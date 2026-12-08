@@ -23,29 +23,113 @@
 */
 
 /**
- * An error that becomes an RFC 7807 problem response.
+ * An error that becomes a google.rpc.Status response (AIP-193).
  */
 class RestApiError extends Exception {
 	public int $status;
-	public string $title;
-	public array $extra;
+	public string $reason;
+	public array $metadata;
 	public array $headers;
+	public string $field;
 
 	/**
-	 * @param int                  $status  HTTP status.
-	 * @param string               $title   Short summary.
-	 * @param string               $detail  Human readable detail.
-	 * @param array<string,mixed>  $extra   Extra problem members.
-	 * @param array<string,string> $headers Extra response headers.
+	 * @param int                  $status   HTTP status; the canonical code follows from it.
+	 * @param string               $reason   ErrorInfo reason, UPPER_SNAKE_CASE and stable for clients.
+	 * @param string               $message  Developer facing English message.
+	 * @param array<string,mixed>  $metadata ErrorInfo metadata; values are sent as strings.
+	 * @param array<string,string> $headers  Extra response headers.
+	 * @param string               $field    Request field at fault; adds a BadRequest field violation.
 	 */
-	public function __construct(int $status, string $title, string $detail = '', array $extra = [], array $headers = []) {
-		parent::__construct($detail !== '' ? $detail : $title, $status);
+	public function __construct(int $status, string $reason, string $message, array $metadata = [], array $headers = [], string $field = '') {
+		parent::__construct($message, $status);
 
-		$this->status  = $status;
-		$this->title   = $title;
-		$this->extra   = $extra;
-		$this->headers = $headers;
+		$this->status   = $status;
+		$this->reason   = $reason;
+		$this->metadata = $metadata;
+		$this->headers  = $headers;
+		$this->field    = $field;
 	}
+}
+
+/**
+ * Canonical google.rpc.Code name for an HTTP status, as in the gRPC HTTP
+ * mapping. 405 follows grpc-gateway, which answers an unrouted method with
+ * HTTP 405 and UNIMPLEMENTED.
+ *
+ * @param int $status HTTP status.
+ *
+ * @return string
+ */
+function restapi_status_name(int $status): string {
+	return match ($status) {
+		400     => 'INVALID_ARGUMENT',
+		401     => 'UNAUTHENTICATED',
+		403     => 'PERMISSION_DENIED',
+		404     => 'NOT_FOUND',
+		405     => 'UNIMPLEMENTED',
+		409     => 'ABORTED',
+		412     => 'FAILED_PRECONDITION',
+		429     => 'RESOURCE_EXHAUSTED',
+		499     => 'CANCELLED',
+		500     => 'INTERNAL',
+		501     => 'UNIMPLEMENTED',
+		503     => 'UNAVAILABLE',
+		504     => 'DEADLINE_EXCEEDED',
+		default => 'UNKNOWN',
+	};
+}
+
+/**
+ * Build the google.rpc.Status body of an error. Field names follow the
+ * protobuf names (snake_case), like every other member of this API.
+ *
+ * @param RestApiError $e Error.
+ *
+ * @return array{error:array<string,mixed>}
+ */
+function restapi_error_body(RestApiError $e): array {
+	$metadata = [];
+
+	foreach ($e->metadata as $key => $value) {
+		$metadata[(string) $key] = is_array($value) ? implode(',', array_map('strval', $value)) : (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
+	}
+
+	$info = [
+		'@type'  => 'type.googleapis.com/google.rpc.ErrorInfo',
+		'reason' => $e->reason,
+		'domain' => RESTAPI_ERROR_DOMAIN,
+	];
+
+	if (cacti_sizeof($metadata)) {
+		$info['metadata'] = $metadata;
+	}
+
+	$details = [$info];
+
+	if ($e->field !== '') {
+		$details[] = [
+			'@type'            => 'type.googleapis.com/google.rpc.BadRequest',
+			'field_violations' => [['field' => $e->field, 'description' => $e->getMessage(), 'reason' => $e->reason]],
+		];
+	}
+
+	foreach ($e->headers as $name => $value) {
+		if (strcasecmp($name, 'Retry-After') === 0 && ctype_digit((string) $value)) {
+			$details[] = [
+				'@type'       => 'type.googleapis.com/google.rpc.RetryInfo',
+				'retry_delay' => (int) $value . 's',
+			];
+		}
+	}
+
+	return [
+		'error' => [
+			'code'    => $e->status,
+			'message' => $e->getMessage(),
+			'status'  => restapi_status_name($e->status),
+			'details' => $details,
+		],
+	];
 }
 
 /**
@@ -80,6 +164,11 @@ function restapi_scrub(mixed $data): mixed {
 	}
 
 	foreach ($data as $key => $value) {
+		// AIP-158 paging member; it carries an offset, not a credential
+		if ($key === 'next_page_token') {
+			continue;
+		}
+
 		if (is_string($key) && $key !== '' && $key[0] !== '_' && preg_match(RESTAPI_DENY_PATTERN, $key)) {
 			unset($data[$key]);
 
@@ -177,27 +266,6 @@ function restapi_send(int $status, mixed $data, array $headers = [], string $typ
 	}
 
 	exit;
-}
-
-/**
- * Send an RFC 7807 problem response. Exits.
- *
- * @param int                  $status  HTTP status.
- * @param string               $title   Summary.
- * @param string               $detail  Detail.
- * @param array<string,mixed>  $extra   Extra members.
- * @param array<string,string> $headers Extra headers.
- *
- * @return never
- */
-function restapi_problem(int $status, string $title, string $detail = '', array $extra = [], array $headers = []): never {
-	$body = ['type' => 'about:blank', 'title' => $title, 'status' => $status];
-
-	if ($detail !== '') {
-		$body['detail'] = $detail;
-	}
-
-	restapi_send($status, array_merge($body, $extra), $headers, 'application/problem+json');
 }
 
 /**

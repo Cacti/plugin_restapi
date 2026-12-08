@@ -374,16 +374,30 @@ jobs:
         expect 'POST refused'       "$(code -X POST -H "Authorization: Bearer $KEY" "$B/devices")" 405
         expect 'DELETE refused'     "$(code -X DELETE -H "Authorization: Bearer $KEY" "$B/devices/1")" 405
         expect 'version'            "$(code -H "Authorization: Bearer $KEY" "$B/version")" 200
-        expect 'devices'            "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=id,description")" 200
-        expect 'credential field'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=snmp_community")" 400
-        expect 'offset and limit'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=0&limit=1")" 200
-        expect 'mixed paging'       "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=1&page=2")" 400
+        expect 'devices'            "$(code -H "Authorization: Bearer $KEY" "$B/devices?read_mask=id,description")" 200
+        expect 'credential field'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?read_mask=snmp_community")" 400
+        expect 'aip-160 filter'     "$(code -H "Authorization: Bearer $KEY" --get --data-urlencode 'filter=(status = 3 OR status = 1) AND NOT disabled = true' "$B/devices")" 200
+        expect 'filter syntax'      "$(code -H "Authorization: Bearer $KEY" --get --data-urlencode 'filter=status = (' "$B/devices")" 400
+        expect 'credential filter'  "$(code -H "Authorization: Bearer $KEY" --get --data-urlencode 'filter=snmp_community = public' "$B/devices")" 400
+        expect 'skip and page_size' "$(code -H "Authorization: Bearer $KEY" "$B/devices?skip=0&page_size=1")" 200
+        expect 'old paging'         "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=1&page=2")" 400
+        expect 'bad page token'     "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_token=nope")" 400
         expect 'openapi'            "$(code -H "Authorization: Bearer $KEY" "$B/openapi.json")" 200
+        expect 'proto'              "$(code -H "Authorization: Bearer $KEY" "$B/restapi.proto")" 200
         expect 'timespans'          "$(code -H "Authorization: Bearer $KEY" "$B/timespans")" 200
-        expect 'template columns'   "$(code -H "Authorization: Bearer $KEY" "$B/graph-templates/999999/columns")" 404
+        expect 'template columns'   "$(code -H "Authorization: Bearer $KEY" "$B/graph-templates/999999:listColumns")" 404
+        expect 'unknown method'     "$(code -H "Authorization: Bearer $KEY" "$B/graphs/1:explode")" 404
         expect 'bad key'            "$(code -H "Authorization: Bearer cacti_00000000_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" "$B/me")" 401
-        curl -s -H "Authorization: Bearer $KEY" "$B/openapi.json" | php -r '$d = json_decode(stream_get_contents(STDIN), true); exit(($d["openapi"] ?? "") === "3.1.0" ? 0 : 1);'
-        if curl -s -H "Authorization: Bearer $KEY" "$B/devices?fields=*" | grep -Eiq 'snmp_community|snmp_password|passphrase'; then echo 'FAIL credentials leaked'; exit 1; fi
+        curl -s "$B/version" | php -r '$e = json_decode(stream_get_contents(STDIN), true)["error"] ?? []; exit(($e["status"] ?? "") === "UNAUTHENTICATED" && ($e["details"][0]["reason"] ?? "") === "API_KEY_MISSING" ? 0 : 1);'
+        curl -s -X POST "$B/devices" | php -r '$e = json_decode(stream_get_contents(STDIN), true)["error"] ?? []; exit(($e["code"] ?? 0) === 405 && ($e["status"] ?? "") === "UNIMPLEMENTED" ? 0 : 1);'
+        curl -s -H "Authorization: Bearer $KEY" "$B/devices?page_size=1" | php -r '$d = json_decode(stream_get_contents(STDIN), true); exit(is_array($d["devices"] ?? null) && isset($d["next_page_token"], $d["total_size"]) ? 0 : 1);'
+        curl -s -H "Authorization: Bearer $KEY" "$B/openapi.json" | php -r '$d = json_decode(stream_get_contents(STDIN), true); exit(($d["openapi"] ?? "") === "3.1.0" && isset($d["paths"]["/devices"]["get"]["responses"]["200"]) ? 0 : 1);'
+        curl -s -H "Authorization: Bearer $KEY" "$B/restapi.proto" -o /tmp/restapi.proto
+        grep -q 'rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse)' /tmp/restapi.proto
+        T=$(curl -s -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["next_page_token"] ?? "missing";')
+        if [ "$T" = "missing" ]; then echo 'FAIL next_page_token missing'; exit 1; fi
+        if [ -n "$T" ]; then expect 'page token'  "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id&page_token=$T")" 200; fi
+        if curl -s -H "Authorization: Bearer $KEY" "$B/devices?read_mask=*" | grep -Eiq 'snmp_community|snmp_password|passphrase'; then echo 'FAIL credentials leaked'; exit 1; fi
         as_web php plugins/restapi/cli/restapi.php --validate
 
     - name: Run Cacti Poller

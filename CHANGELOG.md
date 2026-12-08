@@ -2,12 +2,18 @@
 
 ## 1.2.1
 
+* The API now follows Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. The API has not been released, so the earlier conventions are replaced rather than kept alongside:
+  * Errors are `google.rpc.Status` objects (AIP-193) instead of RFC 7807 problems: `{"error": {"code", "message", "status", "details"}}` with the canonical code for the HTTP status, an `ErrorInfo` detail with a stable `reason` (such as `UNKNOWN_FIELD`, `PAGE_TOKEN_MISMATCH`, `API_KEY_EXPIRED`, `RATE_LIMIT_EXCEEDED`) and string metadata, `BadRequest` field violations naming the parameter at fault, and `RetryInfo` on `429`. Write methods get `405` with `UNIMPLEMENTED`, as grpc-gateway answers.
+  * Filtering uses one AIP-160 `filter` expression (`AND`, `OR`, `NOT`/`-`, parentheses, `= != < <= > >=`, `:` substring, `:*` presence, `*` wildcards; a bare word searches the searchable fields) in place of `filter[field][op]` and `search`. The expression is parsed into a tree checked against the caller's fields and turned into bound SQL; its length, restrictions and nesting are bounded.
+  * Paging uses `page_size`, an opaque `page_token` bound to the collection, filter and order (AIP-158), and `skip` for any row range, in place of `page`/`per_page` and `offset`/`limit`. A larger `page_size` than the maximum is reduced to it rather than refused.
+  * `order_by` (`"availability desc, description"`, AIP-132) replaces `sort`, and `read_mask` (AIP-157) replaces `fields`.
+  * List responses are `{"<collection>": [...], "next_page_token", "total_size"}` and a Get returns the resource itself, in place of `data`/`meta`/`links`. Every row carries its resource name (`"name": "devices/12"`, AIP-122) instead of `_links`; a column called `name` is published as `display_name` (AIP-148).
+  * Graph images, data export and export columns are custom methods (AIP-136): `/graphs/{id}:render`, `/graphs/{id}:export`, `/graphs/{id}:listColumns` and `/graph-templates/{id}:listColumns`.
+  * `/restapi.proto` describes the collections a caller may see as a proto3 service with `google.api.http` and `google.api.resource` annotations, for gRPC gateways and generated clients.
+  * The OpenAPI document describes all of the above, and its responses are keyed by status code again (`200`, `400`, ...) instead of `0`, `1`, ...
 * Paging and row limits:
-  * Collections accept `offset` and `limit` as an alternative to `page` and `per_page`, so a client can read any row range (`offset=200&limit=200` returns rows 201 to 400). Mixing the two styles is refused with `400`. `limit` follows the same default and maximum as `per_page`.
-  * `meta` adds `offset` and `limit`; `links` use offset links when the request used `offset` and `limit`.
-  * `page` and `offset` are bounded (1,000,000,000) so oversized values get a `400` instead of an overflowing SQL `LIMIT`.
   * Administrators set the default and maximum rows per request on **API > Limits** (*Rows per Request*), next to the rate limits. They are the existing *Default Page Size* and *Maximum Page Size* settings, still also under Settings > REST API.
-  * The OpenAPI document lists `offset` and `limit`, and the bounds of `page` and `offset`.
+  * Skip and page token offsets are bounded (1,000,000,000) so oversized values get a `400` instead of an overflowing SQL `LIMIT`.
 * README: a screenshot tour of the API tab (Status, Usage, Limits, Plugin Resources, My API Keys, Column Reference), with images in `docs/images/`.
 
 * Development: aligned with the Cacti plugin CI conventions. A single `plugin-ci-workflow.yml` replaces `ci.yml`. It runs the Cacti core PSR (php-cs-fixer), PHPStan level 8, and checks for typed signatures with PHPDoc and for SQL indentation. It also runs Pest through Cacti's shared harness with 100% patch coverage, and validates the manifest and the translation template. The plugin-local `composer.json` is gone.
@@ -24,7 +30,7 @@
   * Column Reference shows one object at a time from an Object dropdown. Plugin Resources gains a Plugin filter.
   * My API Keys and All Keys no longer show any part of a key; Last Used stays on one line, with the client address in its tooltip.
   * The Limits user picker searches through a callback instead of loading every user.
-* The OpenAPI description lists filters as one `filter` parameter (deepObject) instead of one parameter per column, so the documentation's Try button sits right below the inputs.
+* The OpenAPI description lists filters as one `filter` parameter instead of one parameter per column, so the documentation's Try button sits right below the inputs.
 * Realms renamed to **REST API User** (Normal User) and **REST API Admin** (System Administration).
 * The API tab resets Cacti's page timer on every load, so an auto-refresh armed by another dashboard (apcupsd, flowview) no longer reloads that dashboard while the API tab is shown.
 * The API tab's JavaScript uses jQuery (`$`) for every DOM lookup, change and request, per the Cacti convention now written in `.github/instructions/javascript.instructions.md`.

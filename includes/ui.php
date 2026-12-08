@@ -235,7 +235,7 @@ function restapi_ui_new_key_notice(): void {
 	print "<div class='restapiTokenRow'><input type='text' readonly class='restapiToken' id='restapi_token' value='" . html_escape($new['token']) . "' size='80'>";
 	print " <button type='button' class='ui-button ui-corner-all ui-widget restapiCopy' data-target='restapi_token'>" . __esc('Copy', 'restapi') . '</button></div>';
 	print '<p>' . __('Example:', 'restapi') . '</p>';
-	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($new['token']) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?fields=id,description,status'</pre>";
+	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($new['token']) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?read_mask=id,description,status'</pre>";
 	print '</div>';
 	print '</td></tr>';
 

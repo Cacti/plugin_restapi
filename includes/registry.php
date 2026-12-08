@@ -148,7 +148,7 @@ function restapi_core_resources(): array {
 	$r['graphs'] = [
 		'title'       => 'Graphs',
 		'schema'      => 'Graph',
-		'description' => 'Graphs. Use /graphs/{id}/image for a rendered image and /graphs/{id}/data for the data series.',
+		'description' => 'Graphs. Use /graphs/{id}:render for a rendered image and /graphs/{id}:export for the data series.',
 		'realm'       => ['graph_view.php', 'graphs.php'],
 		'from'        => 'graph_local AS gl
 			INNER JOIN graph_templates_graph AS gtg
@@ -174,11 +174,6 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'title', 'host_id', 'device', 'graph_template_id'],
 		'default_sort'   => 'title',
-		'links'          => [
-			'image'   => 'graphs/{id}/image',
-			'data'    => 'graphs/{id}/data',
-			'columns' => 'graphs/{id}/columns',
-		],
 	];
 
 	$r['graph-templates'] = [
@@ -195,9 +190,6 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'name'],
 		'default_sort'   => 'name',
-		'links'          => [
-			'columns' => 'graph-templates/{id}/columns',
-		],
 		'children'       => [
 			'graphs' => ['resource' => 'graphs', 'field' => 'graph_template_id'],
 		],
@@ -425,7 +417,7 @@ function restapi_core_resources(): array {
 	$r['aggregate-graphs'] = [
 		'title'       => 'Aggregate Graphs',
 		'schema'      => 'AggregateGraph',
-		'description' => 'Aggregate graphs. Each has a graph id usable with /graphs/{id}/image.',
+		'description' => 'Aggregate graphs. Each has a graph id usable with /graphs/{id}:render.',
 		'realm'       => ['aggregate_graphs.php', 'graph_view.php'],
 		'from'        => 'aggregate_graphs AS ag
 			LEFT JOIN graph_templates_graph AS gtg
@@ -496,12 +488,37 @@ function restapi_normalize_resource(array $res): array {
 	$res['acl']            = $res['acl'] ?? [];
 	$res['where']          = $res['where'] ?? '';
 	$res['children']       = $res['children'] ?? [];
-	$res['links']          = $res['links'] ?? [];
 	$res['cost']           = max(1, min(50, (int) ($res['cost'] ?? 1)));
 	$res['item']           = ($res['item'] ?? true) !== false;
 	$res['connection']     = (string) ($res['connection'] ?? '');
 	$res['description']    = $res['description'] ?? '';
 	$res['title']          = $res['title'] ?? ucwords(str_replace('-', ' ', $res['name']));
+
+	unset($res['links']);
+
+	// AIP-122 reserves "name" for the resource name (devices/12), so a column
+	// called name is published as display_name (AIP-148).
+	if (isset($res['fields']['name'])) {
+		$renamed = [];
+
+		foreach ($res['fields'] as $fname => $field) {
+			if ($fname === 'name') {
+				if (!isset($res['fields']['display_name'])) {
+					$renamed['display_name'] = $field + ['source' => 'name'];
+				}
+			} else {
+				$renamed[$fname] = $field;
+			}
+		}
+
+		$res['fields'] = $renamed;
+
+		if (!empty($res['default_fields'])) {
+			$res['default_fields'] = array_values(array_unique(array_map(function (string $name): string {
+				return $name === 'name' ? 'display_name' : $name;
+			}, $res['default_fields'])));
+		}
+	}
 
 	foreach ($res['fields'] as $fname => &$field) {
 		$field['type']        = $field['type'] ?? 'string';
@@ -518,11 +535,34 @@ function restapi_normalize_resource(array $res): array {
 		$res['default_fields'] = array_keys($res['fields']);
 	}
 
-	if (empty($res['default_sort'])) {
-		$res['default_sort'] = 'id';
-	}
+	$res['default_sort'] = restapi_order_by_normalize((string) ($res['default_sort'] ?? ''));
 
 	return $res;
+}
+
+/**
+ * Convert a definition's default_sort to AIP-132 order_by syntax. Plugins
+ * may write "-time,host" (minus for descending) or "time desc, host".
+ *
+ * @param string $sort Sort definition.
+ *
+ * @return string
+ */
+function restapi_order_by_normalize(string $sort): string {
+	$out = [];
+
+	foreach (array_filter(array_map('trim', explode(',', $sort)), 'restapi_is_nonempty_string') as $item) {
+		$desc = $item[0] === '-';
+		$item = ltrim($item, '+-');
+
+		if ($item === 'name' || str_starts_with($item, 'name ')) {
+			$item = 'display_name' . substr($item, 4);
+		}
+
+		$out[] = $item . ($desc ? ' desc' : '');
+	}
+
+	return cacti_sizeof($out) ? implode(', ', $out) : 'id';
 }
 
 /**

@@ -30,134 +30,272 @@ function restapi_test_error(callable $fn): RestApiError {
 	throw new RuntimeException('expected a RestApiError');
 }
 
-describe('query parsing', function () {
+function restapi_test_handler_rows(RestApiContext $context): array {
+	$GLOBALS['restapi_test_context'] = $context;
+
+	return [
+		['id' => 1, 'name' => 'Inlet', 'temp' => 21.0],
+		['id' => 2, 'name' => 'Outlet', 'temp' => 30.5],
+		['id' => 3, 'name' => 'Inlet B', 'temp' => 25.0],
+		'not a row',
+	];
+}
+
+describe('read_mask', function () {
 	it('uses the default fields and always includes id', function () {
 		[$res, $fields] = restapi_test_devices();
 
-		$q = restapi_parse_query($fields, $res, []);
-		expect($q['fields'])->toBe($res['default_fields']);
-
-		$q = restapi_parse_query($fields, $res, ['fields' => 'description,status']);
-		expect($q['fields'])->toBe(['id', 'description', 'status']);
+		expect(restapi_parse_query($fields, $res, [])['fields'])->toBe($res['default_fields']);
+		expect(restapi_parse_query($fields, $res, ['read_mask' => 'description,status,name'])['fields'])->toBe(['id', 'description', 'status']);
 	});
 
-	it('expands * to every visible field and returns all fields for single items', function () {
+	it('expands * to every visible field and returns all fields for a Get', function () {
 		[$res, $fields] = restapi_test_devices();
 
-		expect(restapi_parse_query($fields, $res, ['fields' => '*'])['fields'])->toBe(array_keys($fields));
+		expect(restapi_parse_query($fields, $res, ['read_mask' => '*'])['fields'])->toBe(array_keys($fields));
 		expect(restapi_parse_query($fields, $res, [], true)['fields'])->toBe(array_keys($fields));
 	});
 
 	it('refuses fields that are not published, such as SNMP credentials', function (string $field) {
 		[$res, $fields] = restapi_test_devices();
 
-		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['fields' => 'id,' . $field]));
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['read_mask' => 'id,' . $field]));
 
 		expect($e->status)->toBe(400);
+		expect($e->reason)->toBe('UNKNOWN_FIELD');
+		expect($e->field)->toBe('read_mask');
 	})->with(['snmp_community', 'snmp_password', 'snmp_priv_passphrase', 'snmp_username']);
 
-	it('parses equality, list, comparison and pattern filters', function () {
+	it('rejects a read_mask that is not a string', function () {
 		[$res, $fields] = restapi_test_devices();
 
-		$q = restapi_parse_query($fields, $res, ['filter' => [
-			'host_template_id' => '5,7',
-			'location'         => 'NYC, Floor 2',
-			'last_updated'     => ['gte' => '2026-12-01'],
-			'description'      => ['like' => 'core-*_1%'],
-			'disabled'         => 'false',
-		]]);
-
-		expect($q['filters'])->toBe([
-			['host_template_id', 'in', [5, 7]],
-			['location', 'eq', ['NYC, Floor 2']],
-			['last_updated', 'gte', ['2026-12-01 00:00:00']],
-			['description', 'like', ['core-%\\_1\\%']],
-			['disabled', 'eq', [0]],
-		]);
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['read_mask' => ['id']]))->reason)->toBe('INVALID_READ_MASK');
 	});
+});
 
-	it('rejects bad filters with a 400', function (array $filter) {
+describe('request parameters', function () {
+	it('rejects parameters of the old conventions and List parameters on a Get', function (array $params, bool $single) {
 		[$res, $fields] = restapi_test_devices();
 
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['filter' => $filter]))->status)->toBe(400);
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, $params, $single));
+
+		expect($e->reason)->toBe('UNKNOWN_PARAMETER');
+		expect($e->field)->toBe((string) array_key_first($params));
 	})->with([
-		'unknown field'      => [['snmp_community' => 'public']],
-		'unsupported op'     => [['description' => ['gt' => 'a']]],
-		'not an integer'     => [['id' => 'abc']],
-		'not a boolean'      => [['disabled' => 'maybe']],
-		'not filterable'     => [['notes' => 'x']],
-		'nested value'       => [['id' => ['eq' => ['1']]]],
-		'too many in values' => [['id' => ['in' => implode(',', range(1, 101))]]],
+		'page'            => [['page' => '2'], false],
+		'per_page'        => [['per_page' => '10'], false],
+		'offset'          => [['offset' => '10'], false],
+		'sort'            => [['sort' => 'id'], false],
+		'search'          => [['search' => 'x'], false],
+		'fields'          => [['fields' => 'id'], false],
+		'filter on a Get' => [['filter' => 'id = 1'], true],
 	]);
 
-	it('parses sort direction and rejects unknown sort fields', function () {
+	it('parses the filter and rejects the old filter[field] form', function () {
 		[$res, $fields] = restapi_test_devices();
 
-		expect(restapi_parse_query($fields, $res, ['sort' => '-availability,description'])['sort'])
+		expect(restapi_parse_query($fields, $res, ['filter' => 'status = 3'])['filter'])
+			->toBe(['op' => 'cmp', 'field' => 'status', 'cmp' => 'eq', 'value' => 3]);
+
+		expect(restapi_parse_query($fields, $res, [])['filter'])->toBeNull();
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['filter' => ['status' => '3']]))->reason)->toBe('INVALID_FILTER');
+	});
+});
+
+describe('order_by', function () {
+	it('parses directions and falls back to the default order', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		expect(restapi_parse_query($fields, $res, ['order_by' => 'availability desc, description'])['sort'])
 			->toBe([['availability', 'DESC'], ['description', 'ASC']]);
-
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['sort' => 'snmp_community']))->status)->toBe(400);
+		expect(restapi_parse_query($fields, $res, ['order_by' => 'status ASC'])['sort'])->toBe([['status', 'ASC']]);
+		expect(restapi_parse_query($fields, $res, [])['sort'])->toBe([['description', 'ASC']]);
 	});
 
-	it('bounds paging and rejects unknown parameters', function () {
+	it('rejects bad order_by values', function (mixed $order_by) {
 		[$res, $fields] = restapi_test_devices();
 
-		expect(restapi_parse_query($fields, $res, ['page' => '3', 'per_page' => '20']))
-			->page->toBe(3)
-			->per_page->toBe(20);
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['order_by' => $order_by]));
 
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['per_page' => '501']))->status)->toBe(400);
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['page' => '0']))->status)->toBe(400);
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['page' => '99999999999999999999']))->status)->toBe(400);
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['start' => '5']))->status)->toBe(400);
-	});
-
-	it('returns any row range with offset and limit', function () {
-		[$res, $fields] = restapi_test_devices();
-
-		expect(restapi_parse_query($fields, $res, ['offset' => '200', 'limit' => '200']))
-			->offset->toBe(200)
-			->per_page->toBe(200)
-			->page->toBe(2)
-			->paging->toBe('offset');
-
-		expect(restapi_parse_query($fields, $res, ['offset' => '199']))
-			->offset->toBe(199)
-			->per_page->toBe(50)
-			->page->toBe(4);
-
-		expect(restapi_parse_query($fields, $res, ['limit' => '10']))
-			->offset->toBe(0)
-			->per_page->toBe(10);
-
-		expect(restapi_parse_query($fields, $res, ['page' => '3', 'per_page' => '20']))
-			->offset->toBe(40)
-			->paging->toBe('page');
-	});
-
-	it('rejects bad offsets and limits, and mixing them with page and per_page', function (array $params) {
-		[$res, $fields] = restapi_test_devices();
-
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, $params))->status)->toBe(400);
+		expect($e->reason)->toBe('INVALID_ORDER_BY');
+		expect($e->field)->toBe('order_by');
 	})->with([
-		'limit over max'      => [['limit' => '501']],
-		'zero limit'          => [['limit' => '0']],
-		'negative offset'     => [['offset' => '-1']],
-		'offset not integer'  => [['offset' => '1.5']],
-		'offset too large'    => [['offset' => '1000000001']],
-		'offset with page'    => [['offset' => '10', 'page' => '2']],
-		'limit with per_page' => [['limit' => '10', 'per_page' => '10']],
+		'unpublished field' => ['snmp_community'],
+		'unsortable field'  => ['nope'],
+		'bad direction'     => ['description sideways'],
+		'extra words'       => ['description desc now'],
+		'too many fields'   => [implode(',', array_fill(0, 11, 'id'))],
+		'not a string'      => [['id']],
 	]);
+});
 
-	it('follows the configured default and maximum page size', function () {
+describe('paging', function () {
+	it('defaults, bounds and coerces page_size as AIP-158 asks', function () {
 		[$res, $fields] = restapi_test_devices();
+
+		expect(restapi_parse_query($fields, $res, [])['page_size'])->toBe(50);
+		expect(restapi_parse_query($fields, $res, ['page_size' => '0'])['page_size'])->toBe(50);
+		expect(restapi_parse_query($fields, $res, ['page_size' => '20'])['page_size'])->toBe(20);
+		expect(restapi_parse_query($fields, $res, ['page_size' => '5000'])['page_size'])->toBe(500);
 
 		$GLOBALS['restapi_test_settings']['restapi_page_size_default'] = '25';
 		$GLOBALS['restapi_test_settings']['restapi_page_size_max']     = '100';
 
-		expect(restapi_parse_query($fields, $res, [])['per_page'])->toBe(25);
-		expect(restapi_parse_query($fields, $res, ['limit' => '100'])['per_page'])->toBe(100);
-		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['limit' => '101']))->getMessage())->toContain('between 1 and 100');
+		expect(restapi_parse_query($fields, $res, [])['page_size'])->toBe(25);
+		expect(restapi_parse_query($fields, $res, ['page_size' => '101'])['page_size'])->toBe(100);
+	});
+
+	it('rejects bad page sizes and skips', function (array $params, string $reason) {
+		[$res, $fields] = restapi_test_devices();
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, $params));
+
+		expect($e->reason)->toBe($reason);
+		expect($e->field)->toBe((string) array_key_first($params));
+	})->with([
+		'negative page_size' => [['page_size' => '-1'], 'INVALID_PAGE_SIZE'],
+		'text page_size'     => [['page_size' => 'ten'], 'INVALID_PAGE_SIZE'],
+		'negative skip'      => [['skip' => '-1'], 'INVALID_SKIP'],
+		'fractional skip'    => [['skip' => '1.5'], 'INVALID_SKIP'],
+		'skip too large'     => [['skip' => '1000000001'], 'INVALID_SKIP'],
+	]);
+
+	it('returns any row range with skip', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		expect(restapi_parse_query($fields, $res, ['skip' => '200', 'page_size' => '200']))
+			->offset->toBe(200)
+			->page_size->toBe(200);
+	});
+
+	it('round trips a page token bound to the collection, filter and order', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		$params = ['filter' => 'status = 3', 'order_by' => 'description'];
+		$first  = restapi_parse_query($fields, $res, $params, false, 'devices');
+		$token  = restapi_page_token_encode(100, $first['binding']);
+
+		expect($token)->toMatch('/^[A-Za-z0-9_-]+$/');
+		expect(restapi_parse_query($fields, $res, $params + ['page_token' => $token], false, 'devices')['offset'])->toBe(100);
+		expect(restapi_parse_query($fields, $res, $params + ['page_token' => $token, 'skip' => '5'], false, 'devices')['offset'])->toBe(105);
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['filter' => 'status = 1', 'page_token' => $token], false, 'devices'));
+
+		expect($e->reason)->toBe('PAGE_TOKEN_MISMATCH');
+		expect($e->field)->toBe('page_token');
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, $params + ['page_token' => $token], false, 'sites'))->reason)->toBe('PAGE_TOKEN_MISMATCH');
+
+		$far = restapi_page_token_encode(RESTAPI_OFFSET_CEILING, $first['binding']);
+
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, $params + ['page_token' => $far, 'skip' => '1'], false, 'devices'))->reason)->toBe('INVALID_SKIP');
+	});
+
+	it('rejects page tokens it did not issue', function (mixed $token) {
+		expect(restapi_test_error(fn () => restapi_page_token_decode($token, 'devices'))->reason)->toBe('INVALID_PAGE_TOKEN');
+	})->with([
+		'not a string'    => [['x']],
+		'bad characters'  => ['abc$'],
+		'too long'        => [str_repeat('a', 257)],
+		'not json'        => [rtrim(strtr(base64_encode('nope'), '+/', '-_'), '=')],
+		'negative offset' => [rtrim(strtr(base64_encode('{"o":-1,"b":"x"}'), '+/', '-_'), '=')],
+		'string offset'   => [rtrim(strtr(base64_encode('{"o":"5","b":"x"}'), '+/', '-_'), '=')],
+	]);
+});
+
+describe('SQL queries', function () {
+	it('binds the filter values and pages with the next page token', function () {
+		$seen = [];
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql, array $params) use (&$seen): array {
+			$seen = [$sql, $params];
+
+			return [['id' => '4', 'description' => 'core-1']];
+		};
+		$GLOBALS['restapi_test_db']['cell'] = '120';
+
+		$res    = restapi_resource('devices');
+		$result = restapi_run_query($res, 1, ['filter' => 'status = 3 AND description:core', 'read_mask' => 'description', 'page_size' => '50'], [], false, 'devices');
+
+		expect($seen[0])->toContain('((h.status) = ? AND (h.description) LIKE ?)');
+		expect($seen[0])->toContain('LIMIT 0, 50');
+		expect($seen[1])->toBe([3, '%core%']);
+		expect($result['data'])->toBe([['name' => 'devices/4', 'id' => 4, 'description' => 'core-1']]);
+		expect($result['total'])->toBe(120);
+		expect(restapi_page_token_decode($result['next_page_token'], $result['query']['binding']))->toBe(50);
+
+		expect(restapi_list_response($res, $result))->toBe([
+			'devices'         => $result['data'],
+			'next_page_token' => $result['next_page_token'],
+			'total_size'      => 120,
+		]);
+	});
+
+	it('ends with an empty next page token on the last page', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => '4']];
+		$GLOBALS['restapi_test_db']['cell']  = '1';
+
+		expect(restapi_run_query(restapi_resource('devices'), 1, [])['next_page_token'])->toBe('');
+	});
+
+	it('returns a Get as the resource itself, or a NOT_FOUND error', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => '7', 'display_name' => 'Main']];
+
+		$result = restapi_run_query(restapi_resource('sites'), 1, ['read_mask' => 'display_name'], [['id', 'eq', [7]]], true);
+
+		expect($result['data'])->toBe(['name' => 'sites/7', 'id' => 7, 'display_name' => 'Main']);
+
+		$GLOBALS['restapi_test_db']['assoc'] = [];
+
+		$e = restapi_test_error(fn () => restapi_run_query(restapi_resource('sites'), 1, [], [['id', 'eq', [9]]], true));
+
+		expect($e->status)->toBe(404);
+		expect($e->reason)->toBe('RESOURCE_NOT_FOUND');
+		expect($e->metadata)->toBe(['name' => 'sites/9']);
+	});
+
+	it('refuses a relation to a field the resource does not define', function () {
+		expect(restapi_test_error(fn () => restapi_run_query(restapi_resource('sites'), 1, [], [['nope', 'eq', [1]]]))->reason)->toBe('RESOURCE_MISCONFIGURED');
+	});
+});
+
+describe('handler resources', function () {
+	it('filters, orders and pages handler rows in PHP and hands the handler simple hints', function () {
+		$res = restapi_normalize_resource([
+			'name'    => 'probes',
+			'path'    => 'plugins/x/probes',
+			'scope'   => 'plugin:x',
+			'plugin'  => 'x',
+			'handler' => 'restapi_test_handler_rows',
+			'fields'  => [
+				'id'   => ['type' => 'int'],
+				'name' => ['type' => 'string', 'search' => true],
+				'temp' => ['type' => 'float'],
+			],
+			'default_sort' => '-temp',
+		]);
+
+		$result = restapi_run_query($res, 1, ['filter' => 'temp >= 22 inlet', 'read_mask' => 'display_name,temp'], [], false, 'plugins/x/probes');
+
+		expect($result['data'])->toBe([['name' => 'plugins/x/probes/3', 'id' => 3, 'display_name' => 'Inlet B', 'temp' => 25.0]]);
+		expect($result['total'])->toBe(1);
+		expect($GLOBALS['restapi_test_context']->filters())->toBe([['temp', 'gte', [22.0]]]);
+		expect($GLOBALS['restapi_test_context']->search())->toBe('inlet');
+
+		$all = restapi_run_query($res, 1, ['page_size' => '1'], [], false, 'plugins/x/probes');
+
+		expect(array_column($all['data'], 'id'))->toBe([2]);
+		expect($all['next_page_token'])->not->toBe('');
+	});
+
+	it('keeps rows in the handler order when nothing is ordered', function () {
+		$rows  = [['id' => 2], ['id' => 1]];
+		$query = ['filter' => null, 'sort' => [], 'offset' => 0, 'page_size' => 10];
+
+		expect(restapi_filter_rows($rows, [], $query))->toBe([$rows, 2]);
+
+		$query['sort'] = [['id', 'ASC'], ['x', 'ASC']];
+
+		expect(restapi_filter_rows([['id' => 1, 'x' => 2], ['id' => 1, 'x' => 1]], [], $query)[0])->toBe([['id' => 1, 'x' => 1], ['id' => 1, 'x' => 2]]);
 	});
 });
 
@@ -185,52 +323,17 @@ describe('page size settings', function () {
 		'not scalar'        => [['50'], '500'],
 	]);
 
-	it('names offset and limit next to per_page on the Settings tab', function () {
+	it('names page_size on the Settings tab', function () {
 		$GLOBALS['restapi_test_page'] = 'settings.php';
 		$GLOBALS['tabs']              = [];
 		$GLOBALS['settings']          = [];
 
 		restapi_config_settings();
 
-		expect($GLOBALS['settings']['restapi']['restapi_page_size_default']['description'])->toContain('per_page or limit');
-		expect($GLOBALS['settings']['restapi']['restapi_page_size_max']['description'])->toContain('per_page or limit');
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_default']['description'])->toContain('page_size');
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_max']['description'])->toContain('page_size');
 
 		unset($GLOBALS['restapi_test_page'], $GLOBALS['tabs'], $GLOBALS['settings']);
-	});
-});
-
-describe('handler row filtering', function () {
-	it('filters, sorts and pages rows in PHP', function () {
-		$res = restapi_normalize_resource([
-			'name'   => 'x',
-			'fields' => [
-				'id'   => ['type' => 'int'],
-				'name' => ['type' => 'string', 'search' => true],
-				'temp' => ['type' => 'float'],
-			],
-		]);
-
-		$rows = [
-			['id' => 1, 'name' => 'Inlet', 'temp' => 21.0],
-			['id' => 2, 'name' => 'Outlet', 'temp' => 30.5],
-			['id' => 3, 'name' => 'Inlet B', 'temp' => 25.0],
-		];
-
-		$query = ['filters' => [['temp', 'gte', [22.0]]], 'search' => '', 'sort' => [['temp', 'DESC']], 'page' => 1, 'per_page' => 1];
-
-		[$out, $total] = restapi_filter_rows($rows, $res['fields'], $query);
-
-		expect($total)->toBe(2);
-		expect($out)->toBe([['id' => 2, 'name' => 'Outlet', 'temp' => 30.5]]);
-
-		[$out] = restapi_filter_rows($rows, $res['fields'], ['filters' => [['name', 'like', ['Inlet%']]], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 10]);
-
-		expect(array_column($out, 'id'))->toBe([1, 3]);
-
-		[$out, $total] = restapi_filter_rows($rows, $res['fields'], ['filters' => [], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 2, 'offset' => 1]);
-
-		expect($total)->toBe(3);
-		expect(array_column($out, 'id'))->toBe([2, 3]);
 	});
 });
 
@@ -246,82 +349,11 @@ describe('row formatting', function () {
 
 		expect($row)->toBe(['id' => 7, 'disabled' => true, 'availability' => 99.5, 'status_fail_date' => null, 'description' => '42']);
 	});
-});
 
-describe('handler row filters', function () {
-	it('applies every comparison operator with the declared types', function () {
-		$fields = restapi_normalize_resource(['name' => 'x', 'fields' => [
-			'id'      => ['type' => 'int'],
-			'name'    => ['type' => 'string'],
-			'seen'    => ['type' => 'datetime'],
-			'enabled' => ['type' => 'bool'],
-		]])['fields'];
-
-		$rows = [
-			['id' => 1, 'name' => 'a', 'seen' => '2026-01-01 00:00:00', 'enabled' => true],
-			['id' => 2, 'name' => 'b', 'seen' => '2026-06-01 00:00:00', 'enabled' => false],
-			['id' => 3, 'name' => 'c', 'seen' => '2026-12-01 00:00:00', 'enabled' => true],
-		];
-
-		$ids = function (array $filters) use ($rows, $fields): array {
-			$query = ['filters' => $filters, 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 50];
-
-			return array_column(restapi_filter_rows($rows, $fields, $query)[0], 'id');
-		};
-
-		expect($ids([['id', 'eq', [2]]]))->toBe([2]);
-		expect($ids([['id', 'ne', [2]]]))->toBe([1, 3]);
-		expect($ids([['id', 'in', [1, 3]]]))->toBe([1, 3]);
-		expect($ids([['name', 'in', ['b']]]))->toBe([2]);
-		expect($ids([['id', 'gt', [1]]]))->toBe([2, 3]);
-		expect($ids([['id', 'gte', [2]]]))->toBe([2, 3]);
-		expect($ids([['id', 'lt', [3]]]))->toBe([1, 2]);
-		expect($ids([['id', 'lte', [1]]]))->toBe([1]);
-		expect($ids([['seen', 'gte', ['2026-06-01 00:00:00']]]))->toBe([2, 3]);
-		expect($ids([['enabled', 'eq', [1]]]))->toBe([1, 3]);
-	});
-
-	it('matches in-lists strictly, so a numeric string is not an id', function () {
-		$fields = restapi_normalize_resource(['name' => 'x', 'fields' => ['id' => ['type' => 'int']]])['fields'];
-		$query  = ['filters' => [['id', 'in', ['1']]], 'search' => '', 'sort' => [], 'page' => 1, 'per_page' => 50];
-
-		expect(restapi_filter_rows([['id' => 1]], $fields, $query)[0])->toBe([]);
-	});
-});
-
-describe('paging links', function () {
-	it('links the first, previous, next and last pages and keeps the query', function () {
-		$links = restapi_page_links('devices', ['fields' => 'id,description'], 2, 10, 35);
-
-		expect(array_keys($links))->toBe(['self', 'first', 'last', 'prev', 'next']);
-		expect($links['self'])->toEndWith('/devices?fields=id%2Cdescription&page=2&per_page=10');
-		expect($links['last'])->toContain('page=4');
-		expect($links['prev'])->toContain('page=1');
-		expect($links['next'])->toContain('page=3');
-	});
-
-	it('links offset windows when the request used offset and limit', function () {
-		$links = restapi_page_links('devices', ['offset' => '199', 'limit' => '100'], 2, 100, 450, 199);
-
-		expect(array_keys($links))->toBe(['self', 'first', 'last', 'prev', 'next']);
-		expect($links['self'])->toEndWith('/devices?offset=199&limit=100');
-		expect($links['first'])->toEndWith('offset=0&limit=100');
-		expect($links['last'])->toEndWith('offset=350&limit=100');
-		expect($links['prev'])->toEndWith('offset=99&limit=100');
-		expect($links['next'])->toEndWith('offset=299&limit=100');
-
-		$links = restapi_page_links('devices', [], 1, 100, 40, 0);
-
-		expect(array_keys($links))->toBe(['self', 'first', 'last']);
-		expect($links['last'])->toEndWith('offset=0&limit=100');
-
-		expect(restapi_page_links('devices', [], 1, 10, 30, 500)['prev'])->toEndWith('offset=20&limit=10');
-	});
-
-	it('reports the offset and limit in the paging metadata', function () {
-		$query = ['page' => 3, 'per_page' => 20, 'offset' => 40];
-
-		expect(restapi_page_meta($query, 45))->toBe(['total' => 45, 'page' => 3, 'per_page' => 20, 'pages' => 3, 'offset' => 40, 'limit' => 20]);
-		expect(restapi_page_meta($query, 0)['pages'])->toBe(1);
+	it('names rows after their collection unless the collection has no Get', function () {
+		expect(restapi_add_name(['id' => 5, 'x' => 1], ['path' => 'plugins/a/b', 'item' => true]))->toBe(['name' => 'plugins/a/b/5', 'id' => 5, 'x' => 1]);
+		expect(restapi_add_name(['id' => 5], ['path' => 'b', 'item' => false]))->toBe(['id' => 5]);
+		expect(restapi_add_name(['x' => 1], ['path' => 'b', 'item' => true]))->toBe(['x' => 1]);
+		expect(restapi_collection_key(['name' => 'graph-templates']))->toBe('graph_templates');
 	});
 });

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-07 12:51-0500\n"
+"POT-Creation-Date: 2026-12-08 07:43-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -476,11 +476,11 @@ msgid "Default Page Size"
 msgstr ""
 
 #: includes/page_admin.php setup.php
-msgid "Rows returned when a request does not set per_page or limit."
+msgid "Rows returned when a request does not set page_size, or sets it to 0."
 msgstr ""
 
 #: includes/page_admin.php setup.php
-msgid "Largest per_page or limit a client may request."
+msgid "Largest page_size a client receives; larger requests are reduced to it."
 msgstr ""
 
 #: includes/page_admin.php setup.php
@@ -497,7 +497,7 @@ msgstr ""
 
 #: includes/page_admin.php
 #, php-format
-msgid "Every collection request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and %s, or any row range with %s and %s: %s returns rows 201 to 400. A request over the maximum is refused with 400. These are the same values as under Settings > REST API."
+msgid "Every List request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and the %s of the previous response, or any row range with %s: %s returns rows 201 to 400. A larger %s is reduced to the maximum. These are the same values as under Settings > REST API."
 msgstr ""
 
 #: includes/page_admin.php
@@ -874,22 +874,22 @@ msgstr ""
 
 #: includes/page_docs.php
 #, php-format
-msgid "Choose columns with %s (or %s for every column you may see)."
+msgid "Choose columns with %s (or %s for every column you may see). Every row also carries its resource name, such as %s."
 msgstr ""
 
 #: includes/page_docs.php
 #, php-format
-msgid "Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte)."
+msgid "Filter with one AIP-160 expression using the comparators in the Filters column, e.g. %s or %s."
 msgstr ""
 
 #: includes/page_docs.php
 #, php-format
-msgid "Combine filters freely, e.g. %s."
+msgid "Combine restrictions with AND, OR, NOT and parentheses; %s matches a substring, %s a non-empty value, and a bare word searches the Search columns, e.g. %s."
 msgstr ""
 
 #: includes/page_docs.php
 #, php-format
-msgid "Sort with %s (minus for descending) and search with %s. Page with %s and %s, or read any row range with %s and %s."
+msgid "Order with %s. Page with %s and the %s of the previous response, or read any row range with %s."
 msgstr ""
 
 #: includes/page_docs.php
@@ -947,7 +947,7 @@ msgid "Per graph, %s gives the columns with the legends filled in; per template,
 msgstr ""
 
 #: includes/page_docs.php
-msgid "Columns Returned by /graphs/{id}/data"
+msgid "Columns Returned by /graphs/{id}:export"
 msgstr ""
 
 #: includes/page_docs.php

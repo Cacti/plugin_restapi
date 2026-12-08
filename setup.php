@@ -271,7 +271,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_page_size_default' => [
 			'friendly_name' => __('Default Page Size', 'restapi'),
-			'description'   => __('Rows returned when a request does not set per_page or limit.', 'restapi'),
+			'description'   => __('Rows returned when a request does not set page_size, or sets it to 0.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '50',
 			'max_length'    => '5',
@@ -279,7 +279,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_page_size_max' => [
 			'friendly_name' => __('Maximum Page Size', 'restapi'),
-			'description'   => __('Largest per_page or limit a client may request.', 'restapi'),
+			'description'   => __('Largest page_size a client receives; larger requests are reduced to it.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '500',
 			'max_length'    => '5',

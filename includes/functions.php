@@ -27,9 +27,17 @@ if (!defined('RESTAPI_API_VERSION')) {
 	define('RESTAPI_PLUGIN_CONTRACT', 1);
 	define('RESTAPI_KEY_REGEX', '/^cacti_([a-f0-9]{8})_([A-Za-z0-9_-]{43})$/');
 
-	// Upper bound for the page size settings, and for page and offset values.
+	// Upper bound for the page size settings, and for skip and page token offsets.
 	define('RESTAPI_PAGE_SIZE_CEILING', 10000);
 	define('RESTAPI_OFFSET_CEILING', 1000000000);
+
+	// ErrorInfo.domain of every error (AIP-193).
+	define('RESTAPI_ERROR_DOMAIN', 'restapi.cacti.net');
+
+	// Bounds on an AIP-160 filter string, so one request cannot build huge SQL.
+	define('RESTAPI_FILTER_MAX_LENGTH', 2048);
+	define('RESTAPI_FILTER_MAX_TERMS', 50);
+	define('RESTAPI_FILTER_MAX_DEPTH', 8);
 
 	/* Any public field name or SQL expression matching this is refused. It
 	 * is a backstop to the per-resource allowlists, not a replacement. */
@@ -114,7 +122,7 @@ function restapi_setting_int(string $name, int $min, int $max): int {
 
 /**
  * Row limits for collection requests: the rows returned when a request does
- * not set per_page or limit, and the most a client may ask for.
+ * not set page_size, and the most a client may ask for.
  *
  * @return array{default:int,max:int}
  */

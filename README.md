@@ -1,8 +1,8 @@
 # Cacti REST API Plugin (`restapi`)
 
-A **read-only** REST API for Cacti 1.2.32 and later, described by an **OpenAPI 3.1** document and browsable through interactive documentation that follows the active Cacti theme.
+A **read-only** API for Cacti 1.2.32 and later that follows Google's [API Improvement Proposals](https://google.aip.dev/) (resource names, AIP-160 filters, page tokens, `google.rpc.Status` errors) in the gRPC HTTP/JSON transcoding style. It is described by an **OpenAPI 3.1** document and a **proto3** file, and browsable through interactive documentation that follows the active Cacti theme.
 
-* `GET`, `HEAD` and `OPTIONS` only. `POST`, `PUT`, `PATCH` and `DELETE` are refused with `405` before Cacti is even loaded.
+* `GET`, `HEAD` and `OPTIONS` only. `POST`, `PUT`, `PATCH` and `DELETE` are refused with `405` (`UNIMPLEMENTED`) before Cacti is even loaded.
 * Every request runs as a real Cacti user. Realm permissions decide which resources a caller sees, and Cacti's graph, device, template and tree policies decide which rows.
 * Each resource publishes an explicit list of columns. Secrets such as SNMP communities and passwords, database credentials and data input values are never selectable, filterable or returned.
 * Users create, renew and revoke their own API keys under **API > My API Keys** (also on **Profile > API Keys**).
@@ -191,7 +191,7 @@ server {
 
 Check it with `curl -H "Authorization: Bearer $KEY" https://cacti.example.com/cacti/api/v1/version`.
 
-Links in API responses (`_links`, paging, the OpenAPI `servers` entry) automatically use whichever path the client called, so nothing else needs to change for the API itself. Set **Settings > REST API > Short API Path** (`/cacti/api`, or `/` for a dedicated host name) so key examples and the documentation pages show the short URL as well. Both paths keep working.
+Links in API responses (the index, the OpenAPI `servers` entry) automatically use whichever path the client called, so nothing else needs to change for the API itself. Set **Settings > REST API > Short API Path** (`/cacti/api`, or `/` for a dedicated host name) so key examples and the documentation pages show the short URL as well. Both paths keep working.
 
 **Why a rewrite and not a symlink?** A symlink such as `<cacti>/api -> plugins/restapi` was considered and rejected:
 
@@ -235,39 +235,88 @@ Owners get an email reminder before a key expires (*Expiry Reminder*, default 14
 
 ## Querying
 
-All paths are below `.../plugins/restapi/api.php/v1`.
+All paths are below `.../plugins/restapi/api.php/v1`. The API follows Google's [API Improvement Proposals](https://google.aip.dev/) (AIP) for read-only resource-oriented APIs, in the same HTTP/JSON form a gRPC service has behind gRPC transcoding. JSON members use the protobuf field names (snake_case). A protobuf description of everything the caller may see is at `/restapi.proto`.
+
+| Method | Path | AIP |
+|---|---|---|
+| List | `GET /devices`, `GET /plugins/thold/thresholds` | [AIP-132](https://google.aip.dev/132) |
+| Get | `GET /devices/12` | [AIP-131](https://google.aip.dev/131) |
+| Nested List | `GET /devices/12/graphs` | [AIP-132](https://google.aip.dev/132) (parent) |
+| Custom methods | `GET /graphs/6:render`, `GET /graphs/6:export`, `GET /graphs/6:listColumns`, `GET /graph-templates/7:listColumns` | [AIP-136](https://google.aip.dev/136) |
+
+List parameters:
 
 | Parameter | Example | Meaning |
 |---|---|---|
-| `fields` | `fields=id,description,status` | Columns to return. `fields=*` returns every column you may see. `id` is always included. |
-| `filter[f]` | `filter[host_template_id]=5` | Equality. For integer fields a comma list means *any of*: `filter[id]=1,2,3`. |
-| `filter[f][op]` | `filter[last_updated][gte]=2026-12-01` | Operators: `eq`, `ne`, `in`, `like` (`*` wildcard), `gt`, `gte`, `lt`, `lte`. The operators each field accepts are listed in the column reference. |
-| `search` | `search=core` | Case-insensitive substring across the resource's searchable fields. |
-| `sort` | `sort=-availability,description` | Comma list; prefix `-` for descending. |
-| `page`, `per_page` | `page=2&per_page=100` | Paging (default 50, maximum 500; both configurable). See [Paging and row limits](#paging-and-row-limits). |
-| `offset`, `limit` | `offset=200&limit=200` | Any row range: skip `offset` rows, return up to `limit`. Use instead of `page` and `per_page`. |
+| `filter` | `filter=status = 3 AND description:core` | [AIP-160](https://google.aip.dev/160) filter expression. See below. |
+| `order_by` | `order_by=availability desc, description` | Comma list of fields, each optionally followed by `desc`. The id is always the final tie-breaker. |
+| `page_size` | `page_size=100` | Rows per page (default 50, maximum 500; both configurable). `0` means the default; a larger value is reduced to the maximum. |
+| `page_token` | `page_token=eyJvIjo1MCwi...` | The `next_page_token` of the previous response. Send the same `filter` and `order_by` with it. |
+| `skip` | `skip=200` | Rows to skip from the `page_token` position (or the start) ([AIP-158](https://google.aip.dev/158)). |
+| `read_mask` | `read_mask=id,description,status` | Fields to return ([AIP-157](https://google.aip.dev/157)); `read_mask=*` returns every field you may see. `name` and `id` are always included. Get accepts `read_mask` too and returns every field by default. |
 | `pretty` | `pretty=1` | Indented JSON. |
 
-Filters can be combined freely:
+**Filters** follow AIP-160:
+
+* Comparators: `=`, `!=`, `<`, `<=`, `>`, `>=`, `:` (case-insensitive substring of a string field, or equality on other types), and `field:*` (has a non-empty value). `=` on a string field accepts `*` as a wildcard: `description = "core-*"`.
+* Combine restrictions with `AND`, `OR`, `NOT` (or a leading `-`) and parentheses. A space between restrictions means `AND`. As in AIP-160, `OR` binds tighter than `AND`: `a = 1 OR a = 2 b = 3` is `(a = 1 OR a = 2) AND b = 3`.
+* A bare word or quoted string without a field, such as `filter=core` or `filter="core router"`, matches any of the resource's searchable fields.
+* Quote values that contain spaces, parentheses or colons, such as dates: `last_updated >= "2026-12-01T08:00:00Z"`. Booleans are `true` and `false`; dates also accept unix time.
+* The comparators each field accepts are listed in the column reference. A filter may be up to 2048 characters with 50 restrictions nested 8 levels deep.
 
 ```sh
-curl -g -H "Authorization: Bearer $KEY" \
-  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices?fields=id,description,site,location,status_text&filter[site_id]=3&filter[location][like]=NYC*&filter[status][in]=1,2&sort=description"
+curl -G -H "Authorization: Bearer $KEY" \
+  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices" \
+  --data-urlencode 'read_mask=id,description,site,location,status_text' \
+  --data-urlencode 'filter=site_id = 3 AND location = "NYC*" AND (status = 1 OR status = 2)' \
+  --data-urlencode 'order_by=description'
 ```
 
-(`curl -g` stops curl from treating `[` and `]` as globbing characters.)
-
-Responses:
+A List returns the rows under the collection name (`devices`, `graph_templates`, `thresholds`), the token of the next page and the number of matching rows. Every row carries its resource name:
 
 ```json
 {
-  "data": [ { "id": 12, "description": "core-sw1", "status_text": "up", "_links": { "self": ".../devices/12", "graphs": ".../devices/12/graphs" } } ],
-  "meta": { "total": 1, "page": 1, "per_page": 50, "pages": 1, "offset": 0, "limit": 50 },
-  "links": { "self": "...", "first": "...", "last": "..." }
+  "devices": [ { "name": "devices/12", "id": 12, "description": "core-sw1", "status_text": "up" } ],
+  "next_page_token": "",
+  "total_size": 1
 }
 ```
 
-* Errors use RFC 7807 `application/problem+json`. A `400` for an unknown field or filter lists the valid fields.
+A Get returns the resource itself: `{ "name": "devices/12", "id": 12, "description": "core-sw1", ... }`.
+
+Because AIP-122 reserves `name` for the resource name, a column called `name` (site, template, tree and plugin names) is published as `display_name` ([AIP-148](https://google.aip.dev/148)).
+
+**Errors** are a `google.rpc.Status` ([AIP-193](https://google.aip.dev/193)) with the canonical code that matches the HTTP status, and always an `ErrorInfo` detail whose `reason` is stable and meant for programs. `BadRequest` names the request field at fault, and `RetryInfo` says when to try again after a `429`:
+
+```json
+{
+  "error": {
+    "code": 400,
+    "message": "filter: cannot filter on \"snmp_community\"",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      { "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "UNKNOWN_FIELD", "domain": "restapi.cacti.net",
+        "metadata": { "field": "snmp_community", "valid_fields": "id,description,hostname,..." } },
+      { "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "field_violations": [ { "field": "filter", "description": "filter: cannot filter on \"snmp_community\"", "reason": "UNKNOWN_FIELD" } ] }
+    ]
+  }
+}
+```
+
+| HTTP | `status` | Typical `reason` |
+|---|---|---|
+| 400 | `INVALID_ARGUMENT` | `INVALID_FILTER`, `UNKNOWN_FIELD`, `UNSUPPORTED_OPERATOR`, `INVALID_VALUE`, `FILTER_TOO_COMPLEX`, `INVALID_ORDER_BY`, `INVALID_PAGE_SIZE`, `INVALID_PAGE_TOKEN`, `PAGE_TOKEN_MISMATCH`, `INVALID_SKIP`, `INVALID_READ_MASK`, `UNKNOWN_PARAMETER`, `INVALID_RESOURCE_ID`, `INVALID_TIME`, `UNKNOWN_TIMESPAN`, `UNKNOWN_COLUMN` |
+| 401 | `UNAUTHENTICATED` | `API_KEY_MISSING`, `API_KEY_INVALID`, `API_KEY_EXPIRED`, `API_KEY_REVOKED`, `API_KEY_ADDRESS_DENIED`, `ACCOUNT_DISABLED`, `ACCOUNT_BLOCKED`, `API_REALM_MISSING` |
+| 403 | `PERMISSION_DENIED` | `HTTPS_REQUIRED` |
+| 404 | `NOT_FOUND` | `UNKNOWN_COLLECTION`, `RESOURCE_NOT_FOUND`, `GRAPH_NOT_FOUND`, `UNKNOWN_METHOD`, `UNKNOWN_PATH`, `NO_ITEM_ENDPOINT` |
+| 405 | `UNIMPLEMENTED` | `METHOD_NOT_ALLOWED` (any write method) |
+| 429 | `RESOURCE_EXHAUSTED` | `RATE_LIMIT_EXCEEDED` (metadata `limit`: `user` or `system`), `AUTH_FAILURES_EXCEEDED` |
+| 500 | `INTERNAL` | `INTERNAL_ERROR`, `QUERY_FAILED`, `RENDER_FAILED`, `EXPORT_FAILED` |
+| 501 / 503 | `UNIMPLEMENTED` / `UNAVAILABLE` | `RENDERING_UNAVAILABLE` / `API_DISABLED`, `API_NOT_CONFIGURED` |
+
+As elsewhere in the API, a resource the caller may not see answers `404`, not `403`, so its existence is not revealed.
+
 * Every `200` carries an `ETag`. Send `If-None-Match` to get a cheap `304`.
 * `HEAD` returns the headers only.
 
@@ -275,59 +324,53 @@ Special endpoints:
 
 | Path | Purpose |
 |---|---|
-| `/` | Resources available to the caller |
+| `/` | Collections available to the caller |
 | `/me` | Caller, key, scopes and rate limits |
 | `/version` | API, plugin and Cacti versions |
 | `/health` | API and database health, plus poller status for users with the Data Collectors realm |
 | `/resources`, `/resources/{name}` | Machine-readable column reference |
 | `/openapi.json` | OpenAPI 3.1 document for the caller |
+| `/restapi.proto` | proto3 description of the same API for the caller, with `google.api.http` bindings, for gRPC gateways and generated clients |
 | `/timespans` | Cacti's predefined time spans (the graph page time selector) with their current start and end |
-| `/graphs/{id}/image` | Rendered graph. `format=png\|svg`, the time parameters below, `width`, `height`, `legend=false`, `rra_id`. Costs 10 tokens. |
-| `/graphs/{id}/data` | Graph data export, the same content as Cacti's *Export Graph CSV*. See [Graph data export](#graph-data-export). Costs 5 tokens. |
-| `/graphs/{id}/columns` | The export columns of one graph, with legends filled in |
-| `/graph-templates/{id}/columns` | The export columns every graph of a template returns |
+| `/graphs/{id}:render` | Rendered graph. `format=png\|svg`, the time parameters below, `width`, `height`, `legend=false`, `rra_id`. Costs 10 tokens. |
+| `/graphs/{id}:export` | Graph data export, the same content as Cacti's *Export Graph CSV*. See [Graph data export](#graph-data-export). Costs 5 tokens. |
+| `/graphs/{id}:listColumns` | The export columns of one graph, with legends filled in |
+| `/graph-templates/{id}:listColumns` | The export columns every graph of a template returns |
 
-Related collections follow the pattern `/{resource}/{id}/{child}`, for example `/devices/12/graphs`, `/sites/3/devices`, `/trees/1/items` and `/data-sources/40/items`. The parent must be visible to the caller first.
+Nested collections follow the pattern `/{collection}/{id}/{child}`, for example `/devices/12/graphs`, `/sites/3/devices`, `/trees/1/items` and `/data-sources/40/items`. The parent must be visible to the caller first.
 
 ### Paging and row limits
 
-Every collection response is capped. A request that sets no page size gets the **Default Page Size** (50 rows), and no request may ask for more than the **Maximum Page Size** (500 rows). Asking for more is refused with `400` rather than silently truncated, so a client always knows whether it has every row. `meta.total` is the number of rows that match, so a client can tell how many requests it needs.
+Every List response is capped. A request that sets no `page_size` (or `0`) gets the **Default Page Size** (50 rows), and a larger request than the **Maximum Page Size** (500 rows) is reduced to it, as AIP-158 requires. `total_size` is the number of rows that match, so a client can tell how many requests it needs.
 
-Read larger results in one of two ways. Do not mix them in one request (`400`).
+Page through a result by sending each response's `next_page_token` back as `page_token`, with the same `filter` and `order_by`; the last page has an empty `next_page_token`. The token is opaque and bound to the collection, filter and order, so replaying it against a different query fails with `PAGE_TOKEN_MISMATCH`.
 
-| Style | Parameters | Rows 201 to 400 | Next window |
-|---|---|---|---|
-| Pages | `page` (from 1), `per_page` | `page=2&per_page=200` | `links.next` (`page=3&per_page=200`) |
-| Row range | `offset` (rows to skip, from 0), `limit` | `offset=200&limit=200` | `links.next` (`offset=400&limit=200`) |
-
-`offset` and `limit` reach any range, including ones that do not line up with a page boundary: `offset=150&limit=75` returns rows 151 to 225. `limit` follows the same default and maximum as `per_page`.
+To reach any row range directly, use `skip`: `skip=200&page_size=200` returns rows 201 to 400, and `skip=150&page_size=75` rows 151 to 225. With a `page_token`, `skip` counts from the token's position.
 
 ```sh
-curl -H "Authorization: Bearer $KEY" \
-  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices?sort=id&offset=200&limit=200"
+curl -G -H "Authorization: Bearer $KEY" \
+  "https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices" \
+  --data-urlencode 'order_by=id' --data-urlencode 'page_size=200' --data-urlencode 'skip=200'
 ```
 
 ```json
 {
-  "data": [ ... ],
-  "meta": { "total": 1260, "page": 2, "per_page": 200, "pages": 7, "offset": 200, "limit": 200 },
-  "links": { "self": "...?sort=id&offset=200&limit=200", "first": "...offset=0...", "last": "...offset=1060...", "prev": "...offset=0...", "next": "...offset=400..." }
+  "devices": [ ... ],
+  "next_page_token": "eyJvIjo0MDAsImIiOiI5ZmU2MzAwN2UzZDZkM2U3In0",
+  "total_size": 1260
 }
 ```
 
-`links` follow the style of the request: page links for `page`/`per_page`, offset links for `offset`/`limit`. In offset style `last` is the final `limit` rows. `meta` always carries both forms (`page` is the page the first row falls on).
-
-Rows are always ordered with the resource id as the final tie-breaker, so consecutive windows neither overlap nor skip rows unless the data changes between requests.
+Rows are always ordered with the resource id as the final tie-breaker, so consecutive pages neither overlap nor skip rows unless the data changes between requests.
 
 Administrators set both limits on **API > Limits** under **Rows per Request** (the same values as **Settings > REST API > Default Page Size** and **Maximum Page Size**). Each may be 1 to 10,000, and the default may not exceed the maximum. The OpenAPI document and the **Endpoints** page show the current values.
-
 ![API > Limits: the Rows per Request form with Default Page Size 50 and Maximum Page Size 500, and the Paging and Row Limits help](docs/images/api-limits.png)
 
 A save that breaks these rules is refused with an error and nothing changes. A valid save applies to the next request without a restart, and is written to the Cacti log (`RESTAPI event=page_size.save ... default=50 max=500`).
 
 ### Graph data export
 
-`GET /graphs/{id}/data` runs the same RRDtool export as Cacti's *Export Graph CSV* (`graph_xport.php`) and returns its content as JSON, or as the identical CSV with `format=csv`.
+`GET /graphs/{id}:export` runs the same RRDtool export as Cacti's *Export Graph CSV* (`graph_xport.php`) and returns its content as JSON, or as the identical CSV with `format=csv`.
 
 **Time range**, one of:
 
@@ -337,33 +380,31 @@ A save that breaks these rules is refused with an error and nothing changes. A v
 | `start=...&end=...` | Unix time, relative (`-1d`, `-6h`, `-30m`, `-2w`), `now`, or an ISO 8601 date (`2026-12-01`, `2026-12-01T08:00:00Z`). `end` defaults to now. |
 | neither | The user's Cacti default time span (*Graph Settings > Default Time Span*). |
 
-**Columns:** each exported graph item (AREA, STACK and LINE items without a VDEF, in graph order) becomes a column named `col1`, `col2`, ... Ask for some of them with `columns=col1,col3`. To see which columns a graph returns, call `/graphs/{id}/columns`. To see which columns every graph of a **graph template** returns, call `/graph-templates/{id}/columns` or open **API > Graph Export** and pick the template. Each column lists its legend (the CSV header), item type, RRD data source, consolidation function and CDEF.
+**Columns:** each exported graph item (AREA, STACK and LINE items without a VDEF, in graph order) becomes a column named `col1`, `col2`, ... Ask for some of them with `columns=col1,col3`. To see which columns a graph returns, call `/graphs/{id}:listColumns`. To see which columns every graph of a **graph template** returns, call `/graph-templates/{id}:listColumns` or open **API > Graph Export** and pick the template. Each column lists its legend (the CSV header), item type, RRD data source, consolidation function and CDEF.
 
 ```sh
 curl -g -H "Authorization: Bearer $KEY" \
-  "https://cacti.example.com/cacti/api/v1/graphs/6/data?timespan=last_day&columns=col1,col2"
+  "https://cacti.example.com/cacti/api/v1/graphs/6:export?timespan=last_day&columns=col1,col2"
 ```
 
 ```json
 {
-  "data": {
-    "title": "core-sw1 - Traffic - Gi0/1",
-    "vertical_label": "bits per second",
-    "start_date": "2026-12-05 22:46:00", "end_date": "2026-12-06 22:46:00",
-    "start": 1796510760, "end": 1796597160, "step": 300,
-    "total_rows": 289, "expected_rows": 289, "missing_rows": 0,
-    "graph_id": 6, "host_id": 1, "timezone": "UTC",
-    "timespan": { "id": 7, "slug": "last_day", "name": "Last Day", "anchor": "poller", "anchor_time": 1796597105 },
-    "nth_percentile": [ { "value": "95th Percentile 1.52 M", "format": "|95:bits:0:max:2|" } ],
-    "summation": [],
-    "columns": [
-      { "name": "col1", "legend": "Inbound", "item_type": "AREA", "stacked": false, "data_source": "traffic_in", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1741 },
-      { "name": "col2", "legend": "Outbound", "item_type": "LINE1", "stacked": false, "data_source": "traffic_out", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1745 }
-    ],
-    "rows": [
-      { "date": "2026-12-05 22:46:00", "timestamp": 1796510760, "col1": 1533022.5, "col2": 820114.0 }
-    ]
-  }
+  "title": "core-sw1 - Traffic - Gi0/1",
+  "vertical_label": "bits per second",
+  "start_date": "2026-12-05 22:46:00", "end_date": "2026-12-06 22:46:00",
+  "start": 1796510760, "end": 1796597160, "step": 300,
+  "total_rows": 289, "expected_rows": 289, "missing_rows": 0,
+  "graph_id": 6, "host_id": 1, "timezone": "UTC",
+  "timespan": { "id": 7, "slug": "last_day", "name": "Last Day", "anchor": "poller", "anchor_time": 1796597105 },
+  "nth_percentile": [ { "value": "95th Percentile 1.52 M", "format": "|95:bits:0:max:2|" } ],
+  "summation": [],
+  "columns": [
+    { "name": "col1", "legend": "Inbound", "item_type": "AREA", "stacked": false, "data_source": "traffic_in", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1741 },
+    { "name": "col2", "legend": "Outbound", "item_type": "LINE1", "stacked": false, "data_source": "traffic_out", "consolidation_function": "AVERAGE", "cdef": "Turn Bytes into Bits", "graph_item_id": 1745 }
+  ],
+  "rows": [
+    { "date": "2026-12-05 22:46:00", "timestamp": 1796510760, "col1": 1533022.5, "col2": 820114.0 }
+  ]
 }
 ```
 
@@ -375,10 +416,10 @@ Core resources: devices, sites, device templates, graphs, graph templates, data 
 
 The columns available in each view are documented in three places, all generated from the same registry the API uses:
 
-* **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every built-in plugin resource, with each column's type, default, filter operators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs > plugins/restapi/docs/RESOURCES.md`.
+* **[docs/RESOURCES.md](docs/RESOURCES.md)** lists every core resource and every built-in plugin resource, with each column's type, default, filter comparators, sorting, search and required realm. Regenerate it with `php plugins/restapi/cli/restapi.php --docs > plugins/restapi/docs/RESOURCES.md`.
 * **API > Column Reference** shows the same reference for the signed-in user, limited to what that user may see, including plugin resources.
-* **API > Graph Export** shows, for a chosen graph template, the columns every graph of that template returns from `/graphs/{id}/data`, with example requests and the available time spans.
-* **`GET /v1/resources`** returns the same information as JSON for scripts; `GET /v1/graph-templates/{id}/columns` does the same for graph export columns.
+* **API > Graph Export** shows, for a chosen graph template, the columns every graph of that template returns from `/graphs/{id}:export`, with example requests and the available time spans.
+* **`GET /v1/resources`** returns the same information as JSON for scripts; `GET /v1/graph-templates/{id}:listColumns` does the same for graph export columns.
 
 ## Built-in plugin support
 
@@ -420,7 +461,7 @@ The REST API ships definitions for the data of many Cacti plugins in [includes/p
 | webseer | `urls` with `log` |
 | wmi | `queries` |
 
-Resources such as `hmib/processes` or `mikrotik/interfaces` hold several rows per device and have no single item endpoint: list them through the parent (`/plugins/hmib/systems/12/processes`) or filter the collection (`/plugins/hmib/processes?filter[host_id]=12`).
+Resources such as `hmib/processes` or `mikrotik/interfaces` hold several rows per device and have no Get method: list them through the parent (`/plugins/hmib/systems/12/processes`) or filter the collection (`/plugins/hmib/processes?filter=host_id=12`).
 
 The LSF RTM plugins (analytics, cjobs, exlist, pstat, lsflog) are not included: their data lives in the RTM grid tables, which are outside standard Cacti.
 
@@ -435,7 +476,7 @@ A user who exhausts their own bucket does not drain the system bucket. Graph ima
 
 Separately, each client address may make *Failed Authentications per IP* bad attempts (default 20) per 5 minutes. After that it gets `429` until the budget refills.
 
-Every response carries `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A `429` adds `Retry-After` and says which level was hit (`"limit": "user"` or `"system"`).
+Every response carries `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A `429` adds `Retry-After` and a matching `RetryInfo` detail, and its `ErrorInfo` metadata says which level was hit (`"limit": "user"` or `"system"`).
 
 ## The API tab
 
@@ -487,7 +528,7 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 ![API > My API Keys: the key list and the Create an API Key form with lifetime, scopes and allowed networks](docs/images/api-my-api-keys.png)
 
-**Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the filter operators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `fields=`, `filter[...]` and `sort=` parameters.
+**Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the AIP-160 comparators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `read_mask=`, `filter=` and `order_by=` parameters.
 
 ![API > Column Reference: the Devices object with each field's type, default, filters, sort, search and description](docs/images/api-column-reference.png)
 

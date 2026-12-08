@@ -63,7 +63,7 @@ function restapi_builtin_alarmmanager(): array {
 
 	$r['states'] = [
 		'title'       => 'Alarm States',
-		'description' => 'Current state of each alarm stream. Use filter[active]=1 for open alarms.',
+		'description' => 'Current state of each alarm stream. Use filter=active=true for open alarms.',
 		'realm'       => $realm,
 		'item'        => false,
 		'from'        => 'plugin_alarmmanager_states AS s',
