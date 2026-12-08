@@ -56,16 +56,16 @@ function restapi_admin_post(string $action, int $user_id): never {
 		case 'revoke_key':
 			$tab = 'keys';
 
-			if (restapi_key_revoke((int) get_filter_request_var('id'), $user_id, 'revoked by administrator')) {
+			if (restapi_key_revoke(restapi_int(get_filter_request_var('id')), $user_id, 'revoked by administrator')) {
 				raise_message('restapi_ok', __('The key was revoked.', 'restapi'), MESSAGE_LEVEL_INFO);
 			}
 
 			break;
 		case 'save_limit':
 			$tab    = 'limits';
-			$target = (int) get_filter_request_var('user_id');
-			$rpm    = (int) get_filter_request_var('rpm');
-			$burst  = (int) get_filter_request_var('burst');
+			$target = restapi_int(get_filter_request_var('user_id'));
+			$rpm    = restapi_int(get_filter_request_var('rpm'));
+			$burst  = restapi_int(get_filter_request_var('burst'));
 
 			$exists = db_fetch_cell_prepared('SELECT id
 				FROM user_auth
@@ -81,7 +81,7 @@ function restapi_admin_post(string $action, int $user_id): never {
 			db_execute_prepared('REPLACE INTO plugin_restapi_user_limits
 				(user_id, rpm, burst, blocked, notes, updated, updated_by)
 				VALUES (?, ?, ?, ?, ?, NOW(), ?)',
-				[$target, $rpm, $burst, isset_request_var('blocked') ? 'on' : '', mb_substr((string) get_nfilter_request_var('notes'), 0, 255), $user_id]);
+				[$target, $rpm, $burst, isset_request_var('blocked') ? 'on' : '', mb_substr(restapi_str(get_nfilter_request_var('notes')), 0, 255), $user_id]);
 
 			db_execute_prepared('DELETE FROM plugin_restapi_buckets
 				WHERE scope = ?',
@@ -102,13 +102,13 @@ function restapi_admin_post(string $action, int $user_id): never {
 				break;
 			}
 
-			restapi_audit('page_size.save', 0, 0, $user_id, ['default' => (int) $default, 'max' => (int) $max]);
+			restapi_audit('page_size.save', 0, 0, $user_id, ['default' => restapi_int($default), 'max' => restapi_int($max)]);
 			raise_message('restapi_ok', __('Row limits saved.', 'restapi'), MESSAGE_LEVEL_INFO);
 
 			break;
 		case 'delete_limit':
 			$tab    = 'limits';
-			$target = (int) get_filter_request_var('user_id');
+			$target = restapi_int(get_filter_request_var('user_id'));
 
 			db_execute_prepared('DELETE FROM plugin_restapi_user_limits
 				WHERE user_id = ?',
@@ -121,8 +121,8 @@ function restapi_admin_post(string $action, int $user_id): never {
 		case 'approve':
 		case 'unapprove':
 			$tab      = 'resources';
-			$plugin   = (string) get_nfilter_request_var('plugin');
-			$resource = (string) get_nfilter_request_var('resource');
+			$plugin   = restapi_str(get_nfilter_request_var('plugin'));
+			$resource = restapi_str(get_nfilter_request_var('resource'));
 
 			$row = restapi_row(db_fetch_row_prepared('SELECT fingerprint, last_error
 				FROM plugin_restapi_plugin_resources
@@ -158,7 +158,7 @@ function restapi_admin_post(string $action, int $user_id): never {
 		case 'builtin_hide':
 		case 'builtin_show':
 			$tab    = 'resources';
-			$path   = (string) get_nfilter_request_var('path');
+			$path   = restapi_str(get_nfilter_request_var('path'));
 			$known  = restapi_builtin_resources(true);
 			$hidden = restapi_builtin_hidden();
 
@@ -284,13 +284,13 @@ function restapi_admin_usage_dash(int $drill): string {
  * @return array{0:int,1:int} Window in minutes and user id, -1 for everyone.
  */
 function restapi_admin_usage_request(): array {
-	$window = (int) get_nfilter_request_var('window');
+	$window = restapi_int(get_nfilter_request_var('window'));
 
 	if (!isset(restapi_admin_windows()[$window])) {
 		$window = 15;
 	}
 
-	$drill = isset_request_var('user_id') && get_nfilter_request_var('user_id') !== '' ? (int) get_filter_request_var('user_id') : -1;
+	$drill = isset_request_var('user_id') && get_nfilter_request_var('user_id') !== '' ? restapi_int(get_filter_request_var('user_id')) : -1;
 
 	return [$window, $drill];
 }
@@ -301,7 +301,7 @@ function restapi_admin_usage_request(): array {
  * @param int $window Minutes.
  * @param int $drill  User id, -1 for everyone.
  *
- * @return array<string,mixed>
+ * @return array{window:int,drill:int,requests:int,throttled:int,errors:int,users:int,ips:int,average:float|int,peak:int,current:int,series:array<int,float>,rpm:int,burst:int,level:float}
  */
 function restapi_admin_usage_context(int $window, int $drill): array {
 	$user_where = $drill >= 0 ? ' AND u.user_id = ' . $drill : '';
@@ -329,7 +329,9 @@ function restapi_admin_usage_context(int $window, int $drill): array {
 		$user_where");
 
 	$now        = time();
-	$per_minute = restapi_card_in_window(array_column($minutes, 'total', 'ts'), $window, $now);
+	/** @var array<int,mixed> $by_minute */
+	$by_minute  = array_column($minutes, 'total', 'ts');
+	$per_minute = restapi_card_in_window($by_minute, $window, $now);
 
 	if ($drill >= 0) {
 		$limits = restapi_user_limits($drill);
@@ -347,8 +349,8 @@ function restapi_admin_usage_context(int $window, int $drill): array {
 		'errors'    => (int) ($totals['errors'] ?? 0),
 		'users'     => (int) ($totals['users'] ?? 0),
 		'ips'       => (int) ($totals['ips'] ?? 0),
-		'average'   => ($totals['requests'] ?? 0) / $window,
-		'peak'      => $per_minute === [] ? 0 : (int) max($per_minute),
+		'average'   => (int) ($totals['requests'] ?? 0) / $window,
+		'peak'      => $per_minute === [] ? 0 : restapi_int(max($per_minute)),
 		'current'   => (int) $current,
 		'series'    => restapi_card_series($per_minute, $window, $now),
 		'rpm'       => (int) $limits['rpm'],
@@ -400,8 +402,8 @@ function restapi_admin_usage_top_users(int $window, int $limit): array {
 /**
  * A Usage card.
  *
- * @param string              $key Card key.
- * @param array<string,mixed> $ctx Context from restapi_admin_usage_context().
+ * @param string                                                                                                                                                                           $key Card key.
+ * @param array{window:int,drill:int,requests:int,throttled:int,errors:int,users:int,ips:int,average:float|int,peak:int,current:int,series:array<int,float>,rpm:int,burst:int,level:float} $ctx Context from restapi_admin_usage_context().
  *
  * @return string '' for an unknown card.
  */
@@ -611,12 +613,12 @@ function restapi_admin_usage_by_user(int $window): void {
 		print "<td><a class='linkEditMain' href='" . html_escape(restapi_ui_url('restapi.php?tab=usage&window=' . $window . '&user_id=' . $uid)) . "'>" . html_escape($label) . '</a></td>';
 		print "<td class='right'>" . (int) $row['keys_used'] . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['requests']) . '</td>';
-		print "<td class='right'>" . number_format_i18n(round($row['requests'] / $window, 1), 1) . '</td>';
+		print "<td class='right'>" . number_format_i18n(round((float) $row['requests'] / $window, 1), 1) . '</td>';
 		print "<td class='right" . ($hot ? ' restapiHot' : '') . "'>" . number_format_i18n($peak) . '</td>';
 		print "<td class='right'>" . ($limit !== null ? number_format_i18n($limit['rpm']) . ($limit['override'] ? ' *' : '') : '-') . '</td>';
 		print "<td class='right" . ($row['throttled'] > 0 ? ' restapiHot' : '') . "'>" . number_format_i18n((int) $row['throttled']) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['errors']) . '</td>';
-		print "<td class='right'>" . number_format_i18n($row['requests'] > 0 ? round($row['msecs'] / $row['requests']) : 0) . '</td>';
+		print "<td class='right'>" . number_format_i18n($row['requests'] > 0 ? round((float) $row['msecs'] / (float) $row['requests']) : 0) . '</td>';
 		print "<td class='right nowrap'>" . html_escape(restapi_admin_bytes((int) $row['bytes'])) . '</td>';
 		print "<td class='right'>" . (int) $row['ips'] . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($row['last_seen']) . '</td>';
@@ -661,7 +663,7 @@ function restapi_admin_usage_by_key(int $window, int $user_id): void {
 
 		print '<td>' . html_escape($row['name'] ?? __('(deleted)', 'restapi')) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['requests']) . '</td>';
-		print "<td class='right'>" . number_format_i18n(round($row['requests'] / $window, 1), 1) . '</td>';
+		print "<td class='right'>" . number_format_i18n(round((float) $row['requests'] / $window, 1), 1) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['throttled']) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['errors']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($row['last_seen']) . '</td>';
@@ -704,10 +706,10 @@ function restapi_admin_usage_by_resource(int $window, string $user_where): void 
 
 		print "<td class='restapiMono'>" . html_escape($row['resource']) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['requests']) . '</td>';
-		print "<td class='right'>" . number_format_i18n(round($row['requests'] / $window, 1), 1) . '</td>';
+		print "<td class='right'>" . number_format_i18n(round((float) $row['requests'] / $window, 1), 1) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['throttled']) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $row['errors']) . '</td>';
-		print "<td class='right'>" . number_format_i18n($row['requests'] > 0 ? round($row['msecs'] / $row['requests']) : 0) . '</td>';
+		print "<td class='right'>" . number_format_i18n($row['requests'] > 0 ? round((float) $row['msecs'] / (float) $row['requests']) : 0) . '</td>';
 		print "<td class='right nowrap'>" . html_escape(restapi_admin_bytes((int) $row['bytes'])) . '</td>';
 
 		form_end_row();
@@ -747,7 +749,7 @@ function restapi_admin_usage_by_ip(int $window, string $user_where): void {
 		$users = [];
 
 		foreach (array_filter(explode(',', (string) $row['users'])) as $uid) {
-			$users[] = get_username((int) $uid);
+			$users[] = restapi_str(get_username((int) $uid));
 		}
 
 		form_alternate_row('', true);
@@ -793,7 +795,7 @@ function restapi_admin_bytes(int $bytes): string {
 function restapi_admin_keys(): void {
 	$status = get_nfilter_request_var('status');
 	$status = in_array($status, ['all', 'usable', 'revoked'], true) ? $status : 'usable';
-	$filter = (string) get_nfilter_request_var('filter');
+	$filter = restapi_str(get_nfilter_request_var('filter'));
 
 	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='keys'>";
 
@@ -864,11 +866,11 @@ function restapi_admin_keys(): void {
 
 		print '<td>' . html_escape($key['username'] ?? '#' . $key['user_id']) . '</td>';
 		print '<td>' . html_escape($key['name']) . '</td>';
-		print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', $key['scopes'])) . '</td>';
-		print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', $key['allowed_cidrs'])) . '</td>';
+		print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', (string) $key['scopes'])) . '</td>';
+		print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', (string) $key['allowed_cidrs'])) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($key['created']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($key_status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
-		print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], $key['last_ip'], $key['last_path']) . '</td>';
+		print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], (string) $key['last_ip'], (string) $key['last_path']) . '</td>';
 		print "<td class='right'>" . number_format_i18n((int) $key['use_count']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_status_badge($key_status) . ($key['revoked_reason'] !== '' ? " <span class='restapiMuted'>" . html_escape($key['revoked_reason']) . '</span>' : '') . '</td>';
 		print "<td class='nowrap'>";
@@ -928,7 +930,7 @@ function restapi_admin_limits(): void {
 
 	$system = restapi_system_limits();
 	$def    = ['rpm' => restapi_setting_int('restapi_rate_user_rpm', 1, 1000000), 'burst' => restapi_setting_int('restapi_rate_user_burst', 1, 1000000)];
-	$edit   = isset_request_var('user_id') ? (int) get_filter_request_var('user_id') : 0;
+	$edit   = isset_request_var('user_id') ? restapi_int(get_filter_request_var('user_id')) : 0;
 	$row    = $edit > 0 ? restapi_row(db_fetch_row_prepared('SELECT * FROM plugin_restapi_user_limits WHERE user_id = ?', [$edit])) : [];
 	$name   = $edit > 0 ? (string) db_fetch_cell_prepared('SELECT username FROM user_auth WHERE id = ?', [$edit]) : '';
 
@@ -1042,10 +1044,10 @@ function restapi_admin_resources(): void {
 		'plugin' => __('Plugin', 'restapi'),
 	];
 
-	$plugin = (string) get_nfilter_request_var('plugin');
+	$plugin = restapi_str(get_nfilter_request_var('plugin'));
 	$plugin = in_array($plugin, $plugins, true) ? $plugin : '';
 
-	$publisher = (string) get_nfilter_request_var('publisher');
+	$publisher = restapi_str(get_nfilter_request_var('publisher'));
 	$publisher = isset($publishers[$publisher]) ? $publisher : '';
 
 	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='resources'>";
@@ -1125,7 +1127,7 @@ function restapi_admin_resources(): void {
 			}
 		} else {
 			$source = $row['source'];
-			$form   = ['plugin' => $source['plugin'], 'resource' => $source['resource']];
+			$form   = ['plugin' => restapi_str($source['plugin']), 'resource' => restapi_str($source['resource'])];
 
 			if (in_array($row['status'], ['pending', 'changed'], true)) {
 				print restapi_ui_button_form($url, $form + ['action' => 'approve'], __('Approve', 'restapi'), __('Publish this resource through the API?', 'restapi'));
@@ -1358,7 +1360,7 @@ function restapi_admin_cards_ajax(string $action, int $user_id): never {
 	header('Content-Type: application/json; charset=utf-8');
 	header('Cache-Control: private, no-cache');
 
-	$dash = (string) get_nfilter_request_var('dash');
+	$dash = restapi_str(get_nfilter_request_var('dash'));
 
 	if (!in_array($dash, ['usage', 'usage_user', 'status'], true)) {
 		$dash = 'usage';
@@ -1369,7 +1371,7 @@ function restapi_admin_cards_ajax(string $action, int $user_id): never {
 		/** @var bool $csrf_ok */
 		$csrf_ok = csrf_check(false);
 		$posted  = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
-		$seconds = $posted && $csrf_ok ? restapi_cards_refresh_parse((string) get_nfilter_request_var('refresh')) : null;
+		$seconds = $posted && $csrf_ok ? restapi_cards_refresh_parse(restapi_str(get_nfilter_request_var('refresh'))) : null;
 
 		if ($seconds === null) {
 			http_response_code(400);
@@ -1391,7 +1393,7 @@ function restapi_admin_cards_ajax(string $action, int $user_id): never {
 		/** @var bool $csrf_ok */
 		$csrf_ok = csrf_check(false);
 		$posted  = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
-		$layout  = $posted && $csrf_ok ? restapi_cards_parse((string) get_nfilter_request_var('layout'), restapi_admin_card_catalog($dash)) : null;
+		$layout  = $posted && $csrf_ok ? restapi_cards_parse(restapi_str(get_nfilter_request_var('layout')), restapi_admin_card_catalog($dash)) : null;
 
 		if ($layout === null) {
 			http_response_code(400);
@@ -1408,7 +1410,7 @@ function restapi_admin_cards_ajax(string $action, int $user_id): never {
 		exit;
 	}
 
-	$card = (string) get_nfilter_request_var('card');
+	$card = restapi_str(get_nfilter_request_var('card'));
 
 	if ($dash === 'status') {
 		$html = restapi_admin_status_card($card);

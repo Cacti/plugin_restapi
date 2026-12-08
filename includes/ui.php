@@ -186,11 +186,11 @@ function restapi_ui_status_badge(string $status): string {
  * @return string
  */
 function restapi_ui_date(mixed $value): string {
-	if (empty($value) || strpos((string) $value, '0000-00-00') === 0) {
+	if (empty($value) || strpos(restapi_str($value), '0000-00-00') === 0) {
 		return __('Never', 'restapi');
 	}
 
-	return html_escape(substr((string) $value, 0, 16));
+	return html_escape(substr(restapi_str($value), 0, 16));
 }
 
 /**
@@ -235,7 +235,7 @@ function restapi_ui_new_key_notice(): void {
 	print "<div class='restapiTokenRow'><input type='text' readonly class='restapiToken' id='restapi_token' value='" . html_escape($new['token']) . "' size='80'>";
 	print " <button type='button' class='ui-button ui-corner-all ui-widget restapiCopy' data-target='restapi_token'>" . __esc('Copy', 'restapi') . '</button></div>';
 	print '<p>' . __('Example:', 'restapi') . '</p>';
-	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($new['token']) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?read_mask=id,description,status'</pre>";
+	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($new['token']) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?readMask=id,description,status'</pre>";
 	print '</div>';
 	print '</td></tr>';
 
@@ -254,7 +254,7 @@ function restapi_ui_absolute_base(): string {
 		$origin = ($parts['scheme'] ?? 'https') . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
 	} else {
 		$scheme = restapi_request_is_https() ? 'https' : 'http';
-		$host   = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'cacti.example.com');
+		$host   = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', restapi_str($_SERVER['HTTP_HOST'] ?? 'cacti.example.com'));
 		$origin = $scheme . '://' . $host;
 	}
 
@@ -356,11 +356,11 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 			form_alternate_row('key' . $key['id'], true);
 
 			print "<td class='nowrap'>" . html_escape($key['name']) . '</td>';
-			print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', $key['scopes'])) . '</td>';
-			print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', $key['allowed_cidrs'])) . '</td>';
+			print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', (string) $key['scopes'])) . '</td>';
+			print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', (string) $key['allowed_cidrs'])) . '</td>';
 			print "<td class='nowrap'>" . restapi_ui_date($key['created']) . '</td>';
 			print "<td class='nowrap'>" . restapi_ui_date($status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
-			print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], $key['last_ip']) . '</td>';
+			print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], (string) $key['last_ip']) . '</td>';
 			print "<td class='right'>" . number_format_i18n((int) $key['use_count']) . '</td>';
 			print '<td>' . restapi_ui_status_badge($status) . '</td>';
 			print "<td class='nowrap'>";
@@ -443,7 +443,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 /**
  * Render a list of fields as an HTML table (Column Reference help).
  *
- * @param array<string,mixed> $entry Entry from restapi_column_reference().
+ * @param RestapiColumnRef $entry Entry from restapi_column_reference().
  *
  * @return void
  */

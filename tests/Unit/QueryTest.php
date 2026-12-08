@@ -145,6 +145,76 @@ describe('order_by', function () {
 	]);
 });
 
+describe('JSON names', function () {
+	it('derives lowerCamelCase JSON names as protoc does, and back', function () {
+		expect(restapi_json_name('host_template_id'))->toBe('hostTemplateId');
+		expect(restapi_json_name('snmp_sysName'))->toBe('snmpSysName');
+		expect(restapi_json_name('data-source-items'))->toBe('dataSourceItems');
+		expect(restapi_json_name('id'))->toBe('id');
+		expect(restapi_snake_name('pageSize'))->toBe('page_size');
+		expect(restapi_snake_name('rraId'))->toBe('rra_id');
+		expect(restapi_snake_name('page_size'))->toBe('page_size');
+	});
+
+	it('writes every member as its JSON name but leaves map keys and @type alone', function () {
+		$body = restapi_json_keys(restapi_error_body(new RestApiError(429, 'RATE_LIMIT_EXCEEDED', 'slow down', ['limit_level' => 'user'], ['Retry-After' => '30'], 'page_size')));
+
+		expect($body['error']['details'][0])->toBe(['@type' => 'type.googleapis.com/google.rpc.ErrorInfo', 'reason' => 'RATE_LIMIT_EXCEEDED', 'domain' => RESTAPI_ERROR_DOMAIN, 'metadata' => ['limit_level' => 'user']]);
+		expect($body['error']['details'][1]['fieldViolations'][0]['field'])->toBe('pageSize');
+		expect($body['error']['details'][2])->toBe(['@type' => 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay' => '30s']);
+
+		$list = restapi_json_keys(restapi_list_response(['name' => 'graphTemplates'], ['data' => [['name' => 'graphTemplates/1', 'graph_count' => 2]], 'total' => 1, 'next_page_token' => '']));
+
+		expect($list)->toBe(['graphTemplates' => [['name' => 'graphTemplates/1', 'graphCount' => 2]], 'nextPageToken' => '', 'totalSize' => 1]);
+	});
+
+	it('builds response bodies with JSON names, scrubbed, unless the document keeps its own', function () {
+		expect(restapi_response_body(['next_page_token' => 'a', 'snmp_password' => 'x']))->toBe('{"nextPageToken":"a"}');
+		expect(restapi_response_body(['x-cacti-plugin' => 'thold'], false))->toBe('{"x-cacti-plugin":"thold"}');
+	});
+
+	it('accepts query parameters in camelCase or snake_case, but not both', function () {
+		expect(restapi_normalize_params(['pageSize' => '5', 'order_by' => 'id', 'readMask' => 'id', 'filter' => 'x']))
+			->toBe(['page_size' => '5', 'order_by' => 'id', 'read_mask' => 'id', 'filter' => 'x']);
+
+		$e = restapi_test_error(fn () => restapi_normalize_params(['pageSize' => '5', 'page_size' => '6']));
+
+		expect([$e->reason, $e->field])->toBe(['DUPLICATE_PARAMETER', 'pageSize']);
+	});
+
+	it('accepts field names in either form in read_mask, order_by and filter', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		$query = restapi_parse_query($fields, $res, ['read_mask' => 'hostTemplateId,status_text', 'order_by' => 'hostTemplateId desc, status_text', 'filter' => 'hostTemplateId = 3 AND snmpSysName:core']);
+
+		expect($query['fields'])->toBe(['id', 'host_template_id', 'status_text']);
+		expect($query['sort'])->toBe([['host_template_id', 'DESC'], ['status_text', 'ASC']]);
+		expect($query['filter']['args'][0]['field'])->toBe('host_template_id');
+		expect($query['filter']['args'][1]['field'])->toBe('snmp_sysName');
+	});
+
+	it('names fields by their JSON names in errors', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['read_mask' => 'nope']));
+
+		expect($e->getMessage())->toContain('hostTemplateId')->not->toContain('host_template_id');
+		expect($e->metadata['valid_fields'])->toContain('statusText');
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['filter' => 'nope = 1']));
+
+		expect($e->metadata['valid_fields'])->toContain('hostTemplateId');
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['filter' => 'host_template_id = abc']));
+
+		expect($e->getMessage())->toContain('hostTemplateId must be compared with an integer');
+
+		$e = restapi_test_error(fn () => restapi_parse_query($fields, $res, ['pageSize' => '5']));
+
+		expect($e->getMessage())->toContain('"pageSize"')->toContain('Allowed: filter, orderBy, pageSize, pageToken, skip, readMask, pretty');
+	});
+});
+
 describe('paging', function () {
 	it('defaults, bounds and coerces page_size as AIP-158 asks', function () {
 		[$res, $fields] = restapi_test_devices();
@@ -383,8 +453,8 @@ describe('page size settings', function () {
 
 		restapi_config_settings();
 
-		expect($GLOBALS['settings']['restapi']['restapi_page_size_default']['description'])->toContain('page_size');
-		expect($GLOBALS['settings']['restapi']['restapi_page_size_max']['description'])->toContain('page_size');
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_default']['description'])->toContain('pageSize');
+		expect($GLOBALS['settings']['restapi']['restapi_page_size_max']['description'])->toContain('pageSize');
 
 		unset($GLOBALS['restapi_test_page'], $GLOBALS['tabs'], $GLOBALS['settings']);
 	});
@@ -407,6 +477,6 @@ describe('row formatting', function () {
 		expect(restapi_add_name(['id' => 5, 'x' => 1], ['path' => 'plugins/a/b', 'item' => true]))->toBe(['name' => 'plugins/a/b/5', 'id' => 5, 'x' => 1]);
 		expect(restapi_add_name(['id' => 5], ['path' => 'b', 'item' => false]))->toBe(['id' => 5]);
 		expect(restapi_add_name(['x' => 1], ['path' => 'b', 'item' => true]))->toBe(['x' => 1]);
-		expect(restapi_collection_key(['name' => 'graph-templates']))->toBe('graph_templates');
+		expect(restapi_collection_key(['name' => 'graphTemplates']))->toBe('graph_templates');
 	});
 });

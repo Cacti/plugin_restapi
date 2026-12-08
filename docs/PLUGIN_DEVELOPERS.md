@@ -98,9 +98,11 @@ function myplugin_restapi_resources($data) {
 }
 ```
 
-The resource above is served at `GET /v1/plugins/myplugin/ups` (List) and `GET /v1/plugins/myplugin/ups/{id}` (Get). `read_mask`, AIP-160 `filter`, `order_by` and page tokens work exactly as they do for core resources, and every row carries its resource name, such as `plugins/myplugin/ups/4`.
+The resource above is served at `GET /v1/plugins/myplugin/ups` (List) and `GET /v1/plugins/myplugin/ups/{id}` (Get). `readMask`, AIP-160 `filter`, `orderBy` and page tokens work exactly as they do for core resources, and every row carries its resource name, such as `plugins/myplugin/ups/4`.
 
-AIP-122 reserves `name` for that resource name, so a field you call `name` (as above) is published as `display_name`, including in `default_fields`, `default_sort` and the column reference. Your SQL and handler rows keep using `name`.
+Define fields with snake_case names, as your columns are (`battery_charge`). The API writes each one under its lowerCamelCase JSON name (`batteryCharge`), as the proto3 JSON mapping does, and accepts either spelling in `filter`, `orderBy` and `readMask`.
+
+AIP-122 reserves `name` for that resource name, so a field you call `name` (as above) is published as `display_name` (`displayName` in JSON), including in `default_fields`, `default_sort` and the column reference. Your SQL and handler rows keep using `name`.
 
 ## Resource keys
 
@@ -118,8 +120,8 @@ AIP-122 reserves `name` for that resource name, so a field you call `name` (as a
 | `item` | no | Set to `false` for tables with several rows per object and no single integer key (per device processes, interfaces, ...). The collection and its parent's child path are served, but there is no Get method (`/{id}`) and rows carry no resource `name`. |
 | `key` | no | Extra plain column references (`['t.name']`) appended to `ORDER BY` after `id` so paging is stable when `id` is not unique. |
 | `default_fields` | no | Fields returned when the request has no `fields` parameter. Defaults to all fields. |
-| `default_sort` | no | Default `order_by`: `"time desc, host"`, or a comma list with a `-` prefix for descending (`-time,host`). Defaults to `id`. |
-| `children` | no | Related collections: `'readings' => ['resource' => 'ups-readings', 'field' => 'ups_id']` serves `/plugins/myplugin/ups/{id}/readings`. The child must be one of your own resources. |
+| `default_sort` | no | Default `orderBy`: `"time desc, host"`, or a comma list with a `-` prefix for descending (`-time,host`). Defaults to `id`. |
+| `children` | no | Related collections: `'readings' => ['resource' => 'upsReadings', 'field' => 'ups_id']` serves `/plugins/myplugin/ups/{id}/readings`, and each reading through its parent at `/plugins/myplugin/ups/{id}/readings/{reading}`. The child must be one of your own resources. |
 | `cost` | no | Rate limit tokens per request (1 to 50, default 1). Use more for expensive queries. |
 | `handler` | no | Name of a function that returns the rows, instead of `from`. See [Handler resources](#handler-resources). |
 | `schema` | no | OpenAPI schema name. Defaults to `<Plugin>.<Resource>`. |
@@ -132,7 +134,7 @@ AIP-122 reserves `name` for that resource name, so a field you call `name` (as a
 | `type` | `int`, `float`, `string`, `bool` or `datetime`. Output is cast to it: `bool` from `1`/`on`, and `datetime` as ISO 8601 with zero dates becoming `null`. |
 | `description` | Shown in the documentation and the Column Reference. |
 | `ops` | Filter operators allowed; they map to AIP-160 comparators: `eq` or `in` to `=`, `ne` to `!=`, `gt gte lt lte` to `> >= < <=`, and `like` to `=` with `*` wildcards and to `:` (substring). Every filterable field also accepts `:*` (has a value). Default by type: int `eq ne in gt gte lt lte`; float `eq gt gte lt lte`; string `eq ne in like`; bool `eq`; datetime `gt gte lt lte`. Use `[]` to make a field unfilterable (do this for free text such as notes). |
-| `sort` | Set `false` to forbid ordering on the field (`order_by`). |
+| `sort` | Set `false` to forbid ordering on the field (`orderBy`). |
 | `search` | `true` to include the field in free text matching: a bare word in `filter`, such as `filter=core`. |
 | `enum` | Documented list of possible values. |
 | `link` | Core resource the value refers to (`devices`, `sites`, `graphs`, ...), for documentation. |
@@ -209,7 +211,7 @@ Return an array of associative arrays. restapi then casts every value to its dec
 
 Every definition is validated whenever the registry is built. **Any error rejects the whole resource**; the reason is shown under **API > Plugin Resources**, logged, and printed by `cli/restapi.php --validate`.
 
-* The resource name matches `^[a-z][a-z0-9-]{0,63}$`, and the descriptor declares `contract => 1`.
+* The resource name is a lowerCamelCase collection id ([AIP-122](https://google.aip.dev/122)) matching `^[a-z][a-zA-Z0-9]{0,63}$`, such as `upsReadings`. A kebab-case name from an older definition (`ups-readings`) is converted to camelCase, as are kebab-case `children` and `link` names. The descriptor declares `contract => 1`.
 * Every realm resolves to a registered realm.
 * Tables in `from` are owned by your plugin or on the allowed core list. Commas (implicit joins) are not allowed.
 * `from`, `where` and every field's `sql` contain no `;`, comments, subqueries, `UNION`, DML or DDL keywords, `SLEEP`, `BENCHMARK`, file functions, `information_schema` or `mysql.` references.

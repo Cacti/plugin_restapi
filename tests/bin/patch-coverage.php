@@ -172,6 +172,7 @@ $unmeasured_allowlist = [
 	'includes/page_docs.php',  // sub-tab renderers (html_start_box/form helpers); exercised in a live Cacti only
 	'includes/page_keys.php',  // sub-tab renderers and CSRF-protected POST handlers; exercised in a live Cacti only
 	'includes/page_admin.php', // sub-tab renderers and CSRF-protected POST handlers; exercised in a live Cacti only
+	'scripts/ss_restapi_stats.php', // script server function, run inside Cacti; tested by tests/Unit/StatsTest.php and the integration suite
 	'includes/ui.php',         // HTML helpers built on Cacti's html_* functions; exercised in a live Cacti only
 	'examples/restapiexample/setup.php', // example plugin, installed separately into Cacti
 ];

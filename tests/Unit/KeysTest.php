@@ -57,6 +57,7 @@ describe('scopes', function () {
 		expect(restapi_scopes_normalize(['graphs', 'trees', 'graphs']))->toBe('graphs,trees');
 		expect(restapi_scopes_normalize(['graphs', '*']))->toBe('*');
 		expect(restapi_scopes_normalize(['plugin:apcupsd', 'bad scope!']))->toBe('plugin:apcupsd');
+		expect(restapi_scopes_normalize(['dataSources', 'graphTemplates']))->toBe('dataSources,graphTemplates');
 		expect(restapi_scopes_normalize([]))->toBe('*');
 	});
 
@@ -65,6 +66,11 @@ describe('scopes', function () {
 		expect(restapi_scope_allows('graphs,trees', 'trees'))->toBeTrue();
 		expect(restapi_scope_allows('graphs,trees', 'devices'))->toBeFalse();
 		expect(restapi_scope_allows('graphs', 'plugin:graphs'))->toBeFalse();
+	});
+
+	it('still honours keys scoped before collection ids became camelCase', function () {
+		expect(restapi_scope_allows('graphs,data-sources', 'dataSources'))->toBeTrue();
+		expect(restapi_scope_allows('graphs,data-sources', 'dataTemplates'))->toBeFalse();
 	});
 });
 

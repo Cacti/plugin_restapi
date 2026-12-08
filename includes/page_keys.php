@@ -63,7 +63,7 @@ function restapi_keys_post(string $action, int $user_id): never {
 	} elseif ($action === 'create') {
 		restapi_keys_create($user_id);
 	} else {
-		$id  = (int) get_filter_request_var('id');
+		$id  = restapi_int(get_filter_request_var('id'));
 		$own = db_fetch_cell_prepared('SELECT user_id
 			FROM plugin_restapi_keys
 			WHERE id = ?',
@@ -108,8 +108,8 @@ function restapi_keys_post(string $action, int $user_id): never {
  * @return void
  */
 function restapi_keys_create(int $user_id): void {
-	$name = trim((string) get_nfilter_request_var('name'));
-	$days = (int) get_filter_request_var('days');
+	$name = trim(restapi_str(get_nfilter_request_var('name')));
+	$days = restapi_int(get_filter_request_var('days'));
 
 	if ($name === '' || mb_strlen($name) > 64) {
 		raise_message('restapi_err', __('Give the key a name of up to 64 characters.', 'restapi'), MESSAGE_LEVEL_ERROR);
@@ -134,7 +134,7 @@ function restapi_keys_create(int $user_id): void {
 	$scopes    = [];
 
 	foreach ($requested as $scope) {
-		$scope = (string) $scope;
+		$scope = restapi_str($scope);
 
 		if ($scope === '*') {
 			$scopes = ['*'];
@@ -147,7 +147,7 @@ function restapi_keys_create(int $user_id): void {
 		}
 	}
 
-	$cidrs = restapi_cidrs_normalize((string) get_nfilter_request_var('cidrs'));
+	$cidrs = restapi_cidrs_normalize(restapi_str(get_nfilter_request_var('cidrs')));
 
 	if ($cidrs === false) {
 		raise_message('restapi_err', __('Allowed Networks must be IP addresses or CIDR ranges.', 'restapi'), MESSAGE_LEVEL_ERROR);

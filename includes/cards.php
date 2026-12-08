@@ -145,7 +145,7 @@ function restapi_cards_normalize(mixed $layout, array $catalog): array {
  * @return array{order:array<int,string>,hidden:array<int,string>}
  */
 function restapi_cards_layout(string $dash, array $catalog): array {
-	$saved = (string) read_user_setting(restapi_cards_setting($dash), '');
+	$saved = restapi_str(read_user_setting(restapi_cards_setting($dash), ''));
 
 	return restapi_cards_normalize($saved !== '' ? json_decode($saved, true) : [], $catalog);
 }
@@ -190,7 +190,7 @@ function restapi_cards_refresh_options(): array {
 	foreach (is_array($page_refresh_interval ?? null) && cacti_sizeof($page_refresh_interval) ? $page_refresh_interval : [30 => '30 Seconds', 60 => '1 Minute', 300 => '5 Minutes'] as $seconds => $label) {
 		// Cacti's "Never" is a 9999999 second interval; No Refresh covers it.
 		if ((int) $seconds > 0 && (int) $seconds < 86400) {
-			$options[(int) $seconds] = (string) $label;
+			$options[(int) $seconds] = restapi_str($label);
 		}
 	}
 
@@ -220,7 +220,7 @@ function restapi_cards_refresh_parse(string $value): ?int {
  * @return int
  */
 function restapi_cards_refresh(string $dash): int {
-	return restapi_cards_refresh_parse((string) read_user_setting(restapi_cards_setting($dash) . '_refresh', '0')) ?? 0;
+	return restapi_cards_refresh_parse(restapi_str(read_user_setting(restapi_cards_setting($dash) . '_refresh', '0'))) ?? 0;
 }
 
 /**
@@ -348,7 +348,7 @@ function restapi_card_series(array $totals, int $window, int $now): array {
 	$values = array_fill(0, $count, 0.0);
 
 	foreach (restapi_card_in_window($totals, $window, $now) as $ts => $total) {
-		$values[intdiv($ts - $first, $bucket * 60)] += (float) $total / $bucket;
+		$values[intdiv($ts - $first, $bucket * 60)] += restapi_float($total) / $bucket;
 	}
 
 	return $values;
@@ -357,8 +357,8 @@ function restapi_card_series(array $totals, int $window, int $now): array {
 /**
  * Keys by lifecycle status, and how many users hold a usable key.
  *
- * @param array<int,array<string,mixed>> $keys Key rows (revoked, expires, grace_until, user_id).
- * @param int|null                       $now  Unix time, for tests.
+ * @param array<int,RestapiRow> $keys Key rows (revoked, expires, grace_until, user_id).
+ * @param int|null              $now  Unix time, for tests.
  *
  * @return array{active:int,expiring:int,grace:int,expired:int,revoked:int,users:int}
  */

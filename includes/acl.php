@@ -185,7 +185,7 @@ function restapi_acl_where(array $acl, int $user_id): array {
 			continue;
 		}
 
-		$column = $acl[$type];
+		$column = restapi_str($acl[$type]);
 
 		if (!restapi_is_safe_sql_ref($column)) {
 			$clauses[] = '1 = 0';

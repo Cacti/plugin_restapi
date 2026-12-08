@@ -160,10 +160,10 @@ function restapi_filter_tokens(string $filter): array {
 /**
  * Parse an AIP-160 filter against the fields a caller may see.
  *
- * @param string                            $filter Filter text.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param string                     $filter Filter text.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
- * @return array<string,mixed>|null The filter tree, or null for an empty filter.
+ * @return RestapiFilterNode|null The filter tree, or null for an empty filter.
  *
  * @throws RestApiError
  */
@@ -193,7 +193,7 @@ function restapi_filter_parse(string $filter, array $fields): ?array {
 /**
  * The token at the parse position, or null at the end.
  *
- * @param array<string,mixed> $state Parser state.
+ * @param RestapiFilterState $state Parser state.
  *
  * @return array{0:string,1:string,2:int}|null
  */
@@ -204,10 +204,10 @@ function restapi_filter_peek(array $state): ?array {
 /**
  * Join nodes with a logical operator, collapsing a single node.
  *
- * @param string                         $op    and|or.
- * @param array<int,array<string,mixed>> $nodes Nodes.
+ * @param 'and'|'or'                   $op    and|or.
+ * @param array<int,RestapiFilterNode> $nodes Nodes.
  *
- * @return array<string,mixed>
+ * @return RestapiFilterNode
  */
 function restapi_filter_join(string $op, array $nodes): array {
 	return count($nodes) === 1 ? $nodes[0] : ['op' => $op, 'args' => $nodes];
@@ -216,10 +216,10 @@ function restapi_filter_join(string $op, array $nodes): array {
 /**
  * expression = sequence { AND sequence }.
  *
- * @param array<string,mixed> $state Parser state.
- * @param int                 $depth Nesting depth.
+ * @param RestapiFilterState $state Parser state.
+ * @param int                $depth Nesting depth.
  *
- * @return array<string,mixed>
+ * @return RestapiFilterNode
  *
  * @throws RestApiError
  */
@@ -241,10 +241,10 @@ function restapi_filter_expression(array &$state, int $depth): array {
 /**
  * sequence = factor { factor }, an implicit AND.
  *
- * @param array<string,mixed> $state Parser state.
- * @param int                 $depth Nesting depth.
+ * @param RestapiFilterState $state Parser state.
+ * @param int                $depth Nesting depth.
  *
- * @return array<string,mixed>
+ * @return RestapiFilterNode
  *
  * @throws RestApiError
  */
@@ -261,10 +261,10 @@ function restapi_filter_sequence(array &$state, int $depth): array {
 /**
  * factor = term { OR term }.
  *
- * @param array<string,mixed> $state Parser state.
- * @param int                 $depth Nesting depth.
+ * @param RestapiFilterState $state Parser state.
+ * @param int                $depth Nesting depth.
  *
- * @return array<string,mixed>
+ * @return RestapiFilterNode
  *
  * @throws RestApiError
  */
@@ -282,10 +282,10 @@ function restapi_filter_factor(array &$state, int $depth): array {
 /**
  * term = [NOT] simple; simple = restriction | ( expression ).
  *
- * @param array<string,mixed> $state Parser state.
- * @param int                 $depth Nesting depth.
+ * @param RestapiFilterState $state Parser state.
+ * @param int                $depth Nesting depth.
  *
- * @return array<string,mixed>
+ * @return RestapiFilterNode
  *
  * @throws RestApiError
  */
@@ -353,10 +353,10 @@ function restapi_filter_term(array &$state, int $depth): array {
 /**
  * A global restriction: free text matched against the searchable fields.
  *
- * @param string                            $text   Text.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param string                     $text   Text.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
- * @return array<string,mixed>
+ * @return array{op:'text',value:string}
  *
  * @throws RestApiError
  */
@@ -379,13 +379,13 @@ function restapi_filter_text(string $text, array $fields): array {
 /**
  * Validate one field comparison and convert its value.
  *
- * @param string                            $name   Field name.
- * @param string                            $symbol Comparator.
- * @param string                            $raw    Value text.
- * @param bool                              $quoted True for a quoted string value.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param string                     $name   Field name.
+ * @param string                     $symbol Comparator.
+ * @param string                     $raw    Value text.
+ * @param bool                       $quoted True for a quoted string value.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
- * @return array<string,mixed>
+ * @return array{op:'cmp',field:string,cmp:string,value:mixed}
  *
  * @throws RestApiError
  */
@@ -394,17 +394,21 @@ function restapi_filter_restriction(string $name, string $symbol, string $raw, b
 		throw restapi_filter_error('UNKNOWN_FIELD', 'field traversal such as "' . $name . '" is not supported; every field is top level');
 	}
 
-	if (!isset($fields[$name])) {
-		throw restapi_filter_error('UNKNOWN_FIELD', 'cannot filter on "' . $name . '"', ['field' => $name, 'valid_fields' => array_keys(array_filter($fields, function (array $field): bool {
+	$key = restapi_field_key($name, $fields);
+
+	if ($key === null) {
+		throw restapi_filter_error('UNKNOWN_FIELD', 'cannot filter on "' . $name . '"', ['field' => $name, 'valid_fields' => restapi_json_names(array_keys(array_filter($fields, function (array $field): bool {
 			return cacti_sizeof($field['ops']) > 0;
-		}))]);
+		})))]);
 	}
 
+	$name  = $key;
+	$label = restapi_json_name($key);
 	$field = $fields[$name];
 	$ops   = $field['ops'];
 
 	if (!cacti_sizeof($ops)) {
-		throw restapi_filter_error('UNSUPPORTED_OPERATOR', 'field "' . $name . '" cannot be filtered', ['field' => $name]);
+		throw restapi_filter_error('UNSUPPORTED_OPERATOR', 'field "' . $label . '" cannot be filtered', ['field' => $label]);
 	}
 
 	$is_string = $field['type'] === 'string';
@@ -416,7 +420,7 @@ function restapi_filter_restriction(string $name, string $symbol, string $raw, b
 	// unquoted null tests for SQL NULL; "null" in quotes is the text
 	if ($raw === 'null' && !$quoted) {
 		if ($symbol !== '=' && $symbol !== '!=') {
-			throw restapi_filter_error('INVALID_VALUE', 'null can only be compared with = or !=', ['field' => $name]);
+			throw restapi_filter_error('INVALID_VALUE', 'null can only be compared with = or !=', ['field' => $label]);
 		}
 
 		return ['op' => 'cmp', 'field' => $name, 'cmp' => $symbol === '=' ? 'null' : 'notnull', 'value' => null];
@@ -424,7 +428,7 @@ function restapi_filter_restriction(string $name, string $symbol, string $raw, b
 
 	if ($symbol === ':' && $is_string) {
 		$cmp   = 'like';
-		$value = '%' . restapi_cast_filter_value('string', 'like', $raw, $name) . '%';
+		$value = '%' . restapi_cast_filter_value('string', 'like', $raw, $label) . '%';
 	} else {
 		$cmp = match ($symbol) {
 			'!='    => 'ne',
@@ -435,13 +439,13 @@ function restapi_filter_restriction(string $name, string $symbol, string $raw, b
 			default => ($is_string && strpos($raw, '*') !== false) ? 'like' : 'eq',
 		};
 
-		$value = restapi_cast_filter_value($field['type'], $cmp, $raw, $name);
+		$value = restapi_cast_filter_value($field['type'], $cmp, $raw, $label);
 	}
 
 	$allowed = $cmp === 'eq' ? (in_array('eq', $ops, true) || in_array('in', $ops, true)) : in_array($cmp, $ops, true);
 
 	if (!$allowed) {
-		throw restapi_filter_error('UNSUPPORTED_OPERATOR', '"' . $symbol . '"' . ($cmp === 'like' ? ' with a wildcard' : '') . ' is not supported on "' . $name . '". Allowed: ' . implode(' ', restapi_filter_symbols($ops, $field['type'])), ['field' => $name]);
+		throw restapi_filter_error('UNSUPPORTED_OPERATOR', '"' . $symbol . '"' . ($cmp === 'like' ? ' with a wildcard' : '') . ' is not supported on "' . $label . '". Allowed: ' . implode(' ', restapi_filter_symbols($ops, $field['type'])), ['field' => $label]);
 	}
 
 	return ['op' => 'cmp', 'field' => $name, 'cmp' => $cmp, 'value' => $value];
@@ -481,9 +485,9 @@ function restapi_filter_symbols(array $ops, string $type): array {
 /**
  * Translate a filter tree to a SQL condition, appending bound values.
  *
- * @param array<string,mixed>               $node   Filter node.
- * @param array<string,array<string,mixed>> $fields Visible fields.
- * @param array<int,mixed>                  $params Bound parameters, appended to.
+ * @param RestapiFilterNode          $node   Filter node.
+ * @param array<string,RestapiField> $fields Visible fields.
+ * @param array<int,mixed>           $params Bound parameters, appended to.
  *
  * @return string
  */
@@ -493,6 +497,7 @@ function restapi_filter_sql(array $node, array $fields, array &$params): string 
 		case 'or':
 			$parts = [];
 
+			/** @var RestapiFilterNode $arg */
 			foreach ($node['args'] as $arg) {
 				$parts[] = restapi_filter_sql($arg, $fields, $params);
 			}
@@ -500,14 +505,17 @@ function restapi_filter_sql(array $node, array $fields, array &$params): string 
 			return '(' . implode($node['op'] === 'and' ? ' AND ' : ' OR ', $parts) . ')';
 		case 'not':
 			// NULL inside a comparison would make NOT drop the row; PHP evaluation keeps it
-			return 'NOT COALESCE(' . restapi_filter_sql($node['arg'], $fields, $params) . ', 0)';
+			/** @var RestapiFilterNode $arg */
+			$arg = $node['arg'];
+
+			return 'NOT COALESCE(' . restapi_filter_sql($arg, $fields, $params) . ', 0)';
 		case 'text':
 			$search  = [];
 			$pattern = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $node['value']) . '%';
 
 			foreach ($fields as $field) {
 				if (!empty($field['search'])) {
-					$search[] = '(' . $field['sql'] . ') LIKE ?';
+					$search[] = '(' . ($field['sql'] ?? '') . ') LIKE ?';
 					$params[] = $pattern;
 				}
 			}
@@ -515,7 +523,7 @@ function restapi_filter_sql(array $node, array $fields, array &$params): string 
 			return '(' . implode(' OR ', $search) . ')';
 	}
 
-	$expr = '(' . $fields[$node['field']]['sql'] . ')';
+	$expr = '(' . ($fields[$node['field']]['sql'] ?? '') . ')';
 
 	if ($node['cmp'] === 'has') {
 		return $fields[$node['field']]['type'] === 'string' ? '(' . $expr . ' IS NOT NULL AND ' . $expr . " != '')" : '(' . $expr . ' IS NOT NULL)';
@@ -563,15 +571,16 @@ function restapi_filter_like_regex(string $pattern): string {
 /**
  * Evaluate a filter tree against a formatted row (handler resources).
  *
- * @param array<string,mixed>               $node   Filter node.
- * @param array<string,mixed>               $row    Formatted row.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param RestapiFilterNode          $node   Filter node.
+ * @param array<string,mixed>        $row    Formatted row.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
  * @return bool
  */
 function restapi_filter_match(array $node, array $row, array $fields): bool {
 	switch ($node['op']) {
 		case 'and':
+			/** @var RestapiFilterNode $arg */
 			foreach ($node['args'] as $arg) {
 				if (!restapi_filter_match($arg, $row, $fields)) {
 					return false;
@@ -580,6 +589,7 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 
 			return true;
 		case 'or':
+			/** @var RestapiFilterNode $arg */
 			foreach ($node['args'] as $arg) {
 				if (restapi_filter_match($arg, $row, $fields)) {
 					return true;
@@ -588,10 +598,13 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 
 			return false;
 		case 'not':
-			return !restapi_filter_match($node['arg'], $row, $fields);
+			/** @var RestapiFilterNode $arg */
+			$arg = $node['arg'];
+
+			return !restapi_filter_match($arg, $row, $fields);
 		case 'text':
 			foreach ($fields as $name => $field) {
-				if (!empty($field['search']) && stripos((string) ($row[$name] ?? ''), $node['value']) !== false) {
+				if (!empty($field['search']) && stripos(restapi_str($row[$name] ?? ''), $node['value']) !== false) {
 					return true;
 				}
 			}
@@ -617,15 +630,15 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 	if ($type === 'bool') {
 		$value = $value ? 1 : 0;
 	} elseif ($type === 'datetime') {
-		$value = date('Y-m-d H:i:s', (int) strtotime((string) $value));
+		$value = date('Y-m-d H:i:s', (int) strtotime(restapi_str($value)));
 	}
 
 	$want = $node['value'];
 
 	// match the case insensitive collation the SQL comparison uses
 	if ($type === 'string' && ($node['cmp'] === 'eq' || $node['cmp'] === 'ne')) {
-		$value = strtolower((string) $value);
-		$want  = strtolower((string) $want);
+		$value = strtolower(restapi_str($value));
+		$want  = strtolower(restapi_str($want));
 	}
 
 	return match ($node['cmp']) {
@@ -635,7 +648,7 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 		'gte'   => $value >= $want,
 		'lt'    => $value < $want,
 		'lte'   => $value <= $want,
-		default => (bool) preg_match(restapi_filter_like_regex((string) $want), (string) $value),
+		default => (bool) preg_match(restapi_filter_like_regex(restapi_str($want)), restapi_str($value)),
 	};
 }
 
@@ -644,7 +657,7 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
  * joined by AND at the top of the tree. Handlers may use them to fetch
  * fewer rows; restapi still applies the whole filter afterwards.
  *
- * @param array<string,mixed>|null $node Filter tree.
+ * @param RestapiFilterNode|null $node Filter tree.
  *
  * @return array{filters:array<int,array{0:string,1:string,2:array<int,mixed>}>,search:string}
  */
@@ -655,6 +668,7 @@ function restapi_filter_hints(?array $node): array {
 		return $out;
 	}
 
+	/** @var array<int,RestapiFilterNode> $nodes */
 	$nodes = $node['op'] === 'and' ? $node['args'] : [$node];
 	$texts = [];
 

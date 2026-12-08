@@ -7,7 +7,7 @@
 # | of the License, or (at your option) any later version.                  |
 # +-------------------------------------------------------------------------+
 #
-# PHPStan level 8 for this plugin, using Cacti core's settings
+# PHPStan level 9 for this plugin, using Cacti core's settings
 # (.phpstan.neon on develop). The plugin is checked out at
 # <cacti>/plugins/restapi; Cacti's include/ and lib/ are scanned for
 # symbols but not analysed. Run from the Cacti root:
@@ -15,7 +15,7 @@
 #   phpstan analyse -c plugins/restapi/tests/phpstan.neon
 
 parameters:
-    level: 8
+    level: 9
 
     paths:
         - ..
@@ -32,6 +32,34 @@ parameters:
         - ../../../lib
     bootstrapFiles:
         - phpstan-bootstrap.php
+
+    # Array shapes shared by the plugin's PHPDoc. Aliases cannot refer to
+    # themselves, so a filter node's children are plain arrays.
+    typeAliases:
+        # A row of db_fetch_row*() or db_fetch_assoc*(): PDO returns scalars or NULL.
+        RestapiRow: 'array<string, scalar|null>'
+        # A field of a resource after restapi_normalize_resource().
+        RestapiField: 'array{type: string, description: string, realm: array<string>, ops: array<string>, sort: bool, search: bool, sql?: string, link?: string, source?: string, enum?: array<int|string>}'
+        # A resource after restapi_normalize_resource().
+        RestapiResource: 'array{name: string, path: string, scope: string, plugin: string, title: string, description: string, realm: array<string>, acl: array{device?: string, graph?: string, tree?: string, site?: string, device_allow_zero?: bool}, where: string, children: array<string, array{resource: string, field: string}>, cost: int, item: bool, connection: string, fields: array<string, RestapiField>, default_fields: array<string>, default_sort: string, schema: string, tag?: string, from?: string, id?: string, key?: array<string>|string, handler?: callable-string, acl_callback?: callable-string, id_pattern?: string, _builtin?: bool, _approved?: bool, _reason?: string, _hidden?: bool, _errors?: array<string>, _dropped?: array<string>, _fingerprint?: string}'
+        # A node of a parsed AIP-160 filter (restapi_filter_parse()).
+        RestapiFilterNode: 'array{op: "and"|"or", args: array<int, array<string, mixed>>}|array{op: "not", arg: array<string, mixed>}|array{op: "text", value: string}|array{op: "cmp", field: string, cmp: string, value: mixed}'
+        # State of the filter parser (restapi_filter_expression() and friends).
+        RestapiFilterState: 'array{tokens: array<int, array{0: string, 1: string, 2: int}>, pos: int, terms: int, fields: array<string, RestapiField>}'
+        # A resolved request path (restapi_route()); RestapiItemRoute is one whose resource is known, RestapiChildRoute one addressed through its parent.
+        RestapiRoute: 'array{type: string, res: RestapiResource|null, id: int|string, child: string, cost: int, label: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        RestapiItemRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        RestapiChildRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, parent: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        # A graph export column (restapi_export_columns_from_items()).
+        RestapiExportColumn: 'array{name: string, legend: string, item_type: string, stacked: bool, data_source: string, consolidation_function: string, cdef: string|null, graph_item_id: int}'
+        # The result of Cacti's rrdtool_function_xport().
+        RestapiXport: 'array{meta: array{start: int|string, step: int|string, end: int|string, rows?: int|string, columns?: int|string, legend?: array<string, string>, stacked_columns?: array<string, mixed>, title_cache?: string, vertical_label?: string, local_graph_id?: int|string, host_id?: int|string}, data?: array<int, array<string, int|float|string|null>>}'
+        # A graph export document (restapi_export_document()).
+        RestapiExportDoc: 'array{title: string, vertical_label: string, start_date: string, end_date: string, start: int, end: int, step: int, total_rows: int, expected_rows: int, missing_rows: int, graph_id: int, host_id: int, timezone: string, timespan: array<string, mixed>|null, nth_percentile: array<int, array{value: string, format: string}>, summation: array<int, array{value: string, format: string}>, columns: array<int, array{name: string, legend: string, stacked: bool}>, rows: array<int, array<string, int|float|string|null>>}'
+        # An entry of the column reference (restapi_column_reference()).
+        RestapiColumnRef: 'array{name: string, path: string, title: string, plugin: string|null, builtin: bool, item: bool, description: string, scope: string, cost: int, default_sort: string, children: array<int, string>, fields: array<int, array{name: string, type: string, description: string, default: bool, filters: array<string>, sortable: bool, searchable: bool, enum: array<int|string>|null, link: string|null}>}'
+        # A parsed List or Get query (restapi_parse_query()).
+        RestapiQuery: 'array{fields: array<string>, filter: RestapiFilterNode|null, sort: array<int, array{0: string, 1: string}>, page_size: int, offset: int, binding: string}'
 
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:

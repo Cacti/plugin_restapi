@@ -134,7 +134,7 @@ function restapi_builtin_stream(): array {
 		'default_sort' => 'host,class,field',
 	];
 
-	$r['collector-events'] = [
+	$r['collectorEvents'] = [
 		'title'       => 'Stream Collector Events',
 		'description' => 'Hosts moving between data collectors.',
 		'realm'       => ['stream_metrics.php'],

@@ -25,7 +25,7 @@
 /**
  * JSON schema for a field type.
  *
- * @param array<string,mixed> $field Field definition.
+ * @param RestapiField $field Field definition.
  *
  * @return array<string,mixed>
  */
@@ -69,20 +69,20 @@ function restapi_openapi_param_schema(string $type): array {
 /**
  * Description of the AIP-160 comparators a field accepts.
  *
- * @param string              $name  Field name.
- * @param array<string,mixed> $field Field definition.
+ * @param string       $name  Field name.
+ * @param RestapiField $field Field definition.
  *
  * @return string
  */
 function restapi_openapi_ops_text(string $name, array $field): string {
-	return '`' . $name . '` (' . $field['type'] . '): ' . implode(' ', restapi_filter_symbols($field['ops'], $field['type']));
+	return '`' . restapi_json_name($name) . '` (' . $field['type'] . '): ' . implode(' ', restapi_filter_symbols($field['ops'], $field['type']));
 }
 
 /**
  * Query parameters for a List method (AIP-132).
  *
- * @param array<string,mixed>               $res    Resource.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param RestapiResource            $res    Resource.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
  * @return array<int,array<string,mixed>>
  */
@@ -93,7 +93,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 
 	foreach ($fields as $name => $field) {
 		if (!empty($field['sort'])) {
-			$sortable[] = $name;
+			$sortable[] = restapi_json_name($name);
 		}
 
 		if (cacti_sizeof($field['ops'])) {
@@ -101,7 +101,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 		}
 
 		if (!empty($field['search'])) {
-			$searchable[] = $name;
+			$searchable[] = restapi_json_name($name);
 		}
 	}
 
@@ -109,16 +109,17 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 	$params = [restapi_openapi_read_mask_param($res, $fields)];
 
 	if (cacti_sizeof($filterable)) {
-		$example = array_key_first(array_filter($fields, function (array $field): bool {
+		$example = restapi_json_name((string) array_key_first(array_filter($fields, function (array $field): bool {
 			return cacti_sizeof($field['ops']) > 0;
-		}));
+		})));
 
 		$params[] = [
 			'name'        => 'filter',
 			'in'          => 'query',
 			'description' => 'AIP-160 filter. Combine restrictions with AND, OR (binds tighter than AND), NOT or a leading -, and parentheses. ' .
 				'Comparators: = != < <= > >=, : for a case insensitive substring of a string field, field:* for a non-empty value, field = null and field != null for a missing value. ' .
-				'String values may use * as a wildcard with =. Quote values with spaces or colons, such as dates: last_updated >= "2026-12-01T08:00:00Z". ' .
+				'String values may use * as a wildcard with =. Quote values with spaces or colons, such as dates: lastUpdated >= "2026-12-01T08:00:00Z". ' .
+				'Fields may be written in camelCase or snake_case. ' .
 				(cacti_sizeof($searchable) ? 'A bare word or quoted string without a field matches any of: ' . implode(', ', $searchable) . '. ' : '') .
 				"Filterable fields:\n\n- " . implode("\n- ", $filterable),
 			'schema'      => ['type' => 'string', 'maxLength' => RESTAPI_FILTER_MAX_LENGTH],
@@ -127,31 +128,31 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 	}
 
 	$params[] = [
-		'name'        => 'order_by',
+		'name'        => 'orderBy',
 		'in'          => 'query',
-		'description' => 'AIP-132 order: comma separated fields, each optionally followed by desc. Sortable: ' . implode(', ', $sortable) . '. Default: ' . $res['default_sort'],
+		'description' => 'AIP-132 order: comma separated fields, each optionally followed by desc. Also accepted as order_by. Sortable: ' . implode(', ', $sortable) . '. Default: ' . restapi_openapi_order_text($res['default_sort']),
 		'schema'      => ['type' => 'string'],
 		'example'     => ($sortable[0] ?? 'id') . ' desc',
 	];
 
 	$params[] = [
-		'name'        => 'page_size',
+		'name'        => 'pageSize',
 		'in'          => 'query',
-		'description' => 'Rows per page. 0 or absent uses the default; larger values are reduced to the maximum.',
+		'description' => 'Rows per page. 0 or absent uses the default; larger values are reduced to the maximum. Also accepted as page_size.',
 		'schema'      => ['type' => 'integer', 'minimum' => 0, 'maximum' => RESTAPI_OFFSET_CEILING, 'default' => $sizes['default'], 'x-maximum-effective' => $sizes['max']],
 	];
 
 	$params[] = [
-		'name'        => 'page_token',
+		'name'        => 'pageToken',
 		'in'          => 'query',
-		'description' => 'next_page_token from the previous response. Send the same filter, order_by and read_mask with it. Tokens are signed; an altered token is refused.',
+		'description' => 'nextPageToken from the previous response. Send the same filter, orderBy and readMask with it. Tokens are signed; an altered token is refused. Also accepted as page_token.',
 		'schema'      => ['type' => 'string'],
 	];
 
 	$params[] = [
 		'name'        => 'skip',
 		'in'          => 'query',
-		'description' => 'AIP-158: rows to skip, counted from the page_token position (or the start). skip=200&page_size=200 returns rows 201 to 400.',
+		'description' => 'AIP-158: rows to skip, counted from the pageToken position (or the start). skip=200&pageSize=200 returns rows 201 to 400.',
 		'schema'      => ['type' => 'integer', 'minimum' => 0, 'maximum' => RESTAPI_OFFSET_CEILING, 'default' => 0],
 	];
 
@@ -159,10 +160,23 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 }
 
 /**
+ * An order_by value with JSON field names, for documentation.
+ *
+ * @param string $order_by Order, such as "status_text desc, description".
+ *
+ * @return string
+ */
+function restapi_openapi_order_text(string $order_by): string {
+	return (string) preg_replace_callback('/[a-z][A-Za-z0-9_]*/', function (array $m): string {
+		return in_array($m[0], ['asc', 'desc'], true) ? $m[0] : restapi_json_name($m[0]);
+	}, $order_by);
+}
+
+/**
  * The AIP-157 read_mask parameter.
  *
- * @param array<string,mixed>               $res    Resource.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param RestapiResource            $res    Resource.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
  * @return array<string,mixed>
  */
@@ -170,10 +184,10 @@ function restapi_openapi_read_mask_param(array $res, array $fields): array {
 	$names = array_keys($fields);
 
 	return [
-		'name'        => 'read_mask',
+		'name'        => 'readMask',
 		'in'          => 'query',
-		'description' => 'AIP-157 field mask: comma separated fields to return, or * for all. name and id are always returned. List default: ' . implode(',', array_intersect($res['default_fields'], $names)) . '; Get default: all.',
-		'schema'      => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_merge(['*'], $names)]],
+		'description' => 'AIP-157 field mask: comma separated fields to return, or * for all. name and id are always returned. Also accepted as read_mask. List default: ' . implode(',', restapi_json_names(array_intersect($res['default_fields'], $names))) . '; Get default: all.',
+		'schema'      => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_merge(['*'], restapi_json_names($names))]],
 		'style'       => 'form',
 		'explode'     => false,
 	];
@@ -198,7 +212,7 @@ function restapi_openapi_time_params(array $id_param): array {
 		['name' => 'anchor', 'in' => 'query', 'description' => 'Reference time for timespan: poller (last poller run, like Cacti) or now.', 'schema' => ['type' => 'string', 'enum' => ['poller', 'now'], 'default' => 'poller']],
 		['name' => 'start', 'in' => 'query', 'description' => 'Start: unix time, relative (-1d, -6h, -30m, -2w) or a date (2026-12-01, 2026-12-01T08:00:00Z).', 'schema' => ['type' => 'string']],
 		['name' => 'end', 'in' => 'query', 'description' => 'End: unix time, now, relative or a date. Default now.', 'schema' => ['type' => 'string']],
-		['name' => 'rra_id', 'in' => 'query', 'description' => 'Optional RRA (consolidation) id.', 'schema' => ['type' => 'integer']],
+		['name' => 'rraId', 'in' => 'query', 'description' => 'Optional RRA (consolidation) id. Also accepted as rra_id.', 'schema' => ['type' => 'integer']],
 	];
 }
 
@@ -220,10 +234,12 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			'version'     => $info['version'] ?? '1.0',
 			'description' => "Read-only Cacti API following Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. Only GET (and HEAD/OPTIONS) is supported.\n\n" .
 				"Authenticate with `Authorization: Bearer <key>`. Create keys under Profile > API Keys.\n\n" .
-				'List methods accept `filter` (AIP-160), `order_by`, `page_size`, `page_token`, `skip` and `read_mask`, and return the rows with `next_page_token` and `total_size`. ' .
-				'Get methods return the resource itself, with its resource name in `name` (for example `devices/12`). ' .
-				'Errors are `google.rpc.Status` objects under `error`, with an `ErrorInfo` detail whose `reason` is stable. JSON members use the protobuf field names (snake_case). ' .
+				'List methods accept `filter` (AIP-160), `orderBy`, `pageSize`, `pageToken`, `skip` and `readMask`, and return the rows with `nextPageToken` and `totalSize`. ' .
+				'Get methods return the resource itself, with its resource name in `name` (for example `devices/12`). A child can also be read through its parent, such as `devices/12/graphs/40` or `devices/12/graphs/40:render`; its `name` stays the canonical `graphs/40`. ' .
+				'Errors are `google.rpc.Status` objects under `error`, with an `ErrorInfo` detail whose `reason` is stable. ' .
+				'JSON members use lowerCamelCase JSON names, as the proto3 JSON mapping does; query parameters and the fields in `filter`, `orderBy` and `readMask` may also be written in snake_case. ' .
 				'A protobuf description of the same API is at `/restapi.proto`. ' .
+				'Web pages on other sites may call the API when the administrator lists them under Allowed Web Origins (CORS). ' .
 				'Only the endpoints and fields your account may see are listed here.',
 			'license'     => ['name' => 'GPL-2.0-or-later', 'identifier' => 'GPL-2.0-or-later'],
 		],
@@ -259,14 +275,14 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 										'type'       => 'object',
 										'required'   => ['@type'],
 										'properties' => [
-											'@type'            => ['type' => 'string', 'enum' => ['type.googleapis.com/google.rpc.ErrorInfo', 'type.googleapis.com/google.rpc.BadRequest', 'type.googleapis.com/google.rpc.ResourceInfo', 'type.googleapis.com/google.rpc.RetryInfo']],
-											'reason'           => ['type' => 'string', 'description' => 'ErrorInfo: stable UPPER_SNAKE_CASE reason, such as UNKNOWN_FIELD or RATE_LIMIT_EXCEEDED.'],
-											'domain'           => ['type' => 'string', 'const' => RESTAPI_ERROR_DOMAIN],
-											'metadata'         => ['type' => 'object', 'additionalProperties' => ['type' => 'string']],
-											'field_violations' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['field' => ['type' => 'string'], 'description' => ['type' => 'string'], 'reason' => ['type' => 'string']]]],
-											'resource_type'    => ['type' => 'string', 'description' => 'ResourceInfo: the google.api.resource type in restapi.proto, such as restapi.cacti.net/Device.'],
-											'resource_name'    => ['type' => 'string', 'description' => 'ResourceInfo: the resource name, such as devices/12.'],
-											'retry_delay'      => ['type' => 'string', 'description' => 'RetryInfo: a duration such as 30s.'],
+											'@type'           => ['type' => 'string', 'enum' => ['type.googleapis.com/google.rpc.ErrorInfo', 'type.googleapis.com/google.rpc.BadRequest', 'type.googleapis.com/google.rpc.ResourceInfo', 'type.googleapis.com/google.rpc.RetryInfo']],
+											'reason'          => ['type' => 'string', 'description' => 'ErrorInfo: stable UPPER_SNAKE_CASE reason, such as UNKNOWN_FIELD or RATE_LIMIT_EXCEEDED.'],
+											'domain'          => ['type' => 'string', 'const' => RESTAPI_ERROR_DOMAIN],
+											'metadata'        => ['type' => 'object', 'additionalProperties' => ['type' => 'string']],
+											'fieldViolations' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['field' => ['type' => 'string'], 'description' => ['type' => 'string'], 'reason' => ['type' => 'string']]]],
+											'resourceType'    => ['type' => 'string', 'description' => 'ResourceInfo: the google.api.resource type in restapi.proto, such as restapi.cacti.net/Device.'],
+											'resourceName'    => ['type' => 'string', 'description' => 'ResourceInfo: the resource name, such as devices/12.'],
+											'retryDelay'      => ['type' => 'string', 'description' => 'RetryInfo: a duration such as 30s.'],
 										],
 									],
 								],
@@ -277,37 +293,37 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 				'ExportColumn' => [
 					'type'       => 'object',
 					'properties' => [
-						'name'                   => ['type' => 'string', 'description' => 'Column id used in columns= and in rows (col1, col2, ...).'],
-						'legend'                 => ['type' => 'string', 'description' => 'Legend text, the CSV column header.'],
-						'item_type'              => ['type' => 'string', 'description' => 'Graph item type (AREA, AREA:STACK, LINE1, ...).'],
-						'stacked'                => ['type' => 'boolean'],
-						'data_source'            => ['type' => 'string', 'description' => 'RRD data source name.'],
-						'consolidation_function' => ['type' => 'string'],
-						'cdef'                   => ['type' => ['string', 'null']],
-						'graph_item_id'          => ['type' => 'integer'],
+						'name'                  => ['type' => 'string', 'description' => 'Column id used in columns= and in rows (col1, col2, ...).'],
+						'legend'                => ['type' => 'string', 'description' => 'Legend text, the CSV column header.'],
+						'itemType'              => ['type' => 'string', 'description' => 'Graph item type (AREA, AREA:STACK, LINE1, ...).'],
+						'stacked'               => ['type' => 'boolean'],
+						'dataSource'            => ['type' => 'string', 'description' => 'RRD data source name.'],
+						'consolidationFunction' => ['type' => 'string'],
+						'cdef'                  => ['type' => ['string', 'null']],
+						'graphItemId'           => ['type' => 'integer'],
 					],
 				],
 				'GraphExport' => [
 					'type'       => 'object',
 					'properties' => [
-						'title'          => ['type' => 'string'],
-						'vertical_label' => ['type' => 'string'],
-						'start_date'     => ['type' => 'string', 'description' => 'Y-m-d H:i:s in the server time zone, as in the CSV.'],
-						'end_date'       => ['type' => 'string'],
-						'start'          => ['type' => 'integer'],
-						'end'            => ['type' => 'integer'],
-						'step'           => ['type' => 'integer'],
-						'total_rows'     => ['type' => 'integer'],
-						'expected_rows'  => ['type' => 'integer'],
-						'missing_rows'   => ['type' => 'integer'],
-						'graph_id'       => ['type' => 'integer'],
-						'host_id'        => ['type' => 'integer'],
-						'timezone'       => ['type' => 'string'],
-						'timespan'       => ['type' => ['object', 'null'], 'description' => 'The Cacti time span used, null for an explicit start/end.'],
-						'nth_percentile' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
-						'summation'      => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
-						'columns'        => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
-						'rows'           => ['type' => 'array', 'items' => ['type' => 'object', 'description' => 'date, timestamp and one member per selected column (number or null).']],
+						'title'         => ['type' => 'string'],
+						'verticalLabel' => ['type' => 'string'],
+						'startDate'     => ['type' => 'string', 'description' => 'Y-m-d H:i:s in the server time zone, as in the CSV.'],
+						'endDate'       => ['type' => 'string'],
+						'start'         => ['type' => 'integer'],
+						'end'           => ['type' => 'integer'],
+						'step'          => ['type' => 'integer'],
+						'totalRows'     => ['type' => 'integer'],
+						'expectedRows'  => ['type' => 'integer'],
+						'missingRows'   => ['type' => 'integer'],
+						'graphId'       => ['type' => 'integer'],
+						'hostId'        => ['type' => 'integer'],
+						'timezone'      => ['type' => 'string'],
+						'timespan'      => ['type' => ['object', 'null'], 'description' => 'The Cacti time span used, null for an explicit start/end.'],
+						'nthPercentile' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
+						'summation'     => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string'], 'format' => ['type' => 'string']]]],
+						'columns'       => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
+						'rows'          => ['type' => 'array', 'items' => ['type' => 'object', 'description' => 'date, timestamp and one member per selected column (number or null).']],
 					],
 				],
 			],
@@ -361,7 +377,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 	foreach ($resources as $res) {
 		$fields = restapi_resource_fields($res, $user_id);
 		$schema = $res['schema'];
-		$tag    = $res['plugin'] === '' ? $res['title'] : $res['tag'];
+		$tag    = $res['plugin'] === '' ? $res['title'] : ($res['tag'] ?? '');
 
 		if (!isset($tags[$tag])) {
 			$tags[$tag] = ['name' => $tag];
@@ -379,7 +395,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 
 		foreach ($fields as $name => $field) {
-			$props[$name] = restapi_openapi_field_schema($field);
+			$props[restapi_json_name($name)] = restapi_openapi_field_schema($field);
 		}
 
 		$spec['components']['schemas'][$schema] = [
@@ -392,9 +408,9 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		$spec['components']['schemas'][$schema . 'List'] = [
 			'type'       => 'object',
 			'properties' => [
-				restapi_collection_key($res) => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/' . $schema]],
-				'next_page_token'            => ['type' => 'string', 'description' => 'Token for the next page; empty on the last page.'],
-				'total_size'                 => ['type' => 'integer', 'description' => 'Rows matching the filter across all pages.'],
+				restapi_json_name(restapi_collection_key($res)) => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/' . $schema]],
+				'nextPageToken'                                 => ['type' => 'string', 'description' => 'Token for the next page; empty on the last page.'],
+				'totalSize'                                     => ['type' => 'integer', 'description' => 'Rows matching the filter across all pages.'],
 			],
 		];
 
@@ -419,7 +435,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			continue;
 		}
 
-		$id_param = ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']];
+		$id_param = ['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => empty($res['id_pattern']) ? ['type' => 'integer'] : ['type' => 'string', 'pattern' => trim((string) $res['id_pattern'], '/')]];
 
 		$spec['paths']['/' . $res['path'] . '/{id}'] = [
 			'get' => [
@@ -444,11 +460,24 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 				'get' => [
 					'tags'        => [$tag],
 					'summary'     => $child_res['title'] . ' of one ' . $res['title'],
-					'operationId' => 'list' . str_replace('.', '', $schema) . str_replace(' ', '', ucwords(str_replace('-', ' ', $child))),
+					'operationId' => 'list' . str_replace('.', '', $schema) . ucfirst($child),
 					'parameters'  => array_merge([$id_param], restapi_openapi_list_params($child_res, $child_fields)),
 					'responses'   => ['200' => ['description' => 'OK', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $child_res['schema'] . 'List']]]]] + $errors,
 				],
 			];
+
+			if ($child_res['item']) {
+				$spec['paths']['/' . $res['path'] . '/{id}/' . $child . '/{childId}'] = [
+					'get' => [
+						'tags'        => [$tag],
+						'summary'     => 'Get one of the ' . $child_res['title'] . ' of one ' . $res['title'],
+						'description' => 'The same resource as /' . $child_res['path'] . '/{id}, found only when it belongs to this ' . $res['title'] . '. Custom methods work the same way, such as /devices/{id}/graphs/{childId}:render.',
+						'operationId' => 'get' . str_replace('.', '', $schema) . ucfirst($child),
+						'parameters'  => [$id_param, ['name' => 'childId', 'in' => 'path', 'required' => true, 'schema' => empty($child_res['id_pattern']) ? ['type' => 'integer'] : ['type' => 'string']], restapi_openapi_read_mask_param($child_res, $child_fields)],
+						'responses'   => ['200' => ['description' => 'OK', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $child_res['schema']]]]]] + $errors,
+					],
+				];
+			}
 		}
 
 		if ($res['path'] === 'graphs') {
@@ -475,7 +504,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 				'get' => [
 					'tags'        => [$tag],
 					'summary'     => 'Graph data export, the same content as Cacti\'s graph export (custom method)',
-					'description' => "Exports the data behind the graph for a time range or a Cacti time span. The summary members match the CSV from Cacti's graph export (Title, Vertical Label, Start/End Date, Step, Total/Expected/Missing Rows, Graph ID, Host ID, Nth Percentile, Summation). Columns are named col1, col2, ... in graph item order; list them with /graphs/{id}:listColumns or, for every graph of a template, /graph-templates/{id}:listColumns. Unknown values (NaN) are null.",
+					'description' => "Exports the data behind the graph for a time range or a Cacti time span. The summary members match the CSV from Cacti's graph export (Title, Vertical Label, Start/End Date, Step, Total/Expected/Missing Rows, Graph ID, Host ID, Nth Percentile, Summation). Columns are named col1, col2, ... in graph item order; list them with /graphs/{id}:listColumns or, for every graph of a template, /graphTemplates/{id}:listColumns. Unknown values (NaN) are null.",
 					'operationId' => 'exportGraph',
 					'parameters'  => array_merge($time_params, [
 						['name' => 'columns', 'in' => 'query', 'description' => 'Comma separated export columns to return, for example col1,col3. Default: all.', 'schema' => ['type' => 'string'], 'example' => 'col1,col2'],
@@ -504,17 +533,17 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			];
 		}
 
-		if ($res['path'] === 'graph-templates') {
-			$spec['paths']['/graph-templates/{id}:listColumns'] = [
+		if ($res['path'] === 'graphTemplates') {
+			$spec['paths']['/graphTemplates/{id}:listColumns'] = [
 				'get' => [
 					'tags'        => [$tag],
 					'summary'     => 'Export columns every graph of this template returns from /graphs/{id}:export (custom method)',
 					'operationId' => 'listGraphTemplateColumns',
 					'parameters'  => [$id_param],
 					'responses'   => ['200' => ['description' => 'Columns', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
-						'graph_template' => ['type' => 'string', 'description' => 'Resource name of the template, such as graph-templates/7.'],
-						'note'           => ['type' => 'string'],
-						'columns'        => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
+						'graphTemplate' => ['type' => 'string', 'description' => 'Resource name of the template, such as graphTemplates/7.'],
+						'note'          => ['type' => 'string'],
+						'columns'       => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ExportColumn']],
 					]]]]]] + $errors,
 				],
 			];
@@ -533,7 +562,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
  * @param int    $user_id User id.
  * @param string $scopes  Key scopes.
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiColumnRef>
  */
 function restapi_column_reference(int $user_id, string $scopes = '*'): array {
 	$out = [];
@@ -543,7 +572,7 @@ function restapi_column_reference(int $user_id, string $scopes = '*'): array {
 
 		foreach (restapi_resource_fields($res, $user_id) as $name => $field) {
 			$fields[] = [
-				'name'        => $name,
+				'name'        => restapi_json_name($name),
 				'type'        => $field['type'],
 				'description' => $field['description'],
 				'default'     => in_array($name, $res['default_fields'], true),
@@ -565,7 +594,7 @@ function restapi_column_reference(int $user_id, string $scopes = '*'): array {
 			'description'  => $res['description'],
 			'scope'        => $res['scope'],
 			'cost'         => $res['cost'],
-			'default_sort' => $res['default_sort'],
+			'default_sort' => restapi_openapi_order_text($res['default_sort']),
 			'children'     => array_keys($res['children']),
 			'fields'       => $fields,
 		];

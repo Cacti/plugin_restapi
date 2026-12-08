@@ -49,17 +49,10 @@ if (!in_array($restapi_method, ['GET', 'HEAD', 'OPTIONS'], true)) {
 				'@type'    => 'type.googleapis.com/google.rpc.ErrorInfo',
 				'reason'   => 'METHOD_NOT_ALLOWED',
 				'domain'   => 'restapi.cacti.net',
-				'metadata' => ['method' => substr(preg_replace('/[^A-Z]/', '', strtoupper((string) $restapi_method)) ?? '', 0, 16)],
+				'metadata' => ['method' => substr(preg_replace('/[^A-Z]/', '', strtoupper(is_string($restapi_method) ? $restapi_method : '')) ?? '', 0, 16)],
 			]],
 		],
 	], JSON_UNESCAPED_SLASHES);
-
-	exit;
-}
-
-if ($restapi_method === 'OPTIONS') {
-	header('Allow: GET, HEAD, OPTIONS');
-	http_response_code(204);
 
 	exit;
 }

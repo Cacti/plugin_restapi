@@ -5,7 +5,7 @@
 # Not shipped in release archives
 /.github export-ignore
 /tests export-ignore
-/scripts export-ignore
+/scripts/vendor.mjs export-ignore
 /package.json export-ignore
 /pnpm-lock.yaml export-ignore
 /composer.json export-ignore

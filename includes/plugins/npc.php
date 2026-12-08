@@ -118,7 +118,7 @@ function restapi_builtin_npc(): array {
 		'default_sort'   => 'host,service',
 	];
 
-	$r['state-history'] = [
+	$r['stateHistory'] = [
 		'title'       => 'Nagios State History',
 		'description' => 'Host and service state changes.',
 		'realm'       => $realm,

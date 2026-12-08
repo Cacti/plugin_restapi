@@ -30,6 +30,83 @@
  */
 
 /**
+ * Send a JSON body with ETag support. Exits.
+ *
+ * @param int                  $status     HTTP status.
+ * @param mixed                $data       Body data.
+ * @param array<string,string> $headers    Extra headers.
+ * @param string               $type       Content type.
+ * @param bool                 $json_names Write member names as JSON names; false for documents with their own names (openapi.json).
+ *
+ * @return never
+ */
+function restapi_send(int $status, mixed $data, array $headers = [], string $type = 'application/json', bool $json_names = true): never {
+	$body = restapi_response_body($data, $json_names);
+	$etag = '"' . sha1($body) . '"';
+
+	restapi_common_headers();
+
+	foreach ($headers as $name => $value) {
+		header($name . ': ' . $value);
+	}
+
+	header('Cache-Control: private, no-cache');
+	header('Vary: Authorization, Origin');
+
+	if ($status === 200) {
+		header('ETag: ' . $etag);
+
+		$match = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+
+		// Request headers in $_SERVER are always strings.
+		/** @var string $match */
+		if ($match !== '' && in_array($etag, array_map('trim', explode(',', $match)), true)) {
+			http_response_code(304);
+			restapi_response_bytes(0);
+
+			exit;
+		}
+	}
+
+	http_response_code($status);
+	header('Content-Type: ' . $type . '; charset=utf-8');
+	header('Content-Length: ' . strlen($body));
+
+	restapi_response_bytes(strlen($body));
+
+	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+		print $body;
+	}
+
+	exit;
+}
+
+/**
+ * Send raw bytes (images, CSV). Exits.
+ *
+ * @param string $content Body.
+ * @param string $type    Content type.
+ *
+ * @return never
+ */
+function restapi_send_raw(string $content, string $type): never {
+	restapi_common_headers();
+
+	header('Content-Type: ' . $type);
+	header('Cache-Control: private, max-age=60');
+	header('Content-Length: ' . strlen($content));
+
+	http_response_code(200);
+	restapi_response_bytes(strlen($content));
+
+	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+		print $content;
+	}
+
+	exit;
+}
+
+/**
  * Remote collectors cannot render graphs locally unless RRDtool storage
  * is centralised.
  *
@@ -50,8 +127,8 @@ function restapi_require_local_rrd(): void {
 /**
  * Render a graph image: GET /graphs/{id}:render.
  *
- * @param array<string,mixed> $route   Route.
- * @param int                 $user_id Caller.
+ * @param RestapiRoute $route   Route.
+ * @param int          $user_id Caller.
  *
  * @return never
  *
@@ -59,11 +136,11 @@ function restapi_require_local_rrd(): void {
  */
 function restapi_graph_image(array $route, int $user_id): never {
 	restapi_require_local_rrd();
-	restapi_require_graph($route['id'], $user_id);
+	restapi_require_graph((int) $route['id'], $user_id);
 
 	[$start, $end, $rra_id] = restapi_graph_window($_GET, $user_id, ['format', 'width', 'height', 'legend']);
 
-	$format = strtolower((string) ($_GET['format'] ?? 'png'));
+	$format = strtolower(restapi_str($_GET['format'] ?? 'png'));
 
 	if (!in_array($format, ['png', 'svg'], true)) {
 		throw new RestApiError(400, 'INVALID_FORMAT', 'format must be png or svg', field: 'format');
@@ -77,11 +154,11 @@ function restapi_graph_image(array $route, int $user_id): never {
 
 	foreach (['width' => [50, 3000], 'height' => [30, 3000]] as $param => [$min, $max]) {
 		if (isset($_GET[$param]) && $_GET[$param] !== '') {
-			if (!ctype_digit((string) $_GET[$param]) || (int) $_GET[$param] < $min || (int) $_GET[$param] > $max) {
+			if (!ctype_digit(restapi_str($_GET[$param])) || restapi_int($_GET[$param]) < $min || restapi_int($_GET[$param]) > $max) {
 				throw new RestApiError(400, 'VALUE_OUT_OF_RANGE', $param . ' must be between ' . $min . ' and ' . $max, ['min' => $min, 'max' => $max], field: $param);
 			}
 
-			$data['graph_' . $param] = (int) $_GET[$param];
+			$data['graph_' . $param] = restapi_int($_GET[$param]);
 		}
 	}
 
@@ -90,7 +167,7 @@ function restapi_graph_image(array $route, int $user_id): never {
 	}
 
 	$meta   = [];
-	$output = rrdtool_function_graph($route['id'], $rra_id, $data, '', $meta, $user_id);
+	$output = rrdtool_function_graph((int) $route['id'], $rra_id, $data, '', $meta, $user_id);
 
 	if (!is_string($output) || $output === '') {
 		throw new RestApiError(500, 'RENDER_FAILED', 'RRDtool did not return an image. See the Cacti log for details.');
@@ -112,7 +189,7 @@ function restapi_graph_image(array $route, int $user_id): never {
  * Export the data series behind a graph, as JSON or as the same CSV that
  * Cacti's graph_xport.php produces: GET /graphs/{id}:export.
  *
- * @param array<string,mixed>  $route   Route.
+ * @param RestapiRoute         $route   Route.
  * @param int                  $user_id Caller.
  * @param array<string,string> $headers Rate limit headers.
  *
@@ -122,26 +199,28 @@ function restapi_graph_image(array $route, int $user_id): never {
  */
 function restapi_graph_data(array $route, int $user_id, array $headers): never {
 	restapi_require_local_rrd();
-	restapi_require_graph($route['id'], $user_id);
+	restapi_require_graph((int) $route['id'], $user_id);
 
 	[$start, $end, $rra_id, $span] = restapi_graph_window($_GET, $user_id, ['columns', 'format']);
 
-	$format = strtolower((string) ($_GET['format'] ?? 'json'));
+	$format = strtolower(restapi_str($_GET['format'] ?? 'json'));
 
 	if (!in_array($format, ['json', 'csv'], true)) {
 		throw new RestApiError(400, 'INVALID_FORMAT', 'format must be json or csv', field: 'format');
 	}
 
-	$columns = restapi_graph_export_columns($route['id']);
+	$columns = restapi_graph_export_columns((int) $route['id']);
 	$wanted  = restapi_export_selection($_GET['columns'] ?? null, $columns);
 
 	$xmeta = [];
-	$xport = rrdtool_function_xport($route['id'], $rra_id ?? 0, ['graph_start' => $start, 'graph_end' => $end, 'export_csv' => true], $xmeta, $user_id);
+	$xport = rrdtool_function_xport((int) $route['id'], $rra_id ?? 0, ['graph_start' => $start, 'graph_end' => $end, 'export_csv' => true], $xmeta, $user_id);
 
 	if (!is_array($xport) || !isset($xport['meta'])) {
 		throw new RestApiError(500, 'EXPORT_FAILED', 'RRDtool did not return data. The RRD files of this graph may not exist yet; see the Cacti log.');
 	}
 
+	/** @var RestapiXport $xport */
+	/** @var array<string,array<int,array<string,scalar|null>>> $xmeta */
 	$doc = restapi_export_document($xport, $xmeta, $columns, $wanted, $span);
 
 	if ($format === 'csv') {
@@ -201,6 +280,22 @@ function restapi_api_main(): never {
 
 	$headers = [];
 
+	// CORS headers go on every response, errors included, so a web page can read them
+	$preflight = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS';
+
+	foreach (restapi_cors_headers(restapi_str($_SERVER['HTTP_ORIGIN'] ?? ''), restapi_setting('restapi_cors_origins'), $preflight) as $name => $value) {
+		header($name . ': ' . $value);
+	}
+
+	if ($preflight) {
+		$state['label'] = '(preflight)';
+
+		header('Allow: GET, HEAD, OPTIONS');
+		http_response_code(204);
+
+		exit;
+	}
+
 	try {
 		if (!api_plugin_is_enabled('restapi')) {
 			throw new RestApiError(404, 'NOT_FOUND', 'Not Found');
@@ -218,7 +313,7 @@ function restapi_api_main(): never {
 			throw new RestApiError(403, 'HTTPS_REQUIRED', 'The REST API only accepts HTTPS requests');
 		}
 
-		$path = (string) ($_SERVER['PATH_INFO'] ?? '');
+		$path = restapi_str($_SERVER['PATH_INFO'] ?? '');
 
 		if ($path !== '') {
 			restapi_detect_request_base($path);
@@ -229,6 +324,8 @@ function restapi_api_main(): never {
 		}
 
 		unset($_GET['route']);
+
+		$_GET = restapi_normalize_params($_GET);
 
 		$segments = array_values(array_filter(explode('/', $path), 'restapi_is_nonempty_string'));
 
@@ -277,8 +374,12 @@ function restapi_api_main(): never {
 			throw new RestApiError(429, 'RATE_LIMIT_EXCEEDED', $rate['level'] === 'system' ? 'The API is busy; the system wide rate limit was reached' : 'Your rate limit was reached', ['limit' => $rate['level']], $headers);
 		}
 
-		if ($route['res'] !== null && !restapi_resource_allowed($route['res'], $user_id, (string) $key['scopes'])) {
+		if ($route['res'] !== null && (!restapi_resource_allowed($route['res'], $user_id, (string) $key['scopes']) || (isset($route['parent']) && !restapi_resource_allowed($route['parent']['res'], $user_id, (string) $key['scopes'])))) {
 			throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Unknown collection. See /v1/resources for the list.');
+		}
+
+		if (isset($route['parent']) && $route['res'] !== null) {
+			restapi_require_child($route, $user_id);
 		}
 
 		restapi_dispatch($route, $user, $key, $headers);
@@ -294,9 +395,9 @@ function restapi_api_main(): never {
 /**
  * Execute a resolved route. Exits.
  *
- * @param array<string,mixed>  $route   Route.
- * @param array<string,mixed>  $user    User row.
- * @param array<string,mixed>  $key     Key row.
+ * @param RestapiRoute         $route   Route.
+ * @param RestapiRow           $user    User row.
+ * @param RestapiRow           $key     Key row.
  * @param array<string,string> $headers Rate limit headers.
  *
  * @return never
@@ -304,9 +405,10 @@ function restapi_api_main(): never {
  * @throws RestApiError
  */
 function restapi_dispatch(array $route, array $user, array $key, array $headers): never {
-	$user_id = (int) $user['id'];
-	$scopes  = (string) $key['scopes'];
-	$base    = restapi_base_url();
+	$user_id   = (int) $user['id'];
+	$scopes    = (string) $key['scopes'];
+	$base      = restapi_base_url();
+	$route_res = $route['res'];
 
 	switch ($route['type']) {
 		case 'index':
@@ -338,7 +440,7 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 					'name'    => $key['name'],
 					'prefix'  => 'cacti_' . $key['prefix'],
 					'scopes'  => $scopes === '*' ? ['*'] : explode(',', $scopes),
-					'expires' => empty($key['expires']) ? null : date('c', strtotime($key['expires'])),
+					'expires' => empty($key['expires']) ? null : date('c', (int) strtotime((string) $key['expires'])),
 					'status'  => restapi_key_status($key),
 				],
 				'rate_limits' => [
@@ -375,7 +477,7 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 
 			restapi_send(200, $data, $headers);
 		case 'openapi':
-			restapi_send(200, restapi_openapi_spec($user_id, $scopes), $headers);
+			restapi_send(200, restapi_openapi_spec($user_id, $scopes), $headers, 'application/json', false);
 		case 'proto':
 			restapi_send_raw(restapi_proto_spec($user_id, $scopes), 'text/plain; charset=utf-8');
 		case 'resources':
@@ -389,23 +491,35 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 
 			throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Unknown collection. See /v1/resources for the list.');
 		case 'list':
-			restapi_send(200, restapi_list_response($route['res'], restapi_run_query($route['res'], $user_id, $_GET, [], false, $route['res']['path'])), $headers);
-		case 'item':
-			$result = restapi_run_query($route['res'], $user_id, $_GET, [['id', 'eq', [$route['id']]]], true);
+			if ($route_res !== null) {
+				restapi_send(200, restapi_list_response($route_res, restapi_run_query($route_res, $user_id, $_GET, [], false, $route_res['path'])), $headers);
+			}
 
-			restapi_send(200, $result['data'], $headers);
+			break;
+		case 'item':
+			if ($route_res !== null) {
+				$result = restapi_run_query($route_res, $user_id, $_GET, [['id', 'eq', [$route['id']]]], true);
+
+				restapi_send(200, $result['data'], $headers);
+			}
+
+			break;
 		case 'child':
-			$rel       = $route['res']['children'][$route['child']];
-			$child_res = restapi_resource($rel['resource'], $route['res']['plugin']);
+			if ($route_res === null) {
+				break;
+			}
+
+			$rel       = $route_res['children'][$route['child']];
+			$child_res = restapi_resource($rel['resource'], $route_res['plugin']);
 
 			if ($child_res === null || !restapi_resource_allowed($child_res, $user_id, $scopes)) {
 				throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Unknown collection. See /v1/resources for the list.');
 			}
 
 			// the parent must be visible before its children are listed
-			restapi_run_query($route['res'], $user_id, ['read_mask' => 'id'], [['id', 'eq', [$route['id']]]], true);
+			restapi_run_query($route_res, $user_id, ['read_mask' => 'id'], [['id', 'eq', [$route['id']]]], true);
 
-			$parent = $route['res']['path'] . '/' . $route['id'] . '/' . $route['child'];
+			$parent = $route_res['path'] . '/' . $route['id'] . '/' . $route['child'];
 			$result = restapi_run_query($child_res, $user_id, $_GET, [[$rel['field'], 'eq', [$route['id']]]], false, $parent);
 
 			restapi_send(200, restapi_list_response($child_res, $result), $headers);
@@ -414,19 +528,23 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 		case 'graph-export':
 			restapi_graph_data($route, $user_id, $headers);
 		case 'graph-columns':
-			restapi_require_graph($route['id'], $user_id);
+			restapi_require_graph((int) $route['id'], $user_id);
 
 			restapi_send(200, [
 				'graph'   => 'graphs/' . $route['id'],
-				'columns' => restapi_graph_export_columns($route['id']),
+				'columns' => restapi_graph_export_columns((int) $route['id']),
 			], $headers);
 		case 'template-columns':
-			restapi_run_query($route['res'], $user_id, ['read_mask' => 'id'], [['id', 'eq', [$route['id']]]], true);
+			if ($route_res === null) {
+				break;
+			}
+
+			restapi_run_query($route_res, $user_id, ['read_mask' => 'id'], [['id', 'eq', [$route['id']]]], true);
 
 			restapi_send(200, [
-				'graph_template' => 'graph-templates/' . $route['id'],
+				'graph_template' => 'graphTemplates/' . $route['id'],
 				'note'           => 'Every graph created from this template exports these columns (col1, col2, ...) in this order. Legend variables such as |host_description| or |query_ifName| are filled in per graph; use /graphs/{id}:listColumns for the exact legends of one graph.',
-				'columns'        => restapi_template_export_columns($route['id']),
+				'columns'        => restapi_template_export_columns((int) $route['id']),
 			], $headers);
 		case 'timespans':
 			$list = [];

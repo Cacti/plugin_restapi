@@ -58,8 +58,8 @@ class RestApiError extends Exception {
  * NOT_FOUND for a resource the caller cannot see, with a ResourceInfo
  * detail whose type matches the google.api.resource type in restapi.proto.
  *
- * @param array<string,mixed> $res  Resource definition.
- * @param string              $name Resource name, such as devices/12.
+ * @param array{title:string,schema:string} $res  Resource definition (title and schema are used).
+ * @param string                            $name Resource name, such as devices/12.
  *
  * @return RestApiError
  */
@@ -103,8 +103,9 @@ function restapi_status_name(int $status): string {
 }
 
 /**
- * Build the google.rpc.Status body of an error. Field names follow the
- * protobuf names (snake_case), like every other member of this API.
+ * Build the google.rpc.Status body of an error. Members carry their
+ * protobuf names here; restapi_send() writes them as JSON names
+ * (fieldViolations, retryDelay) like every other response.
  *
  * @param RestApiError $e Error.
  *
@@ -114,7 +115,7 @@ function restapi_error_body(RestApiError $e): array {
 	$metadata = [];
 
 	foreach ($e->metadata as $key => $value) {
-		$metadata[(string) $key] = is_array($value) ? implode(',', array_map('strval', $value)) : (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
+		$metadata[(string) $key] = is_array($value) ? implode(',', array_map('restapi_str', $value)) : (is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
 	}
 
 	$info = [
@@ -132,7 +133,7 @@ function restapi_error_body(RestApiError $e): array {
 	if ($e->field !== '') {
 		$details[] = [
 			'@type'            => 'type.googleapis.com/google.rpc.BadRequest',
-			'field_violations' => [['field' => $e->field, 'description' => $e->getMessage(), 'reason' => $e->reason]],
+			'field_violations' => [['field' => restapi_json_name($e->field), 'description' => $e->getMessage(), 'reason' => $e->reason]],
 		];
 	}
 
@@ -162,6 +163,122 @@ function restapi_error_body(RestApiError $e): array {
 			'details' => $details,
 		],
 	];
+}
+
+/**
+ * The lowerCamelCase JSON name of a field, as protoc derives json_name:
+ * an underscore (or hyphen) is dropped and the next character upper cased.
+ *
+ * @param string $name Field or collection name (host_template_id, data-sources).
+ *
+ * @return string
+ */
+function restapi_json_name(string $name): string {
+	return (string) preg_replace_callback('/[_-]+(.)/', function (array $m): string {
+		return strtoupper($m[1]);
+	}, $name);
+}
+
+/**
+ * The snake_case form of a lowerCamelCase name: pageSize becomes page_size.
+ *
+ * @param string $name Name.
+ *
+ * @return string
+ */
+function restapi_snake_name(string $name): string {
+	return strtolower((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', '_$1', $name));
+}
+
+/**
+ * Field key for a name given in either its JSON (lowerCamelCase) or its
+ * protobuf (snake_case) form, as Google APIs accept both.
+ *
+ * @param string              $name   Name sent by the client.
+ * @param array<string,mixed> $fields Fields keyed by protobuf name.
+ *
+ * @return string|null
+ */
+function restapi_field_key(string $name, array $fields): ?string {
+	if (isset($fields[$name])) {
+		return $name;
+	}
+
+	foreach (array_keys($fields) as $key) {
+		if (restapi_json_name((string) $key) === $name) {
+			return (string) $key;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * JSON names of a list of fields, for error messages and metadata.
+ *
+ * @param array<int|string> $names Protobuf names.
+ *
+ * @return array<string>
+ */
+function restapi_json_names(array $names): array {
+	return array_map(function (int|string $name): string {
+		return restapi_json_name((string) $name);
+	}, array_values($names));
+}
+
+/**
+ * Convert every member name of a response to its JSON name, as proto3 JSON
+ * does. Map values (ErrorInfo metadata) and @type keep their keys.
+ *
+ * @param mixed $data Response data.
+ *
+ * @return mixed
+ */
+function restapi_json_keys(mixed $data): mixed {
+	if (!is_array($data)) {
+		return $data;
+	}
+
+	$out = [];
+
+	foreach ($data as $key => $value) {
+		if (is_string($key) && $key !== '' && $key[0] !== '@') {
+			$value = $key === 'metadata' ? $value : restapi_json_keys($value);
+			$key   = restapi_json_name($key);
+		} else {
+			$value = restapi_json_keys($value);
+		}
+
+		$out[$key] = $value;
+	}
+
+	return $out;
+}
+
+/**
+ * Query parameters with lowerCamelCase names (pageSize) folded to their
+ * protobuf names (page_size), as gRPC transcoding accepts both.
+ *
+ * @param array<int|string,mixed> $params Query parameters.
+ *
+ * @return array<int|string,mixed>
+ *
+ * @throws RestApiError
+ */
+function restapi_normalize_params(array $params): array {
+	$out = [];
+
+	foreach ($params as $name => $value) {
+		$key = is_string($name) ? restapi_snake_name($name) : $name;
+
+		if (array_key_exists($key, $out)) {
+			throw new RestApiError(400, 'DUPLICATE_PARAMETER', 'Send "' . restapi_json_name((string) $key) . '" once, in either its camelCase or snake_case form', [], [], restapi_json_name((string) $key));
+		}
+
+		$out[$key] = $value;
+	}
+
+	return $out;
 }
 
 /**
@@ -252,75 +369,16 @@ function restapi_common_headers(): void {
 }
 
 /**
- * Send a JSON body with ETag support. Exits.
+ * The JSON body of a response: sensitive members scrubbed, then member
+ * names written as JSON names unless the document has its own.
  *
- * @param int                  $status  HTTP status.
- * @param mixed                $data    Body data.
- * @param array<string,string> $headers Extra headers.
- * @param string               $type    Content type.
+ * @param mixed $data       Body data.
+ * @param bool  $json_names Write member names as JSON names.
  *
- * @return never
+ * @return string
  */
-function restapi_send(int $status, mixed $data, array $headers = [], string $type = 'application/json'): never {
-	$body = restapi_json_encode(restapi_scrub($data));
-	$etag = '"' . sha1($body) . '"';
+function restapi_response_body(mixed $data, bool $json_names = true): string {
+	$data = restapi_scrub($data);
 
-	restapi_common_headers();
-
-	foreach ($headers as $name => $value) {
-		header($name . ': ' . $value);
-	}
-
-	header('Cache-Control: private, no-cache');
-	header('Vary: Authorization');
-
-	if ($status === 200) {
-		header('ETag: ' . $etag);
-
-		$match = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
-
-		if ($match !== '' && in_array($etag, array_map('trim', explode(',', $match)), true)) {
-			http_response_code(304);
-			restapi_response_bytes(0);
-
-			exit;
-		}
-	}
-
-	http_response_code($status);
-	header('Content-Type: ' . $type . '; charset=utf-8');
-	header('Content-Length: ' . strlen($body));
-
-	restapi_response_bytes(strlen($body));
-
-	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
-		print $body;
-	}
-
-	exit;
-}
-
-/**
- * Send raw bytes (images, CSV). Exits.
- *
- * @param string $content Body.
- * @param string $type    Content type.
- *
- * @return never
- */
-function restapi_send_raw(string $content, string $type): never {
-	restapi_common_headers();
-
-	header('Content-Type: ' . $type);
-	header('Cache-Control: private, max-age=60');
-	header('Content-Length: ' . strlen($content));
-
-	http_response_code(200);
-	restapi_response_bytes(strlen($content));
-
-	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
-		print $content;
-	}
-
-	exit;
+	return restapi_json_encode($json_names ? restapi_json_keys($data) : $data);
 }

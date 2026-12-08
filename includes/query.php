@@ -49,7 +49,7 @@ function restapi_get_params(): array {
  * @param string $value Value text from the filter.
  * @param string $field Field name for error messages.
  *
- * @return mixed
+ * @return int|float|string
  *
  * @throws RestApiError
  */
@@ -101,8 +101,8 @@ function restapi_cast_filter_value(string $type, string $op, string $value, stri
 /**
  * Parse an AIP-132 order_by value: "field [asc|desc], ...".
  *
- * @param string                            $order_by Raw value.
- * @param array<string,array<string,mixed>> $fields   Visible fields.
+ * @param string                     $order_by Raw value.
+ * @param array<string,RestapiField> $fields   Visible fields.
  *
  * @return array<int,array{0:string,1:string}>
  *
@@ -113,20 +113,20 @@ function restapi_parse_order_by(string $order_by, array $fields): array {
 	$items = array_filter(array_map('trim', explode(',', $order_by)), 'restapi_is_nonempty_string');
 
 	if (count($items) > 10) {
-		throw new RestApiError(400, 'INVALID_ORDER_BY', 'order_by accepts at most 10 fields', [], [], 'order_by');
+		throw new RestApiError(400, 'INVALID_ORDER_BY', 'orderBy accepts at most 10 fields', [], [], 'order_by');
 	}
 
 	foreach ($items as $item) {
 		$parts = preg_split('/\s+/', $item) ?: [];
-		$name  = $parts[0];
+		$name  = restapi_field_key($parts[0], $fields) ?? $parts[0];
 		$dir   = strtolower($parts[1] ?? 'asc');
 
 		if (count($parts) > 2 || !in_array($dir, ['asc', 'desc'], true)) {
-			throw new RestApiError(400, 'INVALID_ORDER_BY', 'order_by entries are "field" or "field desc", got "' . substr($item, 0, 64) . '"', [], [], 'order_by');
+			throw new RestApiError(400, 'INVALID_ORDER_BY', 'orderBy entries are "field" or "field desc", got "' . substr($item, 0, 64) . '"', [], [], 'order_by');
 		}
 
 		if (!isset($fields[$name]) || empty($fields[$name]['sort'])) {
-			throw new RestApiError(400, 'INVALID_ORDER_BY', 'Cannot order by "' . substr($name, 0, 64) . '"', ['field' => substr($name, 0, 64)], [], 'order_by');
+			throw new RestApiError(400, 'INVALID_ORDER_BY', 'Cannot order by "' . substr($parts[0], 0, 64) . '"', ['field' => substr($parts[0], 0, 64)], [], 'order_by');
 		}
 
 		$out[] = [$name, strtoupper($dir)];
@@ -193,7 +193,7 @@ function restapi_page_token_encode(int $offset, string $binding): string {
  * @throws RestApiError
  */
 function restapi_page_token_decode(mixed $token, string $binding): int {
-	$invalid = new RestApiError(400, 'INVALID_PAGE_TOKEN', 'page_token is not a token returned by this collection', [], [], 'page_token');
+	$invalid = new RestApiError(400, 'INVALID_PAGE_TOKEN', 'pageToken is not a token returned by this collection', [], [], 'page_token');
 
 	if (!is_string($token) || strlen($token) > 256 || !preg_match('/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/', $token, $parts)) {
 		throw $invalid;
@@ -212,7 +212,7 @@ function restapi_page_token_decode(mixed $token, string $binding): int {
 	}
 
 	if (($data['b'] ?? '') !== substr(hash('sha256', $binding), 0, 16)) {
-		throw new RestApiError(400, 'PAGE_TOKEN_MISMATCH', 'page_token was issued for a different filter, order_by or read_mask; repeat them unchanged when paging', [], [], 'page_token');
+		throw new RestApiError(400, 'PAGE_TOKEN_MISMATCH', 'pageToken was issued for a different filter, orderBy or readMask; repeat them unchanged when paging', [], [], 'page_token');
 	}
 
 	return $data['o'];
@@ -221,8 +221,8 @@ function restapi_page_token_decode(mixed $token, string $binding): int {
 /**
  * Parse an AIP-157 read_mask.
  *
- * @param mixed                             $mask   Raw value.
- * @param array<string,array<string,mixed>> $fields Visible fields.
+ * @param mixed                      $mask   Raw value.
+ * @param array<string,RestapiField> $fields Visible fields.
  *
  * @return array<string>
  *
@@ -230,7 +230,7 @@ function restapi_page_token_decode(mixed $token, string $binding): int {
  */
 function restapi_parse_read_mask(mixed $mask, array $fields): array {
 	if (!is_string($mask)) {
-		throw new RestApiError(400, 'INVALID_READ_MASK', 'read_mask must be a comma separated list of fields', [], [], 'read_mask');
+		throw new RestApiError(400, 'INVALID_READ_MASK', 'readMask must be a comma separated list of fields', [], [], 'read_mask');
 	}
 
 	$wanted = array_filter(array_map('trim', explode(',', $mask)), 'restapi_is_nonempty_string');
@@ -239,29 +239,37 @@ function restapi_parse_read_mask(mixed $mask, array $fields): array {
 		return array_keys($fields);
 	}
 
+	$out = [];
+
 	foreach ($wanted as $name) {
 		if ($name === 'name') {
 			continue;
 		}
 
-		if (!isset($fields[$name])) {
-			throw new RestApiError(400, 'UNKNOWN_FIELD', 'Unknown field "' . substr($name, 0, 64) . '" in read_mask. Valid fields: ' . implode(', ', array_keys($fields)), ['valid_fields' => array_keys($fields)], [], 'read_mask');
+		$key = restapi_field_key($name, $fields);
+
+		if ($key === null) {
+			$valid = restapi_json_names(array_keys($fields));
+
+			throw new RestApiError(400, 'UNKNOWN_FIELD', 'Unknown field "' . substr($name, 0, 64) . '" in readMask. Valid fields: ' . implode(', ', $valid), ['valid_fields' => $valid], [], 'read_mask');
 		}
+
+		$out[] = $key;
 	}
 
-	return array_values(array_unique(array_diff($wanted, ['name'])));
+	return array_values(array_unique($out));
 }
 
 /**
  * Parse and validate request parameters against a resource.
  *
- * @param array<string,array<string,mixed>> $fields     Fields visible to the caller.
- * @param array<string,mixed>               $res        Resource.
- * @param array<string,mixed>               $params     Query parameters ($_GET).
- * @param bool                              $single     Get request.
- * @param string                            $collection Collection path the page token is bound to.
+ * @param array<string,RestapiField> $fields     Fields visible to the caller.
+ * @param RestapiResource            $res        Resource.
+ * @param array<string,mixed>        $params     Query parameters ($_GET).
+ * @param bool                       $single     Get request.
+ * @param string                     $collection Collection path the page token is bound to.
  *
- * @return array{fields:array<string>,filter:array<string,mixed>|null,sort:array<int,array{0:string,1:string}>,page_size:int,offset:int,binding:string}
+ * @return RestapiQuery
  *
  * @throws RestApiError
  */
@@ -270,7 +278,9 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 
 	foreach (array_keys($params) as $param) {
 		if (!in_array($param, $allowed, true)) {
-			throw new RestApiError(400, 'UNKNOWN_PARAMETER', 'Unknown query parameter "' . substr((string) $param, 0, 64) . '". Allowed: ' . implode(', ', $allowed), ['allowed' => $allowed], [], (string) $param);
+			$names = restapi_json_names($allowed);
+
+			throw new RestApiError(400, 'UNKNOWN_PARAMETER', 'Unknown query parameter "' . substr(restapi_json_name((string) $param), 0, 64) . '". Allowed: ' . implode(', ', $names), ['allowed' => $names], [], (string) $param);
 		}
 	}
 
@@ -312,7 +322,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 	$order_by = $params['order_by'] ?? '';
 
 	if (!is_string($order_by)) {
-		throw new RestApiError(400, 'INVALID_ORDER_BY', 'order_by must be a string such as "availability desc, description"', [], [], 'order_by');
+		throw new RestApiError(400, 'INVALID_ORDER_BY', 'orderBy must be a string such as "availability desc, description"', [], [], 'order_by');
 	}
 
 	$out['sort'] = restapi_parse_order_by(trim($order_by) !== '' ? $order_by : $res['default_sort'], $fields);
@@ -322,7 +332,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 	$size   = restapi_bounded_int(($params['page_size'] ?? '') === '' ? '0' : $params['page_size'], 0, RESTAPI_OFFSET_CEILING);
 
 	if ($size === null) {
-		throw new RestApiError(400, 'INVALID_PAGE_SIZE', 'page_size must be a whole number of 0 or more', [], [], 'page_size');
+		throw new RestApiError(400, 'INVALID_PAGE_SIZE', 'pageSize must be a whole number of 0 or more', [], [], 'page_size');
 	}
 
 	$out['page_size'] = $size === 0 ? $limits['default'] : min($size, $limits['max']);
@@ -349,10 +359,10 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 /**
  * Build the WHERE clause and parameters for a SQL backed resource.
  *
- * @param array<string,mixed>               $res     Resource.
- * @param array<string,array<string,mixed>> $fields  Visible fields.
- * @param array<string,mixed>               $query   Parsed query.
- * @param int                               $user_id Caller.
+ * @param RestapiResource            $res     Resource.
+ * @param array<string,RestapiField> $fields  Visible fields.
+ * @param RestapiQuery               $query   Parsed query.
+ * @param int                        $user_id Caller.
  *
  * @return array{0:string,1:array<int,mixed>}
  */
@@ -383,9 +393,9 @@ function restapi_build_where(array $res, array $fields, array $query, int $user_
 /**
  * Cast a database row to the declared field types.
  *
- * @param array<string,mixed>               $row    Row.
- * @param array<string,array<string,mixed>> $fields Field definitions.
- * @param array<string>                     $want   Fields to keep.
+ * @param array<mixed>               $row    Row.
+ * @param array<string,RestapiField> $fields Field definitions.
+ * @param array<string>              $want   Fields to keep.
  *
  * @return array<string,mixed>
  */
@@ -411,20 +421,20 @@ function restapi_format_row(array $row, array $fields, array $want): array {
 
 				break;
 			case 'bool':
-				$out[$name] = is_bool($value) ? $value : ((string) $value === '1' || $value === 'on' || $value === 1);
+				$out[$name] = is_bool($value) ? $value : (restapi_str($value) === '1' || $value === 'on' || $value === 1);
 
 				break;
 			case 'datetime':
-				if ($value === '' || strpos((string) $value, '0000-00-00') === 0) {
+				if ($value === '' || strpos(restapi_str($value), '0000-00-00') === 0) {
 					$out[$name] = null;
 				} else {
-					$ts         = is_numeric($value) ? (int) $value : strtotime((string) $value);
+					$ts         = is_numeric($value) ? (int) $value : strtotime(restapi_str($value));
 					$out[$name] = $ts === false ? null : date('c', $ts);
 				}
 
 				break;
 			default:
-				$out[$name] = (string) $value;
+				$out[$name] = restapi_str($value);
 		}
 	}
 
@@ -435,25 +445,25 @@ function restapi_format_row(array $row, array $fields, array $want): array {
  * Add the AIP-122 resource name, such as devices/12, to a formatted row.
  *
  * @param array<string,mixed> $row Formatted row (must include id).
- * @param array<string,mixed> $res Resource.
+ * @param RestapiResource     $res Resource.
  *
  * @return array<string,mixed>
  */
 function restapi_add_name(array $row, array $res): array {
-	if (!isset($row['id']) || ($res['item'] ?? true) === false) {
+	if (!isset($row['id']) || $res['item'] === false) {
 		return $row;
 	}
 
-	return ['name' => $res['path'] . '/' . $row['id']] + $row;
+	return ['name' => $res['path'] . '/' . restapi_str($row['id'])] + $row;
 }
 
 /**
  * Apply the filter, order and page in PHP. Used for plugin handler
  * resources whose rows do not come from a single SQL query.
  *
- * @param array<int,array<string,mixed>>    $rows   Formatted rows.
- * @param array<string,array<string,mixed>> $fields Visible fields.
- * @param array<string,mixed>               $query  Parsed query.
+ * @param array<int,array<string,mixed>> $rows   Formatted rows.
+ * @param array<string,RestapiField>     $fields Visible fields.
+ * @param RestapiQuery                   $query  Parsed query.
  *
  * @return array{0:array<int,array<string,mixed>>,1:int}
  */
@@ -485,10 +495,10 @@ function restapi_filter_rows(array $rows, array $fields, array $query): array {
  * Add conditions every row must meet, such as the parent id of a nested
  * collection or the id of a Get, to a parsed query.
  *
- * @param array<string,mixed>|null $filter Parsed filter.
- * @param array<int,array>         $forced Conditions [field, 'eq', [value]].
+ * @param RestapiFilterNode|null                                 $filter Parsed filter.
+ * @param array<int,array{0:string,1:string,2:array<int,mixed>}> $forced Conditions [field, 'eq', [value]].
  *
- * @return array<string,mixed>|null
+ * @return RestapiFilterNode|null
  */
 function restapi_filter_with(?array $filter, array $forced): ?array {
 	$nodes = [];
@@ -507,14 +517,14 @@ function restapi_filter_with(?array $filter, array $forced): ?array {
 /**
  * Run a List or Get query for a resource.
  *
- * @param array<string,mixed> $res        Resource.
- * @param int                 $user_id    Caller.
- * @param array<string,mixed> $params     Query parameters.
- * @param array<int,array>    $forced     Extra conditions [field, 'eq', [value]] (parent id, item id).
- * @param bool                $single     Return one item.
- * @param string              $collection Collection path the page token is bound to.
+ * @param RestapiResource                                        $res        Resource.
+ * @param int                                                    $user_id    Caller.
+ * @param array<string,mixed>                                    $params     Query parameters.
+ * @param array<int,array{0:string,1:string,2:array<int,mixed>}> $forced     Extra conditions [field, 'eq', [value]] (parent id, item id).
+ * @param bool                                                   $single     Return one item.
+ * @param string                                                 $collection Collection path the page token is bound to.
  *
- * @return array{data:mixed,total:int,next_page_token:string,query:array<string,mixed>}
+ * @return array{data:mixed,total:int,next_page_token:string,query:RestapiQuery}
  *
  * @throws RestApiError
  */
@@ -565,31 +575,33 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 		$select = [];
 
 		foreach ($query['fields'] as $name) {
-			$select[] = $fields[$name]['sql'] . ' AS `' . $name . '`';
+			$select[] = ($fields[$name]['sql'] ?? '') . ' AS `' . $name . '`';
 		}
 
 		$order = [];
 
 		foreach ($query['sort'] as [$name, $dir]) {
-			$order[] = '(' . $fields[$name]['sql'] . ') ' . $dir;
+			$order[] = '(' . ($fields[$name]['sql'] ?? '') . ') ' . $dir;
 		}
 
-		$order[] = $res['id'] . ' ASC';
+		$id      = $res['id'] ?? '';
+		$order[] = $id . ' ASC';
 
 		foreach ((array) ($res['key'] ?? []) as $ref) {
-			if ($ref !== $res['id']) {
+			if ($ref !== $id) {
 				$order[] = $ref . ' ASC';
 			}
 		}
 
+		// Cacti's PHPDoc types $db_conn as bool|resource, but a connection is a PDO object.
 		$cnn = restapi_resource_connection($res);
 
 		$result = db_fetch_assoc_prepared('SELECT ' . implode(', ', $select) . '
-			FROM ' . $res['from'] . '
+			FROM ' . ($res['from'] ?? '') . '
 			' . $where . '
 			ORDER BY ' . implode(', ', $order) . '
 			LIMIT ' . (int) $query['offset'] . ', ' . (int) $query['page_size'],
-			$sql_params, true, $cnn);
+			$sql_params, true, $cnn); // @phpstan-ignore argument.type
 
 		if ($result === false) {
 			throw new RestApiError(500, 'QUERY_FAILED', 'The query could not be completed. See the Cacti log for details.');
@@ -601,9 +613,9 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 			$total = cacti_sizeof($rows);
 		} else {
 			$total = (int) db_fetch_cell_prepared('SELECT COUNT(*)
-				FROM ' . $res['from'] . '
+				FROM ' . ($res['from'] ?? '') . '
 				' . $where,
-				$sql_params, '', true, $cnn);
+				$sql_params, '', true, $cnn); // @phpstan-ignore argument.type
 		}
 
 		$data = [];
@@ -615,7 +627,7 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 
 	if ($single) {
 		if (!cacti_sizeof($data)) {
-			throw restapi_not_found($res, $res['path'] . '/' . ($forced[0][2][0] ?? ''));
+			throw restapi_not_found($res, $res['path'] . '/' . restapi_str($forced[0][2][0] ?? ''));
 		}
 
 		return ['data' => $data[0], 'total' => 1, 'next_page_token' => '', 'query' => $query];
@@ -632,21 +644,22 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 }
 
 /**
- * Response field holding the rows of a List response: the collection name
- * in snake_case, as AIP-132 names the repeated field (devices, graph_templates).
+ * Protobuf name of the repeated field holding the rows of a List response:
+ * the collection name in snake_case, as AIP-132 names it (devices,
+ * graph_templates). It is sent as its JSON name (graphTemplates).
  *
- * @param array<string,mixed> $res Resource.
+ * @param RestapiResource $res Resource.
  *
  * @return string
  */
 function restapi_collection_key(array $res): string {
-	return str_replace('-', '_', $res['name']);
+	return restapi_snake_name(str_replace('-', '_', $res['name']));
 }
 
 /**
  * AIP-132 List response body.
  *
- * @param array<string,mixed>                                $res    Resource listed.
+ * @param RestapiResource                                    $res    Resource listed.
  * @param array{data:mixed,total:int,next_page_token:string} $result Result of restapi_run_query().
  *
  * @return array<string,mixed>

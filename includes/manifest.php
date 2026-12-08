@@ -64,7 +64,7 @@ function restapi_prune_files(string $plugin_dir): void {
 		}
 
 		foreach ($whitelist as $entry) {
-			$entry = trim((string) $entry, '/');
+			$entry = trim(restapi_str($entry), '/');
 
 			if ($entry !== '' && ($rel                          === $entry
 				|| strncmp($rel, $entry . '/', strlen($entry) + 1) === 0
@@ -84,7 +84,7 @@ function restapi_prune_files(string $plugin_dir): void {
 	$remove[] = 'phpunit.xml';
 
 	foreach ($remove as $rel) {
-		$rel = trim((string) $rel, '/');
+		$rel = trim(restapi_str($rel), '/');
 
 		if ($rel === '' || $protected($rel)) {
 			continue;
@@ -123,7 +123,7 @@ function restapi_prune_files(string $plugin_dir): void {
 	$known = [];
 
 	foreach (array_merge($expected, $tombstones) as $entry) {
-		$top = explode('/', trim((string) $entry, '/'))[0];
+		$top = explode('/', trim(restapi_str($entry), '/'))[0];
 
 		if ($top !== '') {
 			$known[$top] = true;

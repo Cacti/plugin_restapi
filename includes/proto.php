@@ -24,9 +24,10 @@
 
 /*
  * A proto3 description of the API, built per caller like openapi.json.
- * The HTTP API is the gRPC HTTP/JSON transcoding of this service with
- * protobuf field names kept (UseProtoNames), so a gRPC gateway or a
- * generated client can be pointed at it. Field numbers follow the order of
+ * The HTTP API is the gRPC HTTP/JSON transcoding of this service: JSON
+ * members carry each field's lowerCamelCase json_name, and the protobuf
+ * names are accepted in requests too, so a gRPC gateway or a generated
+ * client can be pointed at it. Field numbers follow the order of
  * the resource definition, not the caller's visible subset, so they do not
  * change from one user to another.
  */
@@ -100,7 +101,7 @@ function restapi_proto_list_request(string $name): string {
  * collections are prefixed with the plugin name; a clash still left is
  * resolved with a suffix.
  *
- * @param array<string,array<string,mixed>> $resources Resources keyed by path.
+ * @param array<string,RestapiResource> $resources Resources keyed by path.
  *
  * @return array{0:array<string,string>,1:array<string,string>} Message names and plurals, keyed by path.
  */
@@ -146,8 +147,8 @@ function restapi_proto_spec(int $user_id, string $scopes = '*'): string {
 /**
  * Build the proto3 document for a set of resources.
  *
- * @param array<string,array<string,mixed>> $resources Resources keyed by path.
- * @param int                               $user_id   User whose visible fields are described.
+ * @param array<string,RestapiResource> $resources Resources keyed by path.
+ * @param int                           $user_id   User whose visible fields are described.
  *
  * @return string
  */
@@ -158,19 +159,49 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 	[$names, $plurals] = restapi_proto_names($resources);
 
+	// child collections that can also be read through a parent: graphs under devices/*/graphs
+	$nested = [];
+
+	foreach ($resources as $res) {
+		foreach ($res['children'] as $child => $rel) {
+			$child_res = restapi_resource($rel['resource'], $res['plugin']);
+
+			if ($child_res !== null && $res['item'] && $child_res['item'] && isset($names[$child_res['path']])) {
+				$nested[$child_res['path']][] = [$res['path'], $child, restapi_snake_name($names[$res['path']])];
+			}
+		}
+	}
+
 	foreach ($resources as $res) {
 		$msg     = $names[$res['path']];
 		$plural  = $plurals[$res['path']];
 		$fields  = restapi_resource_fields($res, $user_id);
 		$numbers = array_flip(array_keys($res['fields']));
 		$type    = RESTAPI_ERROR_DOMAIN . '/' . $msg;
+		$extra   = $nested[$res['path']] ?? [];
+
+		$bindings = function (string $suffix) use ($extra): string {
+			$out = '';
+
+			foreach ($extra as [$parent_path, $child]) {
+				$out .= "\n      additional_bindings { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $parent_path . '/*/' . $child . '/*}' . $suffix . '" }';
+			}
+
+			return $out === '' ? '' : $out . "\n    ";
+		};
 
 		$messages .= restapi_proto_comment($res['title'] . '. ' . $res['description']);
 		$messages .= "message $msg {\n";
 
 		if ($res['item']) {
 			$singular  = strtolower((string) preg_replace('/([a-z])([A-Z])/', '$1_$2', $msg));
-			$messages .= "  option (google.api.resource) = {\n    type: \"$type\"\n    pattern: \"" . $res['path'] . '/{' . $singular . "}\"\n  };\n\n";
+			$messages .= "  option (google.api.resource) = {\n    type: \"$type\"\n    pattern: \"" . $res['path'] . '/{' . $singular . "}\"\n";
+
+			foreach ($extra as [$parent_path, $child, $parent_var]) {
+				$messages .= '    pattern: "' . $parent_path . '/{' . $parent_var . '}/' . $child . '/{' . $singular . "}\"\n";
+			}
+
+			$messages .= "  };\n\n";
 			$messages .= '  // Resource name, such as ' . $res['path'] . "/12.\n";
 			$messages .= "  string name = 1 [(google.api.field_behavior) = IDENTIFIER];\n";
 		}
@@ -192,7 +223,7 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 		$messages .= "message Get{$msg}Request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    (google.api.resource_reference).type = \"$type\"\n  ];\n  google.protobuf.FieldMask read_mask = 2;\n}\n\n";
 
-		$rpcs .= "  rpc Get$msg(Get{$msg}Request) returns ($msg) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . "/*}\" };\n  }\n\n";
+		$rpcs .= "  rpc Get$msg(Get{$msg}Request) returns ($msg) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . '/*}"' . $bindings('') . " };\n  }\n\n";
 
 		foreach ($res['children'] as $child => $rel) {
 			$child_res = restapi_resource($rel['resource'], $res['plugin']);
@@ -215,11 +246,11 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 		if ($res['path'] === 'graphs') {
 			$custom = [
-				'Render' . $msg           => ['render', 'google.api.HttpBody', 'A rendered PNG or SVG image. Query: format, width, height, legend, timespan, anchor, start, end, rra_id.'],
-				'Export' . $msg           => ['export', 'google.protobuf.Struct', 'The data behind the graph, as Cacti\'s graph export. Query: columns, format, timespan, anchor, start, end, rra_id.'],
+				'Render' . $msg           => ['render', 'google.api.HttpBody', 'A rendered PNG or SVG image. Query: format, width, height, legend, timespan, anchor, start, end, rraId.'],
+				'Export' . $msg           => ['export', 'google.protobuf.Struct', 'The data behind the graph, as Cacti\'s graph export. Query: columns, format, timespan, anchor, start, end, rraId.'],
 				'List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns of one graph.'],
 			];
-		} elseif ($res['path'] === 'graph-templates') {
+		} elseif ($res['path'] === 'graphTemplates') {
 			$custom = ['List' . $msg . 'Columns' => ['listColumns', 'google.protobuf.Struct', 'The export columns every graph of this template returns.']];
 		}
 
@@ -228,7 +259,7 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 			$messages .= "message $request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    (google.api.resource_reference).type = \"$type\"\n  ];\n}\n\n";
 			$rpcs .= restapi_proto_comment($doc, '  ');
-			$rpcs .= "  rpc $rpc($request) returns ($returns) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . "/*}:$method\" };\n  }\n\n";
+			$rpcs .= "  rpc $rpc($request) returns ($returns) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . "/*}:$method\"" . $bindings(':' . $method) . " };\n  }\n\n";
 		}
 	}
 
@@ -239,8 +270,8 @@ function restapi_proto_document(array $resources, int $user_id): string {
 	}
 
 	return '// Cacti REST API ' . ($info['version'] ?? '') . ", generated for the calling account: only the\n" .
-		"// collections and fields it may see are listed. JSON over HTTP uses the protobuf\n" .
-		"// field names. Errors are google.rpc.Status with an ErrorInfo detail in domain\n" .
+		"// collections and fields it may see are listed. JSON over HTTP uses each field's\n" .
+		"// lowerCamelCase json_name; requests may also use the protobuf names. Errors are google.rpc.Status with an ErrorInfo detail in domain\n" .
 		'// ' . RESTAPI_ERROR_DOMAIN . ".\n\n" .
 		"syntax = \"proto3\";\n\npackage cacti.restapi." . RESTAPI_API_VERSION . ";\n\n" .
 		"import \"google/api/annotations.proto\";\nimport \"google/api/field_behavior.proto\";\n" .

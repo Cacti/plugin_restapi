@@ -25,7 +25,7 @@
 /**
  * Request state shared with the shutdown handler for usage accounting.
  *
- * @return array<string,mixed>
+ * @return array{key_id:int,user_id:int,label:string,ip:string,start:float}
  */
 function &restapi_request_state(): array {
 	static $state = [
@@ -65,6 +65,62 @@ function restapi_bearer_token(): string {
 }
 
 /**
+ * Origins allowed to call the API from a web page (CORS), from the
+ * restapi_cors_origins setting: origins such as https://grafana.example.com,
+ * one per line, or * for any origin. Malformed entries are ignored.
+ *
+ * @param string $setting Setting value.
+ *
+ * @return array<string>
+ */
+function restapi_cors_origins(string $setting): array {
+	$out = [];
+
+	foreach (preg_split('/[\s,]+/', trim($setting)) ?: [] as $origin) {
+		$origin = rtrim(strtolower($origin), '/');
+
+		if ($origin === '*' || preg_match('#^https?://[a-z0-9.-]+(:\d{1,5})?$#', $origin)) {
+			$out[] = $origin;
+		}
+	}
+
+	return array_values(array_unique($out));
+}
+
+/**
+ * CORS response headers for a request. Keys are sent as a bearer header,
+ * never a cookie, so credentials are not allowed and * is safe to offer.
+ *
+ * @param string $origin    Origin request header.
+ * @param string $setting   restapi_cors_origins setting.
+ * @param bool   $preflight True for an OPTIONS preflight request.
+ *
+ * @return array<string,string> Empty when the origin is not allowed.
+ */
+function restapi_cors_headers(string $origin, string $setting, bool $preflight): array {
+	$allowed = restapi_cors_origins($setting);
+	$origin  = trim($origin);
+	$any     = in_array('*', $allowed, true);
+
+	if ($origin === '' || (!$any && !in_array(rtrim(strtolower($origin), '/'), $allowed, true))) {
+		return [];
+	}
+
+	$headers = [
+		'Access-Control-Allow-Origin'   => $any ? '*' : $origin,
+		'Access-Control-Expose-Headers' => 'ETag, Retry-After, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, Content-Disposition',
+	];
+
+	if ($preflight) {
+		$headers['Access-Control-Allow-Methods'] = 'GET, HEAD, OPTIONS';
+		$headers['Access-Control-Allow-Headers'] = 'Authorization, If-None-Match';
+		$headers['Access-Control-Max-Age']       = '600';
+	}
+
+	return $headers;
+}
+
+/**
  * The error for a failed key authentication.
  *
  * @param string $reason Failure reason from restapi_key_authenticate().
@@ -92,7 +148,7 @@ function restapi_auth_error(string $reason): RestApiError {
  *
  * @param array<int,string> $segments Path segments after /v1.
  *
- * @return array<string,mixed>
+ * @return RestapiRoute
  *
  * @throws RestApiError
  */
@@ -128,11 +184,9 @@ function restapi_route(array $segments): array {
 
 	$plugin = '';
 
-	if ($first === 'plugins') {
-		if (count($segments) < 3) {
-			throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Use /plugins/{plugin}/{collection}');
-		}
-
+	// plugins and plugins/{plugin} are the Plugins collection; deeper paths
+	// are the collections a plugin publishes: plugins/{plugin}/{collection}
+	if ($first === 'plugins' && count($segments) >= 3) {
 		$plugin = $segments[1];
 		$name   = $segments[2];
 		$rest   = array_slice($segments, 3);
@@ -161,48 +215,39 @@ function restapi_route(array $segments): array {
 		return $route;
 	}
 
-	if (!$res['item'] || !ctype_digit($rest[0]) || strlen($rest[0]) > 10) {
-		throw restapi_item_error($res);
-	}
-
-	$route['id'] = (int) $rest[0];
+	$route['id'] = restapi_route_id($res, $rest[0]);
 
 	if (count($rest) === 1) {
-		if ($method === '') {
-			$route['type'] = 'item';
+		return restapi_route_item($route, $method);
+	}
+
+	if (isset($res['children'][$rest[1]])) {
+		$child     = $rest[1];
+		$rel       = $res['children'][$child];
+		$child_res = restapi_resource($rel['resource'], $res['plugin']);
+
+		if (count($rest) === 2 && $method === '') {
+			$route['type']  = 'child';
+			$route['child'] = $child;
+			$route['label'] = '/' . $res['path'] . '/{id}/' . $child;
+
+			if ($child_res !== null) {
+				$route['cost'] = $child_res['cost'];
+			}
 
 			return $route;
 		}
 
-		$methods = [
-			'graphs'          => ['render' => ['graph-render', 10], 'export' => ['graph-export', 5], 'listColumns' => ['graph-columns', 1]],
-			'graph-templates' => ['listColumns' => ['template-columns', 1]],
-		];
+		// a child addressed through its parent: devices/1/graphs/12
+		if (count($rest) === 3 && $child_res !== null) {
+			$route['parent'] = ['res' => $res, 'id' => $route['id'], 'field' => $rel['field'], 'child' => $child];
+			$route['res']    = $child_res;
+			$route['cost']   = $child_res['cost'];
+			$route['id']     = restapi_route_id($child_res, $rest[2]);
+			$route['label']  = '/' . $res['path'] . '/{id}/' . $child . '/{id}';
 
-		if ($res['plugin'] !== '' || !isset($methods[$res['path']][$method])) {
-			throw restapi_unknown_method($method);
+			return restapi_route_item($route, $method);
 		}
-
-		[$route['type'], $route['cost']] = $methods[$res['path']][$method];
-		$route['label']                  = '/' . $res['path'] . '/{id}:' . $method;
-
-		return $route;
-	}
-
-	if (count($rest) === 2 && $method === '' && isset($res['children'][$rest[1]])) {
-		$child = $rest[1];
-
-		$route['type']  = 'child';
-		$route['child'] = $child;
-		$route['label'] = '/' . $res['path'] . '/{id}/' . $child;
-
-		$child_res = restapi_resource($res['children'][$child]['resource'], $res['plugin']);
-
-		if ($child_res !== null) {
-			$route['cost'] = $child_res['cost'];
-		}
-
-		return $route;
 	}
 
 	if ($method !== '') {
@@ -213,16 +258,101 @@ function restapi_route(array $segments): array {
 }
 
 /**
+ * The id of an item path segment: a positive integer, or text matching the
+ * resource's id_pattern (plugins/thold).
+ *
+ * @param RestapiResource $res     Resource.
+ * @param string          $segment Path segment.
+ *
+ * @return int|string
+ *
+ * @throws RestApiError
+ */
+function restapi_route_id(array $res, string $segment): int|string {
+	$pattern = (string) ($res['id_pattern'] ?? '');
+
+	if (!$res['item'] || ($pattern !== '' && !preg_match($pattern, $segment)) || ($pattern === '' && (!ctype_digit($segment) || strlen($segment) > 10))) {
+		throw restapi_item_error($res);
+	}
+
+	return $pattern === '' ? (int) $segment : $segment;
+}
+
+/**
+ * Finish the route of an item: a Get, or one of its custom methods.
+ *
+ * @param RestapiItemRoute $route  Route with res and id set.
+ * @param string           $method Custom method after the colon, '' for Get.
+ *
+ * @return RestapiItemRoute
+ *
+ * @throws RestApiError
+ */
+function restapi_route_item(array $route, string $method): array {
+	$res = $route['res'];
+
+	if ($method === '') {
+		$route['type'] = 'item';
+
+		return $route;
+	}
+
+	$methods = [
+		'graphs'         => ['render' => ['graph-render', 10], 'export' => ['graph-export', 5], 'listColumns' => ['graph-columns', 1]],
+		'graphTemplates' => ['listColumns' => ['template-columns', 1]],
+	];
+
+	if ($res['plugin'] !== '' || !isset($methods[$res['path']][$method])) {
+		throw restapi_unknown_method($method);
+	}
+
+	[$route['type'], $route['cost']] = $methods[$res['path']][$method];
+
+	$route['label'] = (isset($route['parent']) ? $route['label'] : '/' . $res['path'] . '/{id}') . ':' . $method;
+
+	return $route;
+}
+
+/**
+ * Check that a child addressed through its parent (devices/1/graphs/12)
+ * is visible and really belongs to that parent; NOT_FOUND otherwise, with
+ * the nested name the caller used.
+ *
+ * @param RestapiChildRoute $route   Route with a parent.
+ * @param int               $user_id Caller.
+ *
+ * @return void
+ *
+ * @throws RestApiError
+ */
+function restapi_require_child(array $route, int $user_id): void {
+	$parent = $route['parent'];
+	$name   = $parent['res']['path'] . '/' . $parent['id'] . '/' . $parent['child'] . '/' . $route['id'];
+
+	restapi_run_query($parent['res'], $user_id, ['read_mask' => 'id'], [['id', 'eq', [$parent['id']]]], true);
+
+	try {
+		restapi_run_query($route['res'], $user_id, ['read_mask' => 'id'], [['id', 'eq', [$route['id']]], [$parent['field'], 'eq', [$parent['id']]]], true);
+	} catch (RestApiError $e) {
+		throw $e->reason === 'RESOURCE_NOT_FOUND' ? restapi_not_found($route['res'], $name) : $e;
+	}
+}
+
+/**
  * The error for a path below a collection that is not a valid item: the
  * collection has no Get method, or the id is not a positive integer.
  *
- * @param array<string,mixed> $res Resource.
+ * @param RestapiResource $res Resource.
  *
  * @return RestApiError
  */
 function restapi_item_error(array $res): RestApiError {
 	if (!$res['item']) {
-		return new RestApiError(404, 'NO_ITEM_ENDPOINT', $res['title'] . ' has no Get method; filter the collection instead, for example ?filter=host_id=12');
+		return new RestApiError(404, 'NO_ITEM_ENDPOINT', $res['title'] . ' has no Get method; filter the collection instead, for example ?filter=hostId=12');
+	}
+
+	if (!empty($res['id_pattern'])) {
+		return new RestApiError(400, 'INVALID_RESOURCE_ID', 'Invalid ' . $res['title'] . ' id; list ' . $res['path'] . ' for the valid ids', [], [], 'name');
 	}
 
 	return new RestApiError(400, 'INVALID_RESOURCE_ID', 'Resource ids are positive integers, as in ' . $res['path'] . '/12', [], [], 'name');
@@ -315,11 +445,11 @@ function restapi_graph_window(array $params, int $user_id, array $extra): array 
 	$rra_id = null;
 
 	if (isset($params['rra_id']) && $params['rra_id'] !== '') {
-		if (!ctype_digit((string) $params['rra_id'])) {
+		if (!ctype_digit(restapi_str($params['rra_id']))) {
 			throw new RestApiError(400, 'INVALID_RRA_ID', 'rra_id must be an integer', field: 'rra_id');
 		}
 
-		$rra_id = (int) $params['rra_id'];
+		$rra_id = restapi_int($params['rra_id']);
 	}
 
 	return [$start, $end, $rra_id, $span];

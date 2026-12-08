@@ -47,7 +47,7 @@ require_once $autoload;
 $GLOBALS['restapi_test_settings']     = [];
 $GLOBALS['restapi_test_db']           = [];
 $GLOBALS['config']                    = ['base_path' => $cacti_root, 'url_path' => '/cacti/', 'proxy_headers' => false, 'cacti_version' => $cacti_version];
-$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140];
+$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101];
 
 if (!function_exists('__')) {
 	function __(...$args) {

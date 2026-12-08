@@ -83,10 +83,10 @@ function restapi_builtin_mikrotik(): array {
 			'interfaces'             => ['resource' => 'interfaces', 'field' => 'host_id'],
 			'queues'                 => ['resource' => 'queues', 'field' => 'host_id'],
 			'users'                  => ['resource' => 'users', 'field' => 'host_id'],
-			'wireless-aps'           => ['resource' => 'wireless-aps', 'field' => 'host_id'],
-			'wireless-registrations' => ['resource' => 'wireless-registrations', 'field' => 'host_id'],
-			'dhcp-leases'            => ['resource' => 'dhcp-leases', 'field' => 'host_id'],
-			'health-sensors'         => ['resource' => 'health-sensors', 'field' => 'host_id'],
+			'wirelessAps'            => ['resource' => 'wirelessAps', 'field' => 'host_id'],
+			'wirelessRegistrations'  => ['resource' => 'wirelessRegistrations', 'field' => 'host_id'],
+			'dhcpLeases'             => ['resource' => 'dhcpLeases', 'field' => 'host_id'],
+			'healthSensors'          => ['resource' => 'healthSensors', 'field' => 'host_id'],
 		],
 	];
 
@@ -175,7 +175,7 @@ function restapi_builtin_mikrotik(): array {
 		'default_sort' => 'name',
 	];
 
-	$r['wireless-aps'] = [
+	$r['wirelessAps'] = [
 		'title'       => 'MikroTik Wireless Access Points',
 		'description' => 'Wireless interfaces in access point mode.',
 		'realm'       => $realm,
@@ -202,7 +202,7 @@ function restapi_builtin_mikrotik(): array {
 		'default_sort' => 'ssid',
 	];
 
-	$r['wireless-registrations'] = [
+	$r['wirelessRegistrations'] = [
 		'title'       => 'MikroTik Wireless Registrations',
 		'description' => 'Wireless clients registered to access points.',
 		'realm'       => $realm,
@@ -227,7 +227,7 @@ function restapi_builtin_mikrotik(): array {
 		'default_sort' => 'index',
 	];
 
-	$r['dhcp-leases'] = [
+	$r['dhcpLeases'] = [
 		'title'       => 'MikroTik DHCP Leases',
 		'description' => 'DHCP server leases.',
 		'realm'       => $realm,
@@ -252,7 +252,7 @@ function restapi_builtin_mikrotik(): array {
 		'default_sort' => 'address',
 	];
 
-	$r['health-sensors'] = [
+	$r['healthSensors'] = [
 		'title'       => 'MikroTik Health Sensors',
 		'description' => 'Voltage, temperature, fan and power sensors.',
 		'realm'       => $realm,

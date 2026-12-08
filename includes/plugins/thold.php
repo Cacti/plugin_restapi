@@ -53,9 +53,9 @@ function restapi_builtin_thold(): array {
 			'host_id'            => ['sql' => 'td.host_id',                'type' => 'int',      'description' => 'Device id.', 'link' => 'devices'],
 			'device'             => ['sql' => 'h.description',             'type' => 'string',   'description' => 'Device description.', 'search' => true],
 			'local_graph_id'     => ['sql' => 'td.local_graph_id',         'type' => 'int',      'description' => 'Graph id.', 'link' => 'graphs'],
-			'local_data_id'      => ['sql' => 'td.local_data_id',          'type' => 'int',      'description' => 'Data source id.', 'link' => 'data-sources'],
-			'graph_template_id'  => ['sql' => 'td.graph_template_id',      'type' => 'int',      'description' => 'Graph template id.', 'link' => 'graph-templates'],
-			'data_template_id'   => ['sql' => 'td.data_template_id',       'type' => 'int',      'description' => 'Data template id.', 'link' => 'data-templates'],
+			'local_data_id'      => ['sql' => 'td.local_data_id',          'type' => 'int',      'description' => 'Data source id.', 'link' => 'dataSources'],
+			'graph_template_id'  => ['sql' => 'td.graph_template_id',      'type' => 'int',      'description' => 'Graph template id.', 'link' => 'graphTemplates'],
+			'data_template_id'   => ['sql' => 'td.data_template_id',       'type' => 'int',      'description' => 'Data template id.', 'link' => 'dataTemplates'],
 			'data_source_name'   => ['sql' => 'td.data_source_name',       'type' => 'string',   'description' => 'RRD data source name.'],
 			'thold_template_id'  => ['sql' => 'td.thold_template_id',      'type' => 'int',      'description' => 'Threshold template id (0 when not templated).', 'link' => 'plugins/thold/templates'],
 			'template_enabled'   => ['sql' => "td.template_enabled = 'on'", 'type' => 'bool',    'description' => 'True when the threshold follows its template.'],
@@ -82,8 +82,8 @@ function restapi_builtin_thold(): array {
 			'repeat_alert'       => ['sql' => 'td.repeat_alert',           'type' => 'int',      'description' => 'Re-alert cycle in polling intervals.'],
 			'acknowledged'       => ['sql' => "td.acknowledgment = 'on'",  'type' => 'bool',     'description' => 'True when the alert is acknowledged.'],
 			'exempt'             => ['sql' => "td.exempt = 'on'",          'type' => 'bool',     'description' => 'True when exempt from weekend/holiday rules.'],
-			'notify_alert'       => ['sql' => 'td.notify_alert',           'type' => 'int',      'description' => 'Alert notification list id.', 'link' => 'plugins/thold/notification-lists'],
-			'notify_warning'     => ['sql' => 'td.notify_warning',         'type' => 'int',      'description' => 'Warning notification list id.', 'link' => 'plugins/thold/notification-lists'],
+			'notify_alert'       => ['sql' => 'td.notify_alert',           'type' => 'int',      'description' => 'Alert notification list id.', 'link' => 'plugins/thold/notificationLists'],
+			'notify_warning'     => ['sql' => 'td.notify_warning',         'type' => 'int',      'description' => 'Warning notification list id.', 'link' => 'plugins/thold/notificationLists'],
 			'data_type'          => ['sql' => 'td.data_type',              'type' => 'int',      'description' => 'Data manipulation: 0 exact, 1 CDEF, 2 percentage, 3 RPN expression.'],
 			'cdef'               => ['sql' => 'td.cdef',                   'type' => 'int',      'description' => 'CDEF id when data_type is 1.'],
 			'percent_ds'         => ['sql' => 'td.percent_ds',             'type' => 'string',   'description' => 'Data source used for percentages.'],
@@ -138,7 +138,7 @@ function restapi_builtin_thold(): array {
 			'name'                 => ['sql' => 'tt.name',                 'type' => 'string', 'description' => 'Template name.', 'search' => true],
 			'suggested_name'       => ['sql' => 'tt.suggested_name',       'type' => 'string', 'description' => 'Name pattern for thresholds created from the template.'],
 			'enabled'              => ['sql' => "tt.thold_enabled = 'on'", 'type' => 'bool',   'description' => 'True when thresholds from the template are enabled.'],
-			'data_template_id'     => ['sql' => 'tt.data_template_id',     'type' => 'int',    'description' => 'Data template id.', 'link' => 'data-templates'],
+			'data_template_id'     => ['sql' => 'tt.data_template_id',     'type' => 'int',    'description' => 'Data template id.', 'link' => 'dataTemplates'],
 			'data_template_name'   => ['sql' => 'tt.data_template_name',   'type' => 'string', 'description' => 'Data template name.'],
 			'data_source_name'     => ['sql' => 'tt.data_source_name',     'type' => 'string', 'description' => 'RRD data source name.'],
 			'data_source_friendly' => ['sql' => 'tt.data_source_friendly', 'type' => 'string', 'description' => 'Data source display name.'],
@@ -160,7 +160,7 @@ function restapi_builtin_thold(): array {
 		'default_sort'   => 'name',
 	];
 
-	$r['notification-lists'] = [
+	$r['notificationLists'] = [
 		'title'       => 'Notification Lists',
 		'description' => 'Notification lists. Member e-mail addresses are not published.',
 		'realm'       => ['notify_lists.php'],

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 08:01-0500\n"
+"POT-Creation-Date: 2026-12-08 09:21-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -475,11 +475,11 @@ msgstr ""
 msgid "Default Page Size"
 msgstr ""
 
-#: includes/page_admin.php setup.php
+#: includes/page_admin.php
 msgid "Rows returned when a request does not set page_size, or sets it to 0."
 msgstr ""
 
-#: includes/page_admin.php setup.php
+#: includes/page_admin.php
 msgid "Largest page_size a client receives; larger requests are reduced to it."
 msgstr ""
 
@@ -1256,11 +1256,27 @@ msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy
 msgstr ""
 
 #: setup.php
+msgid "Allowed Web Origins (CORS)"
+msgstr ""
+
+#: setup.php
+msgid "Web sites whose pages may call the API from a browser, one origin per line, such as https://grafana.example.com. Enter * to allow any site; API keys are still required. Leave empty to refuse browser calls from other sites."
+msgstr ""
+
+#: setup.php
 msgid "Short API Path"
 msgstr ""
 
 #: setup.php
 msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
+msgstr ""
+
+#: setup.php
+msgid "Rows returned when a request does not set pageSize, or sets it to 0."
+msgstr ""
+
+#: setup.php
+msgid "Largest pageSize a client receives; larger requests are reduced to it."
 msgstr ""
 
 #: setup.php

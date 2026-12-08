@@ -71,6 +71,7 @@ function restapi_defaults(): array {
 		'restapi_plugin_auto_approve' => '',
 		'restapi_builtin_plugins'     => 'on',
 		'restapi_public_path'         => '',
+		'restapi_cors_origins'        => '',
 	];
 }
 
@@ -205,7 +206,7 @@ function restapi_config(bool $reload = false, ?string $file = null): array {
 			$data = include($file);
 
 			if (is_array($data)) {
-				$cfg['current'] = isset($data['current']) ? (int) $data['current'] : 0;
+				$cfg['current'] = isset($data['current']) ? restapi_int($data['current']) : 0;
 				$cfg['peppers'] = isset($data['peppers']) && is_array($data['peppers']) ? $data['peppers'] : [];
 			}
 		}
@@ -448,7 +449,7 @@ function restapi_scopes_normalize(array|string $scopes): string {
 			return '*';
 		}
 
-		if (preg_match('/^(plugin:)?[a-z0-9][a-z0-9_-]{0,63}$/', $scope)) {
+		if (preg_match('/^(plugin:)?[a-z0-9][a-zA-Z0-9_-]{0,63}$/', $scope)) {
 			$clean[$scope] = $scope;
 		}
 	}
@@ -469,7 +470,14 @@ function restapi_scope_allows(string $scopes, string $scope): bool {
 		return true;
 	}
 
-	return in_array($scope, explode(',', $scopes), true);
+	// keys created before collection ids became camelCase hold data-sources
+	$granted = array_map(function (string $item): string {
+		return (string) preg_replace_callback('/-(.)/', function (array $m): string {
+			return strtoupper($m[1]);
+		}, $item);
+	}, explode(',', $scopes));
+
+	return in_array($scope, $granted, true);
 }
 
 /**
@@ -642,7 +650,7 @@ function restapi_key_rotate(int $key_id, int $by): array|false {
 	}
 
 	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$new  = restapi_key_create((int) $old['user_id'], $old['name'], $days, $old['scopes'], $old['allowed_cidrs'], $by, $key_id);
+	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id);
 
 	if ($new === false) {
 		return false;
@@ -700,8 +708,8 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
 /**
  * Lifecycle status of a key row.
  *
- * @param array<string,mixed> $key Key row.
- * @param int|null            $now Unix time, for tests.
+ * @param RestapiRow $key Key row.
+ * @param int|null   $now Unix time, for tests.
  *
  * @return string active|expiring|grace|expired|revoked
  */
@@ -713,20 +721,53 @@ function restapi_key_status(array $key, ?int $now = null): string {
 	}
 
 	if (!empty($key['grace_until'])) {
-		return strtotime($key['grace_until']) > $now ? 'grace' : 'expired';
+		return strtotime((string) $key['grace_until']) > $now ? 'grace' : 'expired';
 	}
 
-	if (!empty($key['expires']) && strtotime($key['expires']) <= $now) {
+	if (!empty($key['expires']) && strtotime((string) $key['expires']) <= $now) {
 		return 'expired';
 	}
 
 	$reminder = restapi_setting_int('restapi_key_reminder_days', 0, 365);
 
-	if (!empty($key['expires']) && strtotime($key['expires']) <= $now + $reminder * 86400) {
+	if (!empty($key['expires']) && strtotime((string) $key['expires']) <= $now + $reminder * 86400) {
 		return 'expiring';
 	}
 
 	return 'active';
+}
+
+/**
+ * Status of a plugin_config row as text, after Cacti's plugins.php.
+ *
+ * @return array<int,string>
+ */
+function restapi_plugin_status_names(): array {
+	return [
+		-5 => 'directory_missing',
+		-4 => 'no_info_file',
+		-3 => 'invalid_directory',
+		-2 => 'naming_errors',
+		-1 => 'not_compatible',
+		0  => 'not_installed',
+		1  => 'active',
+		2  => 'configuration_issues',
+		3  => 'awaiting_upgrade',
+		4  => 'disabled',
+		7  => 'disabled_by_error',
+		8  => 'archived',
+	];
+}
+
+/**
+ * ACL of the keys collection: a caller only ever sees its own keys.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_acl_own_keys(int $user_id): string {
+	return 'k.user_id = ' . $user_id;
 }
 
 /**
@@ -753,7 +794,7 @@ function restapi_key_status_label(string $status): string {
  * @param string $token Presented token.
  * @param string $ip    Client address.
  *
- * @return array{key:array<string,mixed>,user:array<string,mixed>}|string Key and user rows, or a failure code.
+ * @return array{key:RestapiRow,user:RestapiRow}|string Key and user rows, or a failure code.
  */
 function restapi_key_authenticate(string $token, string $ip): array|string {
 	$parts = restapi_key_parse($token);
@@ -820,14 +861,14 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
 /**
  * Record key usage, throttled to one write per key every 10 seconds.
  *
- * @param array<string,mixed> $key  Key row.
- * @param string              $ip   Client address.
- * @param string              $path Request path.
+ * @param RestapiRow $key  Key row.
+ * @param string     $ip   Client address.
+ * @param string     $path Request path.
  *
  * @return void
  */
 function restapi_key_touch(array $key, string $ip, string $path): void {
-	if (!empty($key['last_used']) && strtotime($key['last_used']) > time() - 10 && $key['last_ip'] === $ip) {
+	if (!empty($key['last_used']) && strtotime((string) $key['last_used']) > time() - 10 && $key['last_ip'] === $ip) {
 		db_execute_prepared('UPDATE plugin_restapi_keys
 			SET use_count = use_count + 1
 			WHERE id = ?',
@@ -862,7 +903,7 @@ function restapi_audit(string $event, int $user_id, int $key_id, int $by, array 
 	];
 
 	foreach ($extra as $name => $value) {
-		$parts[] = $name . '=' . str_replace(["\r", "\n"], ' ', (string) $value);
+		$parts[] = $name . '=' . str_replace(["\r", "\n"], ' ', restapi_str($value));
 	}
 
 	cacti_log(implode(' ', $parts), false, 'RESTAPI');
@@ -882,8 +923,8 @@ function restapi_request_is_https(): bool {
 	}
 
 	if (!empty($config['proxy_headers'])) {
-		$proto = strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
-		$ssl   = strtolower($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '');
+		$proto = strtolower(restapi_str($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+		$ssl   = strtolower(restapi_str($_SERVER['HTTP_X_FORWARDED_SSL'] ?? ''));
 
 		return ($proto === 'https' || $ssl === 'on');
 	}
@@ -901,7 +942,7 @@ function restapi_request_is_https(): bool {
  * @return void
  */
 function restapi_detect_request_base(string $path_info): void {
-	$uri  = rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+	$uri  = rawurldecode((string) parse_url(restapi_str($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
 	$len  = strlen($path_info);
 
 	if ($len === 0 || strlen($uri) < $len || substr($uri, -$len) !== $path_info) {
@@ -1066,9 +1107,10 @@ function restapi_send_reminders(): void {
  *
  * @param mixed $result Return value of db_fetch_assoc() or db_fetch_assoc_prepared().
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiRow>
  */
 function restapi_rows(mixed $result): array {
+	/** @var array<int,RestapiRow> */
 	return is_array($result) ? $result : [];
 }
 
@@ -1078,10 +1120,61 @@ function restapi_rows(mixed $result): array {
  *
  * @param mixed $result Return value of db_fetch_row() or db_fetch_row_prepared().
  *
- * @return array<string,mixed>
+ * @return RestapiRow
  */
 function restapi_row(mixed $result): array {
+	/** @var RestapiRow */
 	return is_array($result) ? $result : [];
+}
+
+/**
+ * A loosely typed value (database column, request variable, definition
+ * entry) as an integer, the way an (int) cast converts a scalar or an array.
+ *
+ * @param mixed $value Value.
+ *
+ * @return int 0 for an object or resource.
+ */
+function restapi_int(mixed $value): int {
+	if (is_array($value)) {
+		return $value === [] ? 0 : 1;
+	}
+
+	return is_scalar($value) || $value === null ? (int) $value : 0;
+}
+
+/**
+ * A loosely typed value as a float, the way a (float) cast converts a scalar.
+ *
+ * @param mixed $value Value.
+ *
+ * @return float 0.0 for an array, object or resource.
+ */
+function restapi_float(mixed $value): float {
+	return is_scalar($value) || $value === null ? (float) $value : 0.0;
+}
+
+/**
+ * A loosely typed value as a string, the way a (string) cast converts a scalar.
+ *
+ * @param mixed $value Value.
+ *
+ * @return string '' for an array, object or resource.
+ */
+function restapi_str(mixed $value): string {
+	return is_scalar($value) || $value === null ? (string) $value : '';
+}
+
+/**
+ * A list from a loosely typed definition entry (realm, field names) with
+ * each value as a string, see restapi_str(). A scalar becomes a one item list.
+ *
+ * @param mixed $value Array or scalar.
+ *
+ * @return array<string>
+ */
+function restapi_str_list(mixed $value): array {
+	return array_map('restapi_str', (array) $value);
 }
 
 /**

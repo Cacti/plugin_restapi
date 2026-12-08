@@ -31,7 +31,8 @@
         "restapi_admin.php",
         "restapi_keys.php",
         "scripts/",
-        "setup.php"
+        "setup.php",
+        "templates/"
     ],
     "whitelist": [
         "config.php"

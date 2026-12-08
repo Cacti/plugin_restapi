@@ -235,12 +235,25 @@ describe('OpenAPI list parameters', function () {
 		$params = array_column(restapi_openapi_list_params($res, $fields), null, 'name');
 		$filter = $params['filter'];
 
-		expect(array_keys($params))->toBe(['read_mask', 'filter', 'order_by', 'page_size', 'page_token', 'skip']);
+		expect(array_keys($params))->toBe(['readMask', 'filter', 'orderBy', 'pageSize', 'pageToken', 'skip']);
 		expect($filter['schema'])->toBe(['type' => 'string', 'maxLength' => RESTAPI_FILTER_MAX_LENGTH]);
 		expect($filter['description'])->toContain('`id` (int): = :*')->toContain('`status` (int): = :*')->toContain('matches any of: note')->not->toContain('`note`');
 		expect($filter['example'])->toBe('id = 1');
-		expect($params['order_by']['description'])->toContain('Sortable: id.');
-		expect($params['page_size']['schema']['default'])->toBe(50);
+		expect($params['orderBy']['description'])->toContain('Sortable: id.')->toContain('order_by');
+		expect($params['pageSize']['schema']['default'])->toBe(50);
+	});
+
+	it('documents field names in their JSON form', function () {
+		$fields = [
+			'host_id'     => ['type' => 'int', 'ops' => ['eq'], 'sort' => true, 'search' => false],
+			'description' => ['type' => 'string', 'ops' => ['eq'], 'sort' => true, 'search' => true],
+		];
+		$params = array_column(restapi_openapi_list_params(['default_fields' => ['host_id'], 'default_sort' => 'host_id desc, description'], $fields), null, 'name');
+
+		expect($params['filter']['description'])->toContain('`hostId` (int)')->not->toContain('host_id');
+		expect($params['filter']['example'])->toBe('hostId = 1');
+		expect($params['orderBy']['description'])->toContain('Sortable: hostId, description. Default: hostId desc, description');
+		expect($params['readMask']['schema']['items']['enum'])->toBe(['*', 'hostId', 'description']);
 	});
 
 	it('has no filter parameter when no field can be filtered', function () use ($res) {

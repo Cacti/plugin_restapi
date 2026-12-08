@@ -81,7 +81,7 @@ function restapi_builtin_syslog(): array {
 		],
 	];
 
-	$r['alert-log'] = [
+	$r['alertLog'] = [
 		'title'       => 'Syslog Alert Log',
 		'description' => 'Messages that matched an alert rule.',
 		'realm'       => ['syslog.php'],
@@ -92,7 +92,7 @@ function restapi_builtin_syslog(): array {
 		'cost'        => 2,
 		'fields'      => [
 			'id'       => ['sql' => 'sl.seq',      'type' => 'int',      'description' => 'Alert log id.'],
-			'alert_id' => ['sql' => 'sl.alert_id', 'type' => 'int',      'description' => 'Alert rule id.', 'link' => 'plugins/syslog/alert-rules'],
+			'alert_id' => ['sql' => 'sl.alert_id', 'type' => 'int',      'description' => 'Alert rule id.', 'link' => 'plugins/syslog/alertRules'],
 			'alert'    => ['sql' => 'sa.name',     'type' => 'string',   'description' => 'Alert rule name.'],
 			'logtime'  => ['sql' => 'sl.logtime',  'type' => 'datetime', 'description' => 'Time of the matching message.'],
 			'host'     => ['sql' => 'sl.host',     'type' => 'string',   'description' => 'Sending host.', 'search' => true],
@@ -102,7 +102,7 @@ function restapi_builtin_syslog(): array {
 		'default_sort' => '-logtime',
 	];
 
-	$r['alert-rules'] = [
+	$r['alertRules'] = [
 		'title'       => 'Syslog Alert Rules',
 		'description' => 'Alert rules. Commands and e-mail recipients are not published.',
 		'realm'       => ['syslog_alerts.php'],
@@ -121,11 +121,11 @@ function restapi_builtin_syslog(): array {
 		],
 		'default_sort' => 'name',
 		'children'     => [
-			'log' => ['resource' => 'alert-log', 'field' => 'alert_id'],
+			'log' => ['resource' => 'alertLog', 'field' => 'alert_id'],
 		],
 	];
 
-	$r['removal-rules'] = [
+	$r['removalRules'] = [
 		'title'       => 'Syslog Removal Rules',
 		'description' => 'Rules that delete or move matching messages.',
 		'realm'       => ['syslog_removal.php'],

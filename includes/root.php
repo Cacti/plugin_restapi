@@ -30,7 +30,9 @@
  * @return string
  */
 function restapi_cacti_root(): string {
+	// Runs before functions.php is loaded, so it cannot use restapi_str().
 	$script = $_SERVER['SCRIPT_FILENAME'] ?? '';
+	$script = is_string($script) ? $script : '';
 
 	if ($script !== '') {
 		if ($script[0] !== '/' && !preg_match('#^[A-Za-z]:[\\\\/]#', $script)) {
