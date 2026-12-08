@@ -290,6 +290,11 @@ function restapi_filter_factor(array &$state, int $depth): array {
  * @throws RestApiError
  */
 function restapi_filter_term(array &$state, int $depth): array {
+	// NOT recurses here directly, so the nesting bound is checked here too
+	if ($depth > RESTAPI_FILTER_MAX_DEPTH) {
+		throw restapi_filter_error('FILTER_TOO_COMPLEX', 'the filter is nested more than ' . RESTAPI_FILTER_MAX_DEPTH . ' levels deep', ['max_depth' => RESTAPI_FILTER_MAX_DEPTH]);
+	}
+
 	$token = restapi_filter_peek($state);
 
 	if ($token === null) {
@@ -524,13 +529,28 @@ function restapi_filter_sql(array $node, array $fields, array &$params): string 
 	}
 
 	$expr = '(' . ($fields[$node['field']]['sql'] ?? '') . ')';
+	$type = $fields[$node['field']]['type'];
 
-	if ($node['cmp'] === 'has') {
-		return $fields[$node['field']]['type'] === 'string' ? '(' . $expr . ' IS NOT NULL AND ' . $expr . " != '')" : '(' . $expr . ' IS NOT NULL)';
-	}
+	if ($node['cmp'] === 'has' || $node['cmp'] === 'null' || $node['cmp'] === 'notnull') {
+		// a value is present as restapi_format_row() publishes it: an empty string, or a zero date, is null
+		if ($type === 'string') {
+			$present = '(' . $expr . ' IS NOT NULL AND ' . $expr . " != '')";
+		} elseif ($type === 'datetime') {
+			$present = '(' . $expr . ' IS NOT NULL AND CAST(' . $expr . " AS CHAR) != '' AND CAST(" . $expr . " AS CHAR) NOT LIKE '0000-00-00%')";
+		} else {
+			$present = '(' . $expr . ' IS NOT NULL)';
+		}
 
-	if ($node['cmp'] === 'null' || $node['cmp'] === 'notnull') {
-		return $expr . ($node['cmp'] === 'null' ? ' IS NULL' : ' IS NOT NULL');
+		if ($node['cmp'] === 'has') {
+			return $present;
+		}
+
+		// a string member is never null in the published row, so only a missing value is null
+		if ($type === 'string') {
+			return $expr . ($node['cmp'] === 'null' ? ' IS NULL' : ' IS NOT NULL');
+		}
+
+		return $node['cmp'] === 'null' ? '(NOT ' . $present . ')' : $present;
 	}
 
 	$sql_ops  = ['eq' => '=', 'ne' => '!=', 'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=', 'like' => 'LIKE'];
@@ -635,10 +655,18 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 
 	$want = $node['value'];
 
-	// match the case insensitive collation the SQL comparison uses
-	if ($type === 'string' && ($node['cmp'] === 'eq' || $node['cmp'] === 'ne')) {
-		$value = strtolower(restapi_str($value));
-		$want  = strtolower(restapi_str($want));
+	// strings compare as text, case insensitively like the SQL collation; never as numbers ("01" is not "1")
+	if ($type === 'string' && $node['cmp'] !== 'like') {
+		$cmp = strcmp(strtolower(restapi_str($value)), strtolower(restapi_str($want)));
+
+		return match ($node['cmp']) {
+			'eq'    => $cmp === 0,
+			'ne'    => $cmp !== 0,
+			'gt'    => $cmp > 0,
+			'gte'   => $cmp >= 0,
+			'lt'    => $cmp < 0,
+			default => $cmp <= 0,
+		};
 	}
 
 	return match ($node['cmp']) {

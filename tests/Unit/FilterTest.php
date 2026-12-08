@@ -121,7 +121,13 @@ describe('AIP-160 parsing', function () {
 		'too long'             => [str_repeat('status = 3 ', 200), 'FILTER_TOO_COMPLEX'],
 		'too many terms'       => [implode(' OR ', array_fill(0, 51, 'status = 3')), 'FILTER_TOO_COMPLEX'],
 		'too deep'             => [str_repeat('(', 10) . 'status = 3' . str_repeat(')', 10), 'FILTER_TOO_COMPLEX'],
+		'NOT chain too deep'   => [str_repeat('NOT ', 10) . 'status = 3', 'FILTER_TOO_COMPLEX'],
+		'minus chain too deep' => [str_repeat('-', 10) . 'status = 3', 'FILTER_TOO_COMPLEX'],
 	]);
+
+	it('allows NOT chains up to the nesting bound', function () {
+		expect(restapi_test_filter(str_repeat('NOT ', RESTAPI_FILTER_MAX_DEPTH) . 'status = 3')['op'])->toBe('not');
+	});
 
 	it('refuses free text on a collection without searchable fields', function () {
 		$fields = ['id' => ['type' => 'int', 'ops' => ['eq'], 'search' => false]];
@@ -160,6 +166,17 @@ describe('AIP-160 SQL', function () {
 
 		expect(restapi_filter_sql(restapi_test_filter('description = "50%_*"'), $fields, $params))->toBe('(h.description) LIKE ?');
 		expect($params)->toBe(['50\\%\\_%']);
+	});
+
+	it('treats a zero or empty date as null, as the published row does', function () {
+		$fields  = restapi_test_filter_fields();
+		$params  = [];
+		$present = "((h.status_fail_date) IS NOT NULL AND CAST((h.status_fail_date) AS CHAR) != '' AND CAST((h.status_fail_date) AS CHAR) NOT LIKE '0000-00-00%')";
+
+		expect(restapi_filter_sql(restapi_test_filter('status_fail_date:*'), $fields, $params))->toBe($present);
+		expect(restapi_filter_sql(restapi_test_filter('status_fail_date != null'), $fields, $params))->toBe($present);
+		expect(restapi_filter_sql(restapi_test_filter('status_fail_date = null'), $fields, $params))->toBe('(NOT ' . $present . ')');
+		expect($params)->toBe([]);
 	});
 });
 
@@ -206,6 +223,29 @@ describe('AIP-160 in PHP', function () {
 		expect($ids('display_name = C*'))->toBe([3]);
 		expect($ids('CORE'))->toBe([3]);
 		expect($ids('nothing'))->toBe([]);
+	});
+
+	it('compares strings as text, never as numbers', function () {
+		$fields = restapi_normalize_resource(['name' => 'x', 'fields' => [
+			'id'   => ['type' => 'int'],
+			'code' => ['type' => 'string', 'ops' => ['eq', 'ne', 'gt', 'gte', 'lt', 'lte']],
+		]])['fields'];
+
+		$rows = [['id' => 1, 'code' => '01'], ['id' => 2, 'code' => '1'], ['id' => 3, 'code' => '10'], ['id' => 4, 'code' => '9']];
+
+		$ids = function (string $filter) use ($rows, $fields): array {
+			$tree = restapi_filter_parse($filter, $fields);
+
+			return array_column(array_filter($rows, fn (array $row): bool => restapi_filter_match($tree, $row, $fields)), 'id');
+		};
+
+		expect($ids('code = "1"'))->toBe([2]);
+		expect($ids('code != "1"'))->toBe([1, 3, 4]);
+		expect($ids('code > "1"'))->toBe([3, 4]);
+		expect($ids('code >= "10"'))->toBe([3, 4]);
+		expect($ids('code < "1"'))->toBe([1]);
+		expect($ids('code <= "1"'))->toBe([1, 2]);
+		expect($ids('id = 1'))->toBe([1]);
 	});
 
 	it('builds an anchored, escaped regular expression from a LIKE pattern', function () {
