@@ -157,7 +157,13 @@ function restapi_ui_help_end(bool $rows = false): void {
  * @return string
  */
 function restapi_ui_button_form(string $action, array $hidden, string $label, string $confirm = '', string $class = ''): string {
-	$html = "<form class='restapiInline' method='post' action='" . html_escape($action) . "'" . ($confirm !== '' ? " data-confirm='" . html_escape($confirm) . "'" : '') . '>';
+	$html = "<form class='restapiInline' method='post' action='" . html_escape($action) . "'";
+
+	if ($confirm !== '') {
+		$html .= " data-confirm='" . html_escape($confirm) . "' data-confirm-title='" . html_escape($label) . "' data-cancel='" . __esc('Cancel', 'restapi') . "'";
+	}
+
+	$html .= '>';
 
 	foreach ($hidden as $name => $value) {
 		$html .= "<input type='hidden' name='" . html_escape($name) . "' value='" . html_escape($value) . "'>";
@@ -228,15 +234,19 @@ function restapi_ui_new_key_notice(): void {
 
 	unset($_SESSION['restapi_new_key']);
 
-	html_start_box(__('New API Key: %s', html_escape($new['name']), 'restapi'), '100%', false, 3, 'center', '');
+	$name  = isset($new['name']) && is_string($new['name']) ? $new['name'] : '';
+	$token = isset($new['token']) && is_string($new['token']) ? $new['token'] : '';
+
+	html_start_box(__('New API Key: %s', html_escape($name), 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 	print "<div class='restapiNewKey'>";
-	print '<p><strong>' . __('Copy this key now. It is shown only once and cannot be retrieved later.', 'restapi') . '</strong></p>';
-	print "<div class='restapiTokenRow'><input type='text' readonly class='restapiToken' id='restapi_token' value='" . html_escape($new['token']) . "' size='80'>";
-	print " <button type='button' class='ui-button ui-corner-all ui-widget restapiCopy' data-target='restapi_token'>" . __esc('Copy', 'restapi') . '</button></div>';
+	print '<p><strong>' . __('Copy or download this key now. It is shown only once and cannot be retrieved later. Keep it in a password manager or a secrets store.', 'restapi') . '</strong></p>';
+	print "<div class='restapiTokenRow'><input type='text' readonly class='restapiToken' id='restapi_token' value='" . html_escape($token) . "' size='80'>";
+	print " <button type='button' class='ui-button ui-corner-all ui-widget restapiCopy' data-target='restapi_token'>" . __esc('Copy', 'restapi') . '</button>';
+	print " <button type='button' class='ui-button ui-corner-all ui-widget restapiDownload' data-filename='" . html_escape(restapi_key_filename($name)) . "' data-content='" . html_escape(restapi_key_file($name, $token, restapi_ui_absolute_base())) . "'>" . __esc('Download', 'restapi') . '</button></div>';
 	print '<p>' . __('Example:', 'restapi') . '</p>';
-	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($new['token']) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?readMask=id,description,status'</pre>";
+	print "<pre class='restapiExample'>curl -H 'Authorization: Bearer " . html_escape($token) . "' \\\n     '" . html_escape(restapi_ui_absolute_base()) . "/devices?readMask=id,description,status'</pre>";
 	print '</div>';
 	print '</td></tr>';
 

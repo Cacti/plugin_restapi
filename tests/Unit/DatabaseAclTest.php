@@ -18,7 +18,7 @@ describe('schema', function () {
 	it('defines every plugin table with a primary key', function () {
 		$tables = restapi_table_definitions();
 
-		expect(array_keys($tables))->toBe(['plugin_restapi_keys', 'plugin_restapi_user_limits', 'plugin_restapi_buckets', 'plugin_restapi_usage', 'plugin_restapi_plugin_resources']);
+		expect(array_keys($tables))->toBe(['plugin_restapi_keys', 'plugin_restapi_user_limits', 'plugin_restapi_buckets', 'plugin_restapi_usage', 'plugin_restapi_plugin_resources', 'plugin_restapi_operations', 'plugin_restapi_requests', 'plugin_restapi_locks']);
 
 		foreach ($tables as $table => $data) {
 			expect($data)->toHaveKey('primary');

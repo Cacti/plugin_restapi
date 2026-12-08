@@ -326,6 +326,7 @@ function restapi_core_resources(): array {
 			'name'          => ['sql' => 'gt.name',          'type' => 'string',   'description' => 'Tree name.', 'search' => true],
 			'sequence'      => ['sql' => 'gt.sequence',      'type' => 'int',      'description' => 'Display order.'],
 			'sort_type'     => ['sql' => 'gt.sort_type',     'type' => 'int',      'description' => 'Sort type code.'],
+			'enabled'       => ['sql' => "gt.enabled = 'on'", 'type' => 'bool',     'description' => 'True when the tree is published.'],
 			'last_modified' => ['sql' => 'gt.last_modified', 'type' => 'datetime', 'description' => 'Last modification time.'],
 		],
 		'default_fields' => ['id', 'name', 'sequence'],
@@ -497,6 +498,32 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'display_name', 'prefix', 'status', 'expires', 'last_used'],
 		'default_sort'   => 'id',
+	];
+
+	$r['operations'] = [
+		'title'        => 'Operations',
+		'schema'       => 'Operation',
+		'description'  => 'Long-running operations (AIP-151) started through the API, such as a device reindex. Each is returned as a google.longrunning.Operation; poll it until done is true. Administrators see every operation, others their own.',
+		'realm'        => ['restapi.php'],
+		'from'         => 'plugin_restapi_operations AS o',
+		'id'           => 'o.id',
+		'acl_callback' => 'restapi_acl_own_operations',
+		'row_format'   => 'restapi_operation_document',
+		'fields'       => [
+			'id'               => ['sql' => 'o.id',                  'type' => 'int',      'description' => 'Operation id.'],
+			'verb'             => ['sql' => 'o.verb',                'type' => 'string',   'description' => 'What the operation does, such as device.reindex.', 'ops' => ['eq', 'in']],
+			'target'           => ['sql' => 'o.target',              'type' => 'string',   'description' => 'Resource name the operation acts on, such as devices/12.'],
+			'state'            => ['sql' => 'o.state',               'type' => 'string',   'description' => 'queued, running, succeeded, failed or cancelled.', 'enum' => ['queued', 'running', 'succeeded', 'failed', 'cancelled'], 'ops' => ['eq', 'in']],
+			'done'             => ['sql' => "o.state IN ('succeeded', 'failed', 'cancelled')", 'type' => 'bool', 'description' => 'True once the operation has finished.'],
+			'progress'         => ['sql' => 'o.progress',            'type' => 'int',      'description' => 'Progress in percent.'],
+			'cancel_requested' => ['sql' => "o.cancel_requested = 'on'", 'type' => 'bool', 'description' => 'True when cancellation was requested.'],
+			'created'          => ['sql' => 'o.created',             'type' => 'datetime', 'description' => 'Creation time.'],
+			'started'          => ['sql' => 'o.started',             'type' => 'datetime', 'description' => 'Start time.'],
+			'ended'            => ['sql' => 'o.ended',               'type' => 'datetime', 'description' => 'End time.'],
+			'result'           => ['sql' => 'o.result',              'type' => 'string',   'description' => 'Response of a finished operation.', 'ops' => [], 'sort' => false],
+			'error'            => ['sql' => 'o.error',               'type' => 'string',   'description' => 'Error of a failed operation.', 'ops' => [], 'sort' => false],
+		],
+		'default_sort' => 'id desc',
 	];
 
 	foreach ($r as $name => &$res) {

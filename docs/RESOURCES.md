@@ -24,6 +24,7 @@ Every row of a collection with a Get method has a `name` such as `devices/12` (A
 | Aggregate Graphs | `/aggregateGraphs` | aggregate_graphs.php, graph_view.php | `title` |  |
 | Plugins | `/plugins` | plugins.php | `id` |  |
 | API Keys | `/keys` | restapi.php | `id` |  |
+| Operations | `/operations` | restapi.php | `id desc` |  |
 | Alarm Events | `/plugins/alarmmanager/events` | alarmmanager.php | `id desc` |  |
 | Alarm States | `/plugins/alarmmanager/states` | alarmmanager.php | `updatedAt desc` |  |
 | Alarm Episodes | `/plugins/alarmmanager/episodes` | alarmmanager.php | `raisedAt desc` |  |
@@ -299,6 +300,7 @@ Graph trees the caller may view.
 | `displayName` | string | yes | `=` `!=` `:` `:*` | yes | yes | Tree name. |
 | `sequence` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Display order. |
 | `sortType` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Sort type code. |
+| `enabled` | bool |  | `=` `:*` | yes |  | True when the tree is published. |
 | `lastModified` | datetime |  | `>` `>=` `<` `<=` `:*` | yes |  | Last modification time. |
 
 ## Tree Items
@@ -408,6 +410,27 @@ The calling account's own API keys, to spot keys that are expiring or unused. Se
 | `useCount` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Successful requests made with the key. |
 | `rotatedTo` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Id of the key that replaced this one, 0 if none. See `/keys`. |
 | `revokedAt` | datetime |  | `>` `>=` `<` `<=` `:*` | yes |  | Revocation time. |
+
+## Operations
+
+`GET /operations` (List), `GET /operations/{id}` (Get)
+
+Long-running operations (AIP-151) started through the API, such as a device reindex. Each is returned as a google.longrunning.Operation; poll it until done is true. Administrators see every operation, others their own.
+
+| Field | Type | Default | Filters | Sort | Search | Description |
+|---|---|---|---|---|---|---|
+| `id` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Operation id. |
+| `verb` | string | yes | `=` `:*` | yes |  | What the operation does, such as device.reindex. |
+| `target` | string | yes | `=` `!=` `:` `:*` | yes |  | Resource name the operation acts on, such as devices/12. |
+| `state` | string | yes | `=` `:*` | yes |  | queued, running, succeeded, failed or cancelled. Values: queued, running, succeeded, failed, cancelled. |
+| `done` | bool | yes | `=` `:*` | yes |  | True once the operation has finished. |
+| `progress` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Progress in percent. |
+| `cancelRequested` | bool | yes | `=` `:*` | yes |  | True when cancellation was requested. |
+| `created` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Creation time. |
+| `started` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Start time. |
+| `ended` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | End time. |
+| `result` | string | yes |  |  |  | Response of a finished operation. |
+| `error` | string | yes |  |  |  | Error of a failed operation. |
 
 ## Alarm Events
 

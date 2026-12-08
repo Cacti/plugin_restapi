@@ -153,12 +153,65 @@ describe('CORS', function () {
 		expect($headers)->not->toHaveKey('Access-Control-Allow-Methods')->not->toHaveKey('Access-Control-Allow-Credentials');
 	});
 
-	it('allows any origin with * and describes the read-only methods on a preflight', function () {
+	it('allows any origin with * and describes the methods and write headers on a preflight', function () {
 		$headers = restapi_cors_headers('https://anything.example', '*', true);
 
 		expect($headers)
-			->toMatchArray(['Access-Control-Allow-Origin' => '*', 'Access-Control-Allow-Methods' => 'GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers' => 'Authorization, If-None-Match', 'Access-Control-Max-Age' => '600']);
+			->toMatchArray(['Access-Control-Allow-Origin' => '*', 'Access-Control-Allow-Methods' => 'GET, HEAD, POST, PATCH, DELETE, OPTIONS', 'Access-Control-Allow-Headers' => 'Authorization, Content-Type, If-Match, If-None-Match, Idempotency-Key', 'Access-Control-Max-Age' => '600']);
+		expect($headers['Access-Control-Expose-Headers'])->toContain('Idempotent-Replayed');
 	});
+});
+
+describe('routing of changes', function () {
+	it('routes Create, Update, Delete and custom methods by HTTP method', function (string $http, string $path, string $type, int $cost, string $label) {
+		expect(restapi_route(array_values(array_filter(explode('/', $path), 'restapi_is_nonempty_string')), $http))
+			->type->toBe($type)
+			->cost->toBe($cost)
+			->label->toBe($label);
+	})->with([
+		'create'              => ['POST', 'devices', 'create', 5, 'POST /devices'],
+		'create under parent' => ['POST', 'trees/3/items', 'create', 5, 'POST /trees/{id}/items'],
+		'update'              => ['PATCH', 'devices/12', 'update', 5, 'PATCH /devices/{id}'],
+		'delete'              => ['DELETE', 'sites/4', 'delete', 5, 'DELETE /sites/{id}'],
+		'sync method'         => ['POST', 'devices/12:disable', 'write-method', 5, 'POST /devices/{id}:disable'],
+		'long-running method' => ['POST', 'devices/12:reindex', 'write-method', 10, 'POST /devices/{id}:reindex'],
+		'nested delete'       => ['DELETE', 'devices/12/graphs/40', 'delete', 5, 'DELETE /devices/{id}/graphs/{id}'],
+		'head is a read'      => ['HEAD', 'devices/12', 'item', 1, '/devices'],
+	]);
+
+	it('sets the parent of a child created under it', function () {
+		$route = restapi_route(['trees', '3', 'items'], 'POST');
+
+		expect($route['res']['path'])->toBe('treeItems');
+		expect($route['parent'])->toMatchArray(['id' => 3, 'field' => 'tree_id', 'child' => 'items']);
+		expect(restapi_route(['devices', '12:reindex'], 'POST')['method'])->toBe('reindex');
+	});
+
+	it('answers 405 with the methods a path allows', function (string $http, string $path, string $allow) {
+		try {
+			restapi_route(array_values(array_filter(explode('/', $path), 'restapi_is_nonempty_string')), $http);
+		} catch (RestApiError $e) {
+			expect([$e->status, $e->reason])->toBe([405, 'METHOD_NOT_ALLOWED']);
+			expect($e->headers['Allow'])->toBe($allow);
+
+			return;
+		}
+
+		throw new RuntimeException('expected 405');
+	})->with([
+		'write to the index'          => ['POST', '', 'GET, HEAD, OPTIONS'],
+		'write to a meta endpoint'    => ['POST', 'me', 'GET, HEAD, OPTIONS'],
+		'write to resources'          => ['DELETE', 'resources/devices', 'GET, HEAD, OPTIONS'],
+		'create where not supported'  => ['POST', 'pollers', 'GET, HEAD, OPTIONS'],
+		'update a collection'         => ['PATCH', 'devices', 'GET, POST, HEAD, OPTIONS'],
+		'post to an item'             => ['POST', 'devices/12', 'GET, PATCH, DELETE, HEAD, OPTIONS'],
+		'update without an Update'    => ['PATCH', 'graphs/40', 'GET, DELETE, HEAD, OPTIONS'],
+		'read-only collection item'   => ['DELETE', 'pollers/1', 'GET, HEAD, OPTIONS'],
+		'GET a change method'         => ['GET', 'devices/12:reindex', 'POST, OPTIONS'],
+		'POST a read method'          => ['POST', 'graphs/40:render', 'GET, HEAD, OPTIONS'],
+		'create under a plugin child' => ['POST', 'plugins/backup/backups', 'GET, HEAD, OPTIONS'],
+		'create a nested read-only'   => ['POST', 'devices/12/dataSources', 'GET, HEAD, OPTIONS'],
+	]);
 });
 
 describe('authentication errors', function () {

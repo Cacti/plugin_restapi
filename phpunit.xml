@@ -35,6 +35,7 @@
             <file>includes/index.php</file>
             <file>includes/plugins/index.php</file>
             <file>includes/dispatch.php</file>
+            <file>includes/mutations.php</file>
             <file>includes/loader.php</file>
             <file>includes/root.php</file>
             <file>includes/page_admin.php</file>
