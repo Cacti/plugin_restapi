@@ -1501,7 +1501,7 @@ Slow query log entries with their timing and row counts.
 | `id` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Entry id. |
 | `logId` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Log id. See `/plugins/slowlog/logs`. |
 | `date` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Execution time. |
-| `dbUser` | string | yes | `=` `!=` `:` `:*` | yes |  | Database account. |
+| `dbAccount` | string | yes | `=` `!=` `:` `:*` | yes |  | Database account that ran the query. |
 | `clientHost` | string |  | `=` `!=` `:` `:*` | yes |  | Client host. |
 | `ipAddress` | string |  | `=` `!=` `:` `:*` | yes |  | Client address. |
 | `dbSchema` | string | yes | `=` `!=` `:` `:*` | yes |  | Default schema. |

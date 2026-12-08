@@ -99,6 +99,30 @@ describe('core resources', function () {
 		}
 	});
 
+	it('publishes no core or built-in field whose protobuf or JSON name matches the sensitive pattern', function () {
+		$definitions = ['core' => restapi_core_resources()];
+
+		foreach (glob(__DIR__ . '/../../includes/plugins/*.php') ?: [] as $file) {
+			$plugin = basename($file, '.php');
+
+			require_once($file);
+
+			if ($plugin !== 'index' && function_exists('restapi_builtin_' . $plugin)) {
+				$definitions[$plugin] = (array) (call_user_func('restapi_builtin_' . $plugin)['resources'] ?? []);
+			}
+		}
+
+		expect(count($definitions))->toBeGreaterThan(20);
+
+		foreach ($definitions as $plugin => $resources) {
+			foreach ($resources as $name => $res) {
+				foreach (array_keys((array) ($res['fields'] ?? [])) as $field) {
+					expect(preg_match(RESTAPI_DENY_PATTERN, $field . ' ' . restapi_json_name((string) $field)))->toBe(0, "$plugin.$name.$field");
+				}
+			}
+		}
+	});
+
 	it('names every collection and child in lowerCamelCase (AIP-122)', function () {
 		foreach (restapi_core_resources() as $name => $res) {
 			expect($name)->toMatch('/^[a-z][a-zA-Z0-9]*$/');

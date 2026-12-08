@@ -66,7 +66,7 @@ function restapi_builtin_slowlog(): array {
 			'id'            => ['sql' => 'd.logentry',      'type' => 'int',      'description' => 'Entry id.'],
 			'log_id'        => ['sql' => 'd.logid',         'type' => 'int',      'description' => 'Log id.', 'link' => 'plugins/slowlog/logs'],
 			'date'          => ['sql' => 'd.date',          'type' => 'datetime', 'description' => 'Execution time.'],
-			'db_user'       => ['sql' => 'd.user',          'type' => 'string',   'description' => 'Database account.'],
+			'db_account'    => ['sql' => 'd.user',          'type' => 'string',   'description' => 'Database account that ran the query.'],
 			'client_host'   => ['sql' => 'd.host',          'type' => 'string',   'description' => 'Client host.'],
 			'ip_address'    => ['sql' => 'd.ip_address',    'type' => 'string',   'description' => 'Client address.'],
 			'db_schema'     => ['sql' => 'd.`schema`',      'type' => 'string',   'description' => 'Default schema.'],
@@ -78,7 +78,7 @@ function restapi_builtin_slowlog(): array {
 			'bytes_sent'    => ['sql' => 'd.bytes_sent',    'type' => 'int',      'description' => 'Bytes sent.'],
 			'query'         => ['sql' => 'd.query',         'type' => 'string',   'description' => 'Normalized query text. Requires the Slow Log Management realm.', 'realm' => ['slowlog_manage.php'], 'ops' => ['like']],
 		],
-		'default_fields' => ['id', 'log_id', 'date', 'db_user', 'db_schema', 'query_time', 'lock_time', 'rows_sent', 'rows_examined'],
+		'default_fields' => ['id', 'log_id', 'date', 'db_account', 'db_schema', 'query_time', 'lock_time', 'rows_sent', 'rows_examined'],
 		'default_sort'   => '-query_time',
 	];
 
