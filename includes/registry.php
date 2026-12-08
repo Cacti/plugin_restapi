@@ -810,6 +810,59 @@ function restapi_resource_fingerprint(array $res): string {
 }
 
 /**
+ * Approval rows keyed by plugin/resource. A row saved before collection ids
+ * became lowerCamelCase (foo-bar) is renamed to the current id (fooBar), so
+ * its approval still applies and no stale row is left. When a row with the
+ * current id exists already, it always wins and the old row is deleted: it
+ * holds the administrator's later decision, and an unapproved current row
+ * may be a revocation that an older approval must not undo.
+ *
+ * @param array<int,RestapiRow> $rows Rows of plugin_restapi_plugin_resources.
+ *
+ * @return array<string,RestapiRow>
+ */
+function restapi_plugin_resource_approvals(array $rows): array {
+	$approvals = [];
+	$legacy    = [];
+
+	foreach ($rows as $row) {
+		$resource = restapi_str($row['resource']);
+
+		if ($resource === restapi_json_name($resource)) {
+			$approvals[restapi_str($row['plugin']) . '/' . $resource] = $row;
+		} else {
+			$legacy[] = $row;
+		}
+	}
+
+	foreach ($legacy as $row) {
+		$plugin  = restapi_str($row['plugin']);
+		$old     = restapi_str($row['resource']);
+		$current = restapi_json_name($old);
+		$key     = $plugin . '/' . $current;
+
+		if (isset($approvals[$key])) {
+			db_execute_prepared('DELETE FROM plugin_restapi_plugin_resources
+				WHERE plugin = ?
+				AND resource = ?',
+				[$plugin, $old]);
+
+			continue;
+		}
+
+		db_execute_prepared('UPDATE plugin_restapi_plugin_resources
+			SET resource = ?
+			WHERE plugin = ?
+			AND resource = ?',
+			[$current, $plugin, $old]);
+
+		$approvals[$key] = ['resource' => $current] + $row;
+	}
+
+	return $approvals;
+}
+
+/**
  * Collect plugin resources through the restapi_resources hook, validate
  * them and record their approval state.
  *
@@ -829,14 +882,8 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 			$data = [];
 		}
 
-		$approvals = [];
-
-		$rows = restapi_rows(db_fetch_assoc('SELECT plugin, resource, fingerprint, approved, approved_fp, last_error
-			FROM plugin_restapi_plugin_resources'));
-
-		foreach ((array) $rows as $row) {
-			$approvals[$row['plugin'] . '/' . $row['resource']] = $row;
-		}
+		$approvals = restapi_plugin_resource_approvals(restapi_rows(db_fetch_assoc('SELECT plugin, resource, fingerprint, approved, approved_fp, last_error
+			FROM plugin_restapi_plugin_resources')));
 
 		$auto = restapi_setting('restapi_plugin_auto_approve') == 'on';
 
