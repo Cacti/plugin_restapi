@@ -68,6 +68,13 @@ describe('scopes', function () {
 		expect(restapi_scope_allows('graphs', 'plugin:graphs'))->toBeFalse();
 	});
 
+	it('grants the items of a tree or data source with the parent scope', function () {
+		expect(restapi_scope_allows('graphs,trees', 'treeItems'))->toBeTrue();
+		expect(restapi_scope_allows('data-sources', 'dataSourceItems'))->toBeTrue();
+		expect(restapi_scope_allows('treeItems', 'trees'))->toBeFalse();
+		expect(restapi_scope_allows('graphs', 'treeItems'))->toBeFalse();
+	});
+
 	it('still honours keys scoped before collection ids became camelCase', function () {
 		expect(restapi_scope_allows('graphs,data-sources', 'dataSources'))->toBeTrue();
 		expect(restapi_scope_allows('graphs,data-sources', 'dataTemplates'))->toBeFalse();

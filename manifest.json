@@ -10,6 +10,7 @@
         "INFO",
         "LICENSE",
         "README.md",
+        "ROADMAP.md",
         "api.php",
         "assets/",
         "cli/",

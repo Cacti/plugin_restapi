@@ -459,7 +459,9 @@ function restapi_scopes_normalize(array|string $scopes): string {
 }
 
 /**
- * True when a key's scope list grants a resource.
+ * True when a key's scope list grants a resource. A collection whose items
+ * are parts of another object (a tree's items, a data source's items) is
+ * granted with its parent's scope.
  *
  * @param string $scopes Stored scope list.
  * @param string $scope  Resource scope, e.g. devices or plugin:apcupsd.
@@ -478,7 +480,9 @@ function restapi_scope_allows(string $scopes, string $scope): bool {
 		}, $item);
 	}, explode(',', $scopes));
 
-	return in_array($scope, $granted, true);
+	$parents = ['treeItems' => 'trees', 'dataSourceItems' => 'dataSources'];
+
+	return in_array($scope, $granted, true) || (isset($parents[$scope]) && in_array($parents[$scope], $granted, true));
 }
 
 /**

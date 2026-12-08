@@ -15,6 +15,10 @@
   * New tables `plugin_restapi_operations` and `plugin_restapi_requests`; finished operations are kept a week and retry keys a day.
 * A new or renewed key can be downloaded as a `cacti-api-key-<name>.env` file (`CACTI_API_URL`, `CACTI_API_KEY`). The browser builds the file, so the key is not sent again.
 * Confirmations on the API tab (Renew, Revoke, Approve) use a jQuery UI dialog instead of the browser's `confirm()`. Cancelling now re-enables the page's buttons, which Cacti's submit debounce had left disabled.
+* A key scoped to `trees` can read tree items, and one scoped to `dataSources` can read data source items. These are parts of their parent, and before this change such keys got `404` for them.
+* **API > Plugin Resources** lists fields under their JSON names (`batteryCharge`), as the API returns them and the Column Reference shows them.
+* The new-key field no longer clips the underscores of a key in themes that fix the height of text inputs.
+* README: a Features overview, a [roadmap](ROADMAP.md) of what the API does not do yet, and refreshed screenshots, including the new-key panel and the Endpoints page.
 
 ## 1.2.1
 

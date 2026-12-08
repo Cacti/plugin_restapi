@@ -2,21 +2,72 @@
 
 An API for Cacti 1.2.32 and later that follows Google's [API Improvement Proposals](https://google.aip.dev/) (resource names, AIP-160 filters, page tokens, `google.rpc.Status` errors) in the gRPC HTTP/JSON transcoding style. It is described by an **OpenAPI 3.1** document and a **proto3** file, and browsable through interactive documentation that follows the active Cacti theme.
 
-* Reads with `GET`; changes with `POST` (Create and actions such as `:reindex`), `PATCH` (Update) and `DELETE` for devices, sites, trees and tree items, graphs and the caller's own API keys. Changes need the **REST API Edit** permission and Cacti's own permission for the object, and carry retry keys, etag guards and, for slow work, long-running operations. See [Making changes](#making-changes).
-* Every request runs as a real Cacti user. Realm permissions decide which resources a caller sees, and Cacti's graph, device, template and tree policies decide which rows.
-* Each resource publishes an explicit list of columns. Secrets such as SNMP communities and passwords, database credentials and data input values are never selectable, filterable or returned.
-* Users create, renew and revoke their own API keys under **API > My API Keys** (also on **Profile > API Keys**).
-* Rate limits work at two levels, per user and system wide, plus a failed authentication budget per client address.
-* Everything lives in its own **API** top tab: documentation, column reference and graph export help for every API user, plus usage, keys, limits, plugin resources and status for administrators.
-* **Built-in support for 27 Cacti plugins** (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap, NPC and more): their data is served as soon as the plugin is enabled, with no change to that plugin. See [Built-in plugin support](#built-in-plugin-support).
-* Other plugins can publish their own resources without changing this plugin (see [docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)).
-
-To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
+To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab). What is planned next is in the [roadmap](ROADMAP.md).
 
 ![The API > Usage dashboard: request rates against the limits, burst tokens, throttling and errors](docs/images/api-usage.png)
 
+## Features
+
+### Standards based and predictable
+
+* Designed to Google's API Improvement Proposals: every collection is listed, read, filtered, sorted and paged the same way, so learning one teaches all of them. See [Querying](#querying).
+* Self describing: an OpenAPI 3.1 document and a proto3 file, generated for the calling user, ready for client generators, Postman, gRPC gateways and AI tools.
+* Interactive documentation inside Cacti (**API > Endpoints**), in your Cacti theme, with a console to try requests. See [Documentation pages](#documentation-pages).
+* Clear, machine-readable errors: every error has a stable `reason`, names the field at fault and says when to retry.
+
+### Powerful queries without custom code
+
+* Filters such as `status = 1 AND description:core*` or `lastUpdated >= "2026-12-01"`, sorting on several fields, and free text search.
+* Ask for only the fields you need (`readMask`) and page through large results with signed page tokens; `totalSize` tells you how many rows match. See [Paging and row limits](#paging-and-row-limits).
+* Follow relationships: `/sites/3/devices`, `/devices/12/graphs`, `/trees/1/items`.
+* Graphs as PNG or SVG, and graph data as JSON or CSV, using Cacti's own time spans. See [Graph data export](#graph-data-export).
+* Conditional requests (`ETag`, `If-None-Match`) make repeated polling nearly free.
+
+### Safe automation of changes
+
+* Create, update and delete devices, sites, trees, tree items, graphs and API keys through Cacti's own functions, with the same effects as in the UI. Enable, disable, reindex or poll a device. See [Making changes](#making-changes).
+* Update guards (`If-Match`, `etag`) stop you overwriting someone else's change.
+* Retry keys (`Idempotency-Key`): repeating a request after a timeout never creates a duplicate.
+* Slow work such as a reindex returns an operation you can poll or cancel; the Cacti poller finishes it.
+* Nothing can be changed unless an administrator grants **REST API Edit**, on top of Cacti's own permission for the object, and one setting turns every change off.
+
+### Secure by design
+
+* API keys only, stored as a peppered HMAC-SHA256 hash. A key is shown once, with **Copy** and **Download**; renew it with a grace period or revoke it at once. See [API keys](#api-keys).
+* A key can be limited to some resources (for example graphs only, or one plugin) and to some networks.
+* Every request runs as a real Cacti user, with that user's realm, device, graph, template and tree permissions. An object the caller may not see answers `404`, so its existence is not revealed. See [Permissions](#permissions).
+* Credentials such as SNMP communities and passwords are never returned, and a final scrubber removes anything that looks like a secret. See [Security model](#security-model).
+* HTTPS is required by default, other web sites are refused by default ([CORS](#calling-from-web-pages-cors)), and each client address has a failed authentication budget.
+
+### Protects your Cacti server
+
+* Rate limits at two levels, per user and system wide, with the standard `RateLimit-*` and `Retry-After` headers. See [Rate limits](#rate-limits).
+* Every request is capped at a maximum number of rows.
+* Expensive calls, such as graph images and exports, cost more.
+
+### Visibility for administrators
+
+* Everything lives in its own **API** tab, see [The API tab](#the-api-tab):
+  * a status dashboard showing whether the API is healthy;
+  * who is calling, how often, how fast and with which errors, by user, endpoint and client address;
+  * per user limits and blocking, and every key in one list.
+* Graph the API's own traffic, response time and keys in Cacti. See [Graphing the API in Cacti](#graphing-the-api-in-cacti).
+* Expiry reminders by email, and hourly housekeeping.
+
+### Works with your plugins
+
+* Read access to 27 Cacti plugins out of the box, including Thold, Syslog, Monitor, MacTrack, HMIB and Weathermap. It adapts to the installed version of each plugin and needs no change to the plugin. See [Built-in plugin support](#built-in-plugin-support).
+* Any other plugin can publish its own data with one hook. restapi provides permissions, querying, documentation and rate limits, and an administrator approves each resource before it is served. See [Extending the API from other plugins](#extending-the-api-from-other-plugins).
+
+### Easy to run
+
+* No extra services: it runs inside Cacti, on its PHP and database.
+* Short URLs (`/cacti/api/v1/...`), key management from the command line, a validator for plugin resources, and a health endpoint. See [Command line](#command-line).
+* Translated into every language Cacti supports.
+
 ## Contents
 
+* [Features](#features)
 * [Requirements](#requirements)
 * [Installation](#installation)
 * [The pepper file: config.php](#the-pepper-file-configphp)
@@ -25,9 +76,9 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 * [Permissions](#permissions)
 * [API keys](#api-keys)
 * [Querying](#querying)
-* [Making changes](#making-changes)
   * [Paging and row limits](#paging-and-row-limits)
   * [Graph data export](#graph-data-export)
+* [Making changes](#making-changes)
 * [Resources and columns](#resources-and-columns)
 * [Built-in plugin support](#built-in-plugin-support)
 * [Rate limits](#rate-limits)
@@ -39,6 +90,8 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 * [Command line](#command-line)
 * [Security model](#security-model)
 * [Extending the API from other plugins](#extending-the-api-from-other-plugins)
+* [Translations](#translations)
+* [Roadmap](#roadmap)
 * [Development](#development)
 
 ## Requirements
@@ -233,7 +286,7 @@ curl -H "Authorization: Bearer cacti_1a2b3c4d_..." https://cacti.example.com/cac
 
 Under **Profile > API Keys** (or **API > My API Keys**) a user can:
 
-* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**, with **Copy** and **Download** buttons. *Download* saves a `cacti-api-key-<name>.env` file holding `CACTI_API_URL` and `CACTI_API_KEY`. The browser builds the file, so the key is not sent to the server again. Cacti stores only a hash of the key and cannot show it again. Keep it in a password manager or a secrets store. If it is lost, renew the key.
+* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`; the `trees` scope also covers tree items and `dataSources` covers data source items) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**, with **Copy** and **Download** buttons. *Download* saves a `cacti-api-key-<name>.env` file holding `CACTI_API_URL` and `CACTI_API_KEY`. The browser builds the file, so the key is not sent to the server again. Cacti stores only a hash of the key and cannot show it again. Keep it in a password manager or a secrets store. If it is lost, renew the key.
 * **Renew** a key. This issues a replacement with the same name, scopes and networks, shown once in the same way. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
 * **Revoke** a key immediately.
 
@@ -580,7 +633,7 @@ The screenshots below use the *deepness* theme. The API tab follows whichever Ca
 
 ![API > Status: configuration, API keys, last hour, rate limits, plugin resources and maintenance cards](docs/images/api-status.png)
 
-**Usage** answers "who is calling the API, and how hard?" for the chosen window. The cards compare the peak and average request rates with the system limit and show the burst tokens left. The **Throttling and Errors** card turns red when requests fail. In this example a client sent 25 requests with a bad key: every one of them counts as an error and appears under *(unauthenticated)*, so a misconfigured client is easy to spot.
+**Usage** answers "who is calling the API, and how hard?" for the chosen window. The cards compare the peak and average request rates with the system limit and show the burst tokens left. The **Throttling and Errors** card turns red when requests fail. In this example a client kept sending a bad key: every one of those requests counts as an error and appears under *(unauthenticated)*, and once the address used up its failed authentication budget the rest were throttled, so a misconfigured client is easy to spot.
 
 ![API > Usage: system summary, peak and average rate against the limit, burst tokens left, throttling and errors, and requests per minute](docs/images/api-usage.png)
 
@@ -590,13 +643,15 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 **Limits** sets how many rows a request may return (see [Paging and row limits](#paging-and-row-limits)) and the per user rate limit overrides. A screenshot is in that section.
 
-**Plugin Resources** lists every resource published for another plugin, filtered by plugin and publisher. The **Fields** column lists exactly which columns are exposed. Built-in definitions (*Publisher: API*) are served as soon as their plugin is enabled and read *N/A* under *Approved*. **Hide** removes a resource from the API without disabling the plugin.
+**Plugin Resources** lists every resource published for another plugin, filtered by plugin and publisher. The **Fields** column lists exactly which columns are exposed, under the names clients use. Built-in definitions (*Publisher: API*) are served as soon as their plugin is enabled and read *N/A* under *Approved*. **Hide** removes a resource from the API without disabling the plugin.
 
-![API > Plugin Resources: built-in resources for apcupsd, audit, flowview, hmib and intropage with their fields and status](docs/images/api-plugin-resources.png)
+![API > Plugin Resources: built-in resources for apcupsd, audit, backup, evidence, gexport, hmib and intropage with their fields and status](docs/images/api-plugin-resources.png)
 
-**My API Keys** is where every API user manages their own keys. A key has a name, a lifetime up to the administrator's maximum, its scopes, and optionally the networks it may be used from. Leave *All resources I can see* checked for a key that follows the user's Cacti permissions. Otherwise choose individual core objects and plugins, so that, for example, a Grafana key can read only graphs. The secret is shown once, when the key is created.
+**My API Keys** is where every API user manages their own keys. A key has a name, a lifetime up to the administrator's maximum, its scopes, and optionally the networks it may be used from. Leave *All resources I can see* checked for a key that follows the user's Cacti permissions. Otherwise choose individual core objects and plugins, so that, for example, a Grafana key can read only graphs and trees. The secret is shown once, when the key is created or renewed, with **Copy** and **Download** buttons and a ready-to-run example. Renew and Revoke ask for confirmation first.
 
 ![API > My API Keys: the key list and the Create an API Key form with lifetime, scopes and allowed networks](docs/images/api-my-api-keys.png)
+
+![A new API key, shown once, with Copy and Download buttons and a curl example](docs/images/api-new-key.png)
 
 **Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the AIP-160 comparators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `read_mask=`, `filter=` and `order_by=` parameters.
 
@@ -606,7 +661,9 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 **API > Endpoints** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
 
-To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
+To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway. The key is kept only while the page is open; it is not stored in the browser.
+
+![API > Endpoints: List Devices with the readMask help open, showing every field it accepts](docs/images/api-endpoints.png)
 
 Each request parameter has a caret next to its name that opens and folds its help: the description, the allowed values (for example the fields `readMask` accepts) and any limits, all shown below the input rather than beside it. Help starts folded, like the help boxes on the other API tabs, and the browser remembers per parameter name (`restapi.help.param.<name>` in local storage) which help you opened, so opening `filter` once keeps it open on every collection and on later visits.
 
@@ -647,6 +704,10 @@ The resource definition, validation rules, the permission helpers available to h
 ## Translations
 
 The interface is translated into every language Cacti supports, and follows the user's Cacti language when *Language Support* is enabled under **Configuration > Settings > General**. The catalogs live in `locales/po/<locale>.po` and are compiled to `locales/LC_MESSAGES/<locale>.mo`. They started as machine translations; corrections are welcome through Cacti's Weblate. After changing translatable strings, run `locales/build_gettext.sh` to refresh `cacti.pot`, merge it into every catalog and rebuild the `.mo` files. API responses are not translated, so clients can rely on them.
+
+## Roadmap
+
+[ROADMAP.md](ROADMAP.md) lists what the API does not do yet, roughly in the order users are likely to ask for it: a native gRPC endpoint, webhooks, changes to more of Cacti, batch calls, multi-graph data, and writes for plugin resources. Issues and pull requests that take an item on are welcome.
 
 ## Development
 
