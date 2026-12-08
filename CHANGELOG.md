@@ -22,6 +22,7 @@
   * Filter fixes from review: a chain of `NOT` or `-` counts toward the eight-level nesting bound; `field:*`, `field = null` and `field != null` treat a zero or empty date as null, as the response does; handler resources compare string fields as text, so `"01"` no longer equals `"1"`.
   * `restapi.proto`: `RenderGraphRequest` and `ExportGraphRequest` declare the query options they accept (`format`, `width`, `height`, `legend`, `columns`, `timespan`, `anchor`, `start`, `end`, `rra_id`), so generated clients can send them and transcoders bind them.
   * The OpenAPI document describes all of the above, and its responses are keyed by status code again (`200`, `400`, ...) instead of `0`, `1`, ...
+* Hidden built-in collections and approved plugin collections saved under kebab-case names (`plugins/thold/notification-lists`, `foo-bar`) are read under their lowerCamelCase ids, so they stay hidden or approved after the rename, and an old approval row is renamed instead of being left behind; when a row under the new id exists, that row is kept and the old one removed.
 * Paging and row limits:
   * Administrators set the default and maximum rows per request on **API > Limits** (*Rows per Request*), next to the rate limits. They are the existing *Default Page Size* and *Maximum Page Size* settings, still also under Settings > REST API.
   * Skip and page token offsets are bounded (1,000,000,000) so oversized values get a `400` instead of an overflowing SQL `LIMIT`.
