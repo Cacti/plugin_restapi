@@ -136,26 +136,57 @@ function restapi_parse_order_by(string $order_by, array $fields): array {
 }
 
 /**
- * Encode an opaque page token (AIP-158). The token binds the row offset to
- * the collection, filter and order, so it cannot be replayed against a
- * different query.
+ * Key that signs page tokens, derived from the current pepper so it never
+ * sits in the database.
  *
- * @param int    $offset  Row offset of the next page.
- * @param string $binding Collection, filter and order_by of the request.
+ * @return string Raw key bytes.
  *
- * @return string
+ * @throws RestApiError
  */
-function restapi_page_token_encode(int $offset, string $binding): string {
-	$json = (string) json_encode(['o' => $offset, 'b' => substr(hash('sha256', $binding), 0, 16)]);
+function restapi_page_token_key(): string {
+	$pepper = restapi_pepper();
 
-	return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+	if ($pepper === false) {
+		throw new RestApiError(503, 'API_NOT_CONFIGURED', 'The REST API is not configured: plugins/restapi/config.php is missing or has no pepper');
+	}
+
+	return hash_hmac('sha256', 'restapi.page_token.v1', $pepper, true);
 }
 
 /**
- * Decode a page token from restapi_page_token_encode().
+ * Base64url without padding.
+ *
+ * @param string $data Bytes.
+ *
+ * @return string
+ */
+function restapi_base64url(string $data): string {
+	return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+/**
+ * Encode an opaque page token (AIP-158): the row offset and a hash of the
+ * request it belongs to, signed with HMAC-SHA256 so a client can neither
+ * forge an offset nor replay the token against a different query.
+ *
+ * @param int    $offset  Row offset of the next page.
+ * @param string $binding Collection, filter, order_by and read_mask of the request.
+ *
+ * @return string
+ *
+ * @throws RestApiError
+ */
+function restapi_page_token_encode(int $offset, string $binding): string {
+	$payload = (string) json_encode(['o' => $offset, 'b' => substr(hash('sha256', $binding), 0, 16)]);
+
+	return restapi_base64url($payload) . '.' . restapi_base64url(hash_hmac('sha256', $payload, restapi_page_token_key(), true));
+}
+
+/**
+ * Verify and decode a page token from restapi_page_token_encode().
  *
  * @param mixed  $token   Raw token.
- * @param string $binding Collection, filter and order_by of this request.
+ * @param string $binding Collection, filter, order_by and read_mask of this request.
  *
  * @return int Row offset.
  *
@@ -164,18 +195,24 @@ function restapi_page_token_encode(int $offset, string $binding): string {
 function restapi_page_token_decode(mixed $token, string $binding): int {
 	$invalid = new RestApiError(400, 'INVALID_PAGE_TOKEN', 'page_token is not a token returned by this collection', [], [], 'page_token');
 
-	if (!is_string($token) || strlen($token) > 256 || !preg_match('/^[A-Za-z0-9_-]+$/', $token)) {
+	if (!is_string($token) || strlen($token) > 256 || !preg_match('/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/', $token, $parts)) {
 		throw $invalid;
 	}
 
-	$data = json_decode((string) base64_decode(strtr($token, '-_', '+/'), true), true);
+	$payload = (string) base64_decode(strtr($parts[1], '-_', '+/'), true);
+
+	if (!hash_equals(restapi_base64url(hash_hmac('sha256', $payload, restapi_page_token_key(), true)), $parts[2])) {
+		throw $invalid;
+	}
+
+	$data = json_decode($payload, true);
 
 	if (!is_array($data) || !is_int($data['o'] ?? null) || $data['o'] < 0 || $data['o'] > RESTAPI_OFFSET_CEILING) {
 		throw $invalid;
 	}
 
 	if (($data['b'] ?? '') !== substr(hash('sha256', $binding), 0, 16)) {
-		throw new RestApiError(400, 'PAGE_TOKEN_MISMATCH', 'page_token was issued for a different filter or order_by; repeat them unchanged when paging', [], [], 'page_token');
+		throw new RestApiError(400, 'PAGE_TOKEN_MISMATCH', 'page_token was issued for a different filter, order_by or read_mask; repeat them unchanged when paging', [], [], 'page_token');
 	}
 
 	return $data['o'];
@@ -296,7 +333,7 @@ function restapi_parse_query(array $fields, array $res, array $params, bool $sin
 		throw new RestApiError(400, 'INVALID_SKIP', 'skip must be a whole number between 0 and ' . RESTAPI_OFFSET_CEILING, [], [], 'skip');
 	}
 
-	$out['binding'] = $collection . "\n" . trim($filter) . "\n" . trim($order_by);
+	$out['binding'] = $collection . "\n" . trim($filter) . "\n" . trim($order_by) . "\n" . implode(',', $out['fields']);
 	$token          = $params['page_token'] ?? '';
 	$offset         = ($token === '' ? 0 : restapi_page_token_decode($token, $out['binding'])) + $skip;
 
@@ -578,7 +615,7 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 
 	if ($single) {
 		if (!cacti_sizeof($data)) {
-			throw new RestApiError(404, 'RESOURCE_NOT_FOUND', 'No such ' . $res['title'] . ' or you do not have access to it', ['name' => $res['path'] . '/' . ($forced[0][2][0] ?? '')]);
+			throw restapi_not_found($res, $res['path'] . '/' . ($forced[0][2][0] ?? ''));
 		}
 
 		return ['data' => $data[0], 'total' => 1, 'next_page_token' => '', 'query' => $query];

@@ -49,6 +49,9 @@ describe('AIP-160 parsing', function () {
 		'has substring'    => ['description:core', restapi_test_cmp('description', 'like', '%core%')],
 		'has on an int'    => ['status:3', restapi_test_cmp('status', 'eq', 3)],
 		'presence'         => ['location:*', restapi_test_cmp('location', 'has', null)],
+		'is null'          => ['site = null', restapi_test_cmp('site', 'null', null)],
+		'is not null'      => ['availability != null', restapi_test_cmp('availability', 'notnull', null)],
+		'quoted null text' => ['location = "null"', restapi_test_cmp('location', 'eq', 'null')],
 		'text'             => ['core', ['op' => 'text', 'value' => 'core']],
 		'quoted text'      => ['"core router"', ['op' => 'text', 'value' => 'core router']],
 	]);
@@ -112,6 +115,7 @@ describe('AIP-160 parsing', function () {
 		'not a number'         => ['availability > high', 'INVALID_VALUE'],
 		'not a boolean'        => ['disabled = maybe', 'INVALID_VALUE'],
 		'not a date'           => ['last_updated > "someday"', 'INVALID_VALUE'],
+		'null with <'          => ['status < null', 'INVALID_VALUE'],
 		'value too long'       => ['location = ' . str_repeat('x', 256), 'INVALID_VALUE'],
 		'text too long'        => [str_repeat('x', 129), 'INVALID_VALUE'],
 		'too long'             => [str_repeat('status = 3 ', 200), 'FILTER_TOO_COMPLEX'],
@@ -148,6 +152,10 @@ describe('AIP-160 SQL', function () {
 		$params = [];
 
 		expect(restapi_filter_sql(restapi_test_filter('status:*'), $fields, $params))->toBe('((h.status) IS NOT NULL)');
+		expect($params)->toBe([]);
+
+		expect(restapi_filter_sql(restapi_test_filter('site = null'), $fields, $params))->toBe('(s.name) IS NULL');
+		expect(restapi_filter_sql(restapi_test_filter('NOT site != null'), $fields, $params))->toBe('NOT COALESCE((s.name) IS NOT NULL, 0)');
 		expect($params)->toBe([]);
 
 		expect(restapi_filter_sql(restapi_test_filter('description = "50%_*"'), $fields, $params))->toBe('(h.description) LIKE ?');
@@ -188,6 +196,8 @@ describe('AIP-160 in PHP', function () {
 		expect($ids('enabled = true'))->toBe([1, 3]);
 		expect($ids('seen >= "2026-03-01"'))->toBe([2]);
 		expect($ids('note:*'))->toBe([1]);
+		expect($ids('note = null'))->toBe([3]);
+		expect($ids('seen != null'))->toBe([1, 2]);
 		expect($ids('display_name = "a%*"'))->toBe([1]);
 		expect($ids('display_name = "b?2"'))->toBe([]);
 		expect($ids('display_name:_'))->toBe([2]);
@@ -211,6 +221,7 @@ describe('handler hints', function () {
 		expect(restapi_filter_hints(restapi_test_filter('core edge')))->toBe(['filters' => [], 'search' => '']);
 		expect(restapi_filter_hints(restapi_test_filter('status = 1 OR status = 2')))->toBe(['filters' => [], 'search' => '']);
 		expect(restapi_filter_hints(restapi_test_filter('status != 1')))->toBe(['filters' => [['status', 'ne', [1]]], 'search' => '']);
+		expect(restapi_filter_hints(restapi_test_filter('site = null status = 3')))->toBe(['filters' => [['status', 'eq', [3]]], 'search' => '']);
 	});
 
 	it('adds required conditions to a parsed filter', function () {

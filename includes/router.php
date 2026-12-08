@@ -343,6 +343,6 @@ function restapi_require_graph(int $graph_id, int $user_id): void {
 		[$graph_id]);
 
 	if (empty($ok)) {
-		throw new RestApiError(404, 'GRAPH_NOT_FOUND', 'No such graph or you do not have access to it', ['name' => 'graphs/' . $graph_id]);
+		throw restapi_not_found(['title' => 'Graph', 'schema' => 'Graph'], 'graphs/' . $graph_id);
 	}
 }

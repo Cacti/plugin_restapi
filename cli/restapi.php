@@ -237,7 +237,7 @@ function restapi_cli_markdown(): string {
 	$out .= "`/plugins/...` resources are built-in plugin support: they are served only while that plugin is enabled, and columns an older plugin version lacks are left out.\n\n";
 	$out .= 'Every row of a collection with a Get method has a `name` such as `devices/12` (AIP-122); a column called name is published as `display_name`. ';
 	$out .= 'The Filters column lists the AIP-160 comparators a field accepts in `filter`: `=` (with `*` wildcards on strings), `!=`, `<`, `<=`, `>`, `>=`, ';
-	$out .= '`:` for a case insensitive substring of a string, and `:*` for a non-empty value. Combine them with `AND`, `OR`, `NOT` and parentheses, ';
+	$out .= '`:` for a case insensitive substring of a string, `:*` for a non-empty value, and `= null` / `!= null` for a missing value. Combine them with `AND`, `OR`, `NOT` and parentheses, ';
 	$out .= "for example `filter=status = 3 AND description:core`. A bare word searches the Search fields. Default order is in `order_by` syntax.\n\n";
 
 	$registry = [];

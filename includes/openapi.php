@@ -117,7 +117,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 			'name'        => 'filter',
 			'in'          => 'query',
 			'description' => 'AIP-160 filter. Combine restrictions with AND, OR (binds tighter than AND), NOT or a leading -, and parentheses. ' .
-				'Comparators: = != < <= > >=, : for a case insensitive substring of a string field, field:* for a non-empty value. ' .
+				'Comparators: = != < <= > >=, : for a case insensitive substring of a string field, field:* for a non-empty value, field = null and field != null for a missing value. ' .
 				'String values may use * as a wildcard with =. Quote values with spaces or colons, such as dates: last_updated >= "2026-12-01T08:00:00Z". ' .
 				(cacti_sizeof($searchable) ? 'A bare word or quoted string without a field matches any of: ' . implode(', ', $searchable) . '. ' : '') .
 				"Filterable fields:\n\n- " . implode("\n- ", $filterable),
@@ -144,7 +144,7 @@ function restapi_openapi_list_params(array $res, array $fields): array {
 	$params[] = [
 		'name'        => 'page_token',
 		'in'          => 'query',
-		'description' => 'next_page_token from the previous response. Send the same filter and order_by with it.',
+		'description' => 'next_page_token from the previous response. Send the same filter, order_by and read_mask with it. Tokens are signed; an altered token is refused.',
 		'schema'      => ['type' => 'string'],
 	];
 
@@ -254,16 +254,18 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 								'status'  => ['type' => 'string', 'description' => 'Canonical google.rpc.Code name.', 'enum' => ['INVALID_ARGUMENT', 'UNAUTHENTICATED', 'PERMISSION_DENIED', 'NOT_FOUND', 'UNIMPLEMENTED', 'RESOURCE_EXHAUSTED', 'INTERNAL', 'UNAVAILABLE']],
 								'details' => [
 									'type'        => 'array',
-									'description' => 'Always starts with a google.rpc.ErrorInfo. google.rpc.BadRequest names the request field at fault; google.rpc.RetryInfo says when to retry.',
+									'description' => 'Always starts with a google.rpc.ErrorInfo. google.rpc.BadRequest names the request field at fault, google.rpc.ResourceInfo names a resource that was not found, and google.rpc.RetryInfo says when to retry.',
 									'items'       => [
 										'type'       => 'object',
 										'required'   => ['@type'],
 										'properties' => [
-											'@type'            => ['type' => 'string', 'enum' => ['type.googleapis.com/google.rpc.ErrorInfo', 'type.googleapis.com/google.rpc.BadRequest', 'type.googleapis.com/google.rpc.RetryInfo']],
+											'@type'            => ['type' => 'string', 'enum' => ['type.googleapis.com/google.rpc.ErrorInfo', 'type.googleapis.com/google.rpc.BadRequest', 'type.googleapis.com/google.rpc.ResourceInfo', 'type.googleapis.com/google.rpc.RetryInfo']],
 											'reason'           => ['type' => 'string', 'description' => 'ErrorInfo: stable UPPER_SNAKE_CASE reason, such as UNKNOWN_FIELD or RATE_LIMIT_EXCEEDED.'],
 											'domain'           => ['type' => 'string', 'const' => RESTAPI_ERROR_DOMAIN],
 											'metadata'         => ['type' => 'object', 'additionalProperties' => ['type' => 'string']],
 											'field_violations' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['field' => ['type' => 'string'], 'description' => ['type' => 'string'], 'reason' => ['type' => 'string']]]],
+											'resource_type'    => ['type' => 'string', 'description' => 'ResourceInfo: the google.api.resource type in restapi.proto, such as restapi.cacti.net/Device.'],
+											'resource_name'    => ['type' => 'string', 'description' => 'ResourceInfo: the resource name, such as devices/12.'],
 											'retry_delay'      => ['type' => 'string', 'description' => 'RetryInfo: a duration such as 30s.'],
 										],
 									],

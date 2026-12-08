@@ -43,7 +43,7 @@
  * Nodes:
  *   ['op' => 'and'|'or', 'args' => [node, ...]]
  *   ['op' => 'not', 'arg' => node]
- *   ['op' => 'cmp', 'field' => name, 'cmp' => eq|ne|lt|lte|gt|gte|like|has, 'value' => mixed]
+ *   ['op' => 'cmp', 'field' => name, 'cmp' => eq|ne|lt|lte|gt|gte|like|has|null|notnull, 'value' => mixed]
  *   ['op' => 'text', 'value' => string]
  */
 
@@ -413,6 +413,15 @@ function restapi_filter_restriction(string $name, string $symbol, string $raw, b
 		return ['op' => 'cmp', 'field' => $name, 'cmp' => 'has', 'value' => null];
 	}
 
+	// unquoted null tests for SQL NULL; "null" in quotes is the text
+	if ($raw === 'null' && !$quoted) {
+		if ($symbol !== '=' && $symbol !== '!=') {
+			throw restapi_filter_error('INVALID_VALUE', 'null can only be compared with = or !=', ['field' => $name]);
+		}
+
+		return ['op' => 'cmp', 'field' => $name, 'cmp' => $symbol === '=' ? 'null' : 'notnull', 'value' => null];
+	}
+
 	if ($symbol === ':' && $is_string) {
 		$cmp   = 'like';
 		$value = '%' . restapi_cast_filter_value('string', 'like', $raw, $name) . '%';
@@ -512,6 +521,10 @@ function restapi_filter_sql(array $node, array $fields, array &$params): string 
 		return $fields[$node['field']]['type'] === 'string' ? '(' . $expr . ' IS NOT NULL AND ' . $expr . " != '')" : '(' . $expr . ' IS NOT NULL)';
 	}
 
+	if ($node['cmp'] === 'null' || $node['cmp'] === 'notnull') {
+		return $expr . ($node['cmp'] === 'null' ? ' IS NULL' : ' IS NOT NULL');
+	}
+
 	$sql_ops  = ['eq' => '=', 'ne' => '!=', 'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=', 'like' => 'LIKE'];
 	$params[] = $node['value'];
 
@@ -593,6 +606,10 @@ function restapi_filter_match(array $node, array $row, array $fields): bool {
 		return $value !== null && $value !== '';
 	}
 
+	if ($node['cmp'] === 'null' || $node['cmp'] === 'notnull') {
+		return ($value === null) === ($node['cmp'] === 'null');
+	}
+
 	if ($value === null) {
 		return false;
 	}
@@ -642,7 +659,7 @@ function restapi_filter_hints(?array $node): array {
 	$texts = [];
 
 	foreach ($nodes as $item) {
-		if ($item['op'] === 'cmp' && $item['cmp'] !== 'has') {
+		if ($item['op'] === 'cmp' && !in_array($item['cmp'], ['has', 'null', 'notnull'], true)) {
 			$out['filters'][] = [$item['field'], $item['cmp'], [$item['value']]];
 		} elseif ($item['op'] === 'text') {
 			$texts[] = $item['value'];

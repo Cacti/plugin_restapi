@@ -382,6 +382,8 @@ jobs:
         expect 'skip and page_size' "$(code -H "Authorization: Bearer $KEY" "$B/devices?skip=0&page_size=1")" 200
         expect 'old paging'         "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=1&page=2")" 400
         expect 'bad page token'     "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_token=nope")" 400
+        expect 'null filter'        "$(code -H "Authorization: Bearer $KEY" --get --data-urlencode 'filter=site != null OR site = null' "$B/devices")" 200
+        curl -s -H "Authorization: Bearer $KEY" "$B/devices/999999999" | php -r '$d = json_decode(stream_get_contents(STDIN), true)["error"]["details"] ?? []; exit(($d[1]["@type"] ?? "") === "type.googleapis.com/google.rpc.ResourceInfo" && ($d[1]["resource_name"] ?? "") === "devices/999999999" ? 0 : 1);'
         expect 'openapi'            "$(code -H "Authorization: Bearer $KEY" "$B/openapi.json")" 200
         expect 'proto'              "$(code -H "Authorization: Bearer $KEY" "$B/restapi.proto")" 200
         expect 'timespans'          "$(code -H "Authorization: Bearer $KEY" "$B/timespans")" 200
@@ -396,7 +398,10 @@ jobs:
         grep -q 'rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse)' /tmp/restapi.proto
         T=$(curl -s -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["next_page_token"] ?? "missing";')
         if [ "$T" = "missing" ]; then echo 'FAIL next_page_token missing'; exit 1; fi
-        if [ -n "$T" ]; then expect 'page token'  "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id&page_token=$T")" 200; fi
+        if [ -n "$T" ]; then
+          expect 'page token'       "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id&page_token=$T")" 200
+          expect 'forged token'     "$(code -H "Authorization: Bearer $KEY" "$B/devices?page_size=1&order_by=id&page_token=${T%.*}.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")" 400
+        fi
         if curl -s -H "Authorization: Bearer $KEY" "$B/devices?read_mask=*" | grep -Eiq 'snmp_community|snmp_password|passphrase'; then echo 'FAIL credentials leaked'; exit 1; fi
         as_web php plugins/restapi/cli/restapi.php --validate
 

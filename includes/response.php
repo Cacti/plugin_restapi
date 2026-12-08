@@ -32,6 +32,9 @@ class RestApiError extends Exception {
 	public array $headers;
 	public string $field;
 
+	/** @var array{resource_type:string,resource_name:string}|array{} ResourceInfo of a missing resource. */
+	public array $resource_info = [];
+
 	/**
 	 * @param int                  $status   HTTP status; the canonical code follows from it.
 	 * @param string               $reason   ErrorInfo reason, UPPER_SNAKE_CASE and stable for clients.
@@ -49,6 +52,26 @@ class RestApiError extends Exception {
 		$this->headers  = $headers;
 		$this->field    = $field;
 	}
+}
+
+/**
+ * NOT_FOUND for a resource the caller cannot see, with a ResourceInfo
+ * detail whose type matches the google.api.resource type in restapi.proto.
+ *
+ * @param array<string,mixed> $res  Resource definition.
+ * @param string              $name Resource name, such as devices/12.
+ *
+ * @return RestApiError
+ */
+function restapi_not_found(array $res, string $name): RestApiError {
+	$e = new RestApiError(404, 'RESOURCE_NOT_FOUND', 'No such ' . $res['title'] . ' or you do not have access to it', ['name' => $name]);
+
+	$e->resource_info = [
+		'resource_type' => RESTAPI_ERROR_DOMAIN . '/' . restapi_proto_camel(str_replace('.', '', $res['schema'])),
+		'resource_name' => $name,
+	];
+
+	return $e;
 }
 
 /**
@@ -110,6 +133,15 @@ function restapi_error_body(RestApiError $e): array {
 		$details[] = [
 			'@type'            => 'type.googleapis.com/google.rpc.BadRequest',
 			'field_violations' => [['field' => $e->field, 'description' => $e->getMessage(), 'reason' => $e->reason]],
+		];
+	}
+
+	if (isset($e->resource_info['resource_type'], $e->resource_info['resource_name'])) {
+		$details[] = [
+			'@type'         => 'type.googleapis.com/google.rpc.ResourceInfo',
+			'resource_type' => $e->resource_info['resource_type'],
+			'resource_name' => $e->resource_info['resource_name'],
+			'description'   => $e->getMessage(),
 		];
 	}
 

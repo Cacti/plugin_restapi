@@ -124,7 +124,8 @@ describe('graph parameter errors', function () {
 		try {
 			restapi_require_graph(12, 1);
 		} catch (RestApiError $e) {
-			expect([$e->status, $e->reason, $e->metadata])->toBe([404, 'GRAPH_NOT_FOUND', ['name' => 'graphs/12']]);
+			expect([$e->status, $e->reason, $e->metadata])->toBe([404, 'RESOURCE_NOT_FOUND', ['name' => 'graphs/12']]);
+			expect($e->resource_info)->toBe(['resource_type' => 'restapi.cacti.net/Graph', 'resource_name' => 'graphs/12']);
 
 			return;
 		}

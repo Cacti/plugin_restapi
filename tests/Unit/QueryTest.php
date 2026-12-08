@@ -12,7 +12,23 @@
 
 beforeEach(function (): void {
 	restapi_test_reset();
+
+	$this->config = sys_get_temp_dir() . '/restapi-config-' . bin2hex(random_bytes(6)) . '.php';
+
+	file_put_contents($this->config, "<?php\nreturn ['current' => 1, 'peppers' => [1 => '" . base64_encode(str_repeat('q', 32)) . "']];\n");
+
+	restapi_config(true, $this->config);
 });
+
+afterEach(function (): void {
+	@unlink($this->config);
+
+	restapi_config(true, '/nonexistent/restapi-config.php');
+});
+
+function restapi_test_signed_token(string $payload): string {
+	return restapi_base64url($payload) . '.' . restapi_base64url(hash_hmac('sha256', $payload, restapi_page_token_key(), true));
+}
 
 function restapi_test_devices(): array {
 	$res = restapi_normalize_resource(restapi_core_resources()['devices']);
@@ -175,7 +191,7 @@ describe('paging', function () {
 		$first  = restapi_parse_query($fields, $res, $params, false, 'devices');
 		$token  = restapi_page_token_encode(100, $first['binding']);
 
-		expect($token)->toMatch('/^[A-Za-z0-9_-]+$/');
+		expect($token)->toMatch('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/');
 		expect(restapi_parse_query($fields, $res, $params + ['page_token' => $token], false, 'devices')['offset'])->toBe(100);
 		expect(restapi_parse_query($fields, $res, $params + ['page_token' => $token, 'skip' => '5'], false, 'devices')['offset'])->toBe(105);
 
@@ -190,16 +206,47 @@ describe('paging', function () {
 		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, $params + ['page_token' => $far, 'skip' => '1'], false, 'devices'))->reason)->toBe('INVALID_SKIP');
 	});
 
-	it('rejects page tokens it did not issue', function (mixed $token) {
+	it('rejects page tokens it did not issue or that were altered', function (mixed $token) {
 		expect(restapi_test_error(fn () => restapi_page_token_decode($token, 'devices'))->reason)->toBe('INVALID_PAGE_TOKEN');
 	})->with([
-		'not a string'    => [['x']],
-		'bad characters'  => ['abc$'],
-		'too long'        => [str_repeat('a', 257)],
-		'not json'        => [rtrim(strtr(base64_encode('nope'), '+/', '-_'), '=')],
-		'negative offset' => [rtrim(strtr(base64_encode('{"o":-1,"b":"x"}'), '+/', '-_'), '=')],
-		'string offset'   => [rtrim(strtr(base64_encode('{"o":"5","b":"x"}'), '+/', '-_'), '=')],
+		'not a string'     => [['x']],
+		'bad characters'   => ['abc$.' . str_repeat('a', 43)],
+		'too long'         => [str_repeat('a', 214) . '.' . str_repeat('a', 43)],
+		'unsigned'         => [rtrim(strtr(base64_encode('{"o":5,"b":"x"}'), '+/', '-_'), '=')],
+		'forged signature' => [rtrim(strtr(base64_encode('{"o":5,"b":"x"}'), '+/', '-_'), '=') . '.' . str_repeat('A', 43)],
+		'altered offset'   => [fn () => restapi_base64url('{"o":9,"b":"x"}') . '.' . explode('.', restapi_test_signed_token('{"o":5,"b":"x"}'))[1]],
+		'signed not json'  => [fn () => restapi_test_signed_token('nope')],
+		'negative offset'  => [fn () => restapi_test_signed_token('{"o":-1,"b":"x"}')],
+		'string offset'    => [fn () => restapi_test_signed_token('{"o":"5","b":"x"}')],
 	]);
+
+	it('signs tokens with a key derived from the pepper', function () {
+		$token = restapi_page_token_encode(50, 'devices');
+
+		expect($token)->toMatch('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/');
+		expect(restapi_page_token_decode($token, 'devices'))->toBe(50);
+
+		file_put_contents($this->config, "<?php\nreturn ['current' => 1, 'peppers' => [1 => '" . base64_encode(str_repeat('r', 32)) . "']];\n");
+		restapi_config(true, $this->config);
+
+		expect(restapi_test_error(fn () => restapi_page_token_decode($token, 'devices'))->reason)->toBe('INVALID_PAGE_TOKEN');
+
+		restapi_config(true, '/nonexistent/restapi-config.php');
+
+		$e = restapi_test_error(fn () => restapi_page_token_encode(50, 'devices'));
+
+		expect([$e->status, $e->reason])->toBe([503, 'API_NOT_CONFIGURED']);
+	});
+
+	it('binds the token to the read_mask as well', function () {
+		[$res, $fields] = restapi_test_devices();
+
+		$first = restapi_parse_query($fields, $res, ['read_mask' => 'description'], false, 'devices');
+		$token = restapi_page_token_encode(10, $first['binding']);
+
+		expect(restapi_parse_query($fields, $res, ['read_mask' => 'id, description', 'page_token' => $token], false, 'devices')['offset'])->toBe(10);
+		expect(restapi_test_error(fn () => restapi_parse_query($fields, $res, ['read_mask' => 'status', 'page_token' => $token], false, 'devices'))->reason)->toBe('PAGE_TOKEN_MISMATCH');
+	});
 });
 
 describe('SQL queries', function () {
@@ -251,6 +298,12 @@ describe('SQL queries', function () {
 		expect($e->status)->toBe(404);
 		expect($e->reason)->toBe('RESOURCE_NOT_FOUND');
 		expect($e->metadata)->toBe(['name' => 'sites/9']);
+		expect(restapi_error_body($e)['error']['details'][1])->toBe([
+			'@type'         => 'type.googleapis.com/google.rpc.ResourceInfo',
+			'resource_type' => 'restapi.cacti.net/Site',
+			'resource_name' => 'sites/9',
+			'description'   => 'No such Sites or you do not have access to it',
+		]);
 	});
 
 	it('refuses a relation to a field the resource does not define', function () {

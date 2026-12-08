@@ -251,14 +251,14 @@ List parameters:
 | `filter` | `filter=status = 3 AND description:core` | [AIP-160](https://google.aip.dev/160) filter expression. See below. |
 | `order_by` | `order_by=availability desc, description` | Comma list of fields, each optionally followed by `desc`. The id is always the final tie-breaker. |
 | `page_size` | `page_size=100` | Rows per page (default 50, maximum 500; both configurable). `0` means the default; a larger value is reduced to the maximum. |
-| `page_token` | `page_token=eyJvIjo1MCwi...` | The `next_page_token` of the previous response. Send the same `filter` and `order_by` with it. |
+| `page_token` | `page_token=eyJvIjo1MCwi...` | The `next_page_token` of the previous response. Send the same `filter`, `order_by` and `read_mask` with it. |
 | `skip` | `skip=200` | Rows to skip from the `page_token` position (or the start) ([AIP-158](https://google.aip.dev/158)). |
 | `read_mask` | `read_mask=id,description,status` | Fields to return ([AIP-157](https://google.aip.dev/157)); `read_mask=*` returns every field you may see. `name` and `id` are always included. Get accepts `read_mask` too and returns every field by default. |
 | `pretty` | `pretty=1` | Indented JSON. |
 
 **Filters** follow AIP-160:
 
-* Comparators: `=`, `!=`, `<`, `<=`, `>`, `>=`, `:` (case-insensitive substring of a string field, or equality on other types), and `field:*` (has a non-empty value). `=` on a string field accepts `*` as a wildcard: `description = "core-*"`.
+* Comparators: `=`, `!=`, `<`, `<=`, `>`, `>=`, `:` (case-insensitive substring of a string field, or equality on other types), `field:*` (has a non-empty value), and `field = null` / `field != null` (the value is or is not missing; `"null"` in quotes is the text). `=` on a string field accepts `*` as a wildcard: `description = "core-*"`.
 * Combine restrictions with `AND`, `OR`, `NOT` (or a leading `-`) and parentheses. A space between restrictions means `AND`. As in AIP-160, `OR` binds tighter than `AND`: `a = 1 OR a = 2 b = 3` is `(a = 1 OR a = 2) AND b = 3`.
 * A bare word or quoted string without a field, such as `filter=core` or `filter="core router"`, matches any of the resource's searchable fields.
 * Quote values that contain spaces, parentheses or colons, such as dates: `last_updated >= "2026-12-01T08:00:00Z"`. Booleans are `true` and `false`; dates also accept unix time.
@@ -286,7 +286,7 @@ A Get returns the resource itself: `{ "name": "devices/12", "id": 12, "descripti
 
 Because AIP-122 reserves `name` for the resource name, a column called `name` (site, template, tree and plugin names) is published as `display_name` ([AIP-148](https://google.aip.dev/148)).
 
-**Errors** are a `google.rpc.Status` ([AIP-193](https://google.aip.dev/193)) with the canonical code that matches the HTTP status, and always an `ErrorInfo` detail whose `reason` is stable and meant for programs. `BadRequest` names the request field at fault, and `RetryInfo` says when to try again after a `429`:
+**Errors** are a `google.rpc.Status` ([AIP-193](https://google.aip.dev/193)) with the canonical code that matches the HTTP status, and always an `ErrorInfo` detail whose `reason` is stable and meant for programs. `BadRequest` names the request field at fault, `ResourceInfo` names a resource that was not found (its `resource_type` matches the `google.api.resource` type in `/restapi.proto`, such as `restapi.cacti.net/Device`), and `RetryInfo` says when to try again after a `429`:
 
 ```json
 {
@@ -309,7 +309,7 @@ Because AIP-122 reserves `name` for the resource name, a column called `name` (s
 | 400 | `INVALID_ARGUMENT` | `INVALID_FILTER`, `UNKNOWN_FIELD`, `UNSUPPORTED_OPERATOR`, `INVALID_VALUE`, `FILTER_TOO_COMPLEX`, `INVALID_ORDER_BY`, `INVALID_PAGE_SIZE`, `INVALID_PAGE_TOKEN`, `PAGE_TOKEN_MISMATCH`, `INVALID_SKIP`, `INVALID_READ_MASK`, `UNKNOWN_PARAMETER`, `INVALID_RESOURCE_ID`, `INVALID_TIME`, `UNKNOWN_TIMESPAN`, `UNKNOWN_COLUMN` |
 | 401 | `UNAUTHENTICATED` | `API_KEY_MISSING`, `API_KEY_INVALID`, `API_KEY_EXPIRED`, `API_KEY_REVOKED`, `API_KEY_ADDRESS_DENIED`, `ACCOUNT_DISABLED`, `ACCOUNT_BLOCKED`, `API_REALM_MISSING` |
 | 403 | `PERMISSION_DENIED` | `HTTPS_REQUIRED` |
-| 404 | `NOT_FOUND` | `UNKNOWN_COLLECTION`, `RESOURCE_NOT_FOUND`, `GRAPH_NOT_FOUND`, `UNKNOWN_METHOD`, `UNKNOWN_PATH`, `NO_ITEM_ENDPOINT` |
+| 404 | `NOT_FOUND` | `UNKNOWN_COLLECTION`, `RESOURCE_NOT_FOUND`, `UNKNOWN_METHOD`, `UNKNOWN_PATH`, `NO_ITEM_ENDPOINT` |
 | 405 | `UNIMPLEMENTED` | `METHOD_NOT_ALLOWED` (any write method) |
 | 429 | `RESOURCE_EXHAUSTED` | `RATE_LIMIT_EXCEEDED` (metadata `limit`: `user` or `system`), `AUTH_FAILURES_EXCEEDED` |
 | 500 | `INTERNAL` | `INTERNAL_ERROR`, `QUERY_FAILED`, `RENDER_FAILED`, `EXPORT_FAILED` |
@@ -343,7 +343,7 @@ Nested collections follow the pattern `/{collection}/{id}/{child}`, for example 
 
 Every List response is capped. A request that sets no `page_size` (or `0`) gets the **Default Page Size** (50 rows), and a larger request than the **Maximum Page Size** (500 rows) is reduced to it, as AIP-158 requires. `total_size` is the number of rows that match, so a client can tell how many requests it needs.
 
-Page through a result by sending each response's `next_page_token` back as `page_token`, with the same `filter` and `order_by`; the last page has an empty `next_page_token`. The token is opaque and bound to the collection, filter and order, so replaying it against a different query fails with `PAGE_TOKEN_MISMATCH`.
+Page through a result by sending each response's `next_page_token` back as `page_token`, with the same `filter` and `order_by`; the last page has an empty `next_page_token`. The token is opaque and signed with HMAC-SHA256 using a key derived from the pepper in `config.php`, so an altered or forged token fails with `INVALID_PAGE_TOKEN`. It is bound to the collection, filter, order and read mask, so replaying it against a different query fails with `PAGE_TOKEN_MISMATCH`.
 
 To reach any row range directly, use `skip`: `skip=200&page_size=200` returns rows 201 to 400, and `skip=150&page_size=75` rows 151 to 225. With a `page_token`, `skip` counts from the token's position.
 

@@ -10,6 +10,7 @@
   * List responses are `{"<collection>": [...], "next_page_token", "total_size"}` and a Get returns the resource itself, in place of `data`/`meta`/`links`. Every row carries its resource name (`"name": "devices/12"`, AIP-122) instead of `_links`; a column called `name` is published as `display_name` (AIP-148).
   * Graph images, data export and export columns are custom methods (AIP-136): `/graphs/{id}:render`, `/graphs/{id}:export`, `/graphs/{id}:listColumns` and `/graph-templates/{id}:listColumns`.
   * `/restapi.proto` describes the collections a caller may see as a proto3 service with `google.api.http` and `google.api.resource` annotations, for gRPC gateways and generated clients.
+  * Closing the gaps with somethingwithproof's `plugin_rest`, while staying read-only: page tokens are signed with HMAC-SHA256 (key derived from the pepper) and also bound to `read_mask`; a not-found resource gets a `google.rpc.ResourceInfo` detail whose type matches `restapi.proto`; filters accept `field = null` and `field != null`.
   * The OpenAPI document describes all of the above, and its responses are keyed by status code again (`200`, `400`, ...) instead of `0`, `1`, ...
 * Paging and row limits:
   * Administrators set the default and maximum rows per request on **API > Limits** (*Rows per Request*), next to the rate limits. They are the existing *Default Page Size* and *Maximum Page Size* settings, still also under Settings > REST API.
