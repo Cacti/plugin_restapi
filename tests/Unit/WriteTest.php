@@ -373,6 +373,16 @@ describe('created objects', function () {
 		expect($sql[0])->toContain('k.user_id = 3');
 	});
 
+	it('does not turn a failed read-back into an answer', function () {
+		// only a filter that hides the new object is answered from the request; a query that fails is still an error
+		$GLOBALS['restapi_test_db']['assoc'] = fn (string $query): array|false => str_contains($query, 'FROM sites AS s') ? false : [];
+
+		$e = restapi_test_write_error(fn () => restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch'], restapi_write_definitions()['sites']['fields']));
+
+		expect($e->status)->toBe(500);
+		expect($e->reason)->toBe('QUERY_FAILED');
+	});
+
 	it('logs a create before reading the object back', function () {
 		$source = plugin_test_read_source('includes/dispatch.php');
 		$logged = strpos($source, 'restapi_write_log($ctx, \'create\'');
