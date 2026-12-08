@@ -72,6 +72,7 @@ function restapi_defaults(): array {
 		'restapi_builtin_plugins'     => 'on',
 		'restapi_public_path'         => '',
 		'restapi_cors_origins'        => '',
+		'restapi_writes_enabled'      => 'on',
 	];
 }
 
@@ -771,6 +772,18 @@ function restapi_acl_own_keys(int $user_id): string {
 }
 
 /**
+ * ACL of the operations collection: REST API administrators see every
+ * operation, others only their own.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_acl_own_operations(int $user_id): string {
+	return restapi_user_has_realm($user_id, ['restapi_admin.php']) ? '1 = 1' : 'o.user_id = ' . $user_id;
+}
+
+/**
  * Translated label for a key status.
  *
  * @param string $status Status from restapi_key_status().
@@ -1060,6 +1073,14 @@ function restapi_maintenance(bool $force = false): void {
 	db_execute('DELETE FROM plugin_restapi_keys
 		WHERE (revoked = "on" AND revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
 		OR (expires IS NOT NULL AND expires < DATE_SUB(NOW(), INTERVAL 90 DAY))');
+
+	// retry keys answer repeats for a day; finished operations stay a week
+	db_execute('DELETE FROM plugin_restapi_requests
+		WHERE created < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+
+	db_execute("DELETE FROM plugin_restapi_operations
+		WHERE state IN ('succeeded', 'failed', 'cancelled')
+		AND ended < DATE_SUB(NOW(), INTERVAL 7 DAY)");
 
 	restapi_send_reminders();
 }

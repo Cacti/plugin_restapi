@@ -1,6 +1,6 @@
 # Publishing Plugin Data Through the REST API
 
-Any Cacti plugin can publish **read-only** resources through the REST API plugin (`restapi`) without changing it. Your plugin describes its data; `restapi` decides the URL, applies Cacti permissions, validates and executes queries, writes the OpenAPI document and help pages, enforces rate limits, and filters the output.
+Any Cacti plugin can publish **read-only** resources through the REST API plugin (`restapi`) without changing it. (Changes through the API cover core Cacti objects only; a plugin's collections answer `POST`, `PATCH` and `DELETE` with `405`.) Your plugin describes its data; `restapi` decides the URL, applies Cacti permissions, validates and executes queries, writes the OpenAPI document and help pages, enforces rate limits, and filters the output.
 
 A complete, working example is in [`examples/restapiexample`](../examples/restapiexample/setup.php).
 

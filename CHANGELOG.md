@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0
+
+* The API can now change Cacti, not only read it. The API is unreleased, so this extends 1.2.1 rather than a published version.
+  * Create (`POST`), Update (`PATCH`) and Delete (AIP-133, 134, 135) for devices, sites, trees, tree items, graphs (create from a template, delete) and the caller's own API keys, through Cacti's own functions so a change has the same effects as in the UI. Children can be created under their parent (`POST /trees/3/items`, `/devices/12/graphs`).
+  * Actions as custom methods: `devices/{id}:enable`, `:disable`, `:reindex`, `:poll`, `keys/{id}:revoke`, `operations/{id}:cancel`.
+  * Long-running operations (AIP-151): `:reindex` and `:poll` return a `google.longrunning.Operation`; `/v1/operations` lists, gets, cancels and deletes them. Work runs in a background worker started by the request, or from the poller (`poller_bottom`); `cli/restapi.php --run-operations` runs the queue by hand.
+  * Retry keys (AIP-155): `Idempotency-Key` or `requestId` makes a repeated change return the first answer (`Idempotent-Replayed: true`).
+  * Update guards (AIP-154): every changeable object carries an `etag` (also the `ETag` of a Get); `If-Match` (412) or a body `etag` (409) refuse a change to an object that changed meanwhile. `updateMask` (AIP-134), output only members ignored and immutable fields refused (AIP-203).
+  * Permissions: a new **REST API Edit** realm under General Administration, plus Cacti's edit realm for the object and its per-tree authorization; key scopes still apply, and a key cannot create a key with wider scopes. *Allow Changes Through the API* (Settings > REST API) switches every change off. Every change is written to the Cacti log.
+  * SNMP credentials can be written but are never returned (`writeOnly` in OpenAPI, `INPUT_ONLY` in the proto).
+  * `openapi.json` documents every change with request bodies, and `restapi.proto` adds Create, Update, Delete and custom rpcs with `google.api.field_behavior` and `google.longrunning.operation_info`, plus the Operations rpcs.
+  * Unused methods (`PUT`, ...) still get `405` before Cacti loads; a path that does not support a method answers `405` with an `Allow` header. Cacti's CSRF check is deferred for `api.php`, whose requests carry a bearer key and no session cookie.
+  * New tables `plugin_restapi_operations` and `plugin_restapi_requests`; finished operations are kept a week and retry keys a day.
+
 ## 1.2.1
 
 * The API now follows Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. The API has not been released, so the earlier conventions are replaced rather than kept alongside:

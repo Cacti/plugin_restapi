@@ -172,7 +172,16 @@ function restapi_proto_document(array $resources, int $user_id): string {
 		}
 	}
 
+	$operations = false;
+
 	foreach ($resources as $res) {
+		// operations are google.longrunning.Operation, described by the Operations rpcs below
+		if (!empty($res['row_format'])) {
+			$operations = true;
+
+			continue;
+		}
+
 		$msg     = $names[$res['path']];
 		$plural  = $plurals[$res['path']];
 		$fields  = restapi_resource_fields($res, $user_id);
@@ -206,9 +215,26 @@ function restapi_proto_document(array $resources, int $user_id): string {
 			$messages .= "  string name = 1 [(google.api.field_behavior) = IDENTIFIER];\n";
 		}
 
+		$write    = restapi_write_definition($res);
+		$writable = $write !== null ? $write['fields'] : [];
+
 		foreach ($fields as $fname => $field) {
 			$messages .= restapi_proto_comment($field['description'], '  ');
-			$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . ($numbers[$fname] + 2) . ";\n";
+			$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . ($numbers[$fname] + 2) . restapi_proto_behavior($write, $writable[$fname] ?? null) . ";\n";
+		}
+
+		if ($write !== null) {
+			$next = count($res['fields']) + 2;
+
+			$messages .= "  // AIP-154 etag: send it back with a change to make sure nothing changed in between.\n  string etag = " . $next . ";\n";
+
+			foreach ($writable as $fname => $field) {
+				if (!isset($res['fields'][$fname])) {
+					$next++;
+					$messages .= restapi_proto_comment($field['description'] ?? '', '  ');
+					$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . $next . " [(google.api.field_behavior) = INPUT_ONLY];\n";
+				}
+			}
 		}
 
 		$messages .= "}\n\n";
@@ -224,6 +250,13 @@ function restapi_proto_document(array $resources, int $user_id): string {
 		$messages .= "message Get{$msg}Request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    (google.api.resource_reference).type = \"$type\"\n  ];\n  google.protobuf.FieldMask read_mask = 2;\n}\n\n";
 
 		$rpcs .= "  rpc Get$msg(Get{$msg}Request) returns ($msg) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/{name=' . $res['path'] . '/*}"' . $bindings('') . " };\n  }\n\n";
+
+		if ($write !== null) {
+			[$write_rpcs, $write_messages] = restapi_proto_writes($res, $write, $msg, $type, $resources);
+
+			$rpcs .= $write_rpcs;
+			$messages .= $write_messages;
+		}
 
 		foreach ($res['children'] as $child => $rel) {
 			$child_res = restapi_resource($rel['resource'], $res['plugin']);
@@ -265,6 +298,16 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 	$meta = '';
 
+	if ($operations) {
+		$meta .= "  // AIP-151 long-running operations.\n" .
+			"  rpc ListOperations(google.longrunning.ListOperationsRequest) returns (google.longrunning.ListOperationsResponse) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/operations\" };\n  }\n\n" .
+			"  rpc GetOperation(google.longrunning.GetOperationRequest) returns (google.longrunning.Operation) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n" .
+			"  rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { post: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}:cancel\" body: \"*\" };\n  }\n\n" .
+			"  rpc DeleteOperation(google.longrunning.DeleteOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { delete: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n";
+
+		$messages .= "// Metadata of a long-running operation.\nmessage OperationMetadata {\n  // What is done, such as device.reindex.\n  string verb = 1;\n  // Resource name acted on.\n  string target = 2;\n  // queued, running, succeeded, failed or cancelled.\n  string state = 3;\n  int32 progress_percent = 4;\n  bool cancel_requested = 5;\n  google.protobuf.Timestamp create_time = 6;\n  google.protobuf.Timestamp start_time = 7;\n  google.protobuf.Timestamp end_time = 8;\n}\n\n";
+	}
+
 	foreach (['Me' => 'me', 'Version' => 'version', 'Health' => 'health', 'Timespans' => 'timespans'] as $verb => $path) {
 		$meta .= "  rpc Get$verb(google.protobuf.Empty) returns (google.protobuf.Struct) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . '/' . $path . "\" };\n  }\n\n";
 	}
@@ -275,8 +318,114 @@ function restapi_proto_document(array $resources, int $user_id): string {
 		'// ' . RESTAPI_ERROR_DOMAIN . ".\n\n" .
 		"syntax = \"proto3\";\n\npackage cacti.restapi." . RESTAPI_API_VERSION . ";\n\n" .
 		"import \"google/api/annotations.proto\";\nimport \"google/api/field_behavior.proto\";\n" .
-		"import \"google/api/httpbody.proto\";\nimport \"google/api/resource.proto\";\nimport \"google/protobuf/empty.proto\";\n" .
+		"import \"google/api/httpbody.proto\";\nimport \"google/api/resource.proto\";\nimport \"google/longrunning/operations.proto\";\nimport \"google/protobuf/empty.proto\";\n" .
 		"import \"google/protobuf/field_mask.proto\";\nimport \"google/protobuf/struct.proto\";\nimport \"google/protobuf/timestamp.proto\";\n\n" .
-		"// Read-only access to Cacti. Every method is an HTTP GET.\nservice CactiApi {\n" .
+		"// Access to Cacti. Reads are HTTP GET; changes need REST API Edit and the Cacti permission\n// for the object, accept a retry key (request_id or Idempotency-Key) and an etag.\nservice CactiApi {\n" .
 		$meta . rtrim($rpcs) . "\n}\n\n" . rtrim($messages) . "\n";
+}
+
+/**
+ * The field_behavior annotation of a field of a changeable resource.
+ *
+ * @param RestapiWrite|null      $write Write definition, null for a read-only resource.
+ * @param RestapiWriteField|null $field Writable field definition, null when not writable.
+ *
+ * @return string
+ */
+function restapi_proto_behavior(?array $write, ?array $field): string {
+	if ($write === null) {
+		return '';
+	}
+
+	if ($field === null) {
+		return ' [(google.api.field_behavior) = OUTPUT_ONLY]';
+	}
+
+	$behaviors = [];
+
+	if (!empty($field['required'])) {
+		$behaviors[] = 'REQUIRED';
+	}
+
+	if (!empty($field['create_only'])) {
+		$behaviors[] = 'IMMUTABLE';
+	}
+
+	if (!cacti_sizeof($behaviors)) {
+		return '';
+	}
+
+	return ' [' . implode(', ', array_map(function (string $behavior): string {
+		return '(google.api.field_behavior) = ' . $behavior;
+	}, $behaviors)) . ']';
+}
+
+/**
+ * Create, Update, Delete and custom method rpcs of a changeable resource.
+ *
+ * @param RestapiResource               $res       Resource.
+ * @param RestapiWrite                  $write     Write definition.
+ * @param string                        $msg       Message name.
+ * @param string                        $type      google.api.resource type.
+ * @param array<string,RestapiResource> $resources Resources described.
+ *
+ * @return array{0:string,1:string} Rpcs and messages.
+ */
+function restapi_proto_writes(array $res, array $write, string $msg, string $type, array $resources): array {
+	$rpcs     = '';
+	$messages = '';
+	$version  = RESTAPI_API_VERSION;
+	$field    = restapi_snake_name($msg);
+	$path     = $res['path'];
+	$ref      = "(google.api.resource_reference).type = \"$type\"";
+
+	if (isset($write['create'])) {
+		$parents = [];
+
+		foreach ($resources as $parent) {
+			foreach ($parent['children'] as $child => $rel) {
+				if ($rel['resource'] === $path && $parent['plugin'] === '') {
+					$parents[] = '      additional_bindings { post: "/' . $version . '/{parent=' . $parent['path'] . '/*}/' . $child . '" body: "' . $field . "\" }\n";
+				}
+			}
+		}
+
+		$messages .= "message Create{$msg}Request {\n" .
+			(cacti_sizeof($parents) ? "  // Parent resource name when created under it, such as trees/3; sets the parent field.\n  string parent = 1;\n" : '') .
+			"  $msg $field = 2 [(google.api.field_behavior) = REQUIRED];\n" .
+			"  // AIP-155 retry key.\n  string request_id = 3;\n}\n\n";
+
+		$rpcs .= "  rpc Create$msg(Create{$msg}Request) returns ($msg) {\n    option (google.api.http) = {\n      post: \"/$version/$path\"\n      body: \"$field\"\n" . implode('', $parents) . "    };\n  }\n\n";
+	}
+
+	if (isset($write['update'])) {
+		$messages .= "message Update{$msg}Request {\n  $msg $field = 1 [(google.api.field_behavior) = REQUIRED];\n  google.protobuf.FieldMask update_mask = 2;\n  string request_id = 3;\n}\n\n";
+
+		$rpcs .= "  rpc Update$msg(Update{$msg}Request) returns ($msg) {\n    option (google.api.http) = { patch: \"/$version/{" . $field . ".name=$path/*}\" body: \"$field\" };\n  }\n\n";
+	}
+
+	if (isset($write['delete'])) {
+		$extra  = '';
+		$number = 3;
+
+		foreach ($write['delete_params'] ?? [] as $param) {
+			$extra .= '  bool ' . $param . ' = ' . $number++ . ";\n";
+		}
+
+		$messages .= "message Delete{$msg}Request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    $ref\n  ];\n  string etag = 2;\n" . $extra . '  string request_id = ' . $number . ";\n}\n\n";
+
+		$rpcs .= "  rpc Delete$msg(Delete{$msg}Request) returns (google.protobuf.Empty) {\n    option (google.api.http) = { delete: \"/$version/{name=$path/*}\" };\n  }\n\n";
+	}
+
+	foreach ($write['methods'] ?? [] as $method => $def) {
+		$rpc     = restapi_proto_camel($method) . $msg;
+		$returns = isset($def['operation']) ? 'google.longrunning.Operation' : (!empty($def['empty']) ? 'google.protobuf.Empty' : $msg);
+		$info    = isset($def['operation']) ? "\n    option (google.longrunning.operation_info) = {\n      response_type: \"$msg\"\n      metadata_type: \"OperationMetadata\"\n    };" : '';
+
+		$messages .= "message {$rpc}Request {\n  string name = 1 [\n    (google.api.field_behavior) = REQUIRED,\n    $ref\n  ];\n  string request_id = 2;\n}\n\n";
+		$rpcs .= restapi_proto_comment($def['description'] ?? '', '  ');
+		$rpcs .= "  rpc $rpc({$rpc}Request) returns ($returns) {\n    option (google.api.http) = { post: \"/$version/{name=$path/*}:$method\" body: \"*\" };$info\n  }\n\n";
+	}
+
+	return [$rpcs, $messages];
 }

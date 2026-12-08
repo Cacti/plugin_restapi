@@ -25,15 +25,16 @@
 /**
  * Request state shared with the shutdown handler for usage accounting.
  *
- * @return array{key_id:int,user_id:int,label:string,ip:string,start:float}
+ * @return RestapiRequestState
  */
 function &restapi_request_state(): array {
 	static $state = [
-		'key_id'  => 0,
-		'user_id' => 0,
-		'label'   => '(invalid path)',
-		'ip'      => '',
-		'start'   => 0.0,
+		'key_id'     => 0,
+		'user_id'    => 0,
+		'label'      => '(invalid path)',
+		'ip'         => '',
+		'start'      => 0.0,
+		'request_id' => '',
 	];
 
 	return $state;
@@ -108,12 +109,12 @@ function restapi_cors_headers(string $origin, string $setting, bool $preflight):
 
 	$headers = [
 		'Access-Control-Allow-Origin'   => $any ? '*' : $origin,
-		'Access-Control-Expose-Headers' => 'ETag, Retry-After, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, Content-Disposition',
+		'Access-Control-Expose-Headers' => 'ETag, Idempotent-Replayed, Retry-After, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit-Policy, Content-Disposition',
 	];
 
 	if ($preflight) {
-		$headers['Access-Control-Allow-Methods'] = 'GET, HEAD, OPTIONS';
-		$headers['Access-Control-Allow-Headers'] = 'Authorization, If-None-Match';
+		$headers['Access-Control-Allow-Methods'] = 'GET, HEAD, POST, PATCH, DELETE, OPTIONS';
+		$headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, If-Match, If-None-Match, Idempotency-Key';
 		$headers['Access-Control-Max-Age']       = '600';
 	}
 
@@ -147,15 +148,21 @@ function restapi_auth_error(string $reason): RestApiError {
  * the resource name after a colon: /graphs/12:render.
  *
  * @param array<int,string> $segments Path segments after /v1.
+ * @param string            $http     HTTP method; HEAD is routed as GET.
  *
  * @return RestapiRoute
  *
  * @throws RestApiError
  */
-function restapi_route(array $segments): array {
+function restapi_route(array $segments, string $http = 'GET'): array {
 	$route = ['type' => 'index', 'res' => null, 'id' => 0, 'child' => '', 'cost' => 1, 'label' => '/'];
+	$read  = ($http === 'GET' || $http === 'HEAD');
 
 	if (!cacti_sizeof($segments)) {
+		if (!$read) {
+			throw restapi_method_error($http, 'GET');
+		}
+
 		return $route;
 	}
 
@@ -173,10 +180,18 @@ function restapi_route(array $segments): array {
 	$meta = ['me' => 'me', 'version' => 'version', 'health' => 'health', 'openapi.json' => 'openapi', 'restapi.proto' => 'proto', 'timespans' => 'timespans'];
 
 	if ($method === '' && isset($meta[$first]) && count($segments) === 1) {
+		if (!$read) {
+			throw restapi_method_error($http, 'GET');
+		}
+
 		return array_merge($route, ['type' => $meta[$first], 'label' => '/' . $first]);
 	}
 
 	if ($method === '' && $first === 'resources') {
+		if (!$read) {
+			throw restapi_method_error($http, 'GET');
+		}
+
 		$name = implode('/', array_slice($segments, 1));
 
 		return array_merge($route, ['type' => $name === '' ? 'resources' : 'resource-one', 'child' => $name, 'label' => '/resources']);
@@ -210,15 +225,19 @@ function restapi_route(array $segments): array {
 			throw restapi_unknown_method($method);
 		}
 
-		$route['type'] = 'list';
+		if ($read) {
+			$route['type'] = 'list';
 
-		return $route;
+			return $route;
+		}
+
+		return restapi_route_create($route, $http);
 	}
 
 	$route['id'] = restapi_route_id($res, $rest[0]);
 
 	if (count($rest) === 1) {
-		return restapi_route_item($route, $method);
+		return restapi_route_item($route, $method, $http);
 	}
 
 	if (isset($res['children'][$rest[1]])) {
@@ -235,7 +254,16 @@ function restapi_route(array $segments): array {
 				$route['cost'] = $child_res['cost'];
 			}
 
-			return $route;
+			if ($read) {
+				return $route;
+			}
+
+			// a child created under its parent: POST trees/1/items; Create refuses a child that cannot be created
+			$route['parent'] = ['res' => $res, 'id' => $route['id'], 'field' => $rel['field'], 'child' => $child];
+			$route['res']    = $child_res;
+			$route['id']     = 0;
+
+			return restapi_route_create($route, $http);
 		}
 
 		// a child addressed through its parent: devices/1/graphs/12
@@ -246,7 +274,7 @@ function restapi_route(array $segments): array {
 			$route['id']     = restapi_route_id($child_res, $rest[2]);
 			$route['label']  = '/' . $res['path'] . '/{id}/' . $child . '/{id}';
 
-			return restapi_route_item($route, $method);
+			return restapi_route_item($route, $method, $http);
 		}
 	}
 
@@ -279,20 +307,40 @@ function restapi_route_id(array $res, string $segment): int|string {
 }
 
 /**
- * Finish the route of an item: a Get, or one of its custom methods.
+ * Finish the route of an item: Get, Update (PATCH), Delete, or one of its
+ * custom methods (GET for reads such as :render, POST for changes such as
+ * :reindex).
  *
  * @param RestapiItemRoute $route  Route with res and id set.
- * @param string           $method Custom method after the colon, '' for Get.
+ * @param string           $method Custom method after the colon, '' for none.
+ * @param string           $http   HTTP method.
  *
  * @return RestapiItemRoute
  *
  * @throws RestApiError
  */
-function restapi_route_item(array $route, string $method): array {
-	$res = $route['res'];
+function restapi_route_item(array $route, string $method, string $http = 'GET'): array {
+	$res   = $route['res'];
+	$read  = ($http === 'GET' || $http === 'HEAD');
+	$write = restapi_write_definition($res);
+	$base  = isset($route['parent']) ? $route['label'] : '/' . $res['path'] . '/{id}';
 
 	if ($method === '') {
-		$route['type'] = 'item';
+		$allowed = array_merge(['GET'], isset($write['update']) ? ['PATCH'] : [], isset($write['delete']) ? ['DELETE'] : []);
+
+		if ($read) {
+			$route['type'] = 'item';
+
+			return $route;
+		}
+
+		if (!in_array($http, $allowed, true)) {
+			throw restapi_method_error($http, implode(', ', $allowed));
+		}
+
+		$route['type']  = $http === 'PATCH' ? 'update' : 'delete';
+		$route['cost']  = 5;
+		$route['label'] = $http . ' ' . $base;
 
 		return $route;
 	}
@@ -302,15 +350,72 @@ function restapi_route_item(array $route, string $method): array {
 		'graphTemplates' => ['listColumns' => ['template-columns', 1]],
 	];
 
-	if ($res['plugin'] !== '' || !isset($methods[$res['path']][$method])) {
-		throw restapi_unknown_method($method);
+	if ($res['plugin'] === '' && isset($methods[$res['path']][$method])) {
+		if (!$read) {
+			throw restapi_method_error($http, 'GET');
+		}
+
+		[$route['type'], $route['cost']] = $methods[$res['path']][$method];
+
+		$route['label'] = $base . ':' . $method;
+
+		return $route;
 	}
 
-	[$route['type'], $route['cost']] = $methods[$res['path']][$method];
+	if (isset($write['methods'][$method])) {
+		if ($http !== 'POST') {
+			throw restapi_method_error($http, 'POST');
+		}
 
-	$route['label'] = (isset($route['parent']) ? $route['label'] : '/' . $res['path'] . '/{id}') . ':' . $method;
+		$route['type']   = 'write-method';
+		$route['method'] = $method;
+		$route['cost']   = isset($write['methods'][$method]['operation']) ? 10 : 5;
+		$route['label']  = 'POST ' . $base . ':' . $method;
+
+		return $route;
+	}
+
+	throw restapi_unknown_method($method);
+}
+
+/**
+ * Route a Create: POST to a collection, or to a child collection under its
+ * parent (the parent field is then set from the path).
+ *
+ * @param RestapiRoute $route Route with res set.
+ * @param string       $http  HTTP method.
+ *
+ * @return RestapiRoute
+ *
+ * @throws RestApiError
+ */
+function restapi_route_create(array $route, string $http): array {
+	$write = $route['res'] !== null ? restapi_write_definition($route['res']) : null;
+
+	if ($http !== 'POST' || !isset($write['create'])) {
+		throw restapi_method_error($http, isset($write['create']) ? 'GET, POST' : 'GET');
+	}
+
+	$route['type']  = 'create';
+	$route['cost']  = 5;
+	$route['label'] = 'POST ' . (isset($route['parent']) ? '/' . $route['parent']['res']['path'] . '/{id}/' . $route['parent']['child'] : '/' . $route['res']['path']);
 
 	return $route;
+}
+
+/**
+ * The error for an HTTP method the path does not support. Like
+ * grpc-gateway: 405 with UNIMPLEMENTED, and the methods it does support.
+ *
+ * @param string $http    Method used.
+ * @param string $allowed Methods the path supports.
+ *
+ * @return RestApiError
+ */
+function restapi_method_error(string $http, string $allowed): RestApiError {
+	$allow = implode(', ', array_unique(array_merge(explode(', ', $allowed), in_array('GET', explode(', ', $allowed), true) ? ['HEAD'] : [], ['OPTIONS'])));
+
+	return new RestApiError(405, 'METHOD_NOT_ALLOWED', $http . ' is not supported here; this path allows ' . $allowed, ['method' => substr($http, 0, 16), 'allowed' => $allowed], ['Allow' => $allow]);
 }
 
 /**

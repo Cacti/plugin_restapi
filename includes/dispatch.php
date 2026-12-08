@@ -42,7 +42,16 @@
  */
 function restapi_send(int $status, mixed $data, array $headers = [], string $type = 'application/json', bool $json_names = true): never {
 	$body = restapi_response_body($data, $json_names);
-	$etag = '"' . sha1($body) . '"';
+	$etag = isset($headers['ETag']) ? $headers['ETag'] : '"' . sha1($body) . '"';
+
+	unset($headers['ETag']);
+
+	// a change made with a retry key keeps its answer for the retries
+	$state = restapi_request_state();
+
+	if ($state['request_id'] !== '') {
+		restapi_request_finish($state['key_id'], $state['request_id'], $status, $body);
+	}
 
 	restapi_common_headers();
 
@@ -290,7 +299,7 @@ function restapi_api_main(): never {
 	if ($preflight) {
 		$state['label'] = '(preflight)';
 
-		header('Allow: GET, HEAD, OPTIONS');
+		header('Allow: GET, HEAD, POST, PATCH, DELETE, OPTIONS');
 		http_response_code(204);
 
 		exit;
@@ -364,7 +373,7 @@ function restapi_api_main(): never {
 
 		restapi_key_touch($key, $state['ip'], $path);
 
-		$route          = restapi_route($segments);
+		$route          = restapi_route($segments, restapi_str($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 		$state['label'] = $route['label'];
 
 		$rate    = restapi_rate_check($user_id, (float) $route['cost']);
@@ -378,8 +387,12 @@ function restapi_api_main(): never {
 			throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Unknown collection. See /v1/resources for the list.');
 		}
 
-		if (isset($route['parent']) && $route['res'] !== null) {
+		if (isset($route['parent']) && $route['res'] !== null && $route['type'] !== 'create') {
 			restapi_require_child($route, $user_id);
+		}
+
+		if (in_array($route['type'], ['create', 'update', 'delete', 'write-method'], true)) {
+			restapi_write_dispatch($route, $user, $key, $headers);
 		}
 
 		restapi_dispatch($route, $user, $key, $headers);
@@ -499,8 +512,19 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 		case 'item':
 			if ($route_res !== null) {
 				$result = restapi_run_query($route_res, $user_id, $_GET, [['id', 'eq', [$route['id']]]], true);
+				$data   = $result['data'];
 
-				restapi_send(200, $result['data'], $headers);
+				// a resource that can be changed carries its etag (AIP-154); without a read mask it is also the ETag header, for If-Match
+				if (restapi_write_definition($route_res) !== null && is_array($data) && empty($route_res['row_format'])) {
+					$full         = isset($_GET['read_mask']) ? restapi_run_query($route_res, $user_id, [], [['id', 'eq', [$route['id']]]], true)['data'] : $data;
+					$data['etag'] = restapi_etag(is_array($full) ? $full : []);
+
+					if (!isset($_GET['read_mask'])) {
+						$headers['ETag'] = '"' . $data['etag'] . '"';
+					}
+				}
+
+				restapi_send(200, $data, $headers);
 			}
 
 			break;
@@ -559,4 +583,285 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 	}
 
 	throw new RestApiError(404, 'UNKNOWN_PATH', 'Unknown path');
+}
+
+/**
+ * Read and decode the request body.
+ *
+ * @return array<string,mixed>
+ *
+ * @throws RestApiError
+ */
+function restapi_request_body(): array {
+	$raw = file_get_contents('php://input', false, null, 0, RESTAPI_WRITE_MAX_BODY + 1);
+
+	return restapi_write_parse_body($raw === false ? '' : $raw, restapi_str($_SERVER['CONTENT_TYPE'] ?? ($_SERVER['HTTP_CONTENT_TYPE'] ?? '')));
+}
+
+/**
+ * Query parameters a change accepts besides the retry key and pretty.
+ *
+ * @param string       $type  Route type.
+ * @param RestapiWrite $write Write definition.
+ *
+ * @return array<string>
+ */
+function restapi_write_params(string $type, array $write): array {
+	return match ($type) {
+		'update' => ['update_mask'],
+		'delete' => array_merge(['etag'], $write['delete_params'] ?? []),
+		default  => [],
+	};
+}
+
+/**
+ * The function that makes a Create, Update or Delete of a collection.
+ *
+ * @param RestapiWrite $write  Write definition.
+ * @param string       $action create, update or delete.
+ *
+ * @return callable-string
+ *
+ * @throws RestApiError
+ */
+function restapi_write_handler(array $write, string $action): string {
+	$handler = match ($action) {
+		'create' => $write['create'] ?? null,
+		'update' => $write['update'] ?? null,
+		default  => $write['delete'] ?? null,
+	};
+
+	if ($handler === null) {
+		throw new RestApiError(500, 'INTERNAL_ERROR', 'The collection has no ' . $action . ' handler');
+	}
+
+	return $handler;
+}
+
+/**
+ * Make a change: Create, Update, Delete or a custom method. The caller
+ * must hold REST API Edit and the Cacti permission for the object; the
+ * object must be visible to them; an etag or If-Match guards against
+ * changing something that changed meanwhile; a retry key makes a repeat
+ * of the same request return the first answer. Exits.
+ *
+ * @param RestapiRoute         $route   Route.
+ * @param RestapiRow           $user    User row.
+ * @param RestapiRow           $key     Key row.
+ * @param array<string,string> $headers Rate limit headers.
+ *
+ * @return never
+ *
+ * @throws RestApiError
+ */
+function restapi_write_dispatch(array $route, array $user, array $key, array $headers): never {
+	$res = $route['res'];
+
+	if ($res === null) {
+		throw new RestApiError(404, 'UNKNOWN_PATH', 'Unknown path');
+	}
+
+	$write   = restapi_write_definition($res) ?? ['fields' => []];
+	$user_id = (int) $user['id'];
+	$key_id  = (int) $key['id'];
+	$type    = $route['type'];
+	$ctx     = ['user_id' => $user_id, 'key_id' => $key_id, 'scopes' => (string) $key['scopes'], 'username' => (string) $user['username']];
+
+	restapi_write_allowed($write, $user_id);
+
+	// a change must find the object it changes, even a device the user hides once disabled
+	restapi_acl_hide_disabled(false);
+
+	$allowed = array_merge(['request_id', 'pretty'], restapi_write_params($type, $write));
+
+	foreach (array_keys($_GET) as $param) {
+		if (!in_array($param, $allowed, true)) {
+			$names = restapi_json_names($allowed);
+
+			throw new RestApiError(400, 'UNKNOWN_PARAMETER', 'Unknown query parameter "' . substr(restapi_json_name((string) $param), 0, 64) . '". Allowed: ' . implode(', ', $names), ['allowed' => $names], [], (string) $param);
+		}
+	}
+
+	$body = restapi_request_body();
+
+	// Cacti functions record who made a change from the session
+	$_SESSION['sess_user_id'] = $user_id;
+
+	$request_id = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? null);
+
+	if ($request_id !== '') {
+		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type . ':' . ($route['method'] ?? ''), $route['label'] . '/' . $route['id'], $_GET, $body));
+
+		if ($stored !== null) {
+			restapi_common_headers();
+
+			foreach ($headers as $name => $value) {
+				header($name . ': ' . $value);
+			}
+
+			header('Idempotent-Replayed: true');
+			header('Content-Type: application/json; charset=utf-8');
+			http_response_code($stored['status']);
+			restapi_response_bytes(strlen($stored['body']));
+
+			print $stored['body'];
+
+			exit;
+		}
+
+		$state               = &restapi_request_state();
+		$state['request_id'] = $request_id;
+	}
+
+	$get = function (int|string $id) use ($res, $user_id): array {
+		$data = restapi_run_query($res, $user_id, [], [['id', 'eq', [$id]]], true)['data'];
+
+		return is_array($data) ? $data : [];
+	};
+
+	$name = $res['path'] . '/' . $route['id'];
+
+	if ($type === 'create') {
+		if (isset($route['parent'])) {
+			$parent = $route['parent'];
+
+			// the parent must be visible, and the body may not name another one
+			restapi_run_query($parent['res'], $user_id, ['read_mask' => 'id'], [['id', 'eq', [$parent['id']]]], true);
+
+			foreach (array_keys($body) as $member) {
+				if (restapi_field_key((string) $member, [$parent['field'] => true]) !== null) {
+					if ($body[$member] != $parent['id']) {
+						throw new RestApiError(400, 'INVALID_VALUE', restapi_json_name($parent['field']) . ' must be ' . $parent['id'] . ', the parent in the path', [], [], restapi_json_name($parent['field']));
+					}
+
+					unset($body[$member]);
+				}
+			}
+
+			$body[$parent['field']] = (int) $parent['id'];
+		}
+
+		$values = restapi_write_values($body, restapi_write_fields($write, true), array_keys($res['fields']), true);
+
+		$created = call_user_func(restapi_write_handler($write, 'create'), $values, $ctx);
+		$id      = is_array($created) ? $created['id'] : $created;
+
+		if (!is_int($id) && !is_string($id)) {
+			throw new RestApiError(500, 'SAVE_FAILED', 'The object was not created. See the Cacti log for details.');
+		}
+		$data    = $get($id);
+
+		$data['etag'] = restapi_etag($data);
+
+		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
+
+		restapi_send(200, is_array($created) ? $data + (array) ($created['extra'] ?? []) : $data, $headers);
+	}
+
+	$id      = $route['id'];
+	$current = $get($id);
+	$etag    = restapi_etag($current);
+
+	if (isset($write['authorize'])) {
+		call_user_func($write['authorize'], (int) $id, $user_id);
+	}
+
+	if ($type === 'delete' && isset($_GET['etag']) && is_string($_GET['etag'])) {
+		$body['etag'] = $_GET['etag'];
+	}
+
+	if (empty($res['row_format'])) {
+		restapi_etag_check(restapi_str($_SERVER['HTTP_IF_MATCH'] ?? ''), $body, $etag, $name);
+	}
+
+	switch ($type) {
+		case 'update':
+			$fields = restapi_write_fields($write, false);
+
+			// AIP-203: an immutable field may be sent back unchanged, never changed
+			foreach ($write['fields'] as $field_name => $field) {
+				if (empty($field['create_only'])) {
+					continue;
+				}
+
+				foreach ($body as $member => $value) {
+					if (restapi_field_key((string) $member, [$field_name => true]) !== null && array_key_exists($field_name, $current) && $value != $current[$field_name]) {
+						throw new RestApiError(400, 'IMMUTABLE_FIELD', restapi_json_name($field_name) . ' cannot be changed after the object is created', ['field' => restapi_json_name($field_name)], [], restapi_json_name($field_name));
+					}
+				}
+			}
+
+			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($_GET['update_mask'] ?? null, $fields));
+
+			if (cacti_sizeof($values)) {
+				call_user_func(restapi_write_handler($write, 'update'), $id, $values, $current, $ctx);
+
+				restapi_write_log($ctx, 'update', $name, array_keys($values));
+			}
+
+			$data         = $get($id);
+			$data['etag'] = restapi_etag($data);
+
+			restapi_send(200, $data, $headers);
+		case 'delete':
+			call_user_func(restapi_write_handler($write, 'delete'), $id, $_GET, $current, $ctx);
+
+			restapi_write_log($ctx, 'delete', $name);
+
+			// google.protobuf.Empty
+			restapi_send(200, new stdClass(), $headers);
+		case 'write-method':
+			$method = $route['method'] ?? '';
+			$def    = $write['methods'][$method] ?? [];
+
+			if (isset($def['operation'])) {
+				if (isset($def['prepare'])) {
+					call_user_func($def['prepare'], (int) $id);
+				}
+
+				$operation = restapi_operation_create($user_id, $key_id, $def['operation'], $name, ['device_id' => (int) $id]);
+				$handler   = restapi_operation_handlers()[$def['operation']] ?? null;
+
+				if ($handler !== null && !$handler['after_poll']) {
+					restapi_operations_kick();
+				}
+
+				restapi_write_log($ctx, $method, $name, ['operations/' . $operation]);
+
+				restapi_send(200, restapi_operation_document(restapi_operation_row($operation)), $headers);
+			}
+
+			if (!isset($def['handler'])) {
+				throw new RestApiError(500, 'INTERNAL_ERROR', 'The method ' . $method . ' has no handler');
+			}
+
+			call_user_func($def['handler'], $id, $body, $current, $ctx);
+
+			restapi_write_log($ctx, $method, $name);
+
+			if (!empty($def['empty'])) {
+				restapi_send(200, new stdClass(), $headers);
+			}
+
+			$data         = $get($id);
+			$data['etag'] = restapi_etag($data);
+
+			restapi_send(200, $data, $headers);
+	}
+
+	throw new RestApiError(404, 'UNKNOWN_PATH', 'Unknown path');
+}
+
+/**
+ * Record a change in the Cacti log.
+ *
+ * @param array<string,mixed> $ctx    Caller.
+ * @param string              $action create, update, delete or a method.
+ * @param string              $name   Resource name.
+ * @param array<string>       $detail Changed fields or the operation.
+ *
+ * @return void
+ */
+function restapi_write_log(array $ctx, string $action, string $name, array $detail = []): void {
+	cacti_log('RESTAPI event=write action=' . $action . ' name=' . $name . ' user=' . restapi_str($ctx['username'] ?? '') . ' key=' . restapi_int($ctx['key_id'] ?? 0) . (cacti_sizeof($detail) ? ' detail=' . implode(',', $detail) : ''), false, 'RESTAPI');
 }

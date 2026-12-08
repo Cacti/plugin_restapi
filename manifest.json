@@ -29,6 +29,7 @@
         "pnpm-lock.yaml",
         "restapi.php",
         "restapi_admin.php",
+        "restapi_edit.php",
         "restapi_keys.php",
         "scripts/",
         "setup.php",

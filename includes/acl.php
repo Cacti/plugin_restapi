@@ -30,6 +30,25 @@
  */
 
 /**
+ * Whether row permissions honour the user's "hide disabled devices"
+ * preference. A change made through the API must still find the device it
+ * just disabled, so writes turn the preference off for the request.
+ *
+ * @param bool|null $honour New value, or null to read.
+ *
+ * @return bool
+ */
+function restapi_acl_hide_disabled(?bool $honour = null): bool {
+	static $value = true;
+
+	if ($honour !== null) {
+		$value = $honour;
+	}
+
+	return $value;
+}
+
+/**
  * Base WHERE shared by the device and graph subqueries: skip deleted
  * devices and honour the user's "hide disabled devices" preference.
  *
@@ -40,7 +59,7 @@
 function restapi_acl_base_where(int $user_id): string {
 	$where = "WHERE ((h.id > 0 AND h.deleted = '') OR h.id IS NULL)";
 
-	if (read_user_setting('hide_disabled', false, false, $user_id) == 'on') {
+	if (restapi_acl_hide_disabled() && read_user_setting('hide_disabled', false, false, $user_id) == 'on') {
 		$where .= " AND (h.disabled = '' OR h.disabled IS NULL)";
 	}
 
@@ -57,8 +76,8 @@ function restapi_acl_base_where(int $user_id): string {
 function restapi_acl_device_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	if (isset($cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')])) {
+		return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')];
 	}
 
 	$where = restapi_acl_base_where($user_id);
@@ -67,7 +86,7 @@ function restapi_acl_device_sql(int $user_id): string {
 		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
-	return $cache[$user_id] = "SELECT DISTINCT h.id
+	return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')] = "SELECT DISTINCT h.id
 		FROM host AS h
 		LEFT JOIN graph_local AS gl
 		ON h.id = gl.host_id
@@ -88,8 +107,8 @@ function restapi_acl_device_sql(int $user_id): string {
 function restapi_acl_graph_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	if (isset($cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')])) {
+		return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')];
 	}
 
 	$where = restapi_acl_base_where($user_id);
@@ -102,7 +121,7 @@ function restapi_acl_graph_sql(int $user_id): string {
 		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
-	return $cache[$user_id] = "SELECT gl.id
+	return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')] = "SELECT gl.id
 		FROM graph_templates_graph AS gtg
 		INNER JOIN graph_local AS gl
 		ON gl.id = gtg.local_graph_id

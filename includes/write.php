@@ -1,0 +1,439 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Request handling shared by every change made through the API: the body,
+ * the writable fields and update masks (AIP-133, 134, 203), etags as update
+ * guards (AIP-154), retry keys (AIP-155) and the permission checks.
+ */
+
+/**
+ * Largest request body accepted, in bytes.
+ */
+const RESTAPI_WRITE_MAX_BODY = 1048576;
+
+/**
+ * Decode a request body: a JSON object, or nothing.
+ *
+ * @param string $raw          Body.
+ * @param string $content_type Content-Type header.
+ *
+ * @return array<string,mixed>
+ *
+ * @throws RestApiError
+ */
+function restapi_write_parse_body(string $raw, string $content_type): array {
+	if (strlen($raw) > RESTAPI_WRITE_MAX_BODY) {
+		throw new RestApiError(413, 'BODY_TOO_LARGE', 'The request body is larger than ' . RESTAPI_WRITE_MAX_BODY . ' bytes');
+	}
+
+	if (trim($raw) === '') {
+		return [];
+	}
+
+	if (!preg_match('#^application/([a-z.+-]+\+)?json\b#i', trim($content_type))) {
+		throw new RestApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Send the request body as JSON with Content-Type: application/json');
+	}
+
+	$body = json_decode($raw, true, 16);
+
+	if (!is_array($body) || array_is_list($body) && $body !== []) {
+		throw new RestApiError(400, 'INVALID_BODY', 'The request body must be a JSON object', [], [], 'body');
+	}
+
+	return $body;
+}
+
+/**
+ * Convert one value to the type of a writable field.
+ *
+ * @param mixed             $value Value from the body.
+ * @param RestapiWriteField $field Writable field definition.
+ * @param string            $name  JSON name, for errors.
+ *
+ * @return int|float|bool|string
+ *
+ * @throws RestApiError
+ */
+function restapi_write_cast(mixed $value, array $field, string $name): int|float|bool|string {
+	$type  = $field['type'];
+	$error = function (string $what) use ($name): RestApiError {
+		return new RestApiError(400, 'INVALID_VALUE', $name . ' must be ' . $what, ['field' => $name], [], $name);
+	};
+
+	switch ($type) {
+		case 'int':
+			if (!is_int($value) && !(is_string($value) && preg_match('/^-?\d{1,18}$/', $value))) {
+				throw $error('an integer');
+			}
+
+			$out = (int) $value;
+
+			break;
+		case 'float':
+			if (!is_int($value) && !is_float($value) && !(is_string($value) && is_numeric($value))) {
+				throw $error('a number');
+			}
+
+			$out = (float) $value;
+
+			break;
+		case 'bool':
+			if (!is_bool($value)) {
+				throw $error('true or false');
+			}
+
+			$out = $value;
+
+			break;
+		default:
+			if (!is_string($value)) {
+				throw $error('a string');
+			}
+
+			$max = $field['max'] ?? 255;
+
+			if (mb_strlen($value) > $max) {
+				throw new RestApiError(400, 'VALUE_TOO_LONG', $name . ' may be at most ' . $max . ' characters', ['field' => $name, 'max' => $max], [], $name);
+			}
+
+			if (!empty($field['pattern']) && $value !== '' && !preg_match($field['pattern'], $value)) {
+				throw $error('in the documented format');
+			}
+
+			$out = $value;
+	}
+
+	if (isset($field['enum']) && !in_array($out, $field['enum'], true)) {
+		throw new RestApiError(400, 'INVALID_VALUE', $name . ' must be one of: ' . implode(', ', array_map('strval', $field['enum'])), ['field' => $name], [], $name);
+	}
+
+	if (isset($field['min']) && is_numeric($out) && $out < $field['min'] || isset($field['max_value']) && is_numeric($out) && $out > $field['max_value']) {
+		throw new RestApiError(400, 'VALUE_OUT_OF_RANGE', $name . ' is out of range', ['field' => $name], [], $name);
+	}
+
+	return $out;
+}
+
+/**
+ * Parse an AIP-134 update mask: field paths in either spelling, or *.
+ *
+ * @param mixed                           $mask     Raw updateMask parameter.
+ * @param array<string,RestapiWriteField> $writable Writable fields by protobuf name.
+ *
+ * @return array<string>|null Protobuf names, or null for no mask.
+ *
+ * @throws RestApiError
+ */
+function restapi_write_mask(mixed $mask, array $writable): ?array {
+	if ($mask === null || $mask === '') {
+		return null;
+	}
+
+	if (!is_string($mask)) {
+		throw new RestApiError(400, 'INVALID_UPDATE_MASK', 'updateMask must be a comma separated list of fields', [], [], 'update_mask');
+	}
+
+	$out = [];
+
+	foreach (array_filter(array_map('trim', explode(',', $mask)), 'restapi_is_nonempty_string') as $path) {
+		if ($path === '*') {
+			return array_keys($writable);
+		}
+
+		$key = restapi_field_key($path, $writable);
+
+		if ($key === null) {
+			throw new RestApiError(400, 'INVALID_UPDATE_MASK', 'updateMask names "' . substr($path, 0, 64) . '", which cannot be changed. Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($path, 0, 64)], [], 'update_mask');
+		}
+
+		$out[] = $key;
+	}
+
+	return array_values(array_unique($out));
+}
+
+/**
+ * The values to write from a Create or Update body. Output only members
+ * that the resource has (name, id, etag, computed fields) are ignored, as
+ * AIP-203 requires, so a client can send back what it read. With an update
+ * mask, a masked field missing from the body is reset to its default.
+ *
+ * @param array<string,mixed>             $body     Request body.
+ * @param array<string,RestapiWriteField> $writable Writable fields by protobuf name.
+ * @param array<string>                   $readable Every field of the resource, by protobuf name.
+ * @param bool                            $create   Create (required fields apply) or Update.
+ * @param array<string>|null              $mask     Fields to update, null for every field in the body.
+ *
+ * @return array<string,int|float|bool|string> By protobuf name.
+ *
+ * @throws RestApiError
+ */
+function restapi_write_values(array $body, array $writable, array $readable, bool $create, ?array $mask = null): array {
+	$given = [];
+
+	foreach ($body as $name => $value) {
+		$name = (string) $name;
+		$key  = restapi_field_key($name, $writable);
+
+		if ($key !== null) {
+			$given[$key] = $value;
+		} elseif (!in_array($name, ['name', 'etag'], true) && restapi_field_key($name, array_flip($readable)) === null) {
+			throw new RestApiError(400, 'UNKNOWN_FIELD', 'Unknown field "' . substr($name, 0, 64) . '". Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($name, 0, 64)], [], substr($name, 0, 64));
+		}
+	}
+
+	$wanted = $mask ?? array_keys($given);
+	$out    = [];
+
+	foreach ($wanted as $key) {
+		$field = $writable[$key];
+		$json  = restapi_json_name($key);
+
+		if (!array_key_exists($key, $given) || $given[$key] === null) {
+			if (!empty($field['required']) && ($create || $mask !== null)) {
+				throw new RestApiError(400, 'REQUIRED_FIELD', $json . ' is required', ['field' => $json], [], $json);
+			}
+
+			if ($mask !== null || array_key_exists($key, $given)) {
+				$out[$key] = $field['default'] ?? ($field['type'] === 'bool' ? false : ($field['type'] === 'int' || $field['type'] === 'float' ? 0 : ''));
+			}
+
+			continue;
+		}
+
+		$out[$key] = restapi_write_cast($given[$key], $field, $json);
+	}
+
+	if ($create) {
+		foreach ($writable as $key => $field) {
+			if (!empty($field['required']) && !array_key_exists($key, $out)) {
+				throw new RestApiError(400, 'REQUIRED_FIELD', restapi_json_name($key) . ' is required', ['field' => restapi_json_name($key)], [], restapi_json_name($key));
+			}
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * The etag of a resource (AIP-154): a hash of everything it shows, so any
+ * change to the object gives a new value.
+ *
+ * @param array<string,mixed> $resource Resource as returned by a Get.
+ *
+ * @return string
+ */
+function restapi_etag(array $resource): string {
+	unset($resource['etag']);
+	ksort($resource);
+
+	return substr(hash('sha256', (string) json_encode($resource)), 0, 32);
+}
+
+/**
+ * True when an etag sent by the client matches the current one. Quotes,
+ * a weak prefix and a list of values (If-Match) are accepted; * matches.
+ *
+ * @param string $given   Value sent.
+ * @param string $current Current etag.
+ *
+ * @return bool
+ */
+function restapi_etag_matches(string $given, string $current): bool {
+	foreach (explode(',', $given) as $value) {
+		$value = trim($value);
+
+		if ($value === '*') {
+			return true;
+		}
+
+		if (trim((string) preg_replace('#^W/#', '', $value), '"') === $current) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Apply the update guards of a change: the If-Match header (HTTP, answered
+ * with 412) and the etag member of the body (AIP-154, answered with 409).
+ *
+ * @param string              $if_match If-Match header, '' when absent.
+ * @param array<string,mixed> $body     Request body.
+ * @param string              $current  Current etag of the resource.
+ * @param string              $name     Resource name, for the error.
+ *
+ * @return void
+ *
+ * @throws RestApiError
+ */
+function restapi_etag_check(string $if_match, array $body, string $current, string $name): void {
+	if ($if_match !== '' && !restapi_etag_matches($if_match, $current)) {
+		throw new RestApiError(412, 'ETAG_MISMATCH', $name . ' has changed since it was read; read it again and repeat the change', ['name' => $name, 'etag' => $current]);
+	}
+
+	if (isset($body['etag']) && (!is_string($body['etag']) || !restapi_etag_matches($body['etag'], $current))) {
+		throw new RestApiError(409, 'ETAG_MISMATCH', $name . ' has changed since it was read; read it again and repeat the change', ['name' => $name, 'etag' => $current], [], 'etag');
+	}
+}
+
+/**
+ * The retry key of a request (AIP-155): the Idempotency-Key header or the
+ * requestId parameter. '' when the client sent none.
+ *
+ * @param string $header Idempotency-Key header.
+ * @param mixed  $param  requestId parameter.
+ *
+ * @return string
+ *
+ * @throws RestApiError
+ */
+function restapi_request_id(string $header, mixed $param): string {
+	$id = trim($header !== '' ? $header : (is_string($param) ? $param : ''));
+
+	if ($id !== '' && !preg_match('/^[A-Za-z0-9._:-]{8,128}$/', $id)) {
+		throw new RestApiError(400, 'INVALID_REQUEST_ID', 'A retry key (Idempotency-Key header or requestId) is 8 to 128 letters, digits, dots, colons, dashes or underscores; a UUID is ideal', [], [], 'request_id');
+	}
+
+	return $id;
+}
+
+/**
+ * What a retry must repeat exactly to be answered from the stored result.
+ *
+ * @param string              $method HTTP method.
+ * @param string              $path   API path.
+ * @param array<string,mixed> $params Query parameters.
+ * @param array<string,mixed> $body   Decoded body.
+ *
+ * @return string
+ */
+function restapi_request_fingerprint(string $method, string $path, array $params, array $body): string {
+	unset($params['request_id'], $params['pretty']);
+	ksort($params);
+
+	return hash('sha256', $method . "\n" . $path . "\n" . json_encode($params) . "\n" . json_encode($body));
+}
+
+/**
+ * Start a request with a retry key. Returns the stored response of an
+ * earlier, finished attempt, or null when this attempt should run.
+ *
+ * @param int    $key_id      API key.
+ * @param string $request_id  Retry key.
+ * @param string $fingerprint Request fingerprint.
+ *
+ * @return array{status:int,body:string}|null
+ *
+ * @throws RestApiError
+ */
+function restapi_request_begin(int $key_id, string $request_id, string $fingerprint): ?array {
+	$row = restapi_row(db_fetch_row_prepared('SELECT fingerprint, status, response
+		FROM plugin_restapi_requests
+		WHERE key_id = ?
+		AND request_id = ?',
+		[$key_id, $request_id]));
+
+	if ($row === []) {
+		db_execute_prepared('INSERT IGNORE INTO plugin_restapi_requests
+			(key_id, request_id, fingerprint, status, created)
+			VALUES (?, ?, ?, 0, NOW())',
+			[$key_id, $request_id, $fingerprint]);
+
+		if (db_affected_rows() > 0) {
+			return null;
+		}
+
+		// another attempt with the same key won the insert
+		throw new RestApiError(409, 'REQUEST_IN_PROGRESS', 'A request with this retry key is still running; retry later', [], ['Retry-After' => '2']);
+	}
+
+	if ($row['fingerprint'] !== $fingerprint) {
+		throw new RestApiError(409, 'REQUEST_ID_REUSED', 'This retry key was used for a different request; use a new key for a new request', [], [], 'request_id');
+	}
+
+	if ((int) $row['status'] === 0) {
+		throw new RestApiError(409, 'REQUEST_IN_PROGRESS', 'A request with this retry key is still running; retry later', [], ['Retry-After' => '2']);
+	}
+
+	return ['status' => (int) $row['status'], 'body' => (string) $row['response']];
+}
+
+/**
+ * Record the response of a request with a retry key. Server errors and
+ * throttling are forgotten so that a retry runs again.
+ *
+ * @param int    $key_id     API key.
+ * @param string $request_id Retry key.
+ * @param int    $status     HTTP status.
+ * @param string $body       Response body.
+ *
+ * @return void
+ */
+function restapi_request_finish(int $key_id, string $request_id, int $status, string $body): void {
+	if ($status >= 500 || $status === 429 || $status === 409 && str_contains($body, 'REQUEST_IN_PROGRESS')) {
+		db_execute_prepared('DELETE FROM plugin_restapi_requests
+			WHERE key_id = ?
+			AND request_id = ?
+			AND status = 0',
+			[$key_id, $request_id]);
+
+		return;
+	}
+
+	db_execute_prepared('UPDATE plugin_restapi_requests
+		SET status = ?, response = ?
+		WHERE key_id = ?
+		AND request_id = ?',
+		[$status, $body, $key_id, $request_id]);
+}
+
+/**
+ * Check that the caller may make a change: writes are enabled, the account
+ * holds REST API Edit and the Cacti permission for the object.
+ *
+ * @param RestapiWrite $write   Write definition of the resource.
+ * @param int          $user_id Caller.
+ *
+ * @return void
+ *
+ * @throws RestApiError
+ */
+function restapi_write_allowed(array $write, int $user_id): void {
+	if (restapi_setting('restapi_writes_enabled') != 'on') {
+		throw new RestApiError(403, 'API_WRITES_DISABLED', 'Changes through the API are disabled by the administrator');
+	}
+
+	if (!restapi_user_has_realm($user_id, ['restapi_edit.php'])) {
+		throw new RestApiError(403, 'API_EDIT_REALM_MISSING', 'Your account needs the REST API Edit permission to make changes', ['realm' => 'REST API Edit']);
+	}
+
+	$realms = $write['realm'] ?? [];
+
+	if (cacti_sizeof($realms) && !restapi_user_has_realm($user_id, $realms)) {
+		throw new RestApiError(403, 'EDIT_PERMISSION_MISSING', 'Your account does not have the Cacti permission to change these objects', ['realm' => implode(',', $realms)]);
+	}
+}
