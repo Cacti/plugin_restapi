@@ -749,11 +749,12 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 		if (!is_int($id) && !is_string($id)) {
 			throw new RestApiError(500, 'SAVE_FAILED', 'The object was not created. See the Cacti log for details.');
 		}
-		$data    = $get($id);
 
-		$data['etag'] = restapi_etag($data);
-
+		// the object exists now: log it even if the caller cannot read it back
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
+
+		$data         = restapi_write_read_created($res, $user_id, $id, $values, restapi_write_fields($write, true));
+		$data['etag'] = restapi_etag($data);
 
 		restapi_send(200, restapi_request_created($data, is_array($created) ? (array) ($created['extra'] ?? []) : []), $headers);
 	}

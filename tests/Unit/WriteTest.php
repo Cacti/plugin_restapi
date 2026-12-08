@@ -304,6 +304,86 @@ describe('retry keys', function () {
 	});
 });
 
+describe('created objects', function () {
+	it('reads a new object back through the caller\'s read filter', function () {
+		$sql = [];
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (!str_contains($query, 'FROM sites AS s')) {
+				return [];
+			}
+
+			$sql[] = $query;
+
+			return [['id' => '7', 'display_name' => 'Branch', 'city' => 'Ottawa']];
+		};
+
+		$data = restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch'], restapi_write_definitions()['sites']['fields']);
+
+		expect($data)->toMatchArray(['name' => 'sites/7', 'id' => 7, 'display_name' => 'Branch', 'city' => 'Ottawa']);
+		expect($sql[0])->toContain('hs.site_id');
+	});
+
+	it('answers a create the caller cannot read with what the caller sent, not 404', function () {
+		$sql = [];
+
+		// a user without full device access sees only the sites holding a device they may see
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (str_contains($query, 'FROM sites AS s')) {
+				$sql[] = $query;
+			}
+
+			return [];
+		};
+
+		$data = restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch', 'city' => 'Ottawa'], restapi_write_definitions()['sites']['fields']);
+
+		expect($data)->toBe(['name' => 'sites/7', 'id' => 7, 'display_name' => 'Branch', 'city' => 'Ottawa']);
+		expect($sql[0])->toContain('hs.site_id');
+	});
+
+	it('never answers such a create with write-only values or fields of other objects', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query): array {
+			// the device row, joined to its site, exists but the read filter hides it
+			return str_contains($query, 'FROM host AS h') && !str_contains($query, 'IN (') ? [['id' => '12', 'description' => 'core', 'site' => 'Hidden HQ']] : [];
+		};
+
+		$values = ['description' => 'core', 'hostname' => '192.0.2.1', 'site_id' => 4, 'snmp_community' => 'secret-community'];
+		$data   = restapi_write_read_created(restapi_resource('devices'), 3, 12, $values, restapi_write_definitions()['devices']['fields']);
+
+		expect($data)->toBe(['name' => 'devices/12', 'id' => 12, 'description' => 'core', 'hostname' => '192.0.2.1', 'site_id' => 4]);
+		expect(json_encode($data))->not->toContain('Hidden HQ')->not->toContain('secret-community');
+	});
+
+	it('still reads a new key back through the owner filter', function () {
+		$sql = [];
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (!str_contains($query, 'FROM plugin_restapi_keys AS k')) {
+				return [];
+			}
+
+			$sql[] = $query;
+
+			return [['id' => '9']];
+		};
+
+		restapi_write_read_created(restapi_resource('keys'), 3, 9, ['display_name' => 'ci'], restapi_write_definitions()['keys']['fields']);
+
+		expect($sql[0])->toContain('k.user_id = 3');
+	});
+
+	it('logs a create before reading the object back', function () {
+		$source = plugin_test_read_source('includes/dispatch.php');
+		$logged = strpos($source, 'restapi_write_log($ctx, \'create\'');
+		$read   = strpos($source, 'restapi_write_read_created(');
+
+		expect($logged)->toBeInt();
+		expect($read)->toBeInt();
+		expect($logged)->toBeLessThan($read);
+	});
+});
+
 describe('who may write', function () {
 	it('needs writes enabled, REST API Edit and the Cacti realm of the object', function () {
 		$write = ['realm' => ['tree.php']];

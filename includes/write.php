@@ -274,6 +274,48 @@ function restapi_write_reset(array $field, string $name): int|float|bool|string 
 }
 
 /**
+ * Read back an object the caller has just created, for the Create answer.
+ * The read keeps the caller's read filter. When that filter hides the new
+ * object (a site with no devices yet, for a user without full device
+ * access) the create has still succeeded, so the answer is built only from
+ * the new id and the values the caller sent: never a write-only value,
+ * never a field the caller may not read, and nothing joined from another
+ * object.
+ *
+ * @param RestapiResource                 $res      Resource.
+ * @param int                             $user_id  Caller.
+ * @param int|string                      $id       Id of the new object.
+ * @param array<string,mixed>             $values   Values written, by protobuf name.
+ * @param array<string,RestapiWriteField> $writable Writable fields by protobuf name.
+ *
+ * @return array<string,mixed>
+ *
+ * @throws RestApiError
+ */
+function restapi_write_read_created(array $res, int $user_id, int|string $id, array $values, array $writable): array {
+	try {
+		$data = restapi_run_query($res, $user_id, [], [['id', 'eq', [$id]]], true)['data'];
+
+		return is_array($data) ? $data : [];
+	} catch (RestApiError $e) {
+		if ($e->status !== 404) {
+			throw $e;
+		}
+	}
+
+	$readable = restapi_resource_fields($res, $user_id);
+	$row      = ['id' => is_numeric($id) ? (int) $id : $id];
+
+	foreach ($values as $key => $value) {
+		if (isset($readable[$key]) && empty($writable[$key]['input_only'])) {
+			$row[$key] = $value;
+		}
+	}
+
+	return restapi_add_name($row, $res);
+}
+
+/**
  * The etag of a resource (AIP-154): a hash of everything it shows, so any
  * change to the object gives a new value.
  *
