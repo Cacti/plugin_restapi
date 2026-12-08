@@ -85,7 +85,7 @@ function restapi_write_definitions(): array {
 				'enable'  => ['handler' => 'restapi_device_enable', 'description' => 'Enable polling of the device.'],
 				'disable' => ['handler' => 'restapi_device_disable', 'description' => 'Disable polling of the device.'],
 				'reindex' => ['operation' => 'device.reindex', 'description' => 'Run every data query of the device again. Long-running: returns an Operation.'],
-				'poll'    => ['operation' => 'device.poll', 'prepare' => 'restapi_device_poll_prepare', 'description' => 'Collect the device at the next poller run. Long-running: returns an Operation, done once the poller has run.'],
+				'poll'    => ['operation' => 'device.poll', 'prepare' => 'restapi_device_poll_prepare', 'description' => 'Collect the device in the next poller cycle of its data collector. Long-running: returns an Operation, done once a cycle that started after the request has polled the device.'],
 			],
 		],
 		'sites' => [
@@ -507,17 +507,40 @@ function restapi_device_disable(int $id, array $body, array $current, array $ctx
 }
 
 /**
- * Mark every item of a device due, so the next poller run collects it.
+ * Mark every item of a device due, so the next cycle of its data collector
+ * collects it, and record what device.poll later compares with: the
+ * collector, the device's poll count and the database time of the request.
  *
  * @param int $id Device id.
  *
- * @return void
+ * @return array<string,int> Operation parameters.
+ *
+ * @throws RestApiError When the device is disabled: no cycle would collect it.
  */
-function restapi_device_poll_prepare(int $id): void {
+function restapi_device_poll_prepare(int $id): array {
+	$host = restapi_row(db_fetch_row_prepared('SELECT disabled, poller_id, total_polls, UNIX_TIMESTAMP() AS now
+		FROM host
+		WHERE id = ?',
+		[$id]));
+
+	if (($host['disabled'] ?? '') === 'on') {
+		$e = new RestApiError(400, 'DEVICE_DISABLED', 'The device is disabled, so no poller cycle collects it; enable it first');
+
+		$e->canonical = 'FAILED_PRECONDITION';
+
+		throw $e;
+	}
+
 	db_execute_prepared('UPDATE poller_item
 		SET rrd_next_step = 0
 		WHERE host_id = ?',
 		[$id]);
+
+	return [
+		'collector' => restapi_int($host['poller_id'] ?? 1),
+		'polls'     => restapi_int($host['total_polls'] ?? 0),
+		'requested' => restapi_int($host['now'] ?? time()),
+	];
 }
 
 // ------------------------------------------------------------------ sites
@@ -1149,17 +1172,77 @@ function restapi_op_device_reindex(int $id, array $row, array $params): array {
 }
 
 /**
- * device.poll: the device was marked due when the operation was created;
- * once a poller cycle has run, it has been collected.
+ * device.poll: done once the device was polled by a cycle of its data
+ * collector that started after the request. A cycle already running when
+ * the request came may have passed the device before its items were
+ * marked due, so it does not count. Cacti records each collector's last
+ * cycle in the poller table (last_update, total_time) before poller_bottom
+ * runs, and counts each poll of a device in host.total_polls.
+ *
+ * Until then the operation stays queued (null). Whenever the last
+ * finished cycle started before the request, the poll count is taken
+ * again, so only a poll by a later cycle can complete it.
  *
  * @param int                 $id     Operation id.
  * @param array<string,mixed> $row    Operation row.
- * @param array<string,mixed> $params Parameters: device_id.
+ * @param array<string,mixed> $params Parameters: device_id, collector, polls, requested.
  *
- * @return array<string,mixed>
+ * @return array<string,mixed>|null Null while the device has not been collected yet.
  *
  * @throws RestApiError
  */
-function restapi_op_device_poll(int $id, array $row, array $params): array {
-	return restapi_op_device_response($row, restapi_int($params['device_id'] ?? 0));
+function restapi_op_device_poll(int $id, array $row, array $params): ?array {
+	$device_id = restapi_int($params['device_id'] ?? 0);
+	$host      = restapi_row(db_fetch_row_prepared('SELECT disabled, poller_id, total_polls
+		FROM host
+		WHERE id = ?',
+		[$device_id]));
+
+	if ($host === []) {
+		throw new RestApiError(404, 'RESOURCE_NOT_FOUND', 'The device was deleted before it was collected');
+	}
+
+	if ($host['disabled'] === 'on') {
+		$e = new RestApiError(400, 'DEVICE_DISABLED', 'The device was disabled before it was collected');
+
+		$e->canonical = 'FAILED_PRECONDITION';
+
+		throw $e;
+	}
+
+	$collector = restapi_int($host['poller_id']);
+	$polls     = restapi_int($host['total_polls']);
+
+	// the start of the collector's last finished cycle; last_update is truncated, so this is never late
+	$cycle = restapi_int(db_fetch_cell_prepared("SELECT FLOOR(UNIX_TIMESTAMP(last_update) - total_time)
+		FROM poller
+		WHERE id = ?
+		AND last_update > '1971-01-01'",
+		[$collector]));
+
+	$ready = $collector === restapi_int($params['collector'] ?? 0)
+		&& $cycle > restapi_int($params['requested'] ?? 0);
+
+	if (!$ready) {
+		// a device moved to another collector starts over from now
+		$params['polls'] = $polls;
+
+		if ($collector !== restapi_int($params['collector'] ?? 0)) {
+			$params['collector'] = $collector;
+			$params['requested'] = restapi_int(db_fetch_cell('SELECT UNIX_TIMESTAMP()'));
+		}
+
+		db_execute_prepared('UPDATE plugin_restapi_operations
+			SET params = ?
+			WHERE id = ?',
+			[json_encode($params), $id]);
+
+		return null;
+	}
+
+	if ($polls <= restapi_int($params['polls'] ?? 0)) {
+		return null;
+	}
+
+	return restapi_op_device_response($row, $device_id);
 }

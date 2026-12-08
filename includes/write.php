@@ -301,6 +301,64 @@ function restapi_etag_check(string $if_match, array $body, string $current, stri
 }
 
 /**
+ * Take the write lock of an object, so that reading it, checking its
+ * update guards and changing it happen as one step: a second change waits
+ * here, then reads what the first one wrote and fails its guard. The lock
+ * is a row keyed by the object name, so it holds across web servers and
+ * database clusters; an expiry frees it if its holder dies.
+ *
+ * @param string $name Resource name, such as devices/12.
+ * @param float  $wait Seconds to wait for another change to finish.
+ * @param int    $ttl  Seconds after which a held lock is considered abandoned.
+ *
+ * @return string Token that releases the lock.
+ *
+ * @throws RestApiError When the object stays locked for $wait seconds.
+ */
+function restapi_write_lock(string $name, float $wait = 5.0, int $ttl = 120): string {
+	$token    = bin2hex(random_bytes(16));
+	$deadline = microtime(true) + $wait;
+
+	while (true) {
+		db_execute_prepared('DELETE FROM plugin_restapi_locks
+			WHERE name = ?
+			AND expires < NOW()',
+			[$name]);
+
+		db_execute_prepared('INSERT IGNORE INTO plugin_restapi_locks
+			(name, token, expires)
+			VALUES (?, ?, NOW() + INTERVAL ? SECOND)',
+			[$name, $token, $ttl]);
+
+		if (db_affected_rows() > 0) {
+			return $token;
+		}
+
+		if (microtime(true) >= $deadline) {
+			throw new RestApiError(409, 'CONCURRENT_UPDATE', $name . ' is being changed by another request; retry', ['name' => $name], ['Retry-After' => '1']);
+		}
+
+		usleep(50000);
+	}
+}
+
+/**
+ * Release a write lock taken by restapi_write_lock(); a lock taken over by
+ * another request after it expired is left alone.
+ *
+ * @param string $name  Resource name.
+ * @param string $token Token restapi_write_lock() returned.
+ *
+ * @return void
+ */
+function restapi_write_unlock(string $name, string $token): void {
+	db_execute_prepared('DELETE FROM plugin_restapi_locks
+		WHERE name = ?
+		AND token = ?',
+		[$name, $token]);
+}
+
+/**
  * The retry key of a request (AIP-155): the Idempotency-Key header or the
  * requestId parameter. '' when the client sent none.
  *
@@ -394,7 +452,7 @@ function restapi_request_begin(int $key_id, string $request_id, string $fingerpr
  * @return void
  */
 function restapi_request_finish(int $key_id, string $request_id, int $status, string $body): void {
-	if ($status >= 500 || $status === 429 || $status === 409 && str_contains($body, 'REQUEST_IN_PROGRESS')) {
+	if ($status >= 500 || $status === 429 || $status === 409 && (str_contains($body, 'REQUEST_IN_PROGRESS') || str_contains($body, 'CONCURRENT_UPDATE'))) {
 		db_execute_prepared('DELETE FROM plugin_restapi_requests
 			WHERE key_id = ?
 			AND request_id = ?

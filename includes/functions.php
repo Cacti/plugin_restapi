@@ -1120,6 +1120,10 @@ function restapi_maintenance(bool $force = false): void {
 		WHERE state IN ('succeeded', 'failed', 'cancelled')
 		AND ended < DATE_SUB(NOW(), INTERVAL 7 DAY)");
 
+	// write locks left by a request that died
+	db_execute('DELETE FROM plugin_restapi_locks
+		WHERE expires < NOW()');
+
 	restapi_send_reminders();
 }
 

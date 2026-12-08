@@ -690,7 +690,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	$request_id = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? null);
 
 	if ($request_id !== '') {
-		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type . ':' . ($route['method'] ?? ''), $route['label'] . '/' . $route['id'], $_GET, $body));
+		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type, restapi_route_target($route), $_GET, $body));
 
 		if ($stored !== null) {
 			restapi_common_headers();
@@ -758,7 +758,13 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 		restapi_send(200, is_array($created) ? $data + (array) ($created['extra'] ?? []) : $data, $headers);
 	}
 
-	$id      = $route['id'];
+	$id = $route['id'];
+
+	// read, check the guards and change under one lock, so two changes from the same etag cannot both succeed
+	$lock = restapi_write_lock($name);
+
+	register_shutdown_function('restapi_write_unlock', $name, $lock);
+
 	$current = $get($id);
 	$etag    = restapi_etag($current);
 
@@ -815,11 +821,14 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 			$def    = $write['methods'][$method] ?? [];
 
 			if (isset($def['operation'])) {
+				$params = ['device_id' => (int) $id];
+
 				if (isset($def['prepare'])) {
-					call_user_func($def['prepare'], (int) $id);
+					$extra  = call_user_func($def['prepare'], (int) $id);
+					$params = is_array($extra) ? $params + $extra : $params;
 				}
 
-				$operation = restapi_operation_create($user_id, $key_id, $def['operation'], $name, ['device_id' => (int) $id]);
+				$operation = restapi_operation_create($user_id, $key_id, $def['operation'], $name, $params);
 				$handler   = restapi_operation_handlers()[$def['operation']] ?? null;
 
 				if ($handler !== null && !$handler['after_poll']) {

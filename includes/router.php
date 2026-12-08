@@ -404,6 +404,31 @@ function restapi_route_create(array $route, string $http): array {
 }
 
 /**
+ * The concrete path a change acts on, with every id filled in:
+ * trees/3/items for a Create under a parent, devices/1/graphs/12 for a
+ * child through its parent, devices/12:poll for a custom method. Unlike
+ * the route label, which replaces ids with {id} for statistics, it tells
+ * two requests to different objects apart.
+ *
+ * @param RestapiRoute $route Route.
+ *
+ * @return string
+ */
+function restapi_route_target(array $route): string {
+	if (isset($route['parent'])) {
+		$path = $route['parent']['res']['path'] . '/' . $route['parent']['id'] . '/' . $route['parent']['child'];
+	} else {
+		$path = $route['res'] !== null ? $route['res']['path'] : trim($route['label'], '/');
+	}
+
+	if ((string) $route['id'] !== '' && (string) $route['id'] !== '0') {
+		$path .= '/' . $route['id'];
+	}
+
+	return $path . (isset($route['method']) ? ':' . $route['method'] : '');
+}
+
+/**
  * The error for an HTTP method the path does not support. Like
  * grpc-gateway: 405 with UNIMPLEMENTED, and the methods it does support.
  *

@@ -158,6 +158,17 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_requests'] = $data;
 
+	$data              = [];
+	$data['columns'][] = ['name' => 'name',    'type' => 'varchar(191)', 'NULL' => false];
+	$data['columns'][] = ['name' => 'token',   'type' => 'char(32)',     'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'expires', 'type' => 'datetime',     'NULL' => false];
+	$data['primary']   = ['name'];
+	$data['keys'][]    = ['name' => 'expires', 'columns' => ['expires']];
+	$data['type']      = 'InnoDB';
+	$data['comment']   = 'REST API write locks: one change at a time per object, so update guards hold';
+
+	$tables['plugin_restapi_locks'] = $data;
+
 	return $tables;
 }
 

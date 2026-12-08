@@ -181,6 +181,32 @@ describe('retry keys', function () {
 		expect($a)->not->toBe(restapi_request_fingerprint('POST', '/devices', [], ['x' => 2]));
 	});
 
+	it('names the concrete target of a change, parent ids included', function () {
+		$trees = ['path' => 'trees'];
+		$items = ['path' => 'treeItems'];
+		$route = ['type' => 'create', 'res' => $items, 'id' => 0, 'child' => '', 'cost' => 5, 'label' => 'POST /trees/{id}/items'];
+
+		expect(restapi_route_target($route + ['parent' => ['res' => $trees, 'id' => 3, 'field' => 'graph_tree_id', 'child' => 'items']]))->toBe('trees/3/items');
+		expect(restapi_route_target($route + ['parent' => ['res' => $trees, 'id' => 4, 'field' => 'graph_tree_id', 'child' => 'items']]))->toBe('trees/4/items');
+		expect(restapi_route_target(['res' => $items, 'id' => 0, 'label' => 'POST /treeItems']))->toBe('treeItems');
+		expect(restapi_route_target(['res' => ['path' => 'graphs'], 'id' => 12, 'label' => 'PATCH /devices/{id}/graphs/{id}', 'parent' => ['res' => ['path' => 'devices'], 'id' => 1, 'field' => 'host_id', 'child' => 'graphs']]))->toBe('devices/1/graphs/12');
+		expect(restapi_route_target(['res' => ['path' => 'devices'], 'id' => 12, 'label' => 'POST /devices/{id}:poll', 'method' => 'poll']))->toBe('devices/12:poll');
+		expect(restapi_route_target(['res' => null, 'id' => 0, 'label' => '/me']))->toBe('me');
+	});
+
+	it('tells the same body under two parents apart, so a reused retry key is refused', function () {
+		$route = static fn (int $tree): array => ['res' => ['path' => 'treeItems'], 'id' => 0, 'label' => 'POST /trees/{id}/items', 'parent' => ['res' => ['path' => 'trees'], 'id' => $tree, 'field' => 'graph_tree_id', 'child' => 'items']];
+
+		$first  = restapi_request_fingerprint('create', restapi_route_target($route(3)), [], ['title' => 'Core']);
+		$second = restapi_request_fingerprint('create', restapi_route_target($route(4)), [], ['title' => 'Core']);
+
+		expect($first)->not->toBe($second);
+
+		$GLOBALS['restapi_test_db']['row'] = ['fingerprint' => $first, 'status' => 200, 'response' => '{"id":1}'];
+
+		expect(restapi_test_write_error(fn () => restapi_request_begin(7, 'request-0001', $second))->reason)->toBe('REQUEST_ID_REUSED');
+	});
+
 	it('runs a new request, replays a finished one and refuses reuse or a request still running', function () {
 		// new: no row, the insert wins
 		expect(restapi_request_begin(7, 'request-0001', 'fp'))->toBeNull();
@@ -213,6 +239,8 @@ describe('retry keys', function () {
 		'server error' => [500, '{}', 'DELETE FROM plugin_restapi_requests'],
 		'throttled'    => [429, '{}', 'DELETE FROM plugin_restapi_requests'],
 		'in progress'  => [409, '{"reason":"REQUEST_IN_PROGRESS"}', 'DELETE FROM plugin_restapi_requests'],
+		'locked'       => [409, '{"reason":"CONCURRENT_UPDATE"}', 'DELETE FROM plugin_restapi_requests'],
+		'etag'         => [409, '{"reason":"ETAG_MISMATCH"}', 'UPDATE plugin_restapi_requests'],
 	]);
 });
 
@@ -237,6 +265,45 @@ describe('who may write', function () {
 		$GLOBALS['restapi_test_denied_realms'] = [153];
 
 		expect(restapi_test_write_error(fn () => restapi_write_allowed($write, 504))->metadata['realm'])->toBe('tree.php');
+	});
+});
+
+describe('write locks', function () {
+	it('takes a free lock at once and releases only its own', function () {
+		$token = restapi_write_lock('sites/4');
+
+		expect($token)->toMatch('/^[0-9a-f]{32}$/');
+
+		$sql = array_column($GLOBALS['restapi_test_sql'], 0);
+
+		expect($sql[0])->toContain('DELETE FROM plugin_restapi_locks')->toContain('expires < NOW()');
+		expect($sql[1])->toContain('INSERT IGNORE INTO plugin_restapi_locks');
+		expect($GLOBALS['restapi_test_sql'][1][1])->toBe(['sites/4', $token, 120]);
+
+		restapi_write_unlock('sites/4', $token);
+
+		$last = end($GLOBALS['restapi_test_sql']);
+
+		expect($last[0])->toContain('DELETE FROM plugin_restapi_locks')->toContain('AND token = ?');
+		expect($last[1])->toBe(['sites/4', $token]);
+	});
+
+	it('waits while another change holds the lock, then takes it', function () {
+		$GLOBALS['restapi_test_affected'] = [0, 0, 1];
+
+		restapi_write_lock('sites/4', 2.0);
+
+		$inserts = array_filter(array_column($GLOBALS['restapi_test_sql'], 0), fn (string $sql): bool => str_contains($sql, 'INSERT IGNORE'));
+
+		expect($inserts)->toHaveCount(3);
+	});
+
+	it('gives up with 409 CONCURRENT_UPDATE when the lock stays taken', function () {
+		$GLOBALS['restapi_test_affected'] = 0;
+
+		$e = restapi_test_write_error(fn () => restapi_write_lock('sites/4', 0.1));
+
+		expect([$e->status, $e->reason, restapi_status_name($e->status), $e->headers['Retry-After']])->toBe([409, 'CONCURRENT_UPDATE', 'ABORTED', '1']);
 	});
 });
 
@@ -326,6 +393,40 @@ describe('long-running operations', function () {
 		expect(restapi_operations_run(60, false, ['test.ok' => ['handler' => static fn (): array => [], 'after_poll' => false]]))->toBe(0);
 	});
 
+	it('puts an operation that is not ready back in the queue and leaves it for the rest of the run', function () {
+		$GLOBALS['restapi_test_ops']       = [['id' => 5, 'verb' => 'test.wait', 'params' => ''], ['id' => 6, 'verb' => 'test.wait', 'params' => '']];
+		$GLOBALS['restapi_test_selects']   = [];
+		$GLOBALS['restapi_test_db']['row'] = function (string $sql, array $params): array {
+			$GLOBALS['restapi_test_selects'][] = $params;
+
+			return array_shift($GLOBALS['restapi_test_ops']) ?? [];
+		};
+
+		$ready = static fn (int $id): ?array => $id === 6 ? ['ok' => true] : null;
+
+		expect(restapi_operations_run(60, true, ['test.wait' => ['handler' => $ready, 'after_poll' => true]]))->toBe(1);
+
+		$requeue = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], "SET state = 'queued', started = NULL")));
+
+		expect($requeue)->toHaveCount(1);
+		expect($requeue[0][1])->toBe([5]);
+
+		// the second and third selects exclude the operation put back
+		expect($GLOBALS['restapi_test_selects'][1])->toBe(['test.wait', 0, 5]);
+	});
+
+	it('fails an operation that waits for the poller after an hour in the queue', function () {
+		$GLOBALS['restapi_test_db']['row'] = [];
+
+		restapi_operations_run(60, false, ['test.wait' => ['handler' => 'strval', 'after_poll' => true], 'test.now' => ['handler' => 'strval', 'after_poll' => false]]);
+
+		$expire = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], "WHERE state = 'queued'")));
+
+		expect($expire[0][0])->toContain('created < NOW() - INTERVAL 1 HOUR');
+		expect(array_slice($expire[0][1], 1))->toBe(['test.wait']);
+		expect($expire[0][1][0])->toContain('No poller cycle');
+	});
+
 	it('starts a background worker when the PHP binary is known', function () {
 		restapi_operations_kick();
 
@@ -382,5 +483,79 @@ describe('housekeeping of changes', function () {
 		restapi_poller_bottom();
 
 		expect(implode("\n", $GLOBALS['restapi_test_log']))->toContain('RESTAPI operations failed: database gone');
+	});
+});
+
+/**
+ * Statements that change data, leaving out the reads the database mock records too.
+ *
+ * @return array<int,array{0:string,1:array<int,mixed>}>
+ */
+function restapi_test_writes(): array {
+	return array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => !str_starts_with(ltrim($q[0]), 'SELECT')));
+}
+
+describe('device poll operations', function () {
+	it('refuses a disabled device and records the collector, poll count and time of the request', function () {
+		$GLOBALS['restapi_test_db']['row'] = ['disabled' => 'on', 'poller_id' => 1, 'total_polls' => 9, 'now' => 1000];
+
+		$e = restapi_test_write_error(fn () => restapi_device_poll_prepare(12));
+
+		expect([$e->status, $e->reason, $e->canonical])->toBe([400, 'DEVICE_DISABLED', 'FAILED_PRECONDITION']);
+		expect(restapi_test_writes())->toBe([]);
+
+		$GLOBALS['restapi_test_db']['row'] = ['disabled' => '', 'poller_id' => 2, 'total_polls' => 9, 'now' => 1000];
+
+		expect(restapi_device_poll_prepare(12))->toBe(['collector' => 2, 'polls' => 9, 'requested' => 1000]);
+		expect(restapi_test_writes()[0][0])->toContain('SET rrd_next_step = 0');
+	});
+
+	it('waits while the last cycle of the collector started before the request, taking the poll count again', function () {
+		$GLOBALS['restapi_test_db']['row']  = ['disabled' => '', 'poller_id' => 2, 'total_polls' => 10];
+		$GLOBALS['restapi_test_db']['cell'] = '1000';
+
+		// the in-progress cycle polled the device (10 > 9), but it started at 1000, not after the request at 1000
+		expect(restapi_op_device_poll(5, [], ['device_id' => 12, 'collector' => 2, 'polls' => 9, 'requested' => 1000]))->toBeNull();
+
+		$update = end($GLOBALS['restapi_test_sql']);
+
+		expect($update[0])->toContain('UPDATE plugin_restapi_operations');
+		expect(json_decode($update[1][0], true))->toBe(['device_id' => 12, 'collector' => 2, 'polls' => 10, 'requested' => 1000]);
+	});
+
+	it('waits when a later cycle finished without polling the device', function () {
+		$GLOBALS['restapi_test_db']['row']  = ['disabled' => '', 'poller_id' => 2, 'total_polls' => 10];
+		$GLOBALS['restapi_test_db']['cell'] = '1060';
+
+		expect(restapi_op_device_poll(5, [], ['device_id' => 12, 'collector' => 2, 'polls' => 10, 'requested' => 1000]))->toBeNull();
+		expect(restapi_test_writes())->toBe([]);
+	});
+
+	it('completes once a cycle that started after the request has polled the device', function () {
+		$GLOBALS['restapi_test_db']['row']  = function (string $sql): array {
+			return str_contains($sql, 'total_polls') ? ['disabled' => '', 'poller_id' => 2, 'total_polls' => 11] : [];
+		};
+		$GLOBALS['restapi_test_db']['cell']  = '1060';
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => 12, 'description' => 'core-sw1']];
+
+		expect(restapi_op_device_poll(5, ['user_id' => 1], ['device_id' => 12, 'collector' => 2, 'polls' => 10, 'requested' => 1000]))->toMatchArray(['@type' => 'type.googleapis.com/cacti.restapi.v1.Device']);
+	});
+
+	it('starts over when the device moved to another collector', function () {
+		$GLOBALS['restapi_test_db']['row']  = ['disabled' => '', 'poller_id' => 3, 'total_polls' => 11];
+		$GLOBALS['restapi_test_db']['cell'] = '1500';
+
+		expect(restapi_op_device_poll(5, [], ['device_id' => 12, 'collector' => 2, 'polls' => 10, 'requested' => 1000]))->toBeNull();
+		expect(json_decode(end($GLOBALS['restapi_test_sql'])[1][0], true))->toBe(['device_id' => 12, 'collector' => 3, 'polls' => 11, 'requested' => 1500]);
+	});
+
+	it('fails when the device is deleted or disabled before it is collected', function () {
+		$GLOBALS['restapi_test_db']['row'] = [];
+
+		expect(restapi_test_write_error(fn () => restapi_op_device_poll(5, [], ['device_id' => 12]))->status)->toBe(404);
+
+		$GLOBALS['restapi_test_db']['row'] = ['disabled' => 'on', 'poller_id' => 1, 'total_polls' => 1];
+
+		expect(restapi_test_write_error(fn () => restapi_op_device_poll(5, [], ['device_id' => 12]))->reason)->toBe('DEVICE_DISABLED');
 	});
 });

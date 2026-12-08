@@ -40,7 +40,9 @@ function restapi_operation_final_states(): array {
 
 /**
  * Handlers of the operation verbs: the function that does the work and
- * whether it needs a poller cycle to have run first.
+ * whether it needs a poller cycle to have run first. A handler returns the
+ * response, or null when what it waits for has not happened yet; the
+ * operation then stays queued for the next run.
  *
  * @return array<string,RestapiOperationHandler>
  */
@@ -238,6 +240,20 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 		AND started < NOW() - INTERVAL 1 HOUR",
 		[json_encode(['code' => 4, 'message' => 'The operation did not finish within an hour'])]);
 
+	$waiting = array_keys(array_filter($handlers, function (array $handler): bool {
+		return $handler['after_poll'];
+	}));
+
+	// one that waits for the poller, such as device.poll, gives up after an hour
+	if (cacti_sizeof($waiting)) {
+		db_execute_prepared("UPDATE plugin_restapi_operations
+			SET state = 'failed', error = ?, ended = NOW()
+			WHERE state = 'queued'
+			AND created < NOW() - INTERVAL 1 HOUR
+			AND verb IN (" . implode(',', array_fill(0, count($waiting), '?')) . ')',
+			array_merge([json_encode(['code' => 4, 'message' => 'No poller cycle completed the operation within an hour'])], $waiting));
+	}
+
 	$verbs = array_keys(array_filter($handlers, function (array $handler) use ($after_poll): bool {
 		return $after_poll || !$handler['after_poll'];
 	}));
@@ -246,14 +262,17 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 		return 0;
 	}
 
+	$skip = [0];
+
 	while (time() - $start < $budget) {
 		$row = restapi_row(db_fetch_row_prepared("SELECT *
 			FROM plugin_restapi_operations
 			WHERE state = 'queued'
 			AND verb IN (" . implode(',', array_fill(0, count($verbs), '?')) . ')
+			AND id NOT IN (' . implode(',', array_fill(0, count($skip), '?')) . ')
 			ORDER BY id
 			LIMIT 1',
-			$verbs));
+			array_merge($verbs, $skip)));
 
 		if ($row === []) {
 			break;
@@ -277,6 +296,19 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 
 		try {
 			$result = call_user_func($handlers[(string) $row['verb']]['handler'], $id, $row, $params);
+
+			if ($result === null) {
+				// not yet: back in the queue, and left alone for the rest of this run
+				db_execute_prepared("UPDATE plugin_restapi_operations
+					SET state = 'queued', started = NULL
+					WHERE id = ?
+					AND state = 'running'",
+					[$id]);
+
+				$skip[] = $id;
+
+				continue;
+			}
 
 			restapi_operation_finish($id, 'succeeded', is_array($result) ? $result : []);
 		} catch (RestApiError $e) {

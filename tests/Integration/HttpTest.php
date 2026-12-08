@@ -81,15 +81,31 @@ beforeAll(function (): void {
 
 	$key = restapi_key_create(1, 'e2e-' . bin2hex(random_bytes(3)), 1, '*', '', 1);
 
-	$GLOBALS['restapi_e2e_id']   = is_array($key) ? $key['id'] : 0;
-	$GLOBALS['restapi_e2e_key']  = is_array($key) ? $key['token'] : '';
-	$GLOBALS['restapi_e2e_cors'] = read_config_option('restapi_cors_origins', true);
+	$GLOBALS['restapi_e2e_id']     = is_array($key) ? $key['id'] : 0;
+	$GLOBALS['restapi_e2e_key']    = is_array($key) ? $key['token'] : '';
+	$GLOBALS['restapi_e2e_cors']   = read_config_option('restapi_cors_origins', true);
+	$GLOBALS['restapi_e2e_limits'] = db_fetch_row('SELECT * FROM plugin_restapi_user_limits WHERE user_id = 1');
+
+	// these tests send bursts of requests, including concurrent ones; the per user bucket is not under test
+	db_execute("REPLACE INTO plugin_restapi_user_limits
+		(user_id, rpm, burst, blocked, notes, updated_by)
+		VALUES (1, 60000, 10000, '', 'restapi e2e tests', 1)");
 });
 
 afterAll(function (): void {
 	if (!empty($GLOBALS['restapi_e2e_id'])) {
 		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$GLOBALS['restapi_e2e_id']]);
 		set_config_option('restapi_cors_origins', (string) ($GLOBALS['restapi_e2e_cors'] ?? ''));
+		db_execute('DELETE FROM plugin_restapi_user_limits WHERE user_id = 1');
+
+		$limits = $GLOBALS['restapi_e2e_limits'] ?? [];
+
+		if (is_array($limits) && cacti_sizeof($limits)) {
+			db_execute_prepared('INSERT INTO plugin_restapi_user_limits
+				(user_id, rpm, burst, blocked, notes, updated_by)
+				VALUES (?, ?, ?, ?, ?, ?)',
+				[$limits['user_id'], $limits['rpm'], $limits['burst'], $limits['blocked'], $limits['notes'], $limits['updated_by']]);
+		}
 	}
 });
 
@@ -296,6 +312,135 @@ describe('HTTP: changes', function () {
 		restapi_e2e('/' . $first['json']['name'], [], 'DELETE');
 	});
 
+	it('refuses a retry key reused for the same body under another parent', function () {
+		$tree_a  = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e retry A'])['json'];
+		$tree_b  = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e retry B'])['json'];
+		$headers = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+
+		$first  = restapi_e2e('/trees/' . $tree_a['id'] . '/items', $headers, 'POST', ['title' => 'e2e branch']);
+		$second = restapi_e2e('/trees/' . $tree_b['id'] . '/items', $headers, 'POST', ['title' => 'e2e branch']);
+
+		expect($first['status'])->toBe(200);
+		expect([$second['status'], restapi_e2e_reason($second)])->toBe([409, 'REQUEST_ID_REUSED']);
+		expect($second['headers'])->not->toHaveKey('idempotent-replayed');
+		expect(restapi_e2e('/trees/' . $tree_b['id'] . '/items')['json']['totalSize'])->toBe(0);
+
+		restapi_e2e('/trees/' . $tree_a['id'], [], 'DELETE');
+		restapi_e2e('/trees/' . $tree_b['id'], [], 'DELETE');
+	});
+
+	it('lets only one of several concurrent changes made from the same etag succeed', function () {
+		$site  = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e race', 'city' => 'Start'])['json'];
+		$multi = curl_multi_init();
+		$calls = [];
+
+		foreach (range(1, 6) as $n) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/' . $site['name']);
+
+			curl_setopt_array($call, [
+				CURLOPT_CUSTOMREQUEST  => 'PATCH',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_TIMEOUT        => 30,
+				CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $GLOBALS['restapi_e2e_key'], 'Content-Type: application/json', 'If-Match: "' . $site['etag'] . '"'],
+				CURLOPT_POSTFIELDS     => (string) json_encode(['city' => 'City ' . $n]),
+			]);
+
+			curl_multi_add_handle($multi, $call);
+
+			$calls[$n] = $call;
+		}
+
+		do {
+			$status = curl_multi_exec($multi, $running);
+
+			if ($running) {
+				curl_multi_select($multi);
+			}
+		} while ($running && $status === CURLM_OK);
+
+		$codes  = [];
+		$cities = [];
+
+		foreach ($calls as $n => $call) {
+			$codes[$n] = curl_getinfo($call, CURLINFO_RESPONSE_CODE);
+
+			if ($codes[$n] === 200) {
+				$cities[] = 'City ' . $n;
+			}
+
+			curl_multi_remove_handle($multi, $call);
+		}
+
+		curl_multi_close($multi);
+
+		// exactly one change wins; every other one read the new etag under the lock and was refused
+		expect(array_count_values($codes)[200] ?? 0)->toBe(1);
+		expect(array_values(array_diff($codes, [200, 409, 412])))->toBe([]);
+		expect(restapi_e2e('/' . $site['name'])['json']['city'])->toBe($cities[0]);
+
+		restapi_e2e('/' . $site['name'], [], 'DELETE');
+	});
+
+	it('makes a change wait for one in progress, then check its guard against what that one wrote', function () {
+		$site  = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e held', 'city' => 'Start'])['json'];
+		$token = restapi_write_lock($site['name']);
+		$multi = curl_multi_init();
+		$calls = [];
+
+		foreach (range(1, 3) as $n) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/' . $site['name']);
+
+			curl_setopt_array($call, [
+				CURLOPT_CUSTOMREQUEST  => 'PATCH',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_TIMEOUT        => 30,
+				CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $GLOBALS['restapi_e2e_key'], 'Content-Type: application/json', 'If-Match: "' . $site['etag'] . '"'],
+				CURLOPT_POSTFIELDS     => (string) json_encode(['city' => 'Stale ' . $n]),
+			]);
+
+			curl_multi_add_handle($multi, $call);
+
+			$calls[] = $call;
+		}
+
+		// let the requests reach the lock; they must still be waiting on it
+		$until = microtime(true) + 1.5;
+
+		do {
+			curl_multi_exec($multi, $running);
+			curl_multi_select($multi, 0.1);
+		} while (microtime(true) < $until);
+
+		expect($running)->toBe(3);
+
+		// the change in progress lands, then frees the object
+		db_execute_prepared("UPDATE sites SET city = 'Holder' WHERE id = ?", [$site['id']]);
+		restapi_write_unlock($site['name'], $token);
+
+		do {
+			$status = curl_multi_exec($multi, $running);
+
+			if ($running) {
+				curl_multi_select($multi);
+			}
+		} while ($running && $status === CURLM_OK);
+
+		$codes = [];
+
+		foreach ($calls as $call) {
+			$codes[] = curl_getinfo($call, CURLINFO_RESPONSE_CODE);
+
+			curl_multi_remove_handle($multi, $call);
+		}
+
+		curl_multi_close($multi);
+
+		expect($codes)->toBe([412, 412, 412]);
+		expect(restapi_e2e('/' . $site['name'])['json']['city'])->toBe('Holder');
+
+		restapi_e2e('/' . $site['name'], [], 'DELETE');
+	});
+
 	it('runs a device through its life: create, actions, operations, graphs, trees and delete', function () {
 		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e device', 'hostname' => '192.0.2.199', 'snmpVersion' => 2, 'snmpCommunity' => 'e2e-secret', 'availabilityMethod' => 0]);
 
@@ -322,8 +467,19 @@ describe('HTTP: changes', function () {
 		expect($done['json']['response'])->toMatchArray(['@type' => 'type.googleapis.com/cacti.restapi.v1.Device', 'id' => $id]);
 		expect(restapi_e2e('/' . $poll['json']['name'])['json']['done'])->toBeFalse();
 
+		// the queue runner alone does not finish a poll: no poller cycle has collected the device since the request
 		restapi_operations_run(60, true);
 
+		expect(restapi_e2e('/' . $poll['json']['name'])['json']['metadata']['state'])->toBe('queued');
+
+		// a real cycle of the device's collector, started after the request, polls it; its poller_bottom finishes the operation
+		$polls = (int) db_fetch_cell_prepared('SELECT total_polls FROM host WHERE id = ?', [$id]);
+
+		sleep(2);
+		exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($GLOBALS['config']['base_path'] . '/poller.php') . ' --force 2>&1', $output, $code);
+
+		expect($code)->toBe(0);
+		expect((int) db_fetch_cell_prepared('SELECT total_polls FROM host WHERE id = ?', [$id]))->toBeGreaterThan($polls);
 		expect(restapi_e2e('/' . $poll['json']['name'])['json']['metadata']['state'])->toBe('succeeded');
 		expect(restapi_e2e('/operations?filter=' . rawurlencode('target = "devices/' . $id . '"'))['json']['totalSize'])->toBe(2);
 		expect(restapi_e2e('/' . $poll['json']['name'], [], 'DELETE')['body'])->toBe('{}');
