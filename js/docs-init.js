@@ -246,11 +246,170 @@
 
 				window.customElements.whenDefined('rapi-doc').then(function () {
 					$doc.get(0).loadSpec(spec);
+					paramHelp($doc.get(0));
 				});
 			}).fail(fail);
 		}, fail);
 	}
 
+	var HELP_PREFIX = 'restapi.help.param.';
+
+	var HELP_CSS = [
+		/* the allowed values and limits move under the input, with the help */
+		'li.param > .param-constraint { grid-column: 2 / -1; margin: 2px 0 0; }',
+		'li.param.restapi-help-folded > .param-constraint, li.param.restapi-help-folded > .param-details { display: none; }',
+		'.restapi-help-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;',
+		'  width: 18px; height: 18px; margin-left: 4px; border-radius: 3px; color: var(--primary-color, currentColor); vertical-align: middle; }',
+		'.restapi-help-toggle:hover, .restapi-help-toggle:focus-visible { outline: 1px solid var(--primary-color, currentColor); }',
+		'.restapi-help-toggle svg { width: 12px; height: 12px; transition: transform .15s; }',
+		'li.param.restapi-help-folded .restapi-help-toggle svg { transform: rotate(180deg); }'
+	].join('\n');
+
+	var CHEVRON_UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.5 14 10.5 12.6 11.9 8 7.3 3.4 11.9 2 10.5z"/></svg>';
+
+	function helpState(name) {
+		try {
+			return localStorage.getItem(HELP_PREFIX + name) === 'open';
+		} catch (error) {
+			/* storage may be disabled */
+			return false;
+		}
+	}
+
+	function helpRemember(name, open) {
+		try {
+			localStorage.setItem(HELP_PREFIX + name, open ? 'open' : 'folded');
+		} catch (error) {
+			/* storage may be disabled */
+		}
+	}
+
+	/* Open or fold the help of one parameter row and describe the toggle. */
+	function helpShow($li, open) {
+		var name = $li.attr('data-restapi-help');
+		var text = (open ? 'Hide help for ' : 'Show help for ') + name;
+
+		$li.toggleClass('restapi-help-folded', !open);
+		$li.find('.restapi-help-toggle').attr({
+			'aria-expanded': open ? 'true' : 'false',
+			'aria-label': text,
+			'title': text
+		});
+	}
+
+	/* Give a parameter row a caret when it has help or allowed values. RapiDoc
+	 * reuses rows when it renders another operation, so a row is re-keyed
+	 * whenever the parameter it shows changes. */
+	function helpRow($li) {
+		var $label  = $li.children('.param-label');
+		var $nameEl = $label.children('.param-name');
+
+		if (!$nameEl.length || (!$li.children('.param-details').length && !$li.children('.param-constraint').length)) {
+			return;
+		}
+
+		var name    = $nameEl.text().replace(/\*/g, '').trim();
+		var $toggle = $nameEl.children('.restapi-help-toggle');
+
+		if ($li.attr('data-restapi-help') === name && $toggle.length) {
+			return;
+		}
+
+		$li.attr('data-restapi-help', name);
+
+		if (!$toggle.length) {
+			$toggle = $('<button type="button" class="restapi-help-toggle">').html(CHEVRON_UP);
+
+			$toggle.on('click.restapi', function (event) {
+				var $row = $(this).closest('li.param');
+				var open = $row.hasClass('restapi-help-folded');
+
+				event.preventDefault();
+				event.stopPropagation();
+				helpShow($row, open);
+				helpRemember($row.attr('data-restapi-help'), open);
+			});
+
+			$nameEl.append($toggle);
+		}
+
+		helpShow($li, helpState(name));
+	}
+
+	/* Style and enhance one api-request shadow root, and watch it so rows
+	 * RapiDoc renders later are enhanced too. */
+	function helpRoot(root, sheet) {
+		if (!root || $(root).data('restapiHelp')) {
+			return;
+		}
+
+		$(root).data('restapiHelp', true);
+
+		/* a stylesheet must be adopted by the shadow root itself; page CSS cannot reach it */
+		if (sheet && root.adoptedStyleSheets) {
+			root.adoptedStyleSheets = root.adoptedStyleSheets.concat([sheet]);
+		} else {
+			$(root).append($('<style>').text(HELP_CSS));
+		}
+
+		var scan = function () {
+			$(root).find('li.param').each(function () {
+				helpRow($(this));
+			});
+		};
+
+		scan();
+
+		/* RapiDoc re-renders inside its shadow roots, which jQuery events cannot observe */
+		new MutationObserver(scan).observe(root, { childList: true, subtree: true, characterData: true });
+	}
+
+	function paramHelp(doc) {
+		var sheet = null;
+
+		try {
+			/* constructable stylesheet, shared by every api-request shadow root */
+			sheet = new CSSStyleSheet();
+			sheet.replaceSync(HELP_CSS);
+		} catch (error) {
+			/* older browsers fall back to a style element per root */
+			sheet = null;
+		}
+
+		var find = function () {
+			if (!doc.shadowRoot) {
+				return;
+			}
+
+			$(doc.shadowRoot).find('api-request').each(function () {
+				helpRoot(this.shadowRoot, sheet);
+			});
+		};
+
+		var pending = false;
+
+		var observer = new MutationObserver(function () {
+			if (!pending) {
+				pending = true;
+
+				window.requestAnimationFrame(function () {
+					pending = false;
+					find();
+				});
+			}
+		});
+
+		var start = function () {
+			if (doc.shadowRoot) {
+				observer.observe(doc.shadowRoot, { childList: true, subtree: true });
+				find();
+			} else {
+				window.setTimeout(start, 100);
+			}
+		};
+
+		start();
+	}
 	$(mount);
 
 	$(document).off('ajaxComplete.restapi').on('ajaxComplete.restapi', mount);

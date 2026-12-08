@@ -67,7 +67,7 @@ jobs:
         php -l config.php.dist > /dev/null
 
   code-standards:
-    name: Code Standards (PSR, PHPStan level 8, signatures)
+    name: Code Standards (PSR, PHPStan level 9, signatures)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -108,7 +108,7 @@ jobs:
         php-cs-fixer fix --dry-run --diff --using-cache=no \
           --config="$GITHUB_WORKSPACE/ci-tools/.php-cs-fixer.php" --path-mode=override .
 
-    - name: PHPStan level 8
+    - name: PHPStan level 9
       working-directory: cacti
       run: |
         CACTI_ROOT="$PWD" phpstan analyse --memory-limit=2G --no-progress \
@@ -363,28 +363,22 @@ jobs:
         set -euo pipefail
         cd ${{ github.workspace }}/cacti
         as_web() { sudo runuser -u www-data -g runner -- "$@"; }
-        KEY=$(as_web php plugins/restapi/cli/restapi.php --create-key --user=admin --name=ci --days=1)
-        echo "::add-mask::$KEY"
         as_web php -S 127.0.0.1:8080 -t "$GITHUB_WORKSPACE" > /tmp/php-server.log 2>&1 &
         sleep 2
-        B=http://127.0.0.1:8080/cacti/plugins/restapi/api.php/v1
-        code() { curl -g -s -o /dev/null -w '%{http_code}' "$@"; }
-        expect() { if [ "$2" != "$3" ]; then echo "FAIL $1: expected $3 got $2"; exit 1; fi; echo "ok   $1 ($2)"; }
-        expect 'no key'             "$(code "$B/version")" 401
-        expect 'POST refused'       "$(code -X POST -H "Authorization: Bearer $KEY" "$B/devices")" 405
-        expect 'DELETE refused'     "$(code -X DELETE -H "Authorization: Bearer $KEY" "$B/devices/1")" 405
-        expect 'version'            "$(code -H "Authorization: Bearer $KEY" "$B/version")" 200
-        expect 'devices'            "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=id,description")" 200
-        expect 'credential field'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?fields=snmp_community")" 400
-        expect 'offset and limit'   "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=0&limit=1")" 200
-        expect 'mixed paging'       "$(code -H "Authorization: Bearer $KEY" "$B/devices?offset=1&page=2")" 400
-        expect 'openapi'            "$(code -H "Authorization: Bearer $KEY" "$B/openapi.json")" 200
-        expect 'timespans'          "$(code -H "Authorization: Bearer $KEY" "$B/timespans")" 200
-        expect 'template columns'   "$(code -H "Authorization: Bearer $KEY" "$B/graph-templates/999999/columns")" 404
-        expect 'bad key'            "$(code -H "Authorization: Bearer cacti_00000000_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" "$B/me")" 401
-        curl -s -H "Authorization: Bearer $KEY" "$B/openapi.json" | php -r '$d = json_decode(stream_get_contents(STDIN), true); exit(($d["openapi"] ?? "") === "3.1.0" ? 0 : 1);'
-        if curl -s -H "Authorization: Bearer $KEY" "$B/devices?fields=*" | grep -Eiq 'snmp_community|snmp_password|passphrase'; then echo 'FAIL credentials leaked'; exit 1; fi
+        # Database (Cacti permissions, AIP-160 SQL, paging) and HTTP (end to end) tests,
+        # inside this Cacti; the HTTP tests create and remove their own key.
+        as_web env RESTAPI_E2E_BASE=http://127.0.0.1:8080/cacti/plugins/restapi/api.php/v1 \
+          php plugins/restapi/tests/bin/pest-cacti.php "$CACTI_PEST_BIN" \
+          --configuration=plugins/restapi/tests/phpunit-integration.xml
         as_web php plugins/restapi/cli/restapi.php --validate
+
+    - name: Import the usage graph template
+      run: |
+        cd ${{ github.workspace }}/cacti
+        sudo runuser -u www-data -g runner -- php cli/import_template.php \
+          --filename=plugins/restapi/templates/cacti_graph_template_rest_api_usage.xml | tee /tmp/import.log
+        grep -q 'Cacti REST API - Requests \[new\]' /tmp/import.log
+        sudo runuser -u www-data -g runner -- php plugins/restapi/scripts/ss_restapi_stats.php | grep -Eq '^requests:[0-9.]+ errors:[0-9.]+ .* expiring_keys:[0-9]+$'
 
     - name: Run Cacti Poller
       run: |

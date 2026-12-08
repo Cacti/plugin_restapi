@@ -78,7 +78,7 @@ function restapi_builtin_reportit(): array {
 			'description'      => ['sql' => 'rt.description',      'type' => 'string', 'description' => 'Description.', 'search' => true],
 			'enabled'          => ['sql' => "rt.enabled = 'on'",   'type' => 'bool',   'description' => 'True when enabled.'],
 			'locked'           => ['sql' => "rt.locked = 'on'",    'type' => 'bool',   'description' => 'True when locked.'],
-			'data_template_id' => ['sql' => 'rt.data_template_id', 'type' => 'int',    'description' => 'Data template id.', 'link' => 'data-templates'],
+			'data_template_id' => ['sql' => 'rt.data_template_id', 'type' => 'int',    'description' => 'Data template id.', 'link' => 'dataTemplates'],
 			'author'           => ['sql' => 'rt.author',           'type' => 'string', 'description' => 'Author.'],
 			'version'          => ['sql' => 'rt.version',          'type' => 'string', 'description' => 'Version.'],
 		],

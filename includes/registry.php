@@ -58,7 +58,7 @@ function restapi_core_resources(): array {
 			'site_id'            => ['sql' => 'h.site_id',                'type' => 'int',      'description' => 'Site id.', 'link' => 'sites'],
 			'site'               => ['sql' => 's.name',                   'type' => 'string',   'description' => 'Site name.'],
 			'location'           => ['sql' => 'h.location',               'type' => 'string',   'description' => 'Location within the site.'],
-			'host_template_id'   => ['sql' => 'h.host_template_id',       'type' => 'int',      'description' => 'Device template id.', 'link' => 'device-templates'],
+			'host_template_id'   => ['sql' => 'h.host_template_id',       'type' => 'int',      'description' => 'Device template id.', 'link' => 'deviceTemplates'],
 			'host_template'      => ['sql' => 'ht.name',                  'type' => 'string',   'description' => 'Device template name.'],
 			'poller_id'          => ['sql' => 'h.poller_id',              'type' => 'int',      'description' => 'Data collector id.', 'link' => 'pollers'],
 			'poller'             => ['sql' => 'p.name',                   'type' => 'string',   'description' => 'Data collector name.'],
@@ -91,8 +91,8 @@ function restapi_core_resources(): array {
 		'default_sort'   => 'description',
 		'children'       => [
 			'graphs'       => ['resource' => 'graphs',       'field' => 'host_id'],
-			'data-sources' => ['resource' => 'data-sources', 'field' => 'host_id'],
-			'tree-items'   => ['resource' => 'tree-items',   'field' => 'host_id'],
+			'dataSources'  => ['resource' => 'dataSources', 'field' => 'host_id'],
+			'treeItems'    => ['resource' => 'treeItems',   'field' => 'host_id'],
 		],
 	];
 
@@ -126,7 +126,7 @@ function restapi_core_resources(): array {
 		],
 	];
 
-	$r['device-templates'] = [
+	$r['deviceTemplates'] = [
 		'title'       => 'Device Templates',
 		'schema'      => 'DeviceTemplate',
 		'description' => 'Device templates.',
@@ -148,7 +148,7 @@ function restapi_core_resources(): array {
 	$r['graphs'] = [
 		'title'       => 'Graphs',
 		'schema'      => 'Graph',
-		'description' => 'Graphs. Use /graphs/{id}/image for a rendered image and /graphs/{id}/data for the data series.',
+		'description' => 'Graphs. Use /graphs/{id}:render for a rendered image and /graphs/{id}:export for the data series.',
 		'realm'       => ['graph_view.php', 'graphs.php'],
 		'from'        => 'graph_local AS gl
 			INNER JOIN graph_templates_graph AS gtg
@@ -164,9 +164,9 @@ function restapi_core_resources(): array {
 			'title'             => ['sql' => 'gtg.title_cache',      'type' => 'string', 'description' => 'Graph title.', 'search' => true],
 			'host_id'           => ['sql' => 'gl.host_id',           'type' => 'int',    'description' => 'Device id, 0 when not tied to a device.', 'link' => 'devices'],
 			'device'            => ['sql' => 'h.description',        'type' => 'string', 'description' => 'Device description.', 'search' => true],
-			'graph_template_id' => ['sql' => 'gl.graph_template_id', 'type' => 'int',    'description' => 'Graph template id.', 'link' => 'graph-templates'],
+			'graph_template_id' => ['sql' => 'gl.graph_template_id', 'type' => 'int',    'description' => 'Graph template id.', 'link' => 'graphTemplates'],
 			'graph_template'    => ['sql' => 'gt.name',              'type' => 'string', 'description' => 'Graph template name.'],
-			'snmp_query_id'     => ['sql' => 'gl.snmp_query_id',     'type' => 'int',    'description' => 'Data query id, 0 when not query based.', 'link' => 'data-queries'],
+			'snmp_query_id'     => ['sql' => 'gl.snmp_query_id',     'type' => 'int',    'description' => 'Data query id, 0 when not query based.', 'link' => 'dataQueries'],
 			'snmp_index'        => ['sql' => 'gl.snmp_index',        'type' => 'string', 'description' => 'Data query index.'],
 			'width'             => ['sql' => 'gtg.width',            'type' => 'int',    'description' => 'Default width in pixels.'],
 			'height'            => ['sql' => 'gtg.height',           'type' => 'int',    'description' => 'Default height in pixels.'],
@@ -174,14 +174,9 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'title', 'host_id', 'device', 'graph_template_id'],
 		'default_sort'   => 'title',
-		'links'          => [
-			'image'   => 'graphs/{id}/image',
-			'data'    => 'graphs/{id}/data',
-			'columns' => 'graphs/{id}/columns',
-		],
 	];
 
-	$r['graph-templates'] = [
+	$r['graphTemplates'] = [
 		'title'       => 'Graph Templates',
 		'schema'      => 'GraphTemplate',
 		'description' => 'Graph templates.',
@@ -195,15 +190,12 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'name'],
 		'default_sort'   => 'name',
-		'links'          => [
-			'columns' => 'graph-templates/{id}/columns',
-		],
 		'children'       => [
 			'graphs' => ['resource' => 'graphs', 'field' => 'graph_template_id'],
 		],
 	];
 
-	$r['data-sources'] = [
+	$r['dataSources'] = [
 		'title'       => 'Data Sources',
 		'schema'      => 'DataSource',
 		'description' => 'Data sources (RRD files). Data input values are never exposed.',
@@ -224,26 +216,26 @@ function restapi_core_resources(): array {
 			'name'                   => ['sql' => 'dtd.name_cache',             'type' => 'string', 'description' => 'Data source name.', 'search' => true],
 			'host_id'                => ['sql' => 'dl.host_id',                 'type' => 'int',    'description' => 'Device id.', 'link' => 'devices'],
 			'device'                 => ['sql' => 'h.description',              'type' => 'string', 'description' => 'Device description.'],
-			'data_template_id'       => ['sql' => 'dl.data_template_id',        'type' => 'int',    'description' => 'Data template id.', 'link' => 'data-templates'],
+			'data_template_id'       => ['sql' => 'dl.data_template_id',        'type' => 'int',    'description' => 'Data template id.', 'link' => 'dataTemplates'],
 			'data_template'          => ['sql' => 'dt.name',                    'type' => 'string', 'description' => 'Data template name.'],
-			'snmp_query_id'          => ['sql' => 'dl.snmp_query_id',           'type' => 'int',    'description' => 'Data query id.', 'link' => 'data-queries'],
+			'snmp_query_id'          => ['sql' => 'dl.snmp_query_id',           'type' => 'int',    'description' => 'Data query id.', 'link' => 'dataQueries'],
 			'snmp_index'             => ['sql' => 'dl.snmp_index',              'type' => 'string', 'description' => 'Data query index.'],
 			'active'                 => ['sql' => "dtd.active = 'on'",          'type' => 'bool',   'description' => 'True when the data source is polled.'],
 			'orphan'                 => ['sql' => 'dl.orphan = 1',              'type' => 'bool',   'description' => 'True when no graph uses the data source.'],
 			'rrd_step'               => ['sql' => 'dtd.rrd_step',               'type' => 'int',    'description' => 'Polling step in seconds.'],
-			'data_source_profile_id' => ['sql' => 'dtd.data_source_profile_id', 'type' => 'int',    'description' => 'Data source profile id.', 'link' => 'data-source-profiles'],
+			'data_source_profile_id' => ['sql' => 'dtd.data_source_profile_id', 'type' => 'int',    'description' => 'Data source profile id.', 'link' => 'dataSourceProfiles'],
 			'data_source_profile'    => ['sql' => 'dsp.name',                   'type' => 'string', 'description' => 'Data source profile name.'],
 		],
 		'default_fields' => ['id', 'name', 'host_id', 'data_template_id', 'active'],
 		'default_sort'   => 'name',
 		'children'       => [
-			'items' => ['resource' => 'data-source-items', 'field' => 'data_source_id'],
+			'items' => ['resource' => 'dataSourceItems', 'field' => 'data_source_id'],
 		],
 	];
 
 	$ds_type = "CASE dtr.data_source_type_id WHEN 1 THEN 'GAUGE' WHEN 2 THEN 'COUNTER' WHEN 3 THEN 'DERIVE' WHEN 4 THEN 'ABSOLUTE' WHEN 5 THEN 'COMPUTE' WHEN 6 THEN 'DCOUNTER' WHEN 7 THEN 'DDERIVE' ELSE 'UNKNOWN' END";
 
-	$r['data-source-items'] = [
+	$r['dataSourceItems'] = [
 		'title'       => 'Data Source Items',
 		'schema'      => 'DataSourceItem',
 		'description' => 'Individual RRD data source items (DS) inside a data source.',
@@ -256,7 +248,7 @@ function restapi_core_resources(): array {
 		'acl'         => ['device' => 'dl.host_id', 'device_allow_zero' => true],
 		'fields'      => [
 			'id'             => ['sql' => 'dtr.id',                  'type' => 'int',    'description' => 'Item id.'],
-			'data_source_id' => ['sql' => 'dtr.local_data_id',       'type' => 'int',    'description' => 'Data source id.', 'link' => 'data-sources'],
+			'data_source_id' => ['sql' => 'dtr.local_data_id',       'type' => 'int',    'description' => 'Data source id.', 'link' => 'dataSources'],
 			'name'           => ['sql' => 'dtr.data_source_name',    'type' => 'string', 'description' => 'RRD DS name.', 'search' => true],
 			'type'           => ['sql' => $ds_type,                  'type' => 'string', 'description' => 'RRD DS type.', 'enum' => ['GAUGE', 'COUNTER', 'DERIVE', 'ABSOLUTE', 'COMPUTE', 'DCOUNTER', 'DDERIVE'], 'ops' => ['eq', 'in']],
 			'minimum'        => ['sql' => 'dtr.rrd_minimum',         'type' => 'string', 'description' => 'Minimum value (U for unknown).', 'ops' => []],
@@ -267,7 +259,7 @@ function restapi_core_resources(): array {
 		'default_sort'   => 'id',
 	];
 
-	$r['data-templates'] = [
+	$r['dataTemplates'] = [
 		'title'       => 'Data Templates',
 		'schema'      => 'DataTemplate',
 		'description' => 'Data source templates.',
@@ -281,11 +273,11 @@ function restapi_core_resources(): array {
 		'default_fields' => ['id', 'name'],
 		'default_sort'   => 'name',
 		'children'       => [
-			'data-sources' => ['resource' => 'data-sources', 'field' => 'data_template_id'],
+			'dataSources' => ['resource' => 'dataSources', 'field' => 'data_template_id'],
 		],
 	];
 
-	$r['data-source-profiles'] = [
+	$r['dataSourceProfiles'] = [
 		'title'       => 'Data Source Profiles',
 		'schema'      => 'DataSourceProfile',
 		'description' => 'Data source profiles (step, heartbeat and retention).',
@@ -304,7 +296,7 @@ function restapi_core_resources(): array {
 		'default_sort'   => 'name',
 	];
 
-	$r['data-queries'] = [
+	$r['dataQueries'] = [
 		'title'       => 'Data Queries',
 		'schema'      => 'DataQuery',
 		'description' => 'Data queries (SNMP and script queries).',
@@ -339,13 +331,13 @@ function restapi_core_resources(): array {
 		'default_fields' => ['id', 'name', 'sequence'],
 		'default_sort'   => 'sequence',
 		'children'       => [
-			'items' => ['resource' => 'tree-items', 'field' => 'tree_id'],
+			'items' => ['resource' => 'treeItems', 'field' => 'tree_id'],
 		],
 	];
 
 	$item_type = "CASE WHEN gti.local_graph_id > 0 THEN 'graph' WHEN gti.host_id > 0 THEN 'device' WHEN gti.site_id > 0 THEN 'site' ELSE 'branch' END";
 
-	$r['tree-items'] = [
+	$r['treeItems'] = [
 		'title'       => 'Tree Items',
 		'schema'      => 'TreeItem',
 		'description' => 'Branches, devices, sites and graphs placed on graph trees.',
@@ -422,10 +414,10 @@ function restapi_core_resources(): array {
 		],
 	];
 
-	$r['aggregate-graphs'] = [
+	$r['aggregateGraphs'] = [
 		'title'       => 'Aggregate Graphs',
 		'schema'      => 'AggregateGraph',
-		'description' => 'Aggregate graphs. Each has a graph id usable with /graphs/{id}/image.',
+		'description' => 'Aggregate graphs. Each has a graph id usable with /graphs/{id}:render.',
 		'realm'       => ['aggregate_graphs.php', 'graph_view.php'],
 		'from'        => 'aggregate_graphs AS ag
 			LEFT JOIN graph_templates_graph AS gtg
@@ -437,7 +429,7 @@ function restapi_core_resources(): array {
 			'local_graph_id'        => ['sql' => 'ag.local_graph_id',        'type' => 'int',      'description' => 'Graph id.', 'link' => 'graphs'],
 			'title'                 => ['sql' => 'gtg.title_cache',          'type' => 'string',   'description' => 'Graph title.', 'search' => true],
 			'aggregate_template_id' => ['sql' => 'ag.aggregate_template_id', 'type' => 'int',      'description' => 'Aggregate template id.'],
-			'graph_template_id'     => ['sql' => 'ag.graph_template_id',     'type' => 'int',      'description' => 'Source graph template id.', 'link' => 'graph-templates'],
+			'graph_template_id'     => ['sql' => 'ag.graph_template_id',     'type' => 'int',      'description' => 'Source graph template id.', 'link' => 'graphTemplates'],
 			'graph_type'            => ['sql' => 'ag.graph_type',            'type' => 'int',      'description' => 'Graph type code.'],
 			'total'                 => ['sql' => 'ag.total',                 'type' => 'int',      'description' => 'Totaling mode code.'],
 			'order_type'            => ['sql' => 'ag.order_type',            'type' => 'int',      'description' => 'Order type code.'],
@@ -445,6 +437,66 @@ function restapi_core_resources(): array {
 		],
 		'default_fields' => ['id', 'local_graph_id', 'title', 'graph_template_id'],
 		'default_sort'   => 'title',
+	];
+
+	$plugin_status = 'CASE pc.status ' . implode(' ', array_map(function (int $code, string $text): string {
+		return 'WHEN ' . $code . " THEN '" . $text . "'";
+	}, array_keys(restapi_plugin_status_names()), restapi_plugin_status_names())) . " ELSE 'unknown' END";
+
+	$r['plugins'] = [
+		'title'       => 'Plugins',
+		'schema'      => 'Plugin',
+		'description' => 'Cacti plugins known to this server. The API collections a plugin publishes are under plugins/{plugin}/, as listed by /v1/. Requires the Plugin Management permission.',
+		'realm'       => ['plugins.php'],
+		'from'        => 'plugin_config AS pc',
+		'id'          => 'pc.directory',
+		'id_pattern'  => '/^[a-z0-9_]{1,64}$/',
+		'fields'      => [
+			'id'           => ['sql' => 'pc.directory',   'type' => 'string', 'description' => 'Plugin directory, which is also its id: plugins/thold.', 'search' => true],
+			'display_name' => ['sql' => 'pc.name',        'type' => 'string', 'description' => 'Plugin name.', 'search' => true],
+			'status'       => ['sql' => 'pc.status',      'type' => 'int',    'description' => 'Cacti plugin status code: 1 installed and active, 4 installed but disabled, 0 not installed; negative codes are load errors.'],
+			'status_text'  => ['sql' => $plugin_status,   'type' => 'string', 'description' => 'Status as text.', 'enum' => array_values(array_unique(restapi_plugin_status_names())), 'ops' => ['eq', 'in']],
+			'enabled'      => ['sql' => 'pc.status = 1',  'type' => 'bool',   'description' => 'True when the plugin is installed and active.'],
+			'version'      => ['sql' => 'pc.version',     'type' => 'string', 'description' => 'Installed version.'],
+			'author'       => ['sql' => 'pc.author',      'type' => 'string', 'description' => 'Author.'],
+			'homepage'     => ['sql' => 'pc.webpage',     'type' => 'string', 'description' => 'Home page.', 'ops' => []],
+		],
+		'default_fields' => ['id', 'display_name', 'status_text', 'enabled', 'version'],
+		'default_sort'   => 'id',
+	];
+
+	$key_status = "CASE WHEN k.revoked != '' THEN 'revoked'
+		WHEN k.grace_until IS NOT NULL THEN IF(k.grace_until > NOW(), 'grace', 'expired')
+		WHEN k.expires IS NOT NULL AND k.expires <= NOW() THEN 'expired'
+		WHEN k.expires IS NOT NULL AND k.expires <= NOW() + INTERVAL " . restapi_setting_int('restapi_key_reminder_days', 0, 365) . " DAY THEN 'expiring'
+		ELSE 'active' END";
+
+	$r['keys'] = [
+		'title'        => 'API Keys',
+		'schema'       => 'Key',
+		'description'  => 'The calling account\'s own API keys, to spot keys that are expiring or unused. Secrets are never returned, only the public prefix.',
+		'realm'        => ['restapi.php'],
+		'from'         => 'plugin_restapi_keys AS k',
+		'id'           => 'k.id',
+		'acl_callback' => 'restapi_acl_own_keys',
+		'fields'       => [
+			'id'            => ['sql' => 'k.id',                      'type' => 'int',      'description' => 'Key id.'],
+			'display_name'  => ['sql' => 'k.name',                    'type' => 'string',   'description' => 'Key name.', 'search' => true],
+			'prefix'        => ['sql' => "CONCAT('cacti_', k.prefix)", 'type' => 'string',   'description' => 'Public prefix that starts the key.'],
+			'status'        => ['sql' => $key_status,                 'type' => 'string',   'description' => 'active, expiring (within the reminder period), grace (renewed, old key still valid), expired or revoked.', 'enum' => ['active', 'expiring', 'grace', 'expired', 'revoked'], 'ops' => ['eq', 'in']],
+			'scopes'        => ['sql' => 'k.scopes',                  'type' => 'string',   'description' => 'Collections the key may read, comma separated; * for all.'],
+			'allowed_cidrs' => ['sql' => 'k.allowed_cidrs',           'type' => 'string',   'description' => 'Networks the key may be used from; empty for any.', 'ops' => []],
+			'created'       => ['sql' => 'k.created',                 'type' => 'datetime', 'description' => 'Creation time.'],
+			'expires'       => ['sql' => 'k.expires',                 'type' => 'datetime', 'description' => 'Expiry time; null when the key does not expire.'],
+			'grace_until'   => ['sql' => 'k.grace_until',             'type' => 'datetime', 'description' => 'End of the grace period of a renewed key.'],
+			'last_used'     => ['sql' => 'k.last_used',               'type' => 'datetime', 'description' => 'Last successful use.'],
+			'last_ip'       => ['sql' => 'k.last_ip',                 'type' => 'string',   'description' => 'Address of the last use.'],
+			'use_count'     => ['sql' => 'k.use_count',               'type' => 'int',      'description' => 'Successful requests made with the key.'],
+			'rotated_to'    => ['sql' => 'k.rotated_to',              'type' => 'int',      'description' => 'Id of the key that replaced this one, 0 if none.', 'link' => 'keys'],
+			'revoked_at'    => ['sql' => 'k.revoked_at',              'type' => 'datetime', 'description' => 'Revocation time.'],
+		],
+		'default_fields' => ['id', 'display_name', 'prefix', 'status', 'expires', 'last_used'],
+		'default_sort'   => 'id',
 	];
 
 	foreach ($r as $name => &$res) {
@@ -487,52 +539,121 @@ function restapi_default_ops(string $type): array {
 /**
  * Fill in defaults so every consumer sees a complete definition.
  *
- * @param array<string,mixed> $res Resource definition.
+ * @param array<mixed> $res Resource definition.
  *
- * @return array<string,mixed>
+ * @return RestapiResource
  */
 function restapi_normalize_resource(array $res): array {
 	$res['realm']          = (array) ($res['realm'] ?? []);
 	$res['acl']            = $res['acl'] ?? [];
 	$res['where']          = $res['where'] ?? '';
 	$res['children']       = $res['children'] ?? [];
-	$res['links']          = $res['links'] ?? [];
-	$res['cost']           = max(1, min(50, (int) ($res['cost'] ?? 1)));
+	$res['cost']           = max(1, min(50, restapi_int($res['cost'] ?? 1)));
 	$res['item']           = ($res['item'] ?? true) !== false;
-	$res['connection']     = (string) ($res['connection'] ?? '');
+	$res['connection']     = restapi_str($res['connection'] ?? '');
 	$res['description']    = $res['description'] ?? '';
-	$res['title']          = $res['title'] ?? ucwords(str_replace('-', ' ', $res['name']));
+	$res['title']          = $res['title'] ?? ucwords((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', ' $1', str_replace('-', ' ', restapi_str($res['name']))));
 
-	foreach ($res['fields'] as $fname => &$field) {
+	unset($res['links']);
+
+	// AIP-122 collection identifiers are lowerCamelCase; older kebab-case
+	// definitions (data-sources) are accepted and converted.
+	$children = [];
+
+	foreach ((array) $res['children'] as $child => $rel) {
+		$rel                                            = (array) $rel;
+		$rel['resource']                                = restapi_json_name(restapi_str($rel['resource']));
+		$children[restapi_json_name((string) $child)]   = $rel;
+	}
+
+	$res['children'] = $children;
+	$fields          = (array) $res['fields'];
+
+	// AIP-122 reserves "name" for the resource name (devices/12), so a column
+	// called name is published as display_name (AIP-148).
+	if (isset($fields['name'])) {
+		$renamed = [];
+
+		foreach ($fields as $fname => $field) {
+			if ($fname === 'name') {
+				if (!isset($fields['display_name'])) {
+					$renamed['display_name'] = (array) $field + ['source' => 'name'];
+				}
+			} else {
+				$renamed[$fname] = $field;
+			}
+		}
+
+		$fields = $renamed;
+
+		if (!empty($res['default_fields'])) {
+			$res['default_fields'] = array_values(array_unique(array_map(function (mixed $name): string {
+				return $name === 'name' ? 'display_name' : restapi_str($name);
+			}, (array) $res['default_fields'])));
+		}
+	}
+
+	foreach ($fields as $fname => $field) {
+		$field                = (array) $field;
 		$field['type']        = $field['type'] ?? 'string';
 		$field['description'] = $field['description'] ?? '';
 		$field['realm']       = isset($field['realm']) ? (array) $field['realm'] : [];
-		$field['ops']         = array_key_exists('ops', $field) ? (array) $field['ops'] : restapi_default_ops($field['type']);
+		$field['ops']         = array_key_exists('ops', $field) ? (array) $field['ops'] : restapi_default_ops(restapi_str($field['type']));
 		$field['sort']        = $field['sort'] ?? true;
 		$field['search']      = $field['search'] ?? false;
+
+		if (isset($field['link'])) {
+			$field['link'] = restapi_json_name(restapi_str($field['link']));
+		}
+
+		$fields[$fname] = $field;
 	}
 
-	unset($field);
+	$res['fields'] = $fields;
 
 	if (empty($res['default_fields'])) {
 		$res['default_fields'] = array_keys($res['fields']);
 	}
 
-	if (empty($res['default_sort'])) {
-		$res['default_sort'] = 'id';
+	$res['default_sort'] = restapi_order_by_normalize(restapi_str($res['default_sort'] ?? ''));
+
+	/** @var RestapiResource */
+	return $res;
+}
+
+/**
+ * Convert a definition's default_sort to AIP-132 order_by syntax. Plugins
+ * may write "-time,host" (minus for descending) or "time desc, host".
+ *
+ * @param string $sort Sort definition.
+ *
+ * @return string
+ */
+function restapi_order_by_normalize(string $sort): string {
+	$out = [];
+
+	foreach (array_filter(array_map('trim', explode(',', $sort)), 'restapi_is_nonempty_string') as $item) {
+		$desc = $item[0] === '-';
+		$item = ltrim($item, '+-');
+
+		if ($item === 'name' || str_starts_with($item, 'name ')) {
+			$item = 'display_name' . substr($item, 4);
+		}
+
+		$out[] = $item . ($desc ? ' desc' : '');
 	}
 
-	return $res;
+	return cacti_sizeof($out) ? implode(', ', $out) : 'id';
 }
 
 /**
  * Validate a plugin supplied resource. Plugin definitions are checked much
  * more strictly than core ones; any error rejects the whole resource.
  *
- * @param string              $plugin  Plugin directory name.
- * @param string              $name    Resource name.
- * @param array<string,mixed> $res     Resource definition.
- * @param bool                $builtin Definition ships with restapi (tables need not be registered as owned by the plugin).
+ * @param string       $plugin  Plugin directory name.
+ * @param string       $name    Resource name.
+ * @param array<mixed> $res     Resource definition.
+ * @param bool         $builtin Definition ships with restapi (tables need not be registered as owned by the plugin).
  *
  * @return array<string> Error messages, empty when valid.
  */
@@ -540,8 +661,8 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 	$errors = [];
 	$unsafe = '/(;|--|\/\*|\*\/|#|\b(select|union|insert|update|delete|drop|alter|create|grant|sleep|benchmark|load_file|outfile|dumpfile|information_schema|performance_schema)\b|\bmysql\.)/i';
 
-	if (!preg_match('/^[a-z][a-z0-9-]{0,63}$/', $name)) {
-		$errors[] = 'resource name must match ^[a-z][a-z0-9-]{0,63}$';
+	if (!preg_match('/^[a-z][a-zA-Z0-9]{0,63}$/', $name)) {
+		$errors[] = 'resource name must be lowerCamelCase, matching ^[a-z][a-zA-Z0-9]{0,63}$';
 	}
 
 	if (empty($res['realm'])) {
@@ -604,7 +725,7 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 			}
 		}
 
-		if (empty($res['id']) || !restapi_is_safe_sql_ref((string) $res['id'])) {
+		if (empty($res['id']) || !restapi_is_safe_sql_ref(restapi_str($res['id']))) {
 			$errors[] = 'id must be a plain column reference such as u.id';
 		}
 
@@ -613,8 +734,10 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 		}
 	}
 
+	$acl = (array) ($res['acl'] ?? []);
+
 	foreach (['device', 'graph', 'tree', 'site'] as $type) {
-		if (!empty($res['acl'][$type]) && !restapi_is_safe_sql_ref((string) $res['acl'][$type])) {
+		if (!empty($acl[$type]) && !restapi_is_safe_sql_ref(restapi_str($acl[$type]))) {
 			$errors[] = 'acl.' . $type . ' must be a plain column reference';
 		}
 	}
@@ -625,7 +748,7 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 
 	foreach ((array) ($res['fields'] ?? []) as $fname => $field) {
 		if (!is_string($fname) || !preg_match('/^[a-z][a-zA-Z0-9_]{0,63}$/', $fname)) {
-			$errors[] = 'field name "' . $fname . '" is invalid';
+			$errors[] = 'field name "' . restapi_str($fname) . '" is invalid';
 
 			continue;
 		}
@@ -650,7 +773,7 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
 
 		foreach ((array) ($field['ops'] ?? []) as $op) {
 			if (!in_array($op, ['eq', 'ne', 'in', 'like', 'gt', 'gte', 'lt', 'lte'], true)) {
-				$errors[] = 'field "' . $fname . '" has an unknown operator "' . $op . '"';
+				$errors[] = 'field "' . $fname . '" has an unknown operator "' . restapi_str($op) . '"';
 			}
 		}
 	}
@@ -662,7 +785,7 @@ function restapi_validate_plugin_resource(string $plugin, string $name, array $r
  * Fingerprint of the security relevant parts of a definition. A change
  * requires the administrator to approve the resource again.
  *
- * @param array<string,mixed> $res Resource definition.
+ * @param array<mixed> $res Resource definition.
  *
  * @return string
  */
@@ -679,6 +802,7 @@ function restapi_resource_fingerprint(array $res): string {
 	];
 
 	foreach ((array) ($res['fields'] ?? []) as $fname => $field) {
+		$field                   = (array) $field;
 		$parts['fields'][$fname] = [$field['sql'] ?? '', $field['type'] ?? '', $field['realm'] ?? []];
 	}
 
@@ -725,10 +849,10 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 				continue;
 			}
 
-			$contract = (int) ($descriptor['contract'] ?? 0);
+			$contract = restapi_int($descriptor['contract'] ?? 0);
 
 			foreach ((array) ($descriptor['resources'] ?? []) as $name => $res) {
-				$name   = (string) $name;
+				$name   = restapi_json_name((string) $name);
 				$res    = is_array($res) ? $res : [];
 				$errors = [];
 
@@ -775,7 +899,7 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 				$res['path']         = 'plugins/' . $plugin . '/' . $name;
 				$res['scope']        = 'plugin:' . $plugin;
 				$res['tag']          = $descriptor['tag'] ?? $plugin;
-				$res['schema']       = $res['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));
+				$res['schema']       = $res['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . ucfirst($name));
 				$res['_approved']    = $approved;
 				$res['_errors']      = $errors;
 				$res['_fingerprint'] = $fingerprint;
@@ -784,7 +908,7 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 					$res = restapi_normalize_resource($res);
 				}
 
-				$cache[$res['path']] = $res;
+				$cache['plugins/' . $key] = $res;
 			}
 		}
 	}
@@ -801,7 +925,7 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 /**
  * Every servable resource keyed by path (devices, plugins/apcupsd/ups, ...).
  *
- * @return array<string,array<string,mixed>>
+ * @return array<string,RestapiResource>
  */
 function restapi_registry(): array {
 	static $registry = null;
@@ -829,6 +953,7 @@ function restapi_registry(): array {
 		}
 	}
 
+	/** @var array<string,RestapiResource> */
 	return $registry;
 }
 
@@ -838,7 +963,7 @@ function restapi_registry(): array {
  * @param string $name   Resource name or path.
  * @param string $plugin Plugin of the parent, '' for core.
  *
- * @return array<string,mixed>|null
+ * @return RestapiResource|null
  */
 function restapi_resource(string $name, string $plugin = ''): ?array {
 	$registry = restapi_registry();
@@ -850,9 +975,9 @@ function restapi_resource(string $name, string $plugin = ''): ?array {
 /**
  * True when the user may use the resource with the given key scopes.
  *
- * @param array<string,mixed> $res     Resource.
- * @param int                 $user_id User id.
- * @param string              $scopes  Key scopes ('*' for session use).
+ * @param RestapiResource $res     Resource.
+ * @param int             $user_id User id.
+ * @param string          $scopes  Key scopes ('*' for session use).
  *
  * @return bool
  */
@@ -867,10 +992,10 @@ function restapi_resource_allowed(array $res, int $user_id, string $scopes = '*'
 /**
  * Fields of a resource visible to the user (field level realms applied).
  *
- * @param array<string,mixed> $res     Resource.
- * @param int                 $user_id User id.
+ * @param RestapiResource $res     Resource.
+ * @param int             $user_id User id.
  *
- * @return array<string,array<string,mixed>>
+ * @return array<string,RestapiField>
  */
 function restapi_resource_fields(array $res, int $user_id): array {
 	$fields = [];
@@ -892,7 +1017,7 @@ function restapi_resource_fields(array $res, int $user_id): array {
  * @param int    $user_id User id.
  * @param string $scopes  Key scopes.
  *
- * @return array<string,array<string,mixed>>
+ * @return array<string,RestapiResource>
  */
 function restapi_user_resources(int $user_id, string $scopes = '*'): array {
 	$out = [];
@@ -920,7 +1045,7 @@ function restapi_scope_choices(int $user_id): array {
 		if ($res['plugin'] === '') {
 			$choices[$res['scope']] = $res['title'];
 		} else {
-			$choices[$res['scope']] = __('Plugin: %s', $res['tag'], 'restapi');
+			$choices[$res['scope']] = __('Plugin: %s', $res['tag'] ?? '', 'restapi');
 		}
 	}
 

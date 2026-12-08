@@ -71,9 +71,9 @@ function restapi_builtin_topx(): array {
 		'cost'        => 2,
 		'fields'      => [
 			'age'              => ['sql' => 'a.age',              'type' => 'string', 'description' => 'Averaging period.', 'enum' => ['quarter', 'hour', 'day', 'week', 'month'], 'ops' => ['eq', 'in']],
-			'local_data_id'    => ['sql' => 'a.local_data_id',    'type' => 'int',    'description' => 'Data source id.', 'link' => 'data-sources'],
+			'local_data_id'    => ['sql' => 'a.local_data_id',    'type' => 'int',    'description' => 'Data source id.', 'link' => 'dataSources'],
 			'data_source'      => ['sql' => 'dtd.name_cache',     'type' => 'string', 'description' => 'Data source name.', 'search' => true],
-			'data_template_id' => ['sql' => 'a.data_template_id', 'type' => 'int',    'description' => 'Data template id.', 'link' => 'data-templates'],
+			'data_template_id' => ['sql' => 'a.data_template_id', 'type' => 'int',    'description' => 'Data template id.', 'link' => 'dataTemplates'],
 			'host_id'          => ['sql' => 'dl.host_id',         'type' => 'int',    'description' => 'Device id.', 'link' => 'devices'],
 			'device'           => ['sql' => 'h.description',      'type' => 'string', 'description' => 'Device description.', 'search' => true],
 			'value1'           => ['sql' => 'a.value1',           'type' => 'float',  'description' => 'First value.'],

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Integration suite: real Cacti, real database, and (with RESTAPI_E2E_BASE)
+    real HTTP. Run it through tests/bin/pest-cacti.php, which loads Cacti in
+    the global scope first; see the README, section Tests.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../include/vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap-integration.php"
+         cacheDirectory="../.phpunit.cache"
+         colors="true"
+         beStrictAboutOutputDuringTests="false">
+    <testsuites>
+        <testsuite name="Plugin REST API integration">
+            <directory>Integration</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

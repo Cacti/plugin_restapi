@@ -56,7 +56,7 @@ function restapi_builtin_evidence(): array {
 
 	$r = [];
 
-	$r['snmp-info'] = $base('plugin_evidence_snmp_info', 'si', [
+	$r['snmpInfo'] = $base('plugin_evidence_snmp_info', 'si', [
 		'sysname'     => ['sql' => 'si.sysname',     'type' => 'string', 'description' => 'sysName.', 'search' => true],
 		'sysdescr'    => ['sql' => 'si.sysdescr',    'type' => 'string', 'description' => 'sysDescr.', 'search' => true],
 		'syslocation' => ['sql' => 'si.syslocation', 'type' => 'string', 'description' => 'sysLocation.'],
@@ -88,7 +88,7 @@ function restapi_builtin_evidence(): array {
 		'ip_mask' => ['sql' => 'i.ip_mask', 'type' => 'string', 'description' => 'Address and mask.', 'search' => true],
 	], ['i.ip_mask', 'i.scan_date'], 'IP addresses of the device per scan.', 'Evidence IP Addresses');
 
-	$r['vendor-specific'] = $base('plugin_evidence_vendor_specific', 'v', [
+	$r['vendorSpecific'] = $base('plugin_evidence_vendor_specific', 'v', [
 		'oid'         => ['sql' => 'v.oid',         'type' => 'string', 'description' => 'OID queried.'],
 		'description' => ['sql' => 'v.description', 'type' => 'string', 'description' => 'What the value is.', 'search' => true],
 		'value'       => ['sql' => 'v.value',       'type' => 'string', 'description' => 'Value.', 'search' => true],

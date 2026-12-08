@@ -128,7 +128,9 @@ function plugin_restapi_version(): array {
 function restapi_check_upgrade(?string $plugin_dir = null): void {
 	$pages = ['plugins.php', 'index.php', 'restapi.php', 'restapi_admin.php', 'restapi_keys.php', 'docs.php'];
 
-	if (!isset($_SERVER['PHP_SELF']) || !in_array(basename($_SERVER['PHP_SELF']), $pages, true)) {
+	$self  = $_SERVER['PHP_SELF'] ?? null;
+
+	if (!is_string($self) || !in_array(basename($self), $pages, true)) {
 		return;
 	}
 
@@ -218,11 +220,13 @@ function restapi_augment_roles(): void {
 			continue;
 		}
 
-		$user_auth_roles[$role] ??= [];
+		$granted = (array) ($user_auth_roles[$role] ?? []);
 
-		if (!in_array((int) $realm['realm'], array_map('intval', $user_auth_roles[$role]), true)) {
-			$user_auth_roles[$role][] = (int) $realm['realm'];
+		if (!in_array((int) $realm['realm'], array_map('restapi_int', $granted), true)) {
+			$granted[] = (int) $realm['realm'];
 		}
+
+		$user_auth_roles[$role] = $granted;
 	}
 }
 
@@ -261,6 +265,14 @@ function restapi_config_settings(): void {
 			'method'        => 'checkbox',
 			'default'       => 'on',
 		],
+		'restapi_cors_origins' => [
+			'friendly_name' => __('Allowed Web Origins (CORS)', 'restapi'),
+			'description'   => __('Web sites whose pages may call the API from a browser, one origin per line, such as https://grafana.example.com. Enter * to allow any site; API keys are still required. Leave empty to refuse browser calls from other sites.', 'restapi'),
+			'method'        => 'textarea',
+			'default'       => '',
+			'textarea_rows' => '3',
+			'textarea_cols' => '60',
+		],
 		'restapi_public_path' => [
 			'friendly_name' => __('Short API Path', 'restapi'),
 			'description'   => __('Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php.', 'restapi'),
@@ -271,7 +283,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_page_size_default' => [
 			'friendly_name' => __('Default Page Size', 'restapi'),
-			'description'   => __('Rows returned when a request does not set per_page or limit.', 'restapi'),
+			'description'   => __('Rows returned when a request does not set pageSize, or sets it to 0.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '50',
 			'max_length'    => '5',
@@ -279,7 +291,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_page_size_max' => [
 			'friendly_name' => __('Maximum Page Size', 'restapi'),
-			'description'   => __('Largest per_page or limit a client may request.', 'restapi'),
+			'description'   => __('Largest pageSize a client receives; larger requests are reduced to it.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '500',
 			'max_length'    => '5',
@@ -443,7 +455,7 @@ function restapi_auth_profile_tabs(array $tabs): array {
 
 	include_once(__DIR__ . '/includes/functions.php');
 
-	if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api((int) $_SESSION['sess_user_id'])) {
+	if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api(restapi_int($_SESSION['sess_user_id']))) {
 		$tabs['restapi'] = [
 			'display' => __('API Keys', 'restapi'),
 			'url'     => $config['url_path'] . 'auth_profile.php?tab=restapi&header=false',
@@ -466,7 +478,7 @@ function restapi_auth_profile_run_action(mixed $tab): mixed {
 		include_once(__DIR__ . '/includes/loader.php');
 		include_once(__DIR__ . '/includes/ui.php');
 
-		if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api((int) $_SESSION['sess_user_id'])) {
+		if (isset($_SESSION['sess_user_id']) && restapi_user_can_use_api(restapi_int($_SESSION['sess_user_id'])) && is_numeric($_SESSION['sess_user_id'])) {
 			restapi_ui_keys_panel((int) $_SESSION['sess_user_id'], 'auth_profile.php?tab=restapi');
 		}
 	}

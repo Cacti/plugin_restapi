@@ -40,7 +40,7 @@ include_once('./plugins/restapi/includes/page_docs.php');
 include_once('./plugins/restapi/includes/page_keys.php');
 include_once('./plugins/restapi/includes/page_admin.php');
 
-$restapi_user  = (int) $_SESSION['sess_user_id'];
+$restapi_user  = restapi_int($_SESSION['sess_user_id']);
 $restapi_admin = restapi_user_has_realm($restapi_user, 'restapi_admin.php');
 
 set_default_action();
@@ -66,7 +66,7 @@ if (in_array($restapi_action, ['revoke_key', 'save_limit', 'save_page_size', 'de
 		header('Content-Type: application/json; charset=utf-8');
 		header('Cache-Control: private, no-cache');
 
-		print json_encode(restapi_user_search((string) get_nfilter_request_var('term')));
+		print json_encode(restapi_user_search(restapi_str(get_nfilter_request_var('term'))));
 
 		exit;
 	}
@@ -85,7 +85,7 @@ if ($restapi_action === 'spec') {
 }
 
 $restapi_tabs = restapi_page_tabs($restapi_admin);
-$restapi_tab  = get_nfilter_request_var('tab');
+$restapi_tab  = restapi_str(get_nfilter_request_var('tab'));
 
 if (!isset($restapi_tabs[$restapi_tab])) {
 	$restapi_tab = (string) array_key_first($restapi_tabs);

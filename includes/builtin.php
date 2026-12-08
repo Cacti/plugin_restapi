@@ -93,6 +93,7 @@ function restapi_builtin_descriptor(string $plugin): ?array {
 
 	$descriptor = $function();
 
+	/** @var array<string,mixed>|null */
 	return is_array($descriptor) ? $descriptor : null;
 }
 
@@ -154,7 +155,7 @@ function restapi_resource_connection(array $res): mixed {
 		return false;
 	}
 
-	return restapi_builtin_connection((string) $res['connection']);
+	return restapi_builtin_connection(restapi_str($res['connection']));
 }
 
 /**
@@ -217,12 +218,13 @@ function restapi_builtin_schema(array $tables, string $cname): array {
 	$missing = array_values(array_diff(array_unique($tables), array_keys($cache[$cname] ?? [])));
 
 	if (cacti_sizeof($missing)) {
+		// Cacti's PHPDoc types $db_conn as bool|resource, but a connection is a PDO object.
 		$cnn  = restapi_builtin_connection($cname);
 		$rows = restapi_rows(db_fetch_assoc_prepared('SELECT TABLE_NAME AS t, COLUMN_NAME AS c
 			FROM information_schema.COLUMNS
 			WHERE TABLE_SCHEMA = DATABASE()
 			AND TABLE_NAME IN (' . implode(', ', array_fill(0, count($missing), '?')) . ')',
-			$missing, true, $cnn));
+			$missing, true, $cnn)); // @phpstan-ignore argument.type
 
 		foreach ($missing as $table) {
 			$cache[$cname][$table] = [];
@@ -239,13 +241,13 @@ function restapi_builtin_schema(array $tables, string $cname): array {
 /**
  * Fit a built-in resource to the installed schema.
  *
- * @param array<string,mixed>              $res    Resource definition.
+ * @param array<mixed>                     $res    Resource definition.
  * @param array<string,array<string,bool>> $schema table => columns (empty array when the table is missing).
  *
- * @return array{0:array<string,mixed>|null,1:string} [resource or null, reason when unavailable]
+ * @return array{0:array<mixed>|null,1:string} [resource or null, reason when unavailable]
  */
 function restapi_builtin_fit(array $res, array $schema): array {
-	$aliases = restapi_from_tables((string) ($res['from'] ?? ''));
+	$aliases = restapi_from_tables(restapi_str($res['from'] ?? ''));
 
 	foreach ($aliases as $table) {
 		if (empty($schema[$table])) {
@@ -264,40 +266,43 @@ function restapi_builtin_fit(array $res, array $schema): array {
 	};
 
 	foreach (['where', 'id'] as $part) {
-		if (!empty($res[$part]) && !$known((string) $res[$part])) {
+		if (!empty($res[$part]) && !$known(restapi_str($res[$part]))) {
 			return [null, 'the installed version lacks a column used by ' . $part];
 		}
 	}
 
 	foreach ((array) ($res['acl'] ?? []) as $sql) {
-		if (!$known((string) $sql)) {
+		if (!$known(restapi_str($sql))) {
 			return [null, 'the installed version lacks a column used for permissions'];
 		}
 	}
 
 	$dropped = [];
+	$fields  = (array) $res['fields'];
 
-	foreach ($res['fields'] as $name => $field) {
-		if (!$known((string) ($field['sql'] ?? ''))) {
+	foreach ($fields as $name => $field) {
+		if (!$known(restapi_str(((array) $field)['sql'] ?? ''))) {
 			$dropped[] = $name;
 
-			unset($res['fields'][$name]);
+			unset($fields[$name]);
 		}
 	}
 
-	if (!isset($res['fields']['id']) && ($res['item'] ?? true) !== false) {
+	if (!isset($fields['id']) && ($res['item'] ?? true) !== false) {
 		return [null, 'the installed version lacks the id column'];
 	}
 
-	if (!cacti_sizeof($res['fields'])) {
+	if (!cacti_sizeof($fields)) {
 		return [null, 'no known columns'];
 	}
 
+	$res['fields'] = $fields;
+
 	if (!empty($res['default_fields'])) {
-		$res['default_fields'] = array_values(array_intersect($res['default_fields'], array_keys($res['fields'])));
+		$res['default_fields'] = array_values(array_intersect(restapi_str_list($res['default_fields']), array_keys($fields)));
 	}
 
-	if (!empty($res['default_sort']) && !isset($res['fields'][ltrim(explode(',', $res['default_sort'])[0], '-')])) {
+	if (!empty($res['default_sort']) && !isset($fields[ltrim(explode(',', restapi_str($res['default_sort']))[0], '-')])) {
 		unset($res['default_sort']);
 	}
 
@@ -320,7 +325,7 @@ function restapi_builtin_hidden(): array {
  *
  * @param bool $include_unavailable Return hidden and unavailable resources too (admin view).
  *
- * @return array<string,array<string,mixed>> Keyed by path.
+ * @return array<string,array<mixed>> Keyed by path.
  */
 function restapi_builtin_resources(bool $include_unavailable = false): array {
 	static $cache = null;
@@ -341,19 +346,20 @@ function restapi_builtin_resources(bool $include_unavailable = false): array {
 				continue;
 			}
 
-			$cname = (string) ($descriptor['connection'] ?? '');
+			$cname = restapi_str($descriptor['connection'] ?? '');
 			$defs  = (array) ($descriptor['resources'] ?? []);
 
 			$tables = [];
 
 			foreach ($defs as $res) {
-				$tables = array_merge($tables, array_values(restapi_from_tables((string) ($res['from'] ?? ''))));
+				$tables = array_merge($tables, array_values(restapi_from_tables(restapi_str(((array) $res)['from'] ?? ''))));
 			}
 
 			$schema = restapi_builtin_schema($tables, $cname);
 
 			foreach ($defs as $name => $res) {
 				$name          = (string) $name;
+				$res           = (array) $res;
 				$res['realm']  = $res['realm'] ?? ($descriptor['realm'] ?? []);
 				$path          = 'plugins/' . $plugin . '/' . $name;
 
@@ -369,21 +375,23 @@ function restapi_builtin_resources(bool $include_unavailable = false): array {
 					$fitted = $res;
 				}
 
+				$why = $reason !== '' ? $reason : implode('; ', $errors);
+
 				$fitted['name']       = $name;
 				$fitted['plugin']     = $plugin;
 				$fitted['path']       = $path;
 				$fitted['scope']      = 'plugin:' . $plugin;
 				$fitted['tag']        = $descriptor['tag'] ?? $plugin;
-				$fitted['schema']     = $fitted['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));
+				$fitted['schema']     = $fitted['schema'] ?? (str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $plugin))) . '.' . ucfirst($name));
 				$fitted['connection'] = $cname;
 				$fitted['_builtin']   = true;
-				$fitted['_reason']    = $reason !== '' ? $reason : implode('; ', $errors);
+				$fitted['_reason']    = $why;
 				$fitted['_hidden']    = !$global || in_array($path, $hidden, true);
-				$fitted['_approved']  = $fitted['_reason'] === '' && !$fitted['_hidden'];
+				$fitted['_approved']  = $why === '' && !$fitted['_hidden'];
 				$fitted['_errors']    = $errors;
 				$fitted['_dropped']   = $fitted['_dropped'] ?? [];
 
-				if ($fitted['_reason'] === '') {
+				if ($why === '') {
 					$fitted = restapi_normalize_resource($fitted);
 				} else {
 					cacti_log('NOTE: RESTAPI built-in resource ' . $path . ' unavailable: ' . $fitted['_reason'], false, 'RESTAPI', POLLER_VERBOSITY_MEDIUM);
@@ -408,13 +416,13 @@ function restapi_builtin_resources(bool $include_unavailable = false): array {
  * definitions (publisher "api") and resources other plugins publish through
  * the restapi_resources hook (publisher "plugin"), sorted by plugin and path.
  *
- * @param array<int,array<string,mixed>>    $hook_rows Rows of plugin_restapi_plugin_resources, with the approver's username.
+ * @param array<int,RestapiRow>             $hook_rows Rows of plugin_restapi_plugin_resources, with the approver's username.
  * @param array<string,array<string,mixed>> $published Hook resources from restapi_plugin_resources(true), keyed by path.
- * @param array<string,array<string,mixed>> $builtin   Built-in resources from restapi_builtin_resources(true), keyed by path.
+ * @param array<string,array<mixed>>        $builtin   Built-in resources from restapi_builtin_resources(true), keyed by path.
  * @param string                            $plugin    Plugin to keep, '' for all.
  * @param string                            $publisher api or plugin to keep, '' for both.
  *
- * @return array<int,array<string,mixed>> Rows with plugin, path, publisher, realm, fields, status, detail and the source row.
+ * @return array<int,array{plugin:string,path:string,publisher:string,realm:string,fields:string,status:string,detail:string,source:array<mixed>}> Rows with plugin, path, publisher, realm, fields, status, detail and the source row.
  */
 function restapi_resource_rows(array $hook_rows, array $published, array $builtin, string $plugin = '', string $publisher = ''): array {
 	$rows = [];
@@ -422,17 +430,17 @@ function restapi_resource_rows(array $hook_rows, array $published, array $builti
 	foreach ($builtin as $path => $res) {
 		if ($res['_reason'] !== '') {
 			$status = 'unavailable';
-			$detail = (string) $res['_reason'];
+			$detail = restapi_str($res['_reason']);
 		} else {
 			$status = $res['_hidden'] ? 'hidden' : 'served';
-			$detail = cacti_sizeof($res['_dropped']) ? __('Not in this plugin version: %s', implode(', ', $res['_dropped']), 'restapi') : '';
+			$detail = cacti_sizeof($res['_dropped']) ? __('Not in this plugin version: %s', implode(', ', restapi_str_list($res['_dropped'])), 'restapi') : '';
 		}
 
 		$rows[] = [
-			'plugin'    => (string) $res['plugin'],
+			'plugin'    => restapi_str($res['plugin']),
 			'path'      => (string) $path,
 			'publisher' => 'api',
-			'realm'     => implode(', ', (array) $res['realm']),
+			'realm'     => implode(', ', restapi_str_list($res['realm'])),
 			'fields'    => implode(', ', array_keys((array) ($res['fields'] ?? []))),
 			'status'    => $status,
 			'detail'    => $detail,
@@ -444,7 +452,7 @@ function restapi_resource_rows(array $hook_rows, array $published, array $builti
 		$path = 'plugins/' . $row['plugin'] . '/' . $row['resource'];
 		$res  = $published[$path] ?? null;
 
-		if ($res === null || !api_plugin_is_enabled($row['plugin'])) {
+		if ($res === null || !api_plugin_is_enabled((string) $row['plugin'])) {
 			$status = 'disabled';
 		} elseif ($row['last_error'] !== '') {
 			$status = 'invalid';
@@ -460,8 +468,8 @@ function restapi_resource_rows(array $hook_rows, array $published, array $builti
 			'plugin'    => (string) $row['plugin'],
 			'path'      => $path,
 			'publisher' => 'plugin',
-			'realm'     => $res !== null ? implode(', ', (array) $res['realm']) : '',
-			'fields'    => $res !== null && isset($res['fields']) ? implode(', ', array_keys($res['fields'])) : '',
+			'realm'     => $res !== null ? implode(', ', restapi_str_list($res['realm'])) : '',
+			'fields'    => $res !== null && isset($res['fields']) ? implode(', ', array_keys((array) $res['fields'])) : '',
 			'status'    => $status,
 			'detail'    => $status === 'invalid' ? (string) $row['last_error'] : '',
 			'source'    => $row,

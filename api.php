@@ -23,34 +23,36 @@
 */
 
 /*
- * Read-only REST API front controller.
+ * Read-only REST API front controller, following Google's API Improvement
+ * Proposals (AIP) in the gRPC HTTP/JSON transcoding style.
  *
- *   GET /plugins/restapi/api.php/v1/<resource>[/<id>[/<child>]]
+ *   GET /plugins/restapi/api.php/v1/<collection>[/<id>[/<child>]][:<method>]
  *
  * Servers without PATH_INFO support can use ?route=/v1/<resource>.
  */
 
 $restapi_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// Writes are rejected before Cacti is even loaded.
+// Writes are rejected before Cacti is even loaded, with the same
+// google.rpc.Status body as every other error.
 if (!in_array($restapi_method, ['GET', 'HEAD', 'OPTIONS'], true)) {
 	header('Allow: GET, HEAD, OPTIONS');
-	header('Content-Type: application/problem+json');
+	header('Content-Type: application/json; charset=utf-8');
 	http_response_code(405);
 
 	print json_encode([
-		'type'   => 'about:blank',
-		'title'  => 'Method Not Allowed',
-		'status' => 405,
-		'detail' => 'This API is read-only. Only GET, HEAD and OPTIONS are supported.',
-	]);
-
-	exit;
-}
-
-if ($restapi_method === 'OPTIONS') {
-	header('Allow: GET, HEAD, OPTIONS');
-	http_response_code(204);
+		'error' => [
+			'code'    => 405,
+			'message' => 'This API is read-only. Only GET, HEAD and OPTIONS are supported.',
+			'status'  => 'UNIMPLEMENTED',
+			'details' => [[
+				'@type'    => 'type.googleapis.com/google.rpc.ErrorInfo',
+				'reason'   => 'METHOD_NOT_ALLOWED',
+				'domain'   => 'restapi.cacti.net',
+				'metadata' => ['method' => substr(preg_replace('/[^A-Z]/', '', strtoupper(is_string($restapi_method) ? $restapi_method : '')) ?? '', 0, 16)],
+			]],
+		],
+	], JSON_UNESCAPED_SLASHES);
 
 	exit;
 }

@@ -53,33 +53,163 @@ describe('OpenAPI document', function () {
 		$spec = restapi_openapi_spec(1);
 
 		expect($spec['openapi'])->toBe('3.1.0');
-		expect($spec['info']['description'])->toContain('per_page');
-		expect($spec['paths'])->toHaveKey('/devices');
-		expect($spec['paths'])->toHaveKey('/plugins/backup/backups');
-		expect($spec['paths'])->toHaveKey('/me');
+		expect($spec['info']['description'])->toContain('pageSize')->toContain('google.rpc.Status')->toContain('lowerCamelCase');
+		expect($spec['paths'])->toHaveKeys(['/devices', '/devices/{id}', '/devices/{id}/graphs', '/plugins/backup/backups', '/me', '/restapi.proto']);
+		expect($spec['paths'])->toHaveKeys(['/graphs/{id}:render', '/graphs/{id}:export', '/graphs/{id}:listColumns', '/graphTemplates/{id}:listColumns']);
+		expect($spec['paths'])->not->toHaveKey('/graphs/{id}/image');
+		expect($spec['paths']['/restapi.proto']['get']['responses']['200']['content'])->toHaveKey('text/plain');
+		expect($spec['paths']['/devices/{id}']['get']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Device']);
+		expect(array_column($spec['paths']['/devices/{id}']['get']['parameters'], 'name'))->toBe(['id', 'readMask']);
+		expect(array_keys($spec['components']['schemas']['DeviceList']['properties']))->toBe(['devices', 'nextPageToken', 'totalSize']);
+		expect(array_keys($spec['components']['schemas']['DataSourceList']['properties'])[0])->toBe('dataSources');
+		expect(array_key_first($spec['components']['schemas']['Device']['properties']))->toBe('name');
+		expect($spec['components']['schemas']['Device']['properties'])->toHaveKey('hostTemplateId')->not->toHaveKey('host_template_id');
+		expect($spec['components']['schemas']['DeviceTemplate']['properties'])->toHaveKey('displayName')->not->toHaveKey('_links');
+		expect($spec['components']['schemas']['Status']['properties']['error']['properties']['details']['items']['properties'])->toHaveKeys(['fieldViolations', 'resourceType', 'retryDelay']);
+		expect($spec['components']['responses']['Error']['content'])->toHaveKey('application/json');
+		expect($spec['components']['schemas']['Status']['properties']['error']['required'])->toBe(['code', 'message', 'status', 'details']);
 
 		$tags = array_column($spec['tags'], 'description', 'name');
 
 		expect($tags['Backup'])->toBe('Data of the backup plugin (built-in support).');
 	});
+
+	it('describes nested Gets, the plugins collection with text ids and the caller\'s keys', function () {
+		$spec = restapi_openapi_spec(1);
+
+		$nested = $spec['paths']['/devices/{id}/graphs/{childId}']['get'];
+
+		expect(array_column($nested['parameters'], 'name'))->toBe(['id', 'childId', 'readMask']);
+		expect($nested['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Graph']);
+		expect($spec['paths'])->toHaveKeys(['/plugins', '/plugins/{id}', '/keys', '/keys/{id}']);
+		expect($spec['paths']['/plugins/{id}']['get']['parameters'][0]['schema'])->toBe(['type' => 'string', 'pattern' => '^[a-z0-9_]{1,64}$']);
+	});
+
+	it('keeps every referenced schema through the response scrubber', function () {
+		$spec = restapi_scrub(restapi_openapi_spec(1));
+
+		preg_match_all('~"#/components/(schemas|responses)/([^"]+)"~', (string) json_encode($spec, JSON_UNESCAPED_SLASHES), $refs, PREG_SET_ORDER);
+
+		expect($refs)->not->toBeEmpty();
+
+		foreach ($refs as [, $kind, $name]) {
+			expect($spec['components'][$kind])->toHaveKey($name);
+		}
+
+		expect(array_keys($spec['components']['schemas']['DeviceList']['properties']))->toBe(['devices', 'nextPageToken', 'totalSize']);
+		expect($GLOBALS['restapi_test_log'] ?? [])->each->not->toContain('scrubbed');
+	});
+});
+
+describe('protobuf description', function () {
+	it('gives a List-only collection no Get method or resource name', function () {
+		$res = restapi_normalize_resource([
+			'name'   => 'interfaces',
+			'path'   => 'plugins/x/interfaces',
+			'scope'  => 'plugin:x',
+			'plugin' => 'x',
+			'schema' => 'X.Interface',
+			'item'   => false,
+			'fields' => ['host_id' => ['type' => 'int'], 'name' => ['type' => 'string']],
+		]);
+
+		$proto = restapi_proto_document(['plugins/x/interfaces' => $res], 1);
+
+		expect($proto)->toContain('rpc ListXInterfaces(ListXInterfacesRequest) returns (ListXInterfacesResponse)')
+			->toContain("message XInterface {\n  optional int64 host_id = 2;")
+			->toContain('optional string display_name = 3;')
+			->not->toContain('rpc GetXInterface')
+			->not->toContain('google.api.resource) =');
+	});
+
+	it('lists the AIP-160 comparators of each field in the column reference', function () {
+		$devices = array_column(restapi_column_reference(1), null, 'path')['/devices'];
+		$fields  = array_column($devices['fields'], 'filters', 'name');
+
+		expect($fields['status'])->toBe(['=', '!=', '>', '>=', '<', '<=', ':*']);
+		expect($fields['description'])->toBe(['=', '!=', ':', ':*']);
+		expect($fields['notes'] ?? [])->toBe([]);
+		expect($fields)->toHaveKey('hostTemplateId');
+		expect($devices['default_sort'])->toBe('description');
+	});
+
+	it('describes the caller\'s collections as a proto3 service with HTTP bindings', function () {
+		$proto = restapi_proto_spec(1);
+
+		expect($proto)->toContain('syntax = "proto3";')
+			->toContain('package cacti.restapi.v1;')
+			->toContain('service CactiApi {')
+			->toContain("rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse) {\n    option (google.api.http) = { get: \"/v1/devices\" };")
+			->toContain('rpc GetDevice(GetDeviceRequest) returns (Device) {')
+			->toContain('get: "/v1/{name=devices/*}"')
+			->toContain('get: "/v1/{parent=devices/*}/graphs"')
+			->toContain('rpc RenderGraph(RenderGraphRequest) returns (google.api.HttpBody)')
+			->toContain('get: "/v1/{name=graphs/*}:render"')
+			->toMatch('/message RenderGraphRequest \{\n  string name = 1 \[.*?\];\n(  \/\/ .*\n)?  string format = 2;\n(  \/\/ .*\n)?  int32 width = 3;\n(  \/\/ .*\n)?  int32 height = 4;\n(  \/\/ .*\n)?  bool legend = 5;\n(  \/\/ .*\n)?  string timespan = 6;\n(  \/\/ .*\n)?  string anchor = 7;\n(  \/\/ .*\n)?  string start = 8;\n(  \/\/ .*\n)?  string end = 9;\n(  \/\/ .*\n)?  int32 rra_id = 10;\n\}/s')
+			->toMatch('/message ExportGraphRequest \{.*?string columns = 2;.*?string format = 3;.*?string timespan = 4;.*?int32 rra_id = 8;\n\}/s')
+			->toMatch('/message ListGraphColumnsRequest \{\n  string name = 1 \[[^\]]*\];\n\}/')
+			->toContain('get: "/v1/{name=graphTemplates/*}:listColumns"')
+			->toContain('get: "/v1/plugins/backup/backups"')
+			->toContain('pattern: "devices/{device}"')
+			->toContain('string name = 1 [(google.api.field_behavior) = IDENTIFIER];')
+			->toContain("repeated Device devices = 1;\n  string next_page_token = 2;\n  int32 total_size = 3;")
+			->toContain('optional string display_name = 3;')
+			->toContain('optional google.protobuf.Timestamp last_updated = ')
+			->toContain('rpc GetMe(google.protobuf.Empty) returns (google.protobuf.Struct)');
+	});
+
+	it('binds a child\'s Get and custom methods to its parents as well', function () {
+		$devices = restapi_normalize_resource(restapi_core_resources()['devices']);
+		$alone   = restapi_proto_document(['devices' => $devices], 1);
+
+		// children the caller cannot see get no List rpc and no nested binding
+		expect($alone)->not->toContain('rpc ListGraphsOfDevice')->not->toContain('additional_bindings');
+
+		$proto = restapi_proto_spec(1);
+
+		expect($proto)->toContain("pattern: \"graphs/{graph}\"\n    pattern: \"devices/{device}/graphs/{graph}\"")
+			->toContain("get: \"/v1/{name=graphs/*}\"\n      additional_bindings { get: \"/v1/{name=devices/*/graphs/*}\" }")
+			->toContain('additional_bindings { get: "/v1/{name=devices/*/graphs/*}:render" }')
+			->toContain('additional_bindings { get: "/v1/{name=dataTemplates/*/dataSources/*}" }')
+			->toContain('repeated DataSource data_sources = 1;');
+	});
+
+	it('builds safe identifiers and maps every field type', function () {
+		expect(restapi_proto_camel('graphTemplates'))->toBe('GraphTemplates');
+		expect(restapi_proto_camel('Thold.Threshold'))->toBe('TholdThreshold');
+		expect(restapi_proto_camel('3d-models'))->toBe('R3dModels');
+		expect(array_map('restapi_proto_type', ['int', 'float', 'bool', 'datetime', 'string']))->toBe(['int64', 'double', 'bool', 'google.protobuf.Timestamp', 'string']);
+		expect(restapi_proto_comment(''))->toBe('');
+		expect(restapi_proto_comment('a */ b', '  '))->toBe("  // a * / b\n");
+	});
+
+	it('keeps message and method names unique across plugins', function () {
+		[$names, $plurals] = restapi_proto_names([
+			'devices'           => ['schema' => 'Device', 'plugin' => '', 'name' => 'devices'],
+			'plugins/a/devices' => ['schema' => 'Device', 'plugin' => 'a', 'name' => 'devices'],
+			'plugins/b/x'       => ['schema' => 'Device', 'plugin' => '', 'name' => 'devices'],
+		]);
+
+		expect($names)->toBe(['devices' => 'Device', 'plugins/a/devices' => 'DeviceX', 'plugins/b/x' => 'DeviceXX']);
+		expect($plurals)->toBe(['devices' => 'Devices', 'plugins/a/devices' => 'ADevices', 'plugins/b/x' => 'DevicesX']);
+	});
 });
 
 describe('SQL resources', function () {
 	it('selects only the requested fields and counts the matches', function () {
-		$GLOBALS['restapi_test_db']['assoc'] = [['id' => '4', 'name' => 'Cisco Router']];
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => '4', 'display_name' => 'Cisco Router']];
 		$GLOBALS['restapi_test_db']['cell']  = '1';
 
-		$result = restapi_run_query(restapi_resource('device-templates'), 1, ['fields' => 'id,name']);
+		$result = restapi_run_query(restapi_resource('deviceTemplates'), 1, ['read_mask' => 'id,display_name']);
 
 		expect($result['total'])->toBe(1);
-		expect($result['data'][0]['id'])->toBe(4);
-		expect($result['data'][0]['name'])->toBe('Cisco Router');
+		expect($result['data'][0])->toBe(['name' => 'deviceTemplates/4', 'id' => 4, 'display_name' => 'Cisco Router']);
 	});
 
-	it('turns a failed query into a 500 problem', function () {
+	it('turns a failed query into a 500 error', function () {
 		$GLOBALS['restapi_test_db']['assoc'] = false;
 
-		expect(fn () => restapi_run_query(restapi_resource('device-templates'), 1, []))
+		expect(fn () => restapi_run_query(restapi_resource('deviceTemplates'), 1, []))
 			->toThrow(RestApiError::class, 'The query could not be completed');
 	});
 });

@@ -34,7 +34,7 @@ function restapi_builtin_intropage(): array {
 
 	$r['trends'] = [
 		'title'        => 'Dashboard Trends',
-		'description'  => 'Trend values the dashboard records over time. Filter on name, for example filter[name]=host.',
+		'description'  => 'Trend values the dashboard records over time. Filter on the trend name, for example filter=display_name=host.',
 		'realm'        => ['intropage.php'],
 		'item'         => false,
 		'from'         => 'plugin_intropage_trends AS t',

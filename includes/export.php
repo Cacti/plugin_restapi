@@ -107,15 +107,15 @@ function restapi_export_window(array $params, int $user_id): array {
 	$now       = time();
 
 	if ($has_range && $has_span) {
-		throw new RestApiError(400, 'Conflicting time parameters', 'Use either timespan or start/end, not both');
+		throw new RestApiError(400, 'CONFLICTING_PARAMETERS', 'Use either timespan or start/end, not both', field: 'timespan');
 	}
 
 	if ($has_range) {
-		$start = restapi_parse_time($params['start'] ?? null, $now - 86400, $now);
-		$end   = restapi_parse_time($params['end'] ?? null, $now, $now);
+		$start = restapi_parse_time($params['start'] ?? null, $now - 86400, $now, 'start');
+		$end   = restapi_parse_time($params['end'] ?? null, $now, $now, 'end');
 
 		if ($start >= $end) {
-			throw new RestApiError(400, 'Invalid time', 'start must be before end');
+			throw new RestApiError(400, 'INVALID_TIME_RANGE', 'start must be before end', field: 'start');
 		}
 
 		return [$start, $end, null];
@@ -125,16 +125,16 @@ function restapi_export_window(array $params, int $user_id): array {
 		$span = restapi_timespan_lookup($params['timespan']);
 
 		if ($span === null) {
-			throw new RestApiError(400, 'Invalid timespan', 'Unknown timespan. See /v1/timespans for the ids and names');
+			throw new RestApiError(400, 'UNKNOWN_TIMESPAN', 'Unknown timespan. See /v1/timespans for the ids and names', field: 'timespan');
 		}
 	} else {
-		$span = restapi_timespan_lookup(read_user_setting('default_timespan', GT_LAST_DAY, false, $user_id)) ?? restapi_timespan_lookup(GT_LAST_DAY) ?? throw new RestApiError(500, 'No time spans', 'Cacti defines no graph time spans');
+		$span = restapi_timespan_lookup(read_user_setting('default_timespan', GT_LAST_DAY, false, $user_id)) ?? restapi_timespan_lookup(GT_LAST_DAY) ?? throw new RestApiError(500, 'NO_TIMESPANS', 'Cacti defines no graph time spans');
 	}
 
-	$anchor = strtolower((string) ($params['anchor'] ?? 'poller'));
+	$anchor = strtolower(restapi_str($params['anchor'] ?? 'poller'));
 
 	if (!in_array($anchor, ['poller', 'now'], true)) {
-		throw new RestApiError(400, 'Invalid anchor', 'anchor must be poller or now');
+		throw new RestApiError(400, 'INVALID_ANCHOR', 'anchor must be poller or now', field: 'anchor');
 	}
 
 	[$start, $end, $anchor_time] = restapi_timespan_window($span['id'], $anchor, $user_id);
@@ -168,8 +168,9 @@ function restapi_timespan_window(int $span_id, string $anchor, int $user_id): ar
 
 	$span = [];
 
-	get_timespan($span, $time, $span_id, read_user_setting('first_weekdayid', 0, false, $user_id));
+	get_timespan($span, $time, $span_id, restapi_int(read_user_setting('first_weekdayid', 0, false, $user_id)));
 
+	/** @var array{begin_now:int|string,end_now:int|string} $span */
 	return [(int) $span['begin_now'], (int) $span['end_now'], $time];
 }
 
@@ -177,7 +178,7 @@ function restapi_timespan_window(int $span_id, string $anchor, int $user_id): ar
  * True when Cacti's xport writes an XPORT line for this graph item; mirrors
  * the condition in rrdtool_function_graph().
  *
- * @param array<string,mixed> $item Graph item row (graph_type_id, vdef_id).
+ * @param RestapiRow $item Graph item row (graph_type_id, vdef_id).
  *
  * @return bool
  */
@@ -195,7 +196,7 @@ function restapi_export_item_exported(array $item): bool {
  * @param string $column graph_template_id or local_graph_id.
  * @param int    $id     Id.
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiRow>
  */
 function restapi_export_items(string $column, int $id): array {
 	$where = $column === 'local_graph_id'
@@ -220,10 +221,10 @@ function restapi_export_items(string $column, int $id): array {
 /**
  * Describe the export columns produced by a list of graph items.
  *
- * @param array<int,array<string,mixed>> $items  Items in sequence order.
- * @param callable|null                  $legend fn(array $item): string, null for raw text.
+ * @param array<int,RestapiRow>               $items  Items in sequence order.
+ * @param (callable(RestapiRow): string)|null $legend fn(array $item): string, null for raw text.
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiExportColumn>
  */
 function restapi_export_columns_from_items(array $items, ?callable $legend = null): array {
 	global $graph_item_types, $consolidation_functions;
@@ -248,7 +249,7 @@ function restapi_export_columns_from_items(array $items, ?callable $legend = nul
 			'item_type'              => $graph_item_types[$item['graph_type_id']] ?? '',
 			'stacked'                => ($graph_item_types[$item['graph_type_id']] ?? '') === 'AREA:STACK',
 			'data_source'            => (string) ($item['data_source_name'] ?? ''),
-			'consolidation_function' => (string) ($consolidation_functions[$item['consolidation_function_id']] ?? ''),
+			'consolidation_function' => restapi_str($consolidation_functions[$item['consolidation_function_id']] ?? ''),
 			'cdef'                   => $item['cdef_name'] !== null && (int) $item['cdef_id'] > 0 ? (string) $item['cdef_name'] : null,
 			'graph_item_id'          => (int) $item['id'],
 		];
@@ -262,7 +263,7 @@ function restapi_export_columns_from_items(array $items, ?callable $legend = nul
  *
  * @param int $graph_id Graph id.
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiExportColumn>
  */
 function restapi_graph_export_columns(int $graph_id): array {
 	global $config;
@@ -278,7 +279,7 @@ function restapi_graph_export_columns(int $graph_id): array {
 		$text = (string) $item['text_format'];
 
 		if (strpos($text, '|data_source_title|') !== false && !empty($item['local_data_id'])) {
-			$text = str_replace('|data_source_title|', get_data_source_title($item['local_data_id']), $text);
+			$text = str_replace('|data_source_title|', get_data_source_title((int) $item['local_data_id']), $text);
 		}
 
 		return function_exists('rrd_substitute_host_query_data') ? rrd_substitute_host_query_data($text, $graph, $item) : $text;
@@ -291,7 +292,7 @@ function restapi_graph_export_columns(int $graph_id): array {
  *
  * @param int $template_id Graph template id.
  *
- * @return array<int,array<string,mixed>>
+ * @return array<int,RestapiExportColumn>
  */
 function restapi_template_export_columns(int $template_id): array {
 	return restapi_export_columns_from_items(restapi_export_items('graph_template_id', $template_id));
@@ -301,7 +302,7 @@ function restapi_template_export_columns(int $template_id): array {
  * Validate a columns=col1,col3 selection against the available columns.
  *
  * @param mixed                          $raw     Raw parameter.
- * @param array<int,array<string,mixed>> $columns Available columns.
+ * @param array<int,RestapiExportColumn> $columns Available columns.
  *
  * @return array<string>|null Selected names, null for all.
  *
@@ -313,7 +314,7 @@ function restapi_export_selection(mixed $raw, array $columns): ?array {
 	}
 
 	if (!is_string($raw)) {
-		throw new RestApiError(400, 'Invalid columns', 'columns must be a comma separated list such as col1,col3');
+		throw new RestApiError(400, 'INVALID_COLUMNS', 'columns must be a comma separated list such as col1,col3', field: 'columns');
 	}
 
 	$valid  = array_column($columns, 'name');
@@ -321,7 +322,7 @@ function restapi_export_selection(mixed $raw, array $columns): ?array {
 
 	foreach (array_filter(array_map('trim', explode(',', $raw)), 'restapi_is_nonempty_string') as $name) {
 		if (!in_array($name, $valid, true)) {
-			throw new RestApiError(400, 'Unknown column', 'Unknown export column "' . $name . '". Valid columns: ' . implode(', ', $valid), ['valid_columns' => $columns]);
+			throw new RestApiError(400, 'UNKNOWN_COLUMN', 'Unknown export column "' . $name . '". Valid columns: ' . implode(', ', $valid), ['valid_columns' => $valid], field: 'columns');
 		}
 
 		$wanted[$name] = $name;
@@ -338,13 +339,13 @@ function restapi_export_selection(mixed $raw, array $columns): ?array {
  * Graph ID, Host ID, Nth Percentile and Summation lines, then one row per
  * step with Date and one value per column. NaN becomes null.
  *
- * @param array<string,mixed>            $xport    rrdtool_function_xport() result.
- * @param array<string,mixed>            $xmeta    The $xport_meta it filled (NthPercentile, Summation).
- * @param array<int,array<string,mixed>> $columns  Column descriptions (from the graph items).
- * @param array<string>|null             $wanted   Selected column names, null for all.
- * @param array<string,mixed>|null       $timespan Time span used, null for an explicit range.
+ * @param RestapiXport                                       $xport    rrdtool_function_xport() result.
+ * @param array<string,array<int,array<string,scalar|null>>> $xmeta    The $xport_meta it filled (NthPercentile, Summation).
+ * @param array<int,RestapiExportColumn>                     $columns  Column descriptions (from the graph items).
+ * @param array<string>|null                                 $wanted   Selected column names, null for all.
+ * @param array<string,mixed>|null                           $timespan Time span used, null for an explicit range.
  *
- * @return array<string,mixed>
+ * @return RestapiExportDoc
  */
 function restapi_export_document(array $xport, array $xmeta, array $columns, ?array $wanted, ?array $timespan): array {
 	$meta  = $xport['meta'];
@@ -438,12 +439,12 @@ function restapi_export_document(array $xport, array $xmeta, array $columns, ?ar
 /**
  * CSV laid out exactly like graph_xport.php.
  *
- * @param array<string,mixed> $doc Document from restapi_export_document().
+ * @param RestapiExportDoc $doc Document from restapi_export_document().
  *
  * @return string
  */
 function restapi_export_csv(array $doc): string {
-	$fh = fopen('php://temp', 'r+') ?: throw new RestApiError(500, 'Export failed', 'Could not open a temporary stream for the CSV');
+	$fh = fopen('php://temp', 'r+') ?: throw new RestApiError(500, 'EXPORT_FAILED', 'Could not open a temporary stream for the CSV');
 
 	$write = function (array $fields) use ($fh): void {
 		if (function_exists('cacti_csv_write_row')) {

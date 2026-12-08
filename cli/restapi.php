@@ -30,7 +30,7 @@ include('./include/cli_check.php');
 include_once('./plugins/restapi/setup.php');
 include_once('./plugins/restapi/includes/loader.php');
 
-$parms = $_SERVER['argv'];
+$parms = restapi_str_list($_SERVER['argv'] ?? []);
 array_shift($parms);
 
 $opts = [];
@@ -110,7 +110,7 @@ if (isset($opts['list-keys'])) {
 	printf("%-5s %-16s %-24s %-15s %-19s %-19s %-9s %s\n", 'ID', 'USER', 'NAME', 'PREFIX', 'EXPIRES', 'LAST USED', 'STATUS', 'SCOPES');
 
 	foreach ($keys as $key) {
-		printf("%-5d %-16s %-24s %-15s %-19s %-19s %-9s %s\n", $key['id'], mb_substr((string) $key['username'], 0, 16), mb_substr($key['name'], 0, 24), 'cacti_' . $key['prefix'], (string) $key['expires'], (string) $key['last_used'], restapi_key_status($key), $key['scopes']);
+		printf("%-5d %-16s %-24s %-15s %-19s %-19s %-9s %s\n", $key['id'], mb_substr((string) $key['username'], 0, 16), mb_substr((string) $key['name'], 0, 24), 'cacti_' . $key['prefix'], (string) $key['expires'], (string) $key['last_used'], restapi_key_status($key), $key['scopes']);
 	}
 
 	exit(0);
@@ -134,7 +134,7 @@ if (isset($opts['validate'])) {
 			$bad++;
 			print 'INVALID  /' . $path . PHP_EOL;
 
-			foreach ($res['_errors'] as $error) {
+			foreach (restapi_str_list($res['_errors']) as $error) {
 				print '         - ' . $error . PHP_EOL;
 			}
 		} else {
@@ -148,9 +148,9 @@ if (isset($opts['validate'])) {
 
 	foreach (restapi_builtin_resources(true) as $path => $res) {
 		if ($res['_reason'] !== '') {
-			print 'BUILT-IN UNAVAILABLE /' . $path . ': ' . $res['_reason'] . PHP_EOL;
+			print 'BUILT-IN UNAVAILABLE /' . $path . ': ' . restapi_str($res['_reason']) . PHP_EOL;
 		} else {
-			print 'BUILT-IN ' . ($res['_hidden'] ? 'HIDDEN   ' : 'SERVED   ') . '/' . $path . (cacti_sizeof($res['_dropped']) ? ' (not in this plugin version: ' . implode(', ', $res['_dropped']) . ')' : '') . PHP_EOL;
+			print 'BUILT-IN ' . ($res['_hidden'] ? 'HIDDEN   ' : 'SERVED   ') . '/' . $path . (cacti_sizeof($res['_dropped']) ? ' (not in this plugin version: ' . implode(', ', restapi_str_list($res['_dropped'])) . ')' : '') . PHP_EOL;
 		}
 	}
 
@@ -203,7 +203,7 @@ function restapi_cli_fail(string $message): never {
 /**
  * @param string $who Username or id.
  *
- * @return array<string,mixed>
+ * @return RestapiRow
  */
 function restapi_cli_user(string $who): array {
 	if ($who === '') {
@@ -235,8 +235,10 @@ function restapi_cli_markdown(): string {
 	$out .= 'Paths are relative to `/plugins/restapi/api.php/v1`. A caller only sees the resources and fields their Cacti realms allow; ';
 	$out .= "fields marked with a realm need that realm in addition to the resource realm.\n\n";
 	$out .= "`/plugins/...` resources are built-in plugin support: they are served only while that plugin is enabled, and columns an older plugin version lacks are left out.\n\n";
-	$out .= 'Filter operators: `eq` equals, `ne` not equal, `in` comma list, `like` pattern with `*`, `gt`/`gte`/`lt`/`lte` comparisons. ';
-	$out .= "Use `filter[field]=value` for `eq` or `filter[field][op]=value`.\n\n";
+	$out .= 'Every row of a collection with a Get method has a `name` such as `devices/12` (AIP-122); a column called name is published as `displayName`. Fields are listed by their JSON names; requests may also use the snake_case names. ';
+	$out .= 'The Filters column lists the AIP-160 comparators a field accepts in `filter`: `=` (with `*` wildcards on strings), `!=`, `<`, `<=`, `>`, `>=`, ';
+	$out .= '`:` for a case insensitive substring of a string, `:*` for a non-empty value, and `= null` / `!= null` for a missing value. Combine them with `AND`, `OR`, `NOT` and parentheses, ';
+	$out .= "for example `filter=status = 3 AND description:core`. A bare word searches the Search fields. Default order is in `orderBy` syntax.\n\n";
 
 	$registry = [];
 
@@ -248,6 +250,7 @@ function restapi_cli_markdown(): string {
 		$descriptor = restapi_builtin_descriptor($plugin);
 
 		foreach ((array) ($descriptor['resources'] ?? []) as $name => $res) {
+			$res          = (array) $res;
 			$res['name']  = $name;
 			$res['realm'] = $res['realm'] ?? ($descriptor['realm'] ?? []);
 			$res['path']  = 'plugins/' . $plugin . '/' . $name;
@@ -257,16 +260,22 @@ function restapi_cli_markdown(): string {
 		}
 	}
 
-	$out .= "| Resource | Path | Realms (any of) | Default sort | Related |\n|---|---|---|---|---|\n";
+	$out .= "| Resource | Path | Realms (any of) | Default order | Related |\n|---|---|---|---|---|\n";
 
 	foreach ($registry as $res) {
-		$out .= '| ' . $res['title'] . ' | `/' . $res['path'] . '` | ' . implode(', ', $res['realm']) . ' | `' . $res['default_sort'] . '` | ' . implode(', ', array_map(function (int|string $c) use ($res): string {
+		$out .= '| ' . $res['title'] . ' | `/' . $res['path'] . '` | ' . implode(', ', $res['realm']) . ' | `' . restapi_openapi_order_text($res['default_sort']) . '` | ' . implode(', ', array_map(function (int|string $c) use ($res): string {
 			return '`/' . $res['path'] . '/{id}/' . $c . '`';
 		}, array_keys($res['children']))) . " |\n";
 	}
 
 	foreach ($registry as $res) {
-		$paths = $res['item'] ? '`GET /' . $res['path'] . '`, `GET /' . $res['path'] . '/{id}`' : '`GET /' . $res['path'] . '` (collection only)';
+		$paths = $res['item'] ? '`GET /' . $res['path'] . '` (List), `GET /' . $res['path'] . '/{id}` (Get)' : '`GET /' . $res['path'] . '` (List only)';
+
+		if ($res['path'] === 'graphs') {
+			$paths .= ', `GET /graphs/{id}:render`, `GET /graphs/{id}:export`, `GET /graphs/{id}:listColumns`';
+		} elseif ($res['path'] === 'graphTemplates') {
+			$paths .= ', `GET /graphTemplates/{id}:listColumns`';
+		}
 
 		$out .= "\n## " . $res['title'] . "\n\n" . $paths . "\n\n" . $res['description'] . "\n\n";
 		$out .= "| Field | Type | Default | Filters | Sort | Search | Description |\n|---|---|---|---|---|---|---|\n";
@@ -286,7 +295,9 @@ function restapi_cli_markdown(): string {
 				$desc .= ' See `/' . $field['link'] . '`.';
 			}
 
-			$out .= '| `' . $name . '` | ' . $field['type'] . ' | ' . (in_array($name, $res['default_fields'], true) ? 'yes' : '') . ' | ' . implode(' ', $field['ops']) . ' | ' . ($field['sort'] ? 'yes' : '') . ' | ' . ($field['search'] ? 'yes' : '') . ' | ' . str_replace('|', '\\|', $desc) . " |\n";
+			$out .= '| `' . restapi_json_name((string) $name) . '` | ' . $field['type'] . ' | ' . (in_array($name, $res['default_fields'], true) ? 'yes' : '') . ' | ' . implode(' ', array_map(function (string $symbol): string {
+				return '`' . $symbol . '`';
+			}, restapi_filter_symbols($field['ops'], $field['type']))) . ' | ' . ($field['sort'] ? 'yes' : '') . ' | ' . ($field['search'] ? 'yes' : '') . ' | ' . str_replace('|', '\\|', $desc) . " |\n";
 		}
 	}
 

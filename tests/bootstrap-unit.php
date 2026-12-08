@@ -47,7 +47,7 @@ require_once $autoload;
 $GLOBALS['restapi_test_settings']     = [];
 $GLOBALS['restapi_test_db']           = [];
 $GLOBALS['config']                    = ['base_path' => $cacti_root, 'url_path' => '/cacti/', 'proxy_headers' => false, 'cacti_version' => $cacti_version];
-$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140];
+$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101];
 
 if (!function_exists('__')) {
 	function __(...$args) {
@@ -397,11 +397,14 @@ require_once $includes . '/functions.php';
 require_once $includes . '/database.php';
 require_once $includes . '/response.php';
 require_once $includes . '/acl.php';
+require_once $includes . '/context.php';
 require_once $includes . '/registry.php';
 require_once $includes . '/builtin.php';
+require_once $includes . '/filter.php';
 require_once $includes . '/query.php';
 require_once $includes . '/ratelimit.php';
 require_once $includes . '/openapi.php';
+require_once $includes . '/proto.php';
 require_once $includes . '/router.php';
 require_once $includes . '/export.php';
 require_once $includes . '/manifest.php';

@@ -28,7 +28,7 @@ $action = $_GET['action'] ?? '';
 $target = match ($action) {
 	'spec'    => 'restapi.php?action=spec',
 	'columns' => 'restapi.php?tab=columns',
-	'export'  => 'restapi.php?tab=export' . (isset($_GET['template_id']) ? '&template_id=' . (int) $_GET['template_id'] : ''),
+	'export'  => 'restapi.php?tab=export' . (isset($_GET['template_id']) && is_scalar($_GET['template_id']) ? '&template_id=' . (int) $_GET['template_id'] : ''),
 	default   => 'restapi.php?tab=docs',
 };
 

@@ -78,10 +78,10 @@ function restapi_docs_columns(int $user_id): void {
 
 	$entries  = restapi_column_reference($user_id);
 	$paths    = array_column($entries, 'path');
-	$selected = (string) get_nfilter_request_var('resource');
+	$selected = restapi_str(get_nfilter_request_var('resource'));
 
 	if ($selected !== 'all' && !in_array($selected, $paths, true)) {
-		$selected = (string) ($paths[0] ?? 'all');
+		$selected = restapi_str($paths[0] ?? 'all');
 	}
 
 	print "<form method='get' class='restapiFilter' action='" . html_escape(restapi_ui_url('restapi.php')) . "'><input type='hidden' name='tab' value='columns'>";
@@ -104,10 +104,10 @@ function restapi_docs_columns(int $user_id): void {
 	restapi_ui_help_start('columns', __('How to Query', 'restapi'));
 
 	print '<ul class="restapiHelp">';
-	print '<li>' . __('Choose columns with %s (or %s for every column you may see).', '<code>fields=id,description,status</code>', '<code>fields=*</code>', 'restapi') . '</li>';
-	print '<li>' . __('Filter with %s for equality, or %s with an operator from the Filters column (eq, ne, in, like, gt, gte, lt, lte).', '<code>filter[host_template_id]=5</code>', '<code>filter[last_updated][gte]=2026-12-01</code>', 'restapi') . '</li>';
-	print '<li>' . __('Combine filters freely, e.g. %s.', '<code>/devices?filter[site_id]=3&amp;filter[location][like]=NYC*&amp;filter[status][in]=1,2</code>', 'restapi') . '</li>';
-	print '<li>' . __('Sort with %s (minus for descending) and search with %s. Page with %s and %s, or read any row range with %s and %s.', '<code>sort=-availability,description</code>', '<code>search=core</code>', '<code>page</code>', '<code>per_page</code>', '<code>offset</code>', '<code>limit</code>', 'restapi') . '</li>';
+	print '<li>' . __('Choose columns with %s (or %s for every column you may see). Every row also carries its resource name, such as %s.', '<code>readMask=id,description,status</code>', '<code>readMask=*</code>', '<code>devices/12</code>', 'restapi') . '</li>';
+	print '<li>' . __('Filter with one AIP-160 expression using the comparators in the Filters column, e.g. %s or %s.', '<code>filter=host_template_id = 5</code>', '<code>filter=last_updated &gt;= &quot;2026-12-01&quot;</code>', 'restapi') . '</li>';
+	print '<li>' . __('Combine restrictions with AND, OR, NOT and parentheses; %s matches a substring, %s a non-empty value, and a bare word searches the Search columns, e.g. %s.', '<code>:</code>', '<code>:*</code>', '<code>/devices?filter=site_id = 3 AND location = &quot;NYC*&quot; AND (status = 1 OR status = 2)</code>', 'restapi') . '</li>';
+	print '<li>' . __('Order with %s. Page with %s and the %s of the previous response, or read any row range with %s.', '<code>orderBy=availability desc, description</code>', '<code>pageSize</code>', '<code>nextPageToken</code>', '<code>skip</code>', 'restapi') . '</li>';
 	print '<li>' . __('Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available.', 'restapi') . '</li>';
 	print '</ul>';
 
@@ -122,7 +122,7 @@ function restapi_docs_columns(int $user_id): void {
 
 /**
  * Graph Export help: pick a graph template and see the columns every graph
- * of that template returns from /graphs/{id}/data, with example requests
+ * of that template returns from /graphs/{id}:export, with example requests
  * and the available time spans.
  *
  * @param int $user_id User id.
@@ -132,7 +132,7 @@ function restapi_docs_columns(int $user_id): void {
 function restapi_docs_export(int $user_id): void {
 	restapi_docs_header();
 
-	$res = restapi_resource('graph-templates');
+	$res = restapi_resource('graphTemplates');
 
 	if ($res === null || !restapi_resource_allowed($res, $user_id) || !restapi_user_has_realm($user_id, restapi_resource('graphs')['realm'] ?? [])) {
 		html_start_box(__('Graph Export', 'restapi'), '100%', false, 3, 'center', '');
@@ -149,7 +149,7 @@ function restapi_docs_export(int $user_id): void {
 		GROUP BY gt.id, gt.name
 		ORDER BY gt.name'));
 
-	$selected = (int) get_filter_request_var('template_id');
+	$selected = restapi_int(get_filter_request_var('template_id'));
 
 	if (!in_array($selected, array_map('intval', array_column($templates, 'id')), true)) {
 		$selected = cacti_sizeof($templates) ? (int) $templates[0]['id'] : 0;
@@ -175,12 +175,12 @@ function restapi_docs_export(int $user_id): void {
 
 	restapi_ui_help_start('export', __('Graph Data Export', 'restapi'));
 
-	print '<p>' . __('%s returns the same content as Cacti\'s graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item.', '<code>GET /graphs/{id}/data</code>', 'restapi') . '</p>';
+	print '<p>' . __('%s returns the same content as Cacti\'s graph export (Export Graph CSV): Title, Vertical Label, Start and End Date, Step, Total, Expected and Missing Rows, Graph ID, Host ID, Nth Percentile and Summation lines, then one row per step with a value for each exported graph item.', '<code>GET /graphs/{id}:export</code>', 'restapi') . '</p>';
 	print '<ul class="restapiHelp">';
 	print '<li>' . __('Time range: %s with a Cacti time span name or id (the graph page time selector, anchored at the last poller run like Cacti, or %s), or %s and %s as unix time, relative (%s) or a date (%s). Without either, your Cacti default time span is used.', '<code>timespan=last_day</code>', '<code>anchor=now</code>', '<code>start</code>', '<code>end</code>', '<code>-6h</code>', '<code>2026-12-01T08:00:00Z</code>', 'restapi') . '</li>';
 	print '<li>' . __('Columns: %s returns only those columns. The columns are numbered in graph item order; the table below lists them for every graph of the chosen template.', '<code>columns=col1,col3</code>', 'restapi') . '</li>';
 	print '<li>' . __('%s returns the CSV layout of Cacti\'s export instead of JSON.', '<code>format=csv</code>', 'restapi') . '</li>';
-	print '<li>' . __('Per graph, %s gives the columns with the legends filled in; per template, %s.', '<code>/graphs/{id}/columns</code>', '<code>/graph-templates/{id}/columns</code>', 'restapi') . '</li>';
+	print '<li>' . __('Per graph, %s gives the columns with the legends filled in; per template, %s.', '<code>/graphs/{id}:listColumns</code>', '<code>/graphTemplates/{id}:listColumns</code>', 'restapi') . '</li>';
 	print '</ul>';
 
 	restapi_ui_help_end();
@@ -195,7 +195,7 @@ function restapi_docs_export(int $user_id): void {
 			LIMIT 1',
 			[$selected]);
 
-		html_start_box(__('Columns Returned by /graphs/{id}/data', 'restapi'), '100%', false, 3, 'center', '');
+		html_start_box(__('Columns Returned by /graphs/{id}:export', 'restapi'), '100%', false, 3, 'center', '');
 
 		restapi_ui_header([
 			['display' => __('Column', 'restapi'), 'nohide' => true],
@@ -232,10 +232,10 @@ function restapi_docs_export(int $user_id): void {
 		html_start_box(__('Examples', 'restapi'), '100%', false, 3, 'center', '');
 
 		print "<tr class='even'><td>";
-		print '<p>' . __('Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:', 'restapi') . ' <code>' . html_escape(restapi_base_url() . '/graph-templates/' . $selected . '/graphs?fields=id,title') . '</code></p>';
+		print '<p>' . __('Legend variables such as |host_description| or |query_ifName| are filled in per graph. Graphs of this template you may see:', 'restapi') . ' <code>' . html_escape(restapi_base_url() . '/graphTemplates/' . $selected . '/graphs?readMask=id,title') . '</code></p>';
 		print "<pre class='restapiExample'>";
-		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . '/data?timespan=last_day' . ($sample !== '' ? '&columns=' . $sample : '') . "'") . "\n\n";
-		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . "/data?start=2026-12-01T00:00:00Z&end=2026-12-02T00:00:00Z&format=csv'");
+		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . ':export?timespan=last_day' . ($sample !== '' ? '&columns=' . $sample : '') . "'") . "\n\n";
+		print html_escape("curl -g -H 'Authorization: Bearer <key>' \\\n  '" . $base . '/graphs/' . $example . ":export?start=2026-12-01T00:00:00Z&end=2026-12-02T00:00:00Z&format=csv'");
 		print '</pre></td></tr>';
 
 		html_end_box();

@@ -98,6 +98,68 @@ describe('core resources', function () {
 			}
 		}
 	});
+
+	it('publishes no core or built-in field whose protobuf or JSON name matches the sensitive pattern', function () {
+		$definitions = ['core' => restapi_core_resources()];
+
+		foreach (glob(__DIR__ . '/../../includes/plugins/*.php') ?: [] as $file) {
+			$plugin = basename($file, '.php');
+
+			require_once($file);
+
+			if ($plugin !== 'index' && function_exists('restapi_builtin_' . $plugin)) {
+				$definitions[$plugin] = (array) (call_user_func('restapi_builtin_' . $plugin)['resources'] ?? []);
+			}
+		}
+
+		expect(count($definitions))->toBeGreaterThan(20);
+
+		foreach ($definitions as $plugin => $resources) {
+			foreach ($resources as $name => $res) {
+				foreach (array_keys((array) ($res['fields'] ?? [])) as $field) {
+					expect(preg_match(RESTAPI_DENY_PATTERN, $field . ' ' . restapi_json_name((string) $field)))->toBe(0, "$plugin.$name.$field");
+				}
+			}
+		}
+	});
+
+	it('names every collection and child in lowerCamelCase (AIP-122)', function () {
+		foreach (restapi_core_resources() as $name => $res) {
+			expect($name)->toMatch('/^[a-z][a-zA-Z0-9]*$/');
+
+			foreach ($res['children'] ?? [] as $child => $rel) {
+				expect([$child, $rel['resource']])->each->toMatch('/^[a-z][a-zA-Z0-9]*$/');
+			}
+
+			foreach ($res['fields'] as $def) {
+				if (isset($def['link'])) {
+					expect(restapi_core_resources())->toHaveKey($def['link']);
+				}
+			}
+		}
+	});
+
+	it('lists plugins by directory and keeps every caller to its own keys', function () {
+		$core = restapi_core_resources();
+
+		expect($core['plugins'])->toMatchArray(['realm' => ['plugins.php'], 'id' => 'pc.directory']);
+		expect(preg_match($core['plugins']['id_pattern'], 'thold'))->toBe(1);
+		expect(preg_match($core['plugins']['id_pattern'], '../x'))->toBe(0);
+
+		expect($core['keys']['acl_callback'])->toBe('restapi_acl_own_keys');
+		expect(restapi_acl_own_keys(7))->toBe('k.user_id = 7');
+		expect(array_keys($core['keys']['fields']))->not->toContain('secret_hash')->not->toContain('pepper_id');
+
+		[$where] = restapi_build_where(restapi_normalize_resource($core['keys']), [], ['filter' => null], 7);
+
+		expect($where)->toContain('(k.user_id = 7)');
+	});
+
+	it('uses the reminder setting for an expiring key, as the key pages do', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_reminder_days'] = '30';
+
+		expect(restapi_core_resources()['keys']['fields']['status']['sql'])->toContain('INTERVAL 30 DAY');
+	});
 });
 
 describe('response scrubbing', function () {
@@ -115,5 +177,186 @@ describe('response scrubbing', function () {
 				['id' => 2, 'nested' => ['ok' => true]],
 			],
 		]);
+
+		expect(restapi_scrub(['devices' => [], 'next_page_token' => 'abc', 'token' => 'x', 'properties' => ['next_page_token' => ['type' => 'string']]]))
+			->toBe(['devices' => [], 'next_page_token' => 'abc', 'properties' => ['next_page_token' => ['type' => 'string']]]);
+	});
+});
+
+describe('AIP resource normalization', function () {
+	it('publishes a name column as display_name and keeps the handler key as its source', function () {
+		$res = restapi_normalize_resource([
+			'name'           => 'x',
+			'fields'         => ['id' => ['type' => 'int'], 'name' => ['sql' => 't.name', 'search' => true], 'kind' => []],
+			'default_fields' => ['id', 'name'],
+			'default_sort'   => '-name,kind',
+			'links'          => ['image' => 'x/{id}/image'],
+		]);
+
+		expect(array_keys($res['fields']))->toBe(['id', 'display_name', 'kind']);
+		expect($res['fields']['display_name'])->toMatchArray(['sql' => 't.name', 'source' => 'name', 'search' => true]);
+		expect($res['default_fields'])->toBe(['id', 'display_name']);
+		expect($res['default_sort'])->toBe('display_name desc, kind');
+		expect($res)->not->toHaveKey('links');
+		expect(restapi_normalize_resource($res)['fields'])->toBe($res['fields']);
+	});
+
+	it('drops a name column when display_name is already defined', function () {
+		$res = restapi_normalize_resource(['name' => 'x', 'fields' => ['name' => [], 'display_name' => ['sql' => 'a']]]);
+
+		expect(array_keys($res['fields']))->toBe(['display_name']);
+		expect($res['fields']['display_name']['sql'])->toBe('a');
+		expect($res['default_fields'])->toBe(['display_name']);
+	});
+
+	it('converts kebab-case children and links of older plugin definitions to camelCase', function () {
+		$res = restapi_normalize_resource([
+			'name'     => 'wirelessAps',
+			'fields'   => ['id' => ['type' => 'int'], 'host_id' => ['type' => 'int', 'link' => 'device-templates']],
+			'children' => ['health-sensors' => ['resource' => 'health-sensors', 'field' => 'host_id']],
+		]);
+
+		expect($res['children'])->toBe(['healthSensors' => ['resource' => 'healthSensors', 'field' => 'host_id']]);
+		expect($res['fields']['host_id']['link'])->toBe('deviceTemplates');
+		expect($res['title'])->toBe('Wireless Aps');
+	});
+
+	it('requires lowerCamelCase plugin collection names', function () {
+		$GLOBALS['restapi_test_db']['cell'] = function ($sql) {
+			return strpos($sql, 'plugin_realms') !== false ? false : 1;
+		};
+
+		expect(restapi_validate_plugin_resource('example', 'healthSensors', restapi_test_plugin_resource()))->toBe([]);
+		expect(implode(' ', restapi_validate_plugin_resource('example', 'health-sensors', restapi_test_plugin_resource())))->toContain('lowerCamelCase');
+	});
+
+	it('converts default sorts to order_by syntax', function (string $sort, string $order_by) {
+		expect(restapi_order_by_normalize($sort))->toBe($order_by);
+	})->with([
+		['', 'id'],
+		['-time', 'time desc'],
+		['+host, -time', 'host, time desc'],
+		['time desc, host', 'time desc, host'],
+		['name desc', 'display_name desc'],
+		['tree_id,parent_id,position', 'tree_id, parent_id, position'],
+	]);
+});
+
+describe('loose value helpers', function () {
+	it('converts scalars the way a cast does', function () {
+		expect(restapi_int('42'))->toBe(42)
+			->and(restapi_int(null))->toBe(0)
+			->and(restapi_int(true))->toBe(1)
+			->and(restapi_float('2.5'))->toBe(2.5)
+			->and(restapi_float(null))->toBe(0.0)
+			->and(restapi_str(12))->toBe('12')
+			->and(restapi_str(null))->toBe('')
+			->and(restapi_str(false))->toBe('');
+	});
+
+	it('treats arrays like an int cast and objects as empty', function () {
+		expect(restapi_int([]))->toBe(0)
+			->and(restapi_int([0]))->toBe(1)
+			->and(restapi_int(new stdClass()))->toBe(0)
+			->and(restapi_float([1]))->toBe(0.0)
+			->and(restapi_str(['a']))->toBe('')
+			->and(restapi_str(new stdClass()))->toBe('');
+	});
+
+	it('turns a definition entry into a list of strings', function () {
+		expect(restapi_str_list('host.php'))->toBe(['host.php'])
+			->and(restapi_str_list(['a' => 'x', 'b' => 3, 'c' => null]))->toBe(['a' => 'x', 'b' => '3', 'c' => ''])
+			->and(restapi_str_list(null))->toBe([]);
+	});
+});
+
+describe('loosely typed input', function () {
+	beforeEach(function (): void {
+		restapi_test_reset();
+	});
+
+	it('uses the Cacti database for an unknown connection name', function () {
+		expect(restapi_resource_connection(['connection' => 'nope']))->toBeFalse();
+	});
+
+	it('rejects a built-in resource whose permission column is missing', function () {
+		$res = ['from' => 't AS t', 'id' => 't.id', 'acl' => ['device' => 't.host_id'], 'fields' => ['id' => ['sql' => 't.id']]];
+
+		expect(restapi_builtin_fit($res, ['t' => ['id' => true]])[1])->toContain('permissions');
+	});
+
+	it('names a field whose key is not a string', function () {
+		$res              = restapi_test_plugin_resource();
+		$res['fields'][0] = ['sql' => 'h.id', 'type' => 'int'];
+
+		expect(implode(' ', restapi_validate_plugin_resource('example', 'items', $res)))->toContain('field name "0" is invalid');
+	});
+
+	it('only counts a repeat use from the same address within 10 seconds', function () {
+		restapi_key_touch(['id' => 5, 'last_used' => date('Y-m-d H:i:s'), 'last_ip' => '192.0.2.1'], '192.0.2.1', '/v1/devices');
+
+		expect(end($GLOBALS['restapi_test_sql'])[0])->not->toContain('last_used');
+	});
+
+	it('honours the forwarded protocol behind a trusted proxy', function () {
+		$config = $GLOBALS['config'];
+
+		$GLOBALS['config']['proxy_headers']  = true;
+		$_SERVER['HTTP_X_FORWARDED_PROTO']   = 'HTTPS';
+
+		try {
+			expect(restapi_request_is_https())->toBeTrue();
+		} finally {
+			$GLOBALS['config'] = $config;
+
+			unset($_SERVER['HTTP_X_FORWARDED_PROTO']);
+		}
+	});
+
+	it('formats a datetime column given as text', function () {
+		expect(restapi_format_row(['t' => '2026-01-02 03:04:05'], ['t' => ['type' => 'datetime']], ['t']))->toBe(['t' => date('c', (int) strtotime('2026-01-02 03:04:05'))]);
+	});
+
+	it('orders by every column of a composite key once', function () {
+		$seen = '';
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql) use (&$seen): array {
+			$seen = $sql;
+
+			return [];
+		};
+		$GLOBALS['restapi_test_db']['cell'] = '0';
+
+		$res        = restapi_resource('devices');
+		$res['key'] = ['h.id', 'h.hostname'];
+
+		restapi_run_query($res, 1, []);
+
+		expect($seen)->toContain('h.id ASC, h.hostname ASC')
+			->and(substr_count($seen, 'h.id ASC'))->toBe(1);
+	});
+
+	it('reads a numeric rra_id', function () {
+		expect(restapi_graph_window(['start' => '1800000000', 'end' => '1800003600', 'rra_id' => '3'], 1, [])[2])->toBe(3);
+	});
+
+	it('offers a scope per plugin, labelled with its tag', function () {
+		expect(restapi_scope_choices(1))->toHaveKey('plugin:backup');
+	});
+
+	it('adds the API Keys profile tab for a user with API access', function () {
+		$_SESSION['sess_user_id'] = 1;
+
+		try {
+			expect(restapi_auth_profile_tabs([]))->toHaveKey('restapi');
+
+			// another user, so the realm check is not answered from the cache
+			$_SESSION['sess_user_id']              = 2;
+			$GLOBALS['restapi_test_denied_realms'] = [restapi_realm_id('restapi_keys.php')];
+
+			expect(restapi_auth_profile_run_action('restapi'))->toBe('restapi');
+		} finally {
+			unset($_SESSION['sess_user_id']);
+		}
 	});
 });
