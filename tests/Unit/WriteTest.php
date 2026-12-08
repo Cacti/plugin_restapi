@@ -44,6 +44,8 @@ function restapi_test_writable(): array {
 		'disabled'    => ['type' => 'bool'],
 		'level'       => ['type' => 'int', 'enum' => [1, 2]],
 		'code'        => ['type' => 'string', 'pattern' => '/^[A-Z]+$/'],
+		'timeout'     => ['type' => 'int', 'min' => 1, 'max_value' => 60000],
+		'community'   => ['type' => 'string', 'max' => 100, 'input_only' => true],
 	];
 }
 
@@ -87,15 +89,39 @@ describe('writable values', function () {
 
 	it('resets a field sent as null on Update to its default', function () {
 		expect(restapi_write_values(['port' => null, 'disabled' => null, 'ratio' => null, 'code' => null], restapi_test_writable(), [], false))
-			->toBe(['port' => 161, 'disabled' => false, 'ratio' => 0, 'code' => '']);
+			->toBe(['port' => 161, 'disabled' => false, 'ratio' => 0.0, 'code' => '']);
+	});
+
+	it('refuses to reset a field without a default whose empty value its own checks refuse', function (array $body, ?string $mask, string $field) {
+		$e = restapi_test_write_error(fn () => restapi_write_values($body, restapi_test_writable(), [], false, $mask === null ? null : restapi_write_mask($mask, restapi_test_writable(), $body)));
+
+		expect([$e->status, $e->reason, $e->field, $e->metadata])->toBe([400, 'INVALID_VALUE', $field, ['field' => $field]]);
+	})->with([
+		'minimum sent as null' => [['timeout' => null], null, 'timeout'],
+		'enum sent as null'    => [['level' => null], null, 'level'],
+		'masked and omitted'   => [[], 'timeout', 'timeout'],
+		'every field'          => [['description' => 'core', 'timeout' => 5], '*', 'level'],
+	]);
+
+	it('leaves write-only fields the body omits out of an updateMask of *', function () {
+		$writable = restapi_test_writable();
+		$body     = ['description' => 'core', 'port' => 162, 'level' => 1, 'timeout' => 5];
+
+		expect(restapi_write_mask('*', $writable, $body))->not->toContain('community');
+		expect(restapi_write_values($body, $writable, [], false, restapi_write_mask('*', $writable, $body)))
+			->toBe(['description' => 'core', 'port' => 162, 'ratio' => 0.0, 'disabled' => false, 'level' => 1, 'code' => '', 'timeout' => 5]);
+
+		// sent, or named in the mask, it is changed as asked
+		expect(restapi_write_mask('*', $writable, $body + ['community' => 'public']))->toContain('community');
+		expect(restapi_write_values([], $writable, [], false, restapi_write_mask('community', $writable)))->toBe(['community' => '']);
 	});
 
 	it('changes exactly the masked fields, resetting masked ones the body leaves out', function () {
 		$mask = restapi_write_mask('port,ratio', restapi_test_writable());
 
 		expect($mask)->toBe(['port', 'ratio']);
-		expect(restapi_write_values(['port' => 2, 'description' => 'ignored'], restapi_test_writable(), [], false, $mask))->toBe(['port' => 2, 'ratio' => 0]);
-		expect(restapi_write_mask('*', restapi_test_writable()))->toBe(array_keys(restapi_test_writable()));
+		expect(restapi_write_values(['port' => 2, 'description' => 'ignored'], restapi_test_writable(), [], false, $mask))->toBe(['port' => 2, 'ratio' => 0.0]);
+		expect(restapi_write_mask('*', restapi_test_writable()))->toBe(array_values(array_diff(array_keys(restapi_test_writable()), ['community'])));
 		expect(restapi_write_mask(null, restapi_test_writable()))->toBeNull();
 		expect(restapi_write_mask('', restapi_test_writable()))->toBeNull();
 

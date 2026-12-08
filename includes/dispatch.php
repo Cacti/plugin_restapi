@@ -797,7 +797,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 				}
 			}
 
-			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($_GET['update_mask'] ?? null, $fields));
+			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($_GET['update_mask'] ?? null, $fields, $body));
 
 			if (cacti_sizeof($values)) {
 				call_user_func(restapi_write_handler($write, 'update'), $id, $values, $current, $ctx);
