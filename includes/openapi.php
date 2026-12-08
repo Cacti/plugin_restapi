@@ -232,7 +232,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		'info'    => [
 			'title'       => 'Cacti REST API',
 			'version'     => $info['version'] ?? '1.0',
-			'description' => "Read-only Cacti API following Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. Only GET (and HEAD/OPTIONS) is supported.\n\n" .
+			'description' => "Cacti API following Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. Reads are GET; changes are POST (Create and custom methods such as :reindex), PATCH (Update) and DELETE, for accounts holding REST API Edit and the Cacti permission for the object. Changes take a retry key (Idempotency-Key, AIP-155) and an etag guard (If-Match or the etag member, AIP-154); long-running ones return an Operation (AIP-151).\n\n" .
 				"Authenticate with `Authorization: Bearer <key>`. Create keys under Profile > API Keys.\n\n" .
 				'List methods accept `filter` (AIP-160), `orderBy`, `pageSize`, `pageToken`, `skip` and `readMask`, and return the rows with `nextPageToken` and `totalSize`. ' .
 				'Get methods return the resource itself, with its resource name in `name` (for example `devices/12`). A child can also be read through its parent, such as `devices/12/graphs/40` or `devices/12/graphs/40:render`; its `name` stays the canonical `graphs/40`. ' .
@@ -398,12 +398,18 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			$props[restapi_json_name($name)] = restapi_openapi_field_schema($field);
 		}
 
-		$spec['components']['schemas'][$schema] = [
+		$write = restapi_write_definition($res);
+
+		if ($write !== null && empty($res['row_format'])) {
+			$props['etag'] = ['type' => 'string', 'readOnly' => true, 'description' => 'AIP-154 etag of a Get or a change. Send it back in the body (409 when stale) or as If-Match (412 when stale) to make sure nothing changed in between.'];
+		}
+
+		$spec['components']['schemas'][$schema] = empty($res['row_format']) ? [
 			'type'                 => 'object',
 			'description'          => $res['description'],
 			'properties'           => $props,
 			'additionalProperties' => false,
-		];
+		] : restapi_openapi_operation_schema();
 
 		$spec['components']['schemas'][$schema . 'List'] = [
 			'type'       => 'object',
@@ -447,6 +453,10 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			],
 		];
 
+		if ($write !== null) {
+			restapi_openapi_add_writes($spec['paths'], $res, $write, $tag, $id_param, $errors);
+		}
+
 		foreach ($res['children'] as $child => $rel) {
 			$child_res = restapi_resource($rel['resource'], $res['plugin']);
 
@@ -465,6 +475,12 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 					'responses'   => ['200' => ['description' => 'OK', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $child_res['schema'] . 'List']]]]] + $errors,
 				],
 			];
+
+			$child_write = restapi_write_definition($child_res);
+
+			if (isset($child_write['create'])) {
+				$spec['paths']['/' . $res['path'] . '/{id}/' . $child]['post'] = restapi_openapi_create_operation($child_res, $child_write, $tag, 'create' . str_replace('.', '', $child_res['schema']) . 'In' . str_replace('.', '', $schema), [$id_param], $errors, $rel['field']);
+			}
 
 			if ($child_res['item']) {
 				$spec['paths']['/' . $res['path'] . '/{id}/' . $child . '/{childId}'] = [
@@ -550,6 +566,24 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 	}
 
+	$spec['components']['schemas']['OperationMetadata'] = [
+		'type'       => 'object',
+		'properties' => [
+			'@type'           => ['type' => 'string', 'const' => 'type.googleapis.com/cacti.restapi.v1.OperationMetadata'],
+			'verb'            => ['type' => 'string', 'description' => 'What is done, such as device.reindex.'],
+			'target'          => ['type' => 'string', 'description' => 'Resource name acted on.'],
+			'state'           => ['type' => 'string', 'enum' => ['queued', 'running', 'succeeded', 'failed', 'cancelled']],
+			'progressPercent' => ['type' => 'integer'],
+			'cancelRequested' => ['type' => 'boolean'],
+			'createTime'      => ['type' => ['string', 'null'], 'format' => 'date-time'],
+			'startTime'       => ['type' => ['string', 'null'], 'format' => 'date-time'],
+			'endTime'         => ['type' => ['string', 'null'], 'format' => 'date-time'],
+		],
+	];
+
+	$spec['components']['schemas']['Operation'] = restapi_openapi_operation_schema();
+	$spec['components']['schemas']['Empty']     = ['type' => 'object', 'description' => 'google.protobuf.Empty', 'additionalProperties' => false];
+
 	$spec['tags'] = array_merge($spec['tags'], array_values($tags));
 
 	return $spec;
@@ -601,4 +635,199 @@ function restapi_column_reference(int $user_id, string $scopes = '*'): array {
 	}
 
 	return $out;
+}
+
+/**
+ * The google.longrunning.Operation schema.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_openapi_operation_schema(): array {
+	return [
+		'type'        => 'object',
+		'description' => 'google.longrunning.Operation (AIP-151). Poll GET /operations/{id} until done is true; then either error (google.rpc.Status, numeric code) or response (the resource, with @type) is set.',
+		'required'    => ['name', 'metadata', 'done'],
+		'properties'  => [
+			'name'     => ['type' => 'string', 'description' => 'Operation name, such as operations/7.'],
+			'metadata' => ['$ref' => '#/components/schemas/OperationMetadata'],
+			'done'     => ['type' => 'boolean'],
+			'error'    => ['type' => 'object', 'properties' => ['code' => ['type' => 'integer'], 'message' => ['type' => 'string'], 'details' => ['type' => 'array', 'items' => ['type' => 'object']]]],
+			'response' => ['type' => 'object', 'description' => 'The resource the operation produced, with an @type member.'],
+		],
+	];
+}
+
+/**
+ * Request body schema of a Create or an Update, from the write definition.
+ *
+ * @param RestapiWrite $write  Write definition.
+ * @param bool         $create Create.
+ * @param string       $parent Field set by the path, left out of the body.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_openapi_write_schema(array $write, bool $create, string $parent = ''): array {
+	$props    = [];
+	$required = [];
+
+	foreach (restapi_write_fields($write, $create) as $name => $field) {
+		if ($name === $parent) {
+			continue;
+		}
+
+		$schema = restapi_openapi_param_schema($field['type']);
+
+		foreach (['description' => 'description', 'enum' => 'enum', 'max' => 'maxLength', 'min' => 'minimum', 'max_value' => 'maximum', 'default' => 'default'] as $from => $to) {
+			if (isset($field[$from]) && !($from === 'max' && $field['type'] !== 'string')) {
+				$schema[$to] = $field[$from];
+			}
+		}
+
+		if (!empty($field['input_only'])) {
+			$schema['writeOnly'] = true;
+		}
+
+		$props[restapi_json_name($name)] = $schema;
+
+		if ($create && !empty($field['required'])) {
+			$required[] = restapi_json_name($name);
+		}
+	}
+
+	if (!$create) {
+		$props['etag'] = ['type' => 'string', 'description' => 'The etag read with the object; the change is refused with 409 ABORTED if the object changed since.'];
+	}
+
+	$out = ['type' => 'object', 'properties' => $props];
+
+	if (cacti_sizeof($required)) {
+		$out['required'] = $required;
+	}
+
+	return $out;
+}
+
+/**
+ * The retry key parameters (AIP-155), header and query forms.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function restapi_openapi_retry_params(): array {
+	return [
+		['name' => 'Idempotency-Key', 'in' => 'header', 'description' => 'Retry key (AIP-155): repeating a request with the same key returns the first answer (header Idempotent-Replayed: true) instead of making the change again. 8 to 128 characters; a UUID is ideal. Kept for a day.', 'schema' => ['type' => 'string', 'minLength' => 8, 'maxLength' => 128]],
+		['name' => 'requestId', 'in' => 'query', 'description' => 'The retry key as a query parameter, when a header cannot be set.', 'schema' => ['type' => 'string', 'minLength' => 8, 'maxLength' => 128]],
+	];
+}
+
+/**
+ * The POST operation that creates an object of a collection.
+ *
+ * @param RestapiResource                       $res         Resource.
+ * @param RestapiWrite                          $write       Write definition.
+ * @param string                                $tag         Tag.
+ * @param string                                $operation   operationId.
+ * @param array<int,array<string,mixed>>        $path_params Path parameters.
+ * @param array<int|string,array<string,mixed>> $errors      Common error responses, by HTTP status.
+ * @param string                                $parent      Field set by the path.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_openapi_create_operation(array $res, array $write, string $tag, string $operation, array $path_params, array $errors, string $parent = ''): array {
+	$schema   = $res['schema'];
+	$response = ['$ref' => '#/components/schemas/' . $schema];
+
+	if ($res['path'] === 'keys') {
+		$response = ['allOf' => [$response, ['type' => 'object', 'properties' => ['key' => ['type' => 'string', 'description' => 'The new API key. Shown this once; store it safely.']]]]];
+	}
+
+	return [
+		'tags'        => [$tag],
+		'summary'     => 'Create ' . $res['title'] . ($parent !== '' ? ' under this parent' : ''),
+		'description' => 'AIP-133 Create. Needs REST API Edit and the Cacti permission for ' . $res['title'] . '. Fields may be written in camelCase or snake_case.',
+		'operationId' => $operation,
+		'parameters'  => array_merge($path_params, restapi_openapi_retry_params()),
+		'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => restapi_openapi_write_schema($write, true, $parent)]]],
+		'responses'   => ['200' => ['description' => 'The new object', 'content' => ['application/json' => ['schema' => $response]]]] + restapi_openapi_write_errors($errors),
+	];
+}
+
+/**
+ * Error responses of a change.
+ *
+ * @param array<int|string,array<string,mixed>> $errors Common error responses, by HTTP status.
+ *
+ * @return array<int|string,array<string,mixed>>
+ */
+function restapi_openapi_write_errors(array $errors): array {
+	return $errors + [
+		'403' => ['description' => 'PERMISSION_DENIED: writes disabled, or REST API Edit or the Cacti permission missing', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Status']]]],
+		'409' => ['description' => 'ABORTED or ALREADY_EXISTS: stale etag, retry key reused or still running, or the object exists', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Status']]]],
+	];
+}
+
+/**
+ * Add Create, Update, Delete and the custom methods of a collection.
+ *
+ * @param array<string,array<string,mixed>>     $paths    Paths of the OpenAPI document.
+ * @param RestapiResource                       $res      Resource.
+ * @param RestapiWrite                          $write    Write definition.
+ * @param string                                $tag      Tag.
+ * @param array<string,mixed>                   $id_param Path id parameter.
+ * @param array<int|string,array<string,mixed>> $errors   Common error responses, by HTTP status.
+ *
+ * @return void
+ */
+function restapi_openapi_add_writes(array &$paths, array $res, array $write, string $tag, array $id_param, array $errors): void {
+	$schema = $res['schema'];
+	$name   = str_replace('.', '', $schema);
+	$path   = '/' . $res['path'];
+	$ok     = ['200' => ['description' => 'The object after the change', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $schema]]]]];
+	$guard  = ['name' => 'If-Match', 'in' => 'header', 'description' => 'The etag (or ETag header) read with the object; 412 FAILED_PRECONDITION if it changed since.', 'schema' => ['type' => 'string']];
+
+	if (isset($write['create'])) {
+		$paths[$path]['post'] = restapi_openapi_create_operation($res, $write, $tag, 'create' . $name, [], $errors);
+	}
+
+	if (isset($write['update'])) {
+		$fields = restapi_write_fields($write, false);
+
+		$paths[$path . '/{id}']['patch'] = [
+			'tags'        => [$tag],
+			'summary'     => 'Update one ' . $res['title'],
+			'description' => 'AIP-134 Update. Without updateMask, the fields in the body change; with it, exactly the masked fields change (a masked field missing from the body is reset). Output only members, such as name and id, are ignored.',
+			'operationId' => 'update' . $name,
+			'parameters'  => array_merge([$id_param, ['name' => 'updateMask', 'in' => 'query', 'description' => 'AIP-134 field mask: comma separated fields to change, or *. Also accepted as update_mask.', 'schema' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_merge(['*'], restapi_json_names(array_keys($fields)))]], 'style' => 'form', 'explode' => false], $guard], restapi_openapi_retry_params()),
+			'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => restapi_openapi_write_schema($write, false)]]],
+			'responses'   => $ok + restapi_openapi_write_errors($errors) + ['412' => ['description' => 'FAILED_PRECONDITION: If-Match does not match', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Status']]]]],
+		];
+	}
+
+	if (isset($write['delete'])) {
+		$params = [$id_param, ['name' => 'etag', 'in' => 'query', 'description' => 'The etag read with the object (AIP-154).', 'schema' => ['type' => 'string']], $guard];
+
+		foreach ($write['delete_params'] ?? [] as $param) {
+			$params[] = ['name' => restapi_json_name($param), 'in' => 'query', 'schema' => ['type' => 'boolean', 'default' => false], 'description' => $param === 'force' ? 'AIP-135: also delete the graphs and data sources of the device; without it a device that has graphs is refused (FAILED_PRECONDITION).' : 'Keep the data sources of the graph.'];
+		}
+
+		$paths[$path . '/{id}']['delete'] = [
+			'tags'        => [$tag],
+			'summary'     => 'Delete one ' . $res['title'],
+			'description' => $res['path'] === 'keys' ? 'Revokes the key.' : 'AIP-135 Delete.',
+			'operationId' => 'delete' . $name,
+			'parameters'  => array_merge($params, restapi_openapi_retry_params()),
+			'responses'   => ['200' => ['description' => 'Deleted', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Empty']]]]] + restapi_openapi_write_errors($errors),
+		];
+	}
+
+	foreach ($write['methods'] ?? [] as $method => $def) {
+		$response = isset($def['operation']) ? 'Operation' : (!empty($def['empty']) ? 'Empty' : $schema);
+
+		$paths[$path . '/{id}:' . $method]['post'] = [
+			'tags'        => [$tag],
+			'summary'     => $def['description'] ?? $method,
+			'operationId' => $method . $name,
+			'parameters'  => array_merge([$id_param], restapi_openapi_retry_params()),
+			'responses'   => ['200' => ['description' => isset($def['operation']) ? 'The operation; poll it until done' : 'OK', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/' . $response]]]]] + restapi_openapi_write_errors($errors),
+		];
+	}
 }

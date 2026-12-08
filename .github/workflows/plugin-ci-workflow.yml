@@ -30,6 +30,8 @@ on:
     branches:
       - main
       - develop
+      # pull requests stacked on another feature branch
+      - 'feature/**'
 
 permissions:
   contents: read
@@ -363,7 +365,8 @@ jobs:
         set -euo pipefail
         cd ${{ github.workspace }}/cacti
         as_web() { sudo runuser -u www-data -g runner -- "$@"; }
-        as_web php -S 127.0.0.1:8080 -t "$GITHUB_WORKSPACE" > /tmp/php-server.log 2>&1 &
+        # several workers, so the concurrent change tests really run in parallel
+        as_web env PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$GITHUB_WORKSPACE" > /tmp/php-server.log 2>&1 &
         sleep 2
         # Database (Cacti permissions, AIP-160 SQL, paging) and HTTP (end to end) tests,
         # inside this Cacti; the HTTP tests create and remove their own key.

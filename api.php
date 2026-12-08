@@ -23,27 +23,31 @@
 */
 
 /*
- * Read-only REST API front controller, following Google's API Improvement
- * Proposals (AIP) in the gRPC HTTP/JSON transcoding style.
+ * REST API front controller, following Google's API Improvement Proposals
+ * (AIP) in the gRPC HTTP/JSON transcoding style.
  *
- *   GET /plugins/restapi/api.php/v1/<collection>[/<id>[/<child>]][:<method>]
+ *   GET    /plugins/restapi/api.php/v1/<collection>[/<id>[/<child>]][:<method>]
+ *   POST   /plugins/restapi/api.php/v1/<collection>            Create
+ *   PATCH  /plugins/restapi/api.php/v1/<collection>/<id>       Update
+ *   DELETE /plugins/restapi/api.php/v1/<collection>/<id>       Delete
+ *   POST   /plugins/restapi/api.php/v1/<collection>/<id>:<method>
  *
  * Servers without PATH_INFO support can use ?route=/v1/<resource>.
  */
 
 $restapi_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// Writes are rejected before Cacti is even loaded, with the same
-// google.rpc.Status body as every other error.
-if (!in_array($restapi_method, ['GET', 'HEAD', 'OPTIONS'], true)) {
-	header('Allow: GET, HEAD, OPTIONS');
+// Methods the API never uses (PUT, TRACE, ...) are rejected before Cacti is
+// even loaded, with the same google.rpc.Status body as every other error.
+if (!in_array($restapi_method, ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'], true)) {
+	header('Allow: GET, HEAD, POST, PATCH, DELETE, OPTIONS');
 	header('Content-Type: application/json; charset=utf-8');
 	http_response_code(405);
 
 	print json_encode([
 		'error' => [
 			'code'    => 405,
-			'message' => 'This API is read-only. Only GET, HEAD and OPTIONS are supported.',
+			'message' => 'Only GET, HEAD, POST, PATCH, DELETE and OPTIONS are supported.',
 			'status'  => 'UNIMPLEMENTED',
 			'details' => [[
 				'@type'    => 'type.googleapis.com/google.rpc.ErrorInfo',
@@ -134,6 +138,31 @@ ini_set('session.use_trans_sid', '0');
 ini_set('session.gc_probability', '0');
 session_cache_limiter('');
 session_set_save_handler(new RestApiNullSession(), true);
+
+/**
+ * Cacti's CSRF protection (csrf-magic) refuses any POST without a form
+ * token. API requests carry a bearer key and never use a session cookie,
+ * so there are no ambient credentials for a forged request to ride on;
+ * Cacti's own startup runs, and then the check is deferred (not run).
+ *
+ * @return void
+ */
+function restapi_csrf_startup(): void {
+	if (function_exists('csrf_startup')) {
+		csrf_startup();
+	}
+
+	if (function_exists('csrf_conf')) {
+		csrf_conf('defer', true);
+		csrf_conf('rewrite', false);
+	}
+}
+
+$restapi_csrf            = isset($GLOBALS['csrf']) && is_array($GLOBALS['csrf']) ? $GLOBALS['csrf'] : [];
+$restapi_csrf['startup'] = 'restapi_csrf_startup';
+$GLOBALS['csrf']         = $restapi_csrf;
+
+unset($restapi_csrf);
 
 include_once(__DIR__ . '/includes/root.php');
 chdir(restapi_cacti_root());

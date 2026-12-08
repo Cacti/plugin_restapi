@@ -165,8 +165,10 @@ $unmeasured_allowlist = [
 	'docs.php',              // redirect stub for the old documentation URL (header + exit only)
 	'restapi_keys.php',      // redirect stub for the old API Keys URL (header + exit only)
 	'restapi_admin.php',     // redirect stub for the old administration URL (header + exit only)
+	'restapi_edit.php',      // realm file of REST API Edit; a redirect stub (header + exit only)
 	'cli/restapi.php',       // CLI entry point (require cli_check.php); not loadable in the isolated unit process
 	'includes/dispatch.php', // request handlers that end in exit; exercised by the CI HTTP integration checks
+	'includes/mutations.php', // write handlers that call Cacti's own save and delete functions (api_device_save(), ...); exercised by the integration suite
 	'includes/root.php',     // locates the Cacti root before any Cacti code is loaded
 	'includes/loader.php',   // require_once list used by the entry points
 	'includes/page_docs.php',  // sub-tab renderers (html_start_box/form helpers); exercised in a live Cacti only

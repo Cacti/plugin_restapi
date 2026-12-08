@@ -1,0 +1,344 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Long-running operations (AIP-151). A method that takes longer than a
+ * request answers at once with an Operation; the work is queued and done
+ * by the Cacti poller (poller_bottom), or straight away by a background
+ * worker the request starts. Clients poll GET /v1/operations/{id}.
+ */
+
+/**
+ * Operation states that are final.
+ *
+ * @return array<string>
+ */
+function restapi_operation_final_states(): array {
+	return ['succeeded', 'failed', 'cancelled'];
+}
+
+/**
+ * Handlers of the operation verbs: the function that does the work and
+ * whether it needs a poller cycle to have run first. A handler returns the
+ * response, or null when what it waits for has not happened yet; the
+ * operation then stays queued for the next run.
+ *
+ * @return array<string,RestapiOperationHandler>
+ */
+function restapi_operation_handlers(): array {
+	return [
+		'device.reindex' => ['handler' => 'restapi_op_device_reindex', 'after_poll' => false],
+		'device.poll'    => ['handler' => 'restapi_op_device_poll', 'after_poll' => true],
+	];
+}
+
+/**
+ * Queue an operation.
+ *
+ * @param int                 $user_id Owner.
+ * @param int                 $key_id  Key that started it.
+ * @param string              $verb    Verb, such as device.reindex.
+ * @param string              $target  Resource name the operation acts on.
+ * @param array<string,mixed> $params  Parameters for the handler.
+ *
+ * @return int Operation id.
+ */
+function restapi_operation_create(int $user_id, int $key_id, string $verb, string $target, array $params = []): int {
+	db_execute_prepared("INSERT INTO plugin_restapi_operations
+		(user_id, key_id, verb, target, params, state, created)
+		VALUES (?, ?, ?, ?, ?, 'queued', NOW())",
+		[$user_id, $key_id, $verb, $target, json_encode($params)]);
+
+	return (int) db_fetch_insert_id();
+}
+
+/**
+ * Read an operation row.
+ *
+ * @param int $id Operation id.
+ *
+ * @return array<string,scalar|null>
+ */
+function restapi_operation_row(int $id): array {
+	return restapi_row(db_fetch_row_prepared('SELECT *
+		FROM plugin_restapi_operations
+		WHERE id = ?',
+		[$id]));
+}
+
+/**
+ * The google.longrunning.Operation of a row. The metadata says what is
+ * being done; a finished operation has either error or response.
+ *
+ * @param array<string,mixed> $row Row of plugin_restapi_operations, or a formatted resource row.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_operation_document(array $row): array {
+	$state = restapi_str($row['state'] ?? 'queued');
+	$time  = function (mixed $value): ?string {
+		if (!is_string($value) || $value === '' || str_starts_with($value, '0000')) {
+			return null;
+		}
+
+		$ts = strtotime($value);
+
+		return $ts === false ? null : gmdate('Y-m-d\TH:i:s\Z', $ts);
+	};
+
+	$doc = [
+		'name'     => 'operations/' . restapi_int($row['id'] ?? 0),
+		'metadata' => [
+			'@type'           => 'type.googleapis.com/cacti.restapi.v1.OperationMetadata',
+			'verb'            => restapi_str($row['verb'] ?? ''),
+			'target'          => restapi_str($row['target'] ?? ''),
+			'state'           => $state,
+			'progressPercent' => restapi_int($row['progress'] ?? 0),
+			'cancelRequested' => ($row['cancel_requested'] ?? '') === 'on' || ($row['cancel_requested'] ?? false) === true,
+			'createTime'      => $time($row['created'] ?? null),
+			'startTime'       => $time($row['started'] ?? null),
+			'endTime'         => $time($row['ended'] ?? null),
+		],
+		'done' => in_array($state, restapi_operation_final_states(), true),
+	];
+
+	if ($state === 'failed' || $state === 'cancelled') {
+		$error = json_decode(restapi_str($row['error'] ?? ''), true);
+
+		$doc['error'] = is_array($error) ? $error : ['code' => 2, 'message' => 'The operation failed', 'status' => 'UNKNOWN'];
+	} elseif ($state === 'succeeded') {
+		$result = json_decode(restapi_str($row['result'] ?? ''), true);
+
+		$doc['response'] = is_array($result) ? $result : [];
+	}
+
+	return $doc;
+}
+
+/**
+ * The google.rpc.Status of a failed operation, in the form Operation.error
+ * carries it (numeric code, as in google.longrunning).
+ *
+ * @param RestApiError $e Error.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_operation_error(RestApiError $e): array {
+	$codes = ['CANCELLED' => 1, 'UNKNOWN' => 2, 'INVALID_ARGUMENT' => 3, 'DEADLINE_EXCEEDED' => 4, 'NOT_FOUND' => 5, 'PERMISSION_DENIED' => 7, 'FAILED_PRECONDITION' => 9, 'ABORTED' => 10, 'UNIMPLEMENTED' => 12, 'INTERNAL' => 13, 'UNAVAILABLE' => 14];
+	$body  = restapi_error_body($e)['error'];
+
+	return [
+		'code'    => $codes[restapi_str($body['status'])] ?? 2,
+		'message' => $body['message'],
+		'details' => $body['details'],
+	];
+}
+
+/**
+ * Finish an operation.
+ *
+ * @param int                      $id     Operation id.
+ * @param string                   $state  succeeded, failed or cancelled.
+ * @param array<string,mixed>|null $result Response for succeeded.
+ * @param array<string,mixed>|null $error  Status for failed or cancelled.
+ *
+ * @return void
+ */
+function restapi_operation_finish(int $id, string $state, ?array $result = null, ?array $error = null): void {
+	db_execute_prepared('UPDATE plugin_restapi_operations
+		SET state = ?, progress = IF(? = \'succeeded\', 100, progress), result = ?, error = ?, ended = NOW()
+		WHERE id = ?',
+		[$state, $state, $result === null ? null : json_encode($result), $error === null ? null : json_encode($error), $id]);
+}
+
+/**
+ * Record progress of a running operation, and tell the handler whether the
+ * client asked to cancel it.
+ *
+ * @param int $id      Operation id.
+ * @param int $percent Progress, 0 to 100.
+ *
+ * @return bool True when cancellation was requested.
+ */
+function restapi_operation_progress(int $id, int $percent): bool {
+	db_execute_prepared('UPDATE plugin_restapi_operations
+		SET progress = ?
+		WHERE id = ?',
+		[max(0, min(99, $percent)), $id]);
+
+	return db_fetch_cell_prepared('SELECT cancel_requested
+		FROM plugin_restapi_operations
+		WHERE id = ?',
+		[$id]) === 'on';
+}
+
+/**
+ * Cancel an operation (AIP-151 CancelOperation). A queued operation ends
+ * at once; a running one is asked to stop at its next step; a finished
+ * one is left as it is.
+ *
+ * @param int $id Operation id.
+ *
+ * @return void
+ */
+function restapi_operation_cancel(int $id): void {
+	$error = json_encode(['code' => 1, 'message' => 'The operation was cancelled']);
+
+	db_execute_prepared("UPDATE plugin_restapi_operations
+		SET state = 'cancelled', error = ?, ended = NOW()
+		WHERE id = ?
+		AND state = 'queued'",
+		[$error, $id]);
+
+	db_execute_prepared("UPDATE plugin_restapi_operations
+		SET cancel_requested = 'on'
+		WHERE id = ?
+		AND state = 'running'",
+		[$id]);
+}
+
+/**
+ * Run queued operations within a time budget. Called from poller_bottom
+ * (after_poll true) and by the background worker a request starts.
+ *
+ * @param int                                        $budget     Seconds to spend.
+ * @param bool                                       $after_poll A poller cycle has just finished.
+ * @param array<string,RestapiOperationHandler>|null $handlers   Handlers by verb; null for restapi_operation_handlers().
+ *
+ * @return int Operations finished.
+ */
+function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?array $handlers = null): int {
+	$start    = time();
+	$finished = 0;
+	$handlers = $handlers ?? restapi_operation_handlers();
+
+	// an operation left running by a worker that died is failed after an hour
+	db_execute_prepared("UPDATE plugin_restapi_operations
+		SET state = 'failed', error = ?, ended = NOW()
+		WHERE state = 'running'
+		AND started < NOW() - INTERVAL 1 HOUR",
+		[json_encode(['code' => 4, 'message' => 'The operation did not finish within an hour'])]);
+
+	$waiting = array_keys(array_filter($handlers, function (array $handler): bool {
+		return $handler['after_poll'];
+	}));
+
+	// one that waits for the poller, such as device.poll, gives up after an hour
+	if (cacti_sizeof($waiting)) {
+		db_execute_prepared("UPDATE plugin_restapi_operations
+			SET state = 'failed', error = ?, ended = NOW()
+			WHERE state = 'queued'
+			AND created < NOW() - INTERVAL 1 HOUR
+			AND verb IN (" . implode(',', array_fill(0, count($waiting), '?')) . ')',
+			array_merge([json_encode(['code' => 4, 'message' => 'No poller cycle completed the operation within an hour'])], $waiting));
+	}
+
+	$verbs = array_keys(array_filter($handlers, function (array $handler) use ($after_poll): bool {
+		return $after_poll || !$handler['after_poll'];
+	}));
+
+	if (!cacti_sizeof($verbs)) {
+		return 0;
+	}
+
+	$skip = [0];
+
+	while (time() - $start < $budget) {
+		$row = restapi_row(db_fetch_row_prepared("SELECT *
+			FROM plugin_restapi_operations
+			WHERE state = 'queued'
+			AND verb IN (" . implode(',', array_fill(0, count($verbs), '?')) . ')
+			AND id NOT IN (' . implode(',', array_fill(0, count($skip), '?')) . ')
+			ORDER BY id
+			LIMIT 1',
+			array_merge($verbs, $skip)));
+
+		if ($row === []) {
+			break;
+		}
+
+		$id = restapi_int($row['id']);
+
+		// claim it; another worker may have taken it first
+		db_execute_prepared("UPDATE plugin_restapi_operations
+			SET state = 'running', started = NOW()
+			WHERE id = ?
+			AND state = 'queued'",
+			[$id]);
+
+		if (db_affected_rows() < 1) {
+			continue;
+		}
+
+		$params = json_decode(restapi_str($row['params'] ?? ''), true);
+		$params = is_array($params) ? $params : [];
+
+		try {
+			$result = call_user_func($handlers[(string) $row['verb']]['handler'], $id, $row, $params);
+
+			if ($result === null) {
+				// not yet: back in the queue, and left alone for the rest of this run
+				db_execute_prepared("UPDATE plugin_restapi_operations
+					SET state = 'queued', started = NULL
+					WHERE id = ?
+					AND state = 'running'",
+					[$id]);
+
+				$skip[] = $id;
+
+				continue;
+			}
+
+			restapi_operation_finish($id, 'succeeded', is_array($result) ? $result : []);
+		} catch (RestApiError $e) {
+			restapi_operation_finish($id, $e->reason === 'CANCELLED' ? 'cancelled' : 'failed', null, restapi_operation_error($e));
+		} catch (Throwable $e) {
+			cacti_log('ERROR: RESTAPI operation ' . $id . ' failed: ' . $e->getMessage(), false, 'RESTAPI');
+
+			restapi_operation_finish($id, 'failed', null, ['code' => 13, 'message' => 'The operation failed. See the Cacti log for details.']);
+		}
+
+		$finished++;
+	}
+
+	return $finished;
+}
+
+/**
+ * Start a background worker for operations that need not wait for the
+ * poller, so they begin at once. The poller picks up anything left.
+ *
+ * @return void
+ */
+function restapi_operations_kick(): void {
+	global $config;
+
+	$php = (string) read_config_option('path_php_binary');
+
+	if ($php === '' || !function_exists('exec_background')) {
+		return;
+	}
+
+	exec_background($php, '-q ' . cacti_escapeshellarg($config['base_path'] . '/plugins/restapi/cli/restapi.php') . ' --run-operations');
+}

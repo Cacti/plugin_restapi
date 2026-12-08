@@ -58,6 +58,7 @@ function restapi_setup_registration(): void {
 
 	api_plugin_register_realm('restapi', 'restapi.php,restapi_keys.php,docs.php', __('REST API User', 'restapi'), 1);
 	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Admin', 'restapi'), 1);
+	api_plugin_register_realm('restapi', 'restapi_edit.php', __('REST API Edit', 'restapi'), 1);
 }
 
 /**
@@ -205,6 +206,7 @@ function restapi_augment_roles(): void {
 	$roles = [
 		'restapi.php'       => __('Normal User'),
 		'restapi_admin.php' => __('System Administration'),
+		'restapi_edit.php'  => __('General Administration'),
 	];
 
 	$realms = restapi_rows(db_fetch_assoc_prepared('SELECT id + 100 AS realm, file
@@ -262,6 +264,12 @@ function restapi_config_settings(): void {
 		'restapi_require_https' => [
 			'friendly_name' => __('Require HTTPS', 'restapi'),
 			'description'   => __('Refuse API requests that did not arrive over HTTPS (honours trusted proxy headers). Only disable this for testing.', 'restapi'),
+			'method'        => 'checkbox',
+			'default'       => 'on',
+		],
+		'restapi_writes_enabled' => [
+			'friendly_name' => __('Allow Changes Through the API', 'restapi'),
+			'description'   => __('When checked, users holding the REST API Edit permission, and the Cacti permission for the object, may create, change and delete objects through the API. When unchecked the API is read-only and every change is refused.', 'restapi'),
 			'method'        => 'checkbox',
 			'default'       => 'on',
 		],
@@ -440,6 +448,15 @@ function restapi_poller_bottom(): void {
 		restapi_maintenance();
 	} catch (Throwable $e) {
 		cacti_log('WARNING: RESTAPI maintenance failed: ' . $e->getMessage(), false, 'RESTAPI');
+	}
+
+	// queued long-running operations; device.poll ones complete now that the poller has run
+	try {
+		include_once(__DIR__ . '/includes/loader.php');
+
+		restapi_operations_run(60, true);
+	} catch (Throwable $e) {
+		cacti_log('WARNING: RESTAPI operations failed: ' . $e->getMessage(), false, 'RESTAPI');
 	}
 }
 

@@ -360,3 +360,51 @@ describe('loosely typed input', function () {
 		}
 	});
 });
+
+describe('operations and changes', function () {
+	it('shows REST API administrators every operation and others their own', function () {
+		expect(restapi_acl_own_operations(601))->toBe('1 = 1');
+
+		$GLOBALS['restapi_test_denied_realms'] = [restapi_realm_id('restapi_admin.php') ?? 0];
+
+		expect(restapi_acl_own_operations(602))->toBe('o.user_id = 602');
+	});
+
+	it('returns operations as google.longrunning.Operation, reading every field', function () {
+		$res = restapi_normalize_resource(restapi_core_resources()['operations']);
+
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => 4, 'verb' => 'device.poll', 'target' => 'devices/2', 'state' => 'running', 'done' => 0, 'progress' => 0, 'cancel_requested' => 0, 'created' => '2026-12-08 10:00:00', 'started' => null, 'ended' => null, 'result' => null, 'error' => null]];
+		$GLOBALS['restapi_test_db']['cell']  = 1;
+
+		$result = restapi_run_query($res, 1, ['read_mask' => 'id'], [], false, 'operations');
+
+		expect($result['data'][0])->toMatchArray(['name' => 'operations/4', 'done' => false]);
+		expect($result['data'][0]['metadata']['state'])->toBe('running');
+		expect(restapi_list_response($res, $result))->toHaveKey('operations');
+	});
+
+	it('lets a change find a device its owner hides once disabled', function () {
+		$GLOBALS['restapi_test_settings']['user:hide_disabled'] = 'on';
+
+		expect(restapi_acl_device_sql(701))->toContain("h.disabled = ''");
+
+		restapi_acl_hide_disabled(false);
+
+		expect(restapi_acl_device_sql(701))->not->toContain("h.disabled = ''");
+		expect(restapi_acl_graph_sql(701))->not->toContain("h.disabled = ''");
+
+		restapi_acl_hide_disabled(true);
+
+		expect(restapi_acl_device_sql(701))->toContain("h.disabled = ''");
+	});
+
+	it('sends an explicit canonical code when the HTTP status alone does not decide it', function () {
+		$e = new RestApiError(400, 'DEVICE_HAS_GRAPHS', 'has graphs');
+
+		$e->canonical = 'FAILED_PRECONDITION';
+
+		expect(restapi_error_body($e)['error']['status'])->toBe('FAILED_PRECONDITION');
+		expect(restapi_status_name(413))->toBe('INVALID_ARGUMENT');
+		expect(restapi_status_name(415))->toBe('INVALID_ARGUMENT');
+	});
+});

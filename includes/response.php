@@ -35,6 +35,9 @@ class RestApiError extends Exception {
 	/** @var array{resource_type:string,resource_name:string}|array{} ResourceInfo of a missing resource. */
 	public array $resource_info = [];
 
+	/** Canonical code when the HTTP status alone does not decide it (FAILED_PRECONDITION is 400, ALREADY_EXISTS 409). */
+	public string $canonical = '';
+
 	/**
 	 * @param int                  $status   HTTP status; the canonical code follows from it.
 	 * @param string               $reason   ErrorInfo reason, UPPER_SNAKE_CASE and stable for clients.
@@ -92,6 +95,8 @@ function restapi_status_name(int $status): string {
 		405     => 'UNIMPLEMENTED',
 		409     => 'ABORTED',
 		412     => 'FAILED_PRECONDITION',
+		413     => 'INVALID_ARGUMENT',
+		415     => 'INVALID_ARGUMENT',
 		429     => 'RESOURCE_EXHAUSTED',
 		499     => 'CANCELLED',
 		500     => 'INTERNAL',
@@ -159,7 +164,7 @@ function restapi_error_body(RestApiError $e): array {
 		'error' => [
 			'code'    => $e->status,
 			'message' => $e->getMessage(),
-			'status'  => restapi_status_name($e->status),
+			'status'  => $e->canonical !== '' ? $e->canonical : restapi_status_name($e->status),
 			'details' => $details,
 		],
 	];
@@ -370,15 +375,15 @@ function restapi_common_headers(): void {
 
 /**
  * The JSON body of a response: sensitive members scrubbed, then member
- * names written as JSON names unless the document has its own.
+ * names written as JSON names. A document with its own names (openapi.json)
+ * describes fields and holds no data, so it is neither renamed nor
+ * scrubbed: write-only credential fields must stay in its request schemas.
  *
  * @param mixed $data       Body data.
- * @param bool  $json_names Write member names as JSON names.
+ * @param bool  $json_names Write member names as JSON names; false for a document with its own.
  *
  * @return string
  */
 function restapi_response_body(mixed $data, bool $json_names = true): string {
-	$data = restapi_scrub($data);
-
-	return restapi_json_encode($json_names ? restapi_json_keys($data) : $data);
+	return restapi_json_encode($json_names ? restapi_json_keys(restapi_scrub($data)) : $data);
 }

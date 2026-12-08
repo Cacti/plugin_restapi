@@ -171,6 +171,12 @@ if (isset($opts['docs'])) {
 	exit(0);
 }
 
+if (isset($opts['run-operations'])) {
+	print 'Operations finished: ' . restapi_operations_run(300, false) . PHP_EOL;
+
+	exit(0);
+}
+
 restapi_cli_usage();
 
 exit(1);
@@ -186,6 +192,7 @@ function restapi_cli_usage(): void {
 	print '       restapi.php --validate        Check plugin resources (hook published and built-in)' . PHP_EOL;
 	print '       restapi.php --maintenance     Run the hourly housekeeping now' . PHP_EOL;
 	print '       restapi.php --docs            Print the column reference as Markdown' . PHP_EOL;
+	print '       restapi.php --run-operations  Run queued long-running operations now' . PHP_EOL;
 	print '       restapi.php --version' . PHP_EOL;
 }
 
