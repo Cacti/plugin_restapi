@@ -340,6 +340,49 @@ function restapi_etag(array $resource, array $ignore = []): string {
 }
 
 /**
+ * The edit guard (AIP-154 etag) of a changeable object: what it shows, and
+ * the settings the API can change but does not show, such as SNMP
+ * credentials and timeouts, so a change to any of them gives a new etag.
+ * Those settings enter only through an HMAC keyed from the pepper, so the
+ * etag cannot be used to guess them.
+ *
+ * @param RestapiWrite        $write Write definition.
+ * @param int|string          $id    Object id.
+ * @param array<string,mixed> $data  Object as returned by a Get.
+ *
+ * @return string
+ *
+ * @throws RestApiError
+ */
+function restapi_write_etag(array $write, int|string $id, array $data): string {
+	if (isset($write['guard_sql'])) {
+		$settings = restapi_row(db_fetch_row_prepared($write['guard_sql'], [$id]));
+
+		$data['@settings'] = hash_hmac('sha256', (string) json_encode($settings), restapi_write_guard_key());
+	}
+
+	return restapi_etag($data, $write['etag_ignore'] ?? []);
+}
+
+/**
+ * Key of the settings digest in edit guards, derived from the current
+ * pepper so it never sits in the database.
+ *
+ * @return string Raw key bytes.
+ *
+ * @throws RestApiError
+ */
+function restapi_write_guard_key(): string {
+	$pepper = restapi_pepper();
+
+	if ($pepper === false) {
+		throw new RestApiError(503, 'API_NOT_CONFIGURED', 'The REST API is not configured: plugins/restapi/config.php is missing or has no pepper');
+	}
+
+	return hash_hmac('sha256', 'restapi.edit_guard.v1', $pepper, true);
+}
+
+/**
  * True when an etag sent by the client matches the current one. Quotes,
  * a weak prefix and a list of values (If-Match) are accepted; * matches.
  *
@@ -610,21 +653,23 @@ function restapi_request_replay_id(string $body): int|string {
 
 /**
  * A stored answer cut down to the members the caller may read now, plus
- * the resource name and etag. A body that is not an object is kept.
+ * the resource name and, when asked, the etag. A body that is not an
+ * object is kept.
  *
  * @param string        $body   Stored response body, with JSON names.
  * @param array<string> $fields Fields the caller may read, by protobuf name.
+ * @param bool          $etag   Keep the etag.
  *
  * @return string
  */
-function restapi_request_replay_filter(string $body, array $fields): string {
+function restapi_request_replay_filter(string $body, array $fields, bool $etag = true): string {
 	$data = json_decode($body, true);
 
 	if (!is_array($data) || $data === []) {
 		return $body;
 	}
 
-	$allowed = array_flip(array_merge(['name', 'etag'], restapi_json_names($fields)));
+	$allowed = array_flip(array_merge($etag ? ['name', 'etag'] : ['name'], restapi_json_names($fields)));
 
 	return restapi_response_body(array_intersect_key($data, $allowed), false);
 }

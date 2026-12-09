@@ -283,17 +283,15 @@ function restapi_operation_progress(int $id, int $percent): bool {
 function restapi_operation_cancel(int $id): void {
 	$error = json_encode(['code' => 1, 'message' => 'The operation was cancelled']);
 
+	// one statement, so a worker putting a running operation back in the queue cannot slip in between; state is set last, as MySQL assigns left to right
 	db_execute_prepared("UPDATE plugin_restapi_operations
-		SET state = 'cancelled', error = ?, ended = NOW()
+		SET cancel_requested = IF(state = 'running', 'on', cancel_requested),
+			error = IF(state = 'queued', ?, error),
+			ended = IF(state = 'queued', NOW(), ended),
+			state = IF(state = 'queued', 'cancelled', state)
 		WHERE id = ?
-		AND state = 'queued'",
+		AND state IN ('queued', 'running')",
 		[$error, $id]);
-
-	db_execute_prepared("UPDATE plugin_restapi_operations
-		SET cancel_requested = 'on'
-		WHERE id = ?
-		AND state = 'running'",
-		[$id]);
 }
 
 /**

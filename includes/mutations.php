@@ -81,6 +81,7 @@ function restapi_write_definitions(): array {
 			'update'        => 'restapi_device_update',
 			'delete'        => 'restapi_device_delete',
 			'delete_params' => ['force'],
+			'guard_sql'     => 'SELECT description, hostname, host_template_id, site_id, poller_id, location, external_id, notes, disabled, snmp_version, snmp_community, snmp_username, snmp_password, snmp_auth_protocol, snmp_priv_passphrase, snmp_priv_protocol, snmp_context, snmp_engine_id, snmp_port, snmp_timeout, availability_method, ping_method, ping_port, ping_timeout, ping_retries, max_oids, device_threads, bulk_walk_size FROM host WHERE id = ?',
 			'methods'       => [
 				'enable'  => ['handler' => 'restapi_device_enable', 'description' => 'Enable polling of the device.'],
 				'disable' => ['handler' => 'restapi_device_disable', 'description' => 'Disable polling of the device.'],
@@ -111,9 +112,10 @@ function restapi_write_definitions(): array {
 				'alternate_id' => ['type' => 'string', 'max' => 30, 'description' => 'Alternate (external) id.'],
 				'notes'        => ['type' => 'string', 'max' => 65535, 'description' => 'Notes.'],
 			],
-			'create' => 'restapi_site_create',
-			'update' => 'restapi_site_update',
-			'delete' => 'restapi_site_delete',
+			'create'    => 'restapi_site_create',
+			'update'    => 'restapi_site_update',
+			'delete'    => 'restapi_site_delete',
+			'guard_sql' => 'SELECT name, address1, address2, city, state, postal_code, country, timezone, latitude, longitude, alternate_id, notes FROM sites WHERE id = ?',
 		],
 		'trees' => [
 			'realm'  => ['tree.php'],
@@ -127,6 +129,7 @@ function restapi_write_definitions(): array {
 			'update'    => 'restapi_tree_update',
 			'delete'    => 'restapi_tree_delete',
 			'authorize' => 'restapi_tree_authorize',
+			'guard_sql' => 'SELECT name, sort_type, enabled, sequence FROM graph_tree WHERE id = ?',
 		],
 		'treeItems' => [
 			'realm'  => ['tree.php'],
@@ -144,6 +147,7 @@ function restapi_write_definitions(): array {
 			'update'    => 'restapi_tree_item_update',
 			'delete'    => 'restapi_tree_item_delete',
 			'authorize' => 'restapi_tree_item_authorize',
+			'guard_sql' => 'SELECT graph_tree_id, parent, title, local_graph_id, host_id, site_id, host_grouping_type, sort_children_type FROM graph_tree_items WHERE id = ?',
 		],
 		'graphs' => [
 			'realm'  => ['graphs.php'],

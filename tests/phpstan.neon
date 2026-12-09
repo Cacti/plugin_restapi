@@ -58,7 +58,7 @@ parameters:
         # A custom method of a write definition: a handler, or a long-running operation.
         RestapiWriteMethod: 'array{handler?: callable-string, operation?: string, prepare?: callable-string, empty?: bool, description?: string}'
         # What can be changed in a collection and how (restapi_write_definitions()).
-        RestapiWrite: 'array{realm?: array<string>, fields: array<string, RestapiWriteField>, create?: callable-string, update?: callable-string, delete?: callable-string, delete_params?: array<string>, authorize?: callable-string, methods?: array<string, RestapiWriteMethod>, etag_ignore?: array<string>, create_extra?: array<string, array{type: string, description: string}>}'
+        RestapiWrite: 'array{realm?: array<string>, fields: array<string, RestapiWriteField>, create?: callable-string, update?: callable-string, delete?: callable-string, delete_params?: array<string>, authorize?: callable-string, methods?: array<string, RestapiWriteMethod>, etag_ignore?: array<string>, guard_sql?: string, create_extra?: array<string, array{type: string, description: string}>}'
         # The handler of an operation verb (restapi_operation_handlers()): the function that does the work and whether it waits for a poller cycle.
         RestapiOperationHandler: 'array{handler: callable, after_poll: bool}'
         # A graph export column (restapi_export_columns_from_items()).

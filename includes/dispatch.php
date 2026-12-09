@@ -537,7 +537,7 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 
 				if ($write !== null && is_array($data) && empty($route_res['row_format'])) {
 					$full         = isset($_GET['read_mask']) ? restapi_run_query($route_res, $user_id, [], [['id', 'eq', [$route['id']]]], true)['data'] : $data;
-					$data['etag'] = restapi_etag(is_array($full) ? $full : [], $write['etag_ignore'] ?? []);
+					$data['etag'] = restapi_write_etag($write, $route['id'], is_array($full) ? $full : []);
 
 					if (!isset($_GET['read_mask'])) {
 						$headers['ETag'] = '"' . $data['etag'] . '"';
@@ -685,7 +685,6 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	}
 
 	$write   = restapi_write_definition($res) ?? ['fields' => []];
-	$ignore  = $write['etag_ignore'] ?? [];
 	$user_id = (int) $user['id'];
 	$key_id  = (int) $key['id'];
 	$type    = $route['type'];
@@ -786,7 +785,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
 
 		$data            = restapi_write_read_created($res, $user_id, $id, $values, restapi_write_fields($write, true));
-		$data['etag']    = restapi_etag($data, $ignore);
+		$data['etag']    = restapi_write_etag($write, $id, $data);
 		$headers['ETag'] = '"' . $data['etag'] . '"';
 
 		restapi_send(200, restapi_request_created($data, is_array($created) ? (array) ($created['extra'] ?? []) : []), $headers);
@@ -804,7 +803,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	}
 
 	$current = $get($id);
-	$etag    = restapi_etag($current, $ignore);
+	$etag    = restapi_write_etag($write, $id, $current);
 
 	if (isset($write['authorize'])) {
 		call_user_func($write['authorize'], (int) $id, $user_id);
@@ -845,7 +844,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 			}
 
 			$data            = $get($id);
-			$data['etag']    = restapi_etag($data, $ignore);
+			$data['etag']    = restapi_write_etag($write, $id, $data);
 			$headers['ETag'] = '"' . $data['etag'] . '"';
 
 			restapi_send(200, $data, $headers);
@@ -897,7 +896,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 			}
 
 			$data            = $get($id);
-			$data['etag']    = restapi_etag($data, $ignore);
+			$data['etag']    = restapi_write_etag($write, $id, $data);
 			$headers['ETag'] = '"' . $data['etag'] . '"';
 
 			restapi_send(200, $data, $headers);
@@ -910,9 +909,11 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
  * The stored answer to a change, as it may be replayed to the caller now.
  * The change is not made again, but the object it answered with is read
  * again: one the caller can no longer read is refused as a Get would be,
- * and only the members the caller may still read are replayed. An object
- * the caller could not read when it was created is replayed with its
- * name, id and the readable values the caller sent, as it was answered.
+ * and only the members the caller may still read are replayed. A Create
+ * whose object the caller cannot read now is replayed with only its id
+ * and name: the answer stored for it cannot tell an object hidden from
+ * the start from one the caller has since lost, and those two members
+ * reveal nothing the caller did not make.
  * Operations are replayed whole once their target is readable; their
  * response is filtered whenever they are read.
  *
@@ -942,7 +943,7 @@ function restapi_write_replay_body(array $route, array $write, int $user_id, str
 			throw $e;
 		}
 
-		return restapi_request_replay_filter($body, array_keys(restapi_resource_fields($res, $user_id)));
+		return restapi_request_replay_filter($body, ['id'], false);
 	}
 
 	if (isset($def['operation'])) {

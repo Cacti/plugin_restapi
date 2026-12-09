@@ -8,7 +8,8 @@
 * security: A key created with a retry key (`Idempotency-Key`, `requestId`) is no longer stored with its secret in `plugin_restapi_requests`; a retry returns the key without `key`
 * security: A key created through the API by another key takes that key's allowed networks by default, is refused with `CIDR_ESCALATION` for networks outside them, and expires no later than that key
 * security: A finished operation's `response` is its target read again with the caller's scopes, permissions and fields, so another key of the same user that may not read devices, or a user who has since lost access, no longer reads the device through `/operations`; the response is then only its type and name
-* security: A retried change is replayed only while the caller can still read its object, and with only the members they may read now, so a replay no longer returns a device whose access was removed
+* security: A retried change is replayed only while the caller can still read its object, and with only the members they may read now, so a replay no longer returns a device whose access was removed; a Create whose object the caller cannot read now is replayed with only its id and name
+* issue: The `etag` of a device, site, tree or tree item also covers the settings the API can change but does not show, such as SNMP credentials and timeouts, through a digest keyed from the pepper, so a change made from a stale `etag` can no longer overwrite a change to one of them
 * issue: A retried Delete through a parent (`/devices/{id}/graphs/{id}`) is replayed after the object is gone, instead of answering `404`; the parent is checked after the retry key, under the write lock
 * issue: A tree can be unpublished (`enabled: false`) through the API, and an unpublished tree can still be changed, published again and deleted; the tree policies still apply
 * issue: A key's Get no longer answers a conditional request with `304` while its last use changes
@@ -20,7 +21,7 @@
 * issue: An action through a parent (`/sites/{id}/devices/{id}:enable`) finds a disabled device the user hides, as the canonical path does
 * issue: Changing a tree's `sortType`, a branch's `sortChildrenType` or an item's `title` sorts the tree again, as Cacti's tree editor does; branches with their own order keep it
 * issue: A site can be put on a tree without a title, as the field's description says
-* issue: A poll operation cancelled while it waits for the poller ends as cancelled instead of going back to the queue
+* issue: An operation cancelled while it runs or waits for the poller ends as cancelled instead of going back to the queue, and a cancel can no longer be lost to a worker putting the operation back at the same moment
 * issue: `openapi.json` answers a key Create with a `KeyCreated` schema that declares the one-time `key`, and `restapi.proto` declares `key` as an `OUTPUT_ONLY` field of `Key`
 * issue: The `etag` of a device leaves out what the poller rewrites every cycle (status, availability, response times, poll counts, SNMP system values, `lastUpdated`), so a Get followed by a guarded change no longer fails because a poll ran in between
 * issue: Deleting a site removes it from the trees it is on and from discovery networks, and refreshes the title caches of its devices, as Cacti's Sites page does

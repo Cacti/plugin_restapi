@@ -572,6 +572,25 @@ describe('HTTP: changes', function () {
 		expect($gone['body'])->not->toContain('e2e replay notes');
 	});
 
+	it('refuses a stale change after a setting the API does not show has changed', function () {
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e hidden setting', 'hostname' => '192.0.2.192', 'availabilityMethod' => 0, 'snmpVersion' => 2, 'snmpCommunity' => 'e2e-one'])['json'];
+		$etag   = $device['etag'];
+
+		$first = restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $etag . '"'], 'PATCH', ['snmpCommunity' => 'e2e-two']);
+
+		expect($first['status'])->toBe(200);
+		expect($first['json']['etag'])->not->toBe($etag);
+		expect($first['body'])->not->toContain('e2e-two');
+
+		$stale = restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $etag . '"'], 'PATCH', ['snmpCommunity' => 'e2e-three']);
+
+		expect([$stale['status'], restapi_e2e_reason($stale)])->toBe([412, 'ETAG_MISMATCH']);
+		expect((string) db_fetch_cell_prepared('SELECT snmp_community FROM host WHERE id = ?', [$device['id']]))->toBe('e2e-two');
+		expect(restapi_e2e('/devices/' . $device['id'])['json']['etag'])->toBe($first['json']['etag']);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
 	it('replays a retried Delete through a parent after the object is gone', function () {
 		$device   = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e nested delete', 'hostname' => '192.0.2.193', 'availabilityMethod' => 0])['json'];
 		$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates WHERE id NOT IN (SELECT graph_template_id FROM snmp_query_graph)');

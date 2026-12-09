@@ -174,6 +174,55 @@ describe('update guards', function () {
 		expect(restapi_etag(['id' => 1, 'use_count' => 5]))->not->toBe(restapi_etag(['id' => 1, 'use_count' => 4]));
 	});
 
+	it('covers settings the API changes but does not show, through a keyed digest', function () {
+		$config = sys_get_temp_dir() . '/restapi-config-' . bin2hex(random_bytes(6)) . '.php';
+		$write  = ['fields' => [], 'guard_sql' => 'SELECT snmp_timeout, snmp_community FROM host WHERE id = ?'];
+		$data   = ['id' => 4, 'hostname' => 'a.example'];
+
+		try {
+			// without a pepper no guard can be made
+			restapi_config(true, '/nonexistent/restapi-config.php');
+
+			$GLOBALS['restapi_test_db']['row'] = ['snmp_timeout' => '500', 'snmp_community' => 'public'];
+
+			expect(restapi_test_write_error(fn () => restapi_write_etag($write, 4, $data))->reason)->toBe('API_NOT_CONFIGURED');
+
+			file_put_contents($config, "<?php\nreturn ['current' => 1, 'peppers' => [1 => '" . base64_encode(str_repeat('g', 32)) . "']];\n");
+			restapi_config(true, $config);
+
+			$GLOBALS['restapi_test_db']['row'] = function (string $sql, array $params): array {
+				$GLOBALS['restapi_test_guard'][] = [$sql, $params];
+
+				return ['snmp_timeout' => '500', 'snmp_community' => 'public'];
+			};
+
+			$guard = restapi_write_etag($write, 4, $data);
+
+			expect($GLOBALS['restapi_test_guard'][0])->toBe([$write['guard_sql'], [4]]);
+			expect($guard)->toMatch('/^[0-9a-f]{32}$/')->not->toBe(restapi_etag($data));
+			expect(restapi_write_etag($write, 4, $data))->toBe($guard);
+
+			// a hidden setting changed, nothing shown did
+			$GLOBALS['restapi_test_db']['row'] = ['snmp_timeout' => '900', 'snmp_community' => 'public'];
+
+			expect(restapi_write_etag($write, 4, $data))->not->toBe($guard);
+
+			$GLOBALS['restapi_test_db']['row'] = ['snmp_timeout' => '500', 'snmp_community' => 'private'];
+
+			expect(restapi_write_etag($write, 4, $data))->not->toBe($guard);
+
+			// the digest is keyed: the etag of the same values in the clear differs
+			expect($guard)->not->toBe(restapi_etag($data + ['@settings' => hash('sha256', (string) json_encode(['snmp_timeout' => '500', 'snmp_community' => 'public']))]));
+
+			// a collection without hidden settings is guarded by what it shows, less what changes on its own
+			expect(restapi_write_etag(['fields' => [], 'etag_ignore' => ['use_count']], 9, ['id' => 9, 'use_count' => 3]))->toBe(restapi_etag(['id' => 9]));
+		} finally {
+			@unlink($config);
+			restapi_config(true, '/nonexistent/restapi-config.php');
+			unset($GLOBALS['restapi_test_guard']);
+		}
+	});
+
 	it('matches quoted, weak, listed and wildcard etags', function () {
 		expect(restapi_etag_matches('abc', 'abc'))->toBeTrue();
 		expect(restapi_etag_matches('"abc"', 'abc'))->toBeTrue();
@@ -330,6 +379,9 @@ describe('retry keys', function () {
 		expect(json_decode(restapi_request_replay_filter($stored, ['id', 'hostname', 'host_template_id']), true))->toBe(['id' => 12, 'name' => 'devices/12', 'hostname' => 'a.example', 'hostTemplateId' => 3, 'etag' => 'abc']);
 		expect(restapi_request_replay_filter('{}', ['id']))->toBe('{}');
 		expect(restapi_request_replay_filter('not json', ['id']))->toBe('not json');
+
+		// an object the caller cannot read now: its id and name only
+		expect(json_decode(restapi_request_replay_filter($stored, ['id'], false), true))->toBe(['id' => 12, 'name' => 'devices/12']);
 	});
 
 	it('shows a new key once and keeps its answer for retries without the secret', function () {
@@ -639,7 +691,14 @@ describe('long-running operations', function () {
 
 		$sql = implode("\n", array_column($GLOBALS['restapi_test_sql'], 0));
 
-		expect($sql)->toContain("state = 'cancelled'")->toContain("cancel_requested = 'on'")->toContain('progress = IF(');
+		expect($sql)->toContain("state = IF(state = 'queued', 'cancelled', state)")->toContain("cancel_requested = IF(state = 'running', 'on', cancel_requested)")->toContain('progress = IF(');
+
+		// a single statement: queued ends at once, running is asked to stop, and the state is assigned after what depends on it
+		$cancel = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], "AND state IN ('queued', 'running')")));
+
+		expect($cancel)->toHaveCount(1);
+		expect(strrpos($cancel[0][0], 'state = IF('))->toBeGreaterThan(strpos($cancel[0][0], 'ended = IF('));
+		expect($cancel[0][1][1])->toBe(9);
 		expect(restapi_operation_row(9))->toBe([]);
 	});
 
