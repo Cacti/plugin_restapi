@@ -665,7 +665,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	$user_id = (int) $user['id'];
 	$key_id  = (int) $key['id'];
 	$type    = $route['type'];
-	$ctx     = ['user_id' => $user_id, 'key_id' => $key_id, 'scopes' => (string) $key['scopes'], 'username' => (string) $user['username']];
+	$ctx     = ['user_id' => $user_id, 'key_id' => $key_id, 'scopes' => (string) $key['scopes'], 'allowed_cidrs' => (string) $key['allowed_cidrs'], 'expires' => $key['expires'] ?? null, 'grace_until' => $key['grace_until'] ?? null, 'username' => (string) $user['username']];
 
 	restapi_write_allowed($write, $user_id);
 
@@ -749,13 +749,14 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 		if (!is_int($id) && !is_string($id)) {
 			throw new RestApiError(500, 'SAVE_FAILED', 'The object was not created. See the Cacti log for details.');
 		}
-		$data    = $get($id);
 
-		$data['etag'] = restapi_etag($data);
-
+		// the object exists now: log it even if the caller cannot read it back
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
 
-		restapi_send(200, is_array($created) ? $data + (array) ($created['extra'] ?? []) : $data, $headers);
+		$data         = restapi_write_read_created($res, $user_id, $id, $values, restapi_write_fields($write, true));
+		$data['etag'] = restapi_etag($data);
+
+		restapi_send(200, restapi_request_created($data, is_array($created) ? (array) ($created['extra'] ?? []) : []), $headers);
 	}
 
 	$id = $route['id'];
@@ -797,7 +798,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 				}
 			}
 
-			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($_GET['update_mask'] ?? null, $fields));
+			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($_GET['update_mask'] ?? null, $fields, $body));
 
 			if (cacti_sizeof($values)) {
 				call_user_func(restapi_write_handler($write, 'update'), $id, $values, $current, $ctx);

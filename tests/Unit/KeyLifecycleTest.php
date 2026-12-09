@@ -45,6 +45,21 @@ function key_lifecycle_db(array $key, array $user): void {
 	};
 }
 
+/**
+ * The INSERT of the new key: its allowed networks, the expiry clause and its parameters.
+ *
+ * @return array{cidrs:string,sql:string,params:array<int,mixed>}
+ */
+function key_lifecycle_insert(): array {
+	foreach ($GLOBALS['restapi_test_sql'] as [$sql, $params]) {
+		if (str_contains($sql, 'INSERT INTO plugin_restapi_keys')) {
+			return ['cidrs' => $params[6], 'sql' => $sql, 'params' => $params];
+		}
+	}
+
+	throw new RuntimeException('no key was inserted');
+}
+
 describe('key authentication', function () {
 	it('accepts a valid key of an enabled user with API access', function () {
 		$new   = restapi_key_generate();
@@ -78,6 +93,71 @@ describe('key authentication', function () {
 
 		expect(restapi_key_authenticate(restapi_key_generate()['token'], '192.0.2.1'))->toBe('invalid');
 	});
+});
+
+describe('keys created by a key', function () {
+	it('gives the new key the networks of the calling key and caps its expiry at that key\'s', function () {
+		$ctx = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '10.0.0.0/8', 'expires' => '2027-01-01 00:00:00', 'grace_until' => null];
+
+		restapi_key_create_api(['display_name' => 'child', 'lifetime_days' => 3650], $ctx);
+
+		$insert = key_lifecycle_insert();
+
+		expect($insert['cidrs'])->toBe('10.0.0.0/8');
+		expect($insert['sql'])->toContain('LEAST(DATE_ADD(NOW(), INTERVAL ? DAY), CAST(? AS DATETIME))');
+		// the administrator maximum (365 days by default) applies first, then the calling key's expiry
+		expect(array_slice($insert['params'], -3))->toBe([365, '2027-01-01 00:00:00', 0]);
+	});
+
+	it('accepts networks within the calling key\'s and refuses wider ones', function (string $cidrs, ?string $reason) {
+		$ctx = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '10.0.0.0/8', 'expires' => '2027-01-01 00:00:00', 'grace_until' => null];
+
+		if ($reason === null) {
+			restapi_key_create_api(['display_name' => 'child', 'allowed_cidrs' => $cidrs], $ctx);
+
+			expect(key_lifecycle_insert()['cidrs'])->toBe($cidrs);
+
+			return;
+		}
+
+		try {
+			restapi_key_create_api(['display_name' => 'child', 'allowed_cidrs' => $cidrs], $ctx);
+		} catch (RestApiError $e) {
+			expect([$e->status, $e->reason, $e->field])->toBe([403, $reason, 'allowedCidrs']);
+			expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('INSERT INTO plugin_restapi_keys');
+
+			return;
+		}
+
+		throw new RuntimeException('expected CIDR_ESCALATION');
+	})->with([
+		'narrower'   => ['10.1.0.0/16', null],
+		'everywhere' => ['0.0.0.0/0', 'CIDR_ESCALATION'],
+		'elsewhere'  => ['192.168.0.0/24', 'CIDR_ESCALATION'],
+	]);
+
+	it('ends the new key with the grace period of a renewed calling key', function () {
+		$ctx = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '', 'expires' => '2027-01-01 00:00:00', 'grace_until' => '2026-12-15 00:00:00'];
+
+		restapi_key_create_api(['display_name' => 'child'], $ctx);
+
+		$insert = key_lifecycle_insert();
+
+		expect($insert['cidrs'])->toBe('');
+		expect($insert['params'][count($insert['params']) - 2])->toBe('2026-12-15 00:00:00');
+	});
+
+	it('leaves a key made without a calling key, or by one without limits, as asked', function (array $ctx) {
+		restapi_key_create_api(['display_name' => 'ui', 'allowed_cidrs' => '192.168.0.0/24'], $ctx);
+
+		$insert = key_lifecycle_insert();
+
+		expect($insert['cidrs'])->toBe('192.168.0.0/24');
+		expect($insert['sql'])->not->toContain('LEAST(');
+	})->with([
+		'session'        => [['user_id' => 3]],
+		'unlimited key'  => [['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '', 'expires' => null, 'grace_until' => null]],
+	]);
 });
 
 describe('key renewal', function () {

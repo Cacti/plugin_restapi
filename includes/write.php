@@ -137,16 +137,20 @@ function restapi_write_cast(mixed $value, array $field, string $name): int|float
 }
 
 /**
- * Parse an AIP-134 update mask: field paths in either spelling, or *.
+ * Parse an AIP-134 update mask: field paths in either spelling, or *. The
+ * * mask names a write-only field (an SNMP credential) only when the body
+ * sends it: a client cannot read such a field back to resend it, so * must
+ * not reset it.
  *
  * @param mixed                           $mask     Raw updateMask parameter.
  * @param array<string,RestapiWriteField> $writable Writable fields by protobuf name.
+ * @param array<string,mixed>             $body     Request body.
  *
  * @return array<string>|null Protobuf names, or null for no mask.
  *
  * @throws RestApiError
  */
-function restapi_write_mask(mixed $mask, array $writable): ?array {
+function restapi_write_mask(mixed $mask, array $writable, array $body = []): ?array {
 	if ($mask === null || $mask === '') {
 		return null;
 	}
@@ -159,7 +163,15 @@ function restapi_write_mask(mixed $mask, array $writable): ?array {
 
 	foreach (array_filter(array_map('trim', explode(',', $mask)), 'restapi_is_nonempty_string') as $path) {
 		if ($path === '*') {
-			return array_keys($writable);
+			$sent = [];
+
+			foreach (array_keys($body) as $name) {
+				$sent[] = restapi_field_key((string) $name, $writable);
+			}
+
+			return array_keys(array_filter($writable, function (array $field, string $key) use ($sent): bool {
+				return empty($field['input_only']) || in_array($key, $sent, true);
+			}, ARRAY_FILTER_USE_BOTH));
 		}
 
 		$key = restapi_field_key($path, $writable);
@@ -217,7 +229,7 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 			}
 
 			if ($mask !== null || array_key_exists($key, $given)) {
-				$out[$key] = $field['default'] ?? ($field['type'] === 'bool' ? false : ($field['type'] === 'int' || $field['type'] === 'float' ? 0 : ''));
+				$out[$key] = restapi_write_reset($field, $json);
 			}
 
 			continue;
@@ -235,6 +247,72 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 	}
 
 	return $out;
+}
+
+/**
+ * The value a field is reset to on Update: its default, or else the empty
+ * value of its type (0, '' or false). Either must pass the field's own
+ * checks, as a value sent by the client would; a field whose empty value
+ * does not (a port with a minimum of 1, an enum without 0) cannot be reset
+ * and must be sent with a value.
+ *
+ * @param RestapiWriteField $field Writable field definition.
+ * @param string            $name  JSON name, for errors.
+ *
+ * @return int|float|bool|string
+ *
+ * @throws RestApiError
+ */
+function restapi_write_reset(array $field, string $name): int|float|bool|string {
+	$value = $field['default'] ?? ($field['type'] === 'bool' ? false : ($field['type'] === 'int' || $field['type'] === 'float' ? 0 : ''));
+
+	try {
+		return restapi_write_cast($value, $field, $name);
+	} catch (RestApiError $e) {
+		throw new RestApiError(400, 'INVALID_VALUE', $name . ' has no default it can be reset to; send a value', ['field' => $name], [], $name);
+	}
+}
+
+/**
+ * Read back an object the caller has just created, for the Create answer.
+ * The read keeps the caller's read filter. When that filter hides the new
+ * object (a site with no devices yet, for a user without full device
+ * access) the create has still succeeded, so the answer is built only from
+ * the new id and the values the caller sent: never a write-only value,
+ * never a field the caller may not read, and nothing joined from another
+ * object.
+ *
+ * @param RestapiResource                 $res      Resource.
+ * @param int                             $user_id  Caller.
+ * @param int|string                      $id       Id of the new object.
+ * @param array<string,mixed>             $values   Values written, by protobuf name.
+ * @param array<string,RestapiWriteField> $writable Writable fields by protobuf name.
+ *
+ * @return array<string,mixed>
+ *
+ * @throws RestApiError
+ */
+function restapi_write_read_created(array $res, int $user_id, int|string $id, array $values, array $writable): array {
+	try {
+		$data = restapi_run_query($res, $user_id, [], [['id', 'eq', [$id]]], true)['data'];
+
+		return is_array($data) ? $data : [];
+	} catch (RestApiError $e) {
+		if ($e->status !== 404) {
+			throw $e;
+		}
+	}
+
+	$readable = restapi_resource_fields($res, $user_id);
+	$row      = ['id' => is_numeric($id) ? (int) $id : $id];
+
+	foreach ($values as $key => $value) {
+		if (isset($readable[$key]) && empty($writable[$key]['input_only'])) {
+			$row[$key] = $value;
+		}
+	}
+
+	return restapi_add_name($row, $res);
 }
 
 /**
@@ -467,6 +545,31 @@ function restapi_request_finish(int $key_id, string $request_id, int $status, st
 		WHERE key_id = ?
 		AND request_id = ?',
 		[$status, $body, $key_id, $request_id]);
+}
+
+/**
+ * The body of a successful Create. Members the create handler returns as
+ * extra, such as a new key's secret, are shown in this response only: with
+ * a retry key, the answer kept for retries is stored here without them, so
+ * a secret never reaches plugin_restapi_requests and a retry returns the
+ * object without it.
+ *
+ * @param array<string,mixed> $data  The created object, as a Get returns it.
+ * @param array<string,mixed> $extra Members shown once.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_request_created(array $data, array $extra): array {
+	$state = &restapi_request_state();
+
+	if ($extra !== [] && $state['request_id'] !== '') {
+		restapi_request_finish($state['key_id'], $state['request_id'], 200, restapi_response_body($data));
+
+		// already stored: restapi_send() must not store the body again with the extra members
+		$state['request_id'] = '';
+	}
+
+	return $data + $extra;
 }
 
 /**
