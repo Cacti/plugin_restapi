@@ -1190,3 +1190,36 @@ function restapi_setup_settings(): void {
 			[$name, $value]);
 	}
 }
+
+/**
+ * The page timer Cacti's footer (include/global_session.php) arms on a page
+ * that sets no refresh of its own: remembered sessions, the guest user and
+ * Basic authentication never time out, a console user's own auto logout time
+ * applies, and otherwise the session lifetime.  A never is given no page.
+ *
+ * @return array{seconds: int, page: string, logout: bool}
+ */
+function restapi_core_page_timer(): array {
+	global $config;
+
+	$never  = ['seconds' => 99999999, 'page' => '', 'logout' => false];
+	$logout = ($config['url_path'] ?? '/') . 'logout.php?action=timeout';
+	$auto   = read_user_setting('user_auto_logout_time', 0);
+	$auto   = is_numeric($auto) ? (int) $auto : 0;
+
+	if (read_config_option('auth_cache_enabled') == 'on' && !empty($_SESSION['cacti_remembers'])) {
+		$timer = $never;
+	} elseif ($auto > 0 && is_realm_allowed(8)) {
+		$timer = ['seconds' => $auto, 'page' => $logout, 'logout' => true];
+	} else {
+		$timer = ['seconds' => (int) ini_get('session.gc_maxlifetime'), 'page' => $logout, 'logout' => true];
+	}
+
+	$guest = isset($_SESSION['sess_user_id']) && $_SESSION['sess_user_id'] == read_config_option('guest_user');
+
+	if ($guest || read_config_option('auth_method') == 2) {
+		$timer = $never;
+	}
+
+	return $timer;
+}

@@ -322,30 +322,38 @@ function restapiCardsInit() {
 }
 
 /**
- * Point Cacti's page timer back at its default for these pages: log out
- * after the session lifetime. Cacti keeps refreshPage, refreshMSeconds and
- * refreshIsLogout as globals across ajax navigation, so a dashboard that
- * armed an auto-refresh (apcupsd, flowview) would otherwise reload its own
- * page into #main while the API tab is selected. The cards here refresh
+ * Put back the page timer Cacti's footer arms for these pages, only when the
+ * one in place is another page's. Cacti's footer sets refreshPage,
+ * refreshMSeconds and refreshIsLogout for every page it renders, and keeps
+ * them as globals across ajax navigation, so on an API page they point at
+ * Cacti's logout or at this page. Pointing anywhere else, they were left by a
+ * page no longer shown, such as a dashboard with an auto-refresh, which would
+ * otherwise reload its own page into #main while the API tab is selected.
+ * What Cacti set for this page is never overwritten. The cards here refresh
  * through their own timer.
  */
 function restapiResetPageTimeout() {
 	var $marker = $('#restapi_page_timeout');
+	var page    = typeof window.refreshPage === 'string' ? window.refreshPage : '';
 
-	if (!$marker.length) {
+	if (!$marker.length || page === '' || page.indexOf('logout.php?action=timeout') !== -1 || page.indexOf('plugins/restapi/') !== -1) {
 		return;
 	}
+
+	var timer = $marker.data('coreTimer') || {};
 
 	if (typeof window.myRefresh !== 'undefined') {
 		clearTimeout(window.myRefresh);
 	}
 
-	window.refreshIsLogout = true;
-	window.refreshPage     = (window.urlPath || '/') + 'logout.php?action=timeout';
-	window.refreshMSeconds = (parseInt($marker.attr('data-seconds'), 10) || 1440) * 1000;
+	window.refreshIsLogout = timer.logout === true;
+	window.refreshPage     = timer.page || ((window.urlPath || '/') + 'index.php');
 	window.previousPage    = '';
 
-	if (typeof window.setupPageTimeout === 'function') {
+	// Cacti's never (99999999 seconds) is more than setTimeout() takes, which would fire at once; nothing is armed then
+	window.refreshMSeconds = timer.seconds * 1000 <= 2147483647 ? timer.seconds * 1000 : undefined;
+
+	if (typeof window.refreshMSeconds !== 'undefined' && typeof window.setupPageTimeout === 'function') {
 		window.setupPageTimeout();
 	}
 }
@@ -369,3 +377,8 @@ $(function () {
 
 	restapiCardsInit();
 });
+
+/* Lets the Node test (tests/js/page_timer_reset.cjs) load the reset. */
+if (typeof module !== 'undefined' && module.exports) {
+	module.exports = { restapiResetPageTimeout: restapiResetPageTimeout };
+}
