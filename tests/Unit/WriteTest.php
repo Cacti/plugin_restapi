@@ -843,6 +843,32 @@ describe('long-running operations', function () {
 
 		expect(array_column($GLOBALS['restapi_test_calls'], 0))->toBe(['register_process_start', 'unregister_process', 'register_process_start']);
 		expect(array_slice($GLOBALS['restapi_test_calls'][0], 1))->toBe(['restapi', 'operations', 0, 3600]);
+
+		// registered, and nothing queued meanwhile: it runs the queue once and ends
+		restapi_test_reset();
+
+		$GLOBALS['restapi_test_db']['cell'] = '0';
+
+		expect(restapi_operations_worker(60))->toBe(0);
+		expect(array_column($GLOBALS['restapi_test_calls'], 0))->toBe(['register_process_start', 'unregister_process']);
+	});
+
+	it('looks for queued work only among the operations that need not wait for the poller', function () {
+		$GLOBALS['restapi_test_db']['cell'] = '1';
+
+		expect(restapi_operations_waiting(['test.poll' => ['handler' => 'strval', 'after_poll' => true]]))->toBeFalse();
+		expect($GLOBALS['restapi_test_sql'])->toBe([]);
+
+		expect(restapi_operations_waiting())->toBeTrue();
+		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe(['device.reindex']);
+	});
+
+	it('finds no worker running where Cacti has no process table', function () {
+		$GLOBALS['restapi_test_tables']     = false;
+		$GLOBALS['restapi_test_db']['cell'] = '1';
+
+		expect(restapi_operations_worker_running())->toBeFalse();
+		expect($GLOBALS['restapi_test_sql'])->toBe([]);
 	});
 });
 

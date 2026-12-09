@@ -172,6 +172,9 @@ if (isset($opts['docs'])) {
 }
 
 if (isset($opts['run-operations'])) {
+	// Cacti's process table, which keeps the worker to one at a time
+	include_once('./lib/poller.php');
+
 	print 'Operations finished: ' . restapi_operations_worker(300) . PHP_EOL;
 
 	exit(0);

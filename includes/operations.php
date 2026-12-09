@@ -419,19 +419,14 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
  * time and Cacti can see and end it. A request that finds a worker running
  * starts none; the running one picks up its operation. Before exiting the
  * worker looks once more for work queued while it was finishing, so that
- * work does not wait for the next poller cycle.
+ * work does not wait for the next poller cycle. The caller loads Cacti's
+ * lib/poller.php; without its process table the worker runs once.
  *
  * @param int $budget Seconds to spend.
  *
  * @return int Operations finished.
  */
 function restapi_operations_worker(int $budget = 300): int {
-	global $config;
-
-	if (!function_exists('register_process_start') && is_file($config['base_path'] . '/lib/poller.php')) {
-		include_once($config['base_path'] . '/lib/poller.php');
-	}
-
 	$registry = function_exists('register_process_start');
 	$finished = 0;
 	$start    = time();
@@ -457,10 +452,12 @@ function restapi_operations_worker(int $budget = 300): int {
 /**
  * True when an operation that need not wait for the poller is queued.
  *
+ * @param array<string,RestapiOperationHandler>|null $handlers Handlers by verb; null for restapi_operation_handlers().
+ *
  * @return bool
  */
-function restapi_operations_waiting(): bool {
-	$verbs = array_keys(array_filter(restapi_operation_handlers(), function (array $handler): bool {
+function restapi_operations_waiting(?array $handlers = null): bool {
+	$verbs = array_keys(array_filter($handlers ?? restapi_operation_handlers(), function (array $handler): bool {
 		return !$handler['after_poll'];
 	}));
 
