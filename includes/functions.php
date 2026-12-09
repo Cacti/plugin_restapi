@@ -569,6 +569,50 @@ function restapi_ip_allowed(string $ip, string $cidrs): bool {
 }
 
 /**
+ * True when every network of a list lies inside one of the networks of
+ * another, so a key limited to the first list is never usable from more
+ * places than one limited to the second. An empty outer list allows any
+ * network.
+ *
+ * @param string $cidrs Normalised comma separated list to check; empty means any network.
+ * @param string $outer Normalised comma separated list it must stay within.
+ *
+ * @return bool
+ */
+function restapi_cidrs_within(string $cidrs, string $outer): bool {
+	if (trim($outer) === '') {
+		return true;
+	}
+
+	if (trim($cidrs) === '') {
+		return false;
+	}
+
+	foreach (explode(',', $cidrs) as $cidr) {
+		[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+
+		$inside = false;
+
+		foreach (explode(',', $outer) as $range) {
+			$range_bits = (int) array_pad(explode('/', trim($range), 2), 2, '')[1];
+
+			// a network at least as narrow whose address falls in the range lies wholly inside it
+			if ((int) $bits >= $range_bits && restapi_ip_allowed($net, $range)) {
+				$inside = true;
+
+				break;
+			}
+		}
+
+		if (!$inside) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
  * Create and store a new key for a user.
  *
  * @param int    $user_id      Owner.
@@ -578,10 +622,11 @@ function restapi_ip_allowed(string $ip, string $cidrs): bool {
  * @param string $cidrs        Normalised CIDR allowlist.
  * @param int    $created_by   Acting user.
  * @param int    $rotated_from Previous key id when renewing.
+ * @param string $expires_max  Latest expiry (Y-m-d H:i:s), '' for none.
  *
  * @return array{id:int,token:string}|false
  */
-function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0): array|false {
+function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0, string $expires_max = ''): array|false {
 	$cfg    = restapi_config();
 	$pepper = restapi_pepper();
 
@@ -618,10 +663,20 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 		$name = __('API Key', 'restapi');
 	}
 
+	$expires = 'DATE_ADD(NOW(), INTERVAL ? DAY)';
+	$params  = [$user_id, $name, $key['prefix'], restapi_key_hash($key['secret'], $pepper), $cfg['current'], $scopes, $cidrs, $created_by, $days];
+
+	if ($expires_max !== '') {
+		$expires  = 'LEAST(' . $expires . ', CAST(? AS DATETIME))';
+		$params[] = $expires_max;
+	}
+
+	$params[] = $rotated_from;
+
 	db_execute_prepared('INSERT INTO plugin_restapi_keys
 		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from)
-		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, DATE_ADD(NOW(), INTERVAL ? DAY), ?)',
-		[$user_id, $name, $key['prefix'], restapi_key_hash($key['secret'], $pepper), $cfg['current'], $scopes, $cidrs, $created_by, $days, $rotated_from]);
+		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?)',
+		$params);
 
 	$id = (int) db_fetch_insert_id();
 

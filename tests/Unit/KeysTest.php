@@ -104,6 +104,21 @@ describe('network allowlists', function () {
 		'ipv4 vs ipv6 list'     => ['10.0.0.1', '2001:db8::/32', false],
 		'garbage address'       => ['nope', '10.0.0.0/8', false],
 	]);
+
+	it('tells whether every network of a list lies inside another list', function (string $cidrs, string $outer, bool $within) {
+		expect(restapi_cidrs_within($cidrs, $outer))->toBe($within);
+	})->with([
+		'any outer'            => ['0.0.0.0/0', '', true],
+		'any inner'            => ['', '10.0.0.0/8', false],
+		'narrower inside'      => ['10.1.0.0/16,10.2.3.4/32', '10.0.0.0/8', true],
+		'same range'           => ['10.0.0.0/8', '10.0.0.0/8', true],
+		'wider than outer'     => ['10.0.0.0/7', '10.0.0.0/8', false],
+		'everything'           => ['0.0.0.0/0', '10.0.0.0/8', false],
+		'one of two outside'   => ['10.1.0.0/16,192.168.0.0/24', '10.0.0.0/8', false],
+		'second outer range'   => ['192.168.1.0/24', '10.0.0.0/8,192.168.0.0/16', true],
+		'ipv6 inside'          => ['2001:db8:1::/48', '2001:db8::/32', true],
+		'ipv4 in ipv6 outer'   => ['10.0.0.0/8', '2001:db8::/32', false],
+	]);
 });
 
 describe('key download', function () {

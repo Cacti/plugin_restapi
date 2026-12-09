@@ -44,6 +44,8 @@ function restapi_test_writable(): array {
 		'disabled'    => ['type' => 'bool'],
 		'level'       => ['type' => 'int', 'enum' => [1, 2]],
 		'code'        => ['type' => 'string', 'pattern' => '/^[A-Z]+$/'],
+		'timeout'     => ['type' => 'int', 'min' => 1, 'max_value' => 60000],
+		'community'   => ['type' => 'string', 'max' => 100, 'input_only' => true],
 	];
 }
 
@@ -87,15 +89,39 @@ describe('writable values', function () {
 
 	it('resets a field sent as null on Update to its default', function () {
 		expect(restapi_write_values(['port' => null, 'disabled' => null, 'ratio' => null, 'code' => null], restapi_test_writable(), [], false))
-			->toBe(['port' => 161, 'disabled' => false, 'ratio' => 0, 'code' => '']);
+			->toBe(['port' => 161, 'disabled' => false, 'ratio' => 0.0, 'code' => '']);
+	});
+
+	it('refuses to reset a field without a default whose empty value its own checks refuse', function (array $body, ?string $mask, string $field) {
+		$e = restapi_test_write_error(fn () => restapi_write_values($body, restapi_test_writable(), [], false, $mask === null ? null : restapi_write_mask($mask, restapi_test_writable(), $body)));
+
+		expect([$e->status, $e->reason, $e->field, $e->metadata])->toBe([400, 'INVALID_VALUE', $field, ['field' => $field]]);
+	})->with([
+		'minimum sent as null' => [['timeout' => null], null, 'timeout'],
+		'enum sent as null'    => [['level' => null], null, 'level'],
+		'masked and omitted'   => [[], 'timeout', 'timeout'],
+		'every field'          => [['description' => 'core', 'timeout' => 5], '*', 'level'],
+	]);
+
+	it('leaves write-only fields the body omits out of an updateMask of *', function () {
+		$writable = restapi_test_writable();
+		$body     = ['description' => 'core', 'port' => 162, 'level' => 1, 'timeout' => 5];
+
+		expect(restapi_write_mask('*', $writable, $body))->not->toContain('community');
+		expect(restapi_write_values($body, $writable, [], false, restapi_write_mask('*', $writable, $body)))
+			->toBe(['description' => 'core', 'port' => 162, 'ratio' => 0.0, 'disabled' => false, 'level' => 1, 'code' => '', 'timeout' => 5]);
+
+		// sent, or named in the mask, it is changed as asked
+		expect(restapi_write_mask('*', $writable, $body + ['community' => 'public']))->toContain('community');
+		expect(restapi_write_values([], $writable, [], false, restapi_write_mask('community', $writable)))->toBe(['community' => '']);
 	});
 
 	it('changes exactly the masked fields, resetting masked ones the body leaves out', function () {
 		$mask = restapi_write_mask('port,ratio', restapi_test_writable());
 
 		expect($mask)->toBe(['port', 'ratio']);
-		expect(restapi_write_values(['port' => 2, 'description' => 'ignored'], restapi_test_writable(), [], false, $mask))->toBe(['port' => 2, 'ratio' => 0]);
-		expect(restapi_write_mask('*', restapi_test_writable()))->toBe(array_keys(restapi_test_writable()));
+		expect(restapi_write_values(['port' => 2, 'description' => 'ignored'], restapi_test_writable(), [], false, $mask))->toBe(['port' => 2, 'ratio' => 0.0]);
+		expect(restapi_write_mask('*', restapi_test_writable()))->toBe(array_values(array_diff(array_keys(restapi_test_writable()), ['community'])));
 		expect(restapi_write_mask(null, restapi_test_writable()))->toBeNull();
 		expect(restapi_write_mask('', restapi_test_writable()))->toBeNull();
 
@@ -242,6 +268,130 @@ describe('retry keys', function () {
 		'locked'       => [409, '{"reason":"CONCURRENT_UPDATE"}', 'DELETE FROM plugin_restapi_requests'],
 		'etag'         => [409, '{"reason":"ETAG_MISMATCH"}', 'UPDATE plugin_restapi_requests'],
 	]);
+
+	it('shows a new key once and keeps its answer for retries without the secret', function () {
+		$state = &restapi_request_state();
+		$key   = ['id' => 9, 'name' => 'keys/9', 'display_name' => 'ci'];
+
+		try {
+			// without a retry key nothing is stored here
+			expect(restapi_request_created($key, ['key' => 'cacti_abc_secret']))->toBe($key + ['key' => 'cacti_abc_secret']);
+			expect($GLOBALS['restapi_test_sql'])->toBe([]);
+
+			// a create without extra members is stored by restapi_send() as usual
+			$state['key_id']     = 7;
+			$state['request_id'] = 'request-0001';
+
+			expect(restapi_request_created(['id' => 3], []))->toBe(['id' => 3]);
+			expect([$GLOBALS['restapi_test_sql'], $state['request_id']])->toBe([[], 'request-0001']);
+
+			$body = restapi_request_created($key, ['key' => 'cacti_abc_secret']);
+
+			expect($body['key'])->toBe('cacti_abc_secret');
+			expect($state['request_id'])->toBe('');
+
+			[$sql, $params] = end($GLOBALS['restapi_test_sql']);
+
+			expect($sql)->toContain('UPDATE plugin_restapi_requests');
+			expect($params[0])->toBe(200);
+			expect($params[1])->not->toContain('cacti_abc_secret');
+			expect(json_decode($params[1], true))->toBe(['id' => 9, 'name' => 'keys/9', 'displayName' => 'ci']);
+			expect(array_slice($params, 2))->toBe([7, 'request-0001']);
+		} finally {
+			$state['key_id']     = 0;
+			$state['request_id'] = '';
+		}
+	});
+});
+
+describe('created objects', function () {
+	it('reads a new object back through the caller\'s read filter', function () {
+		$sql = [];
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (!str_contains($query, 'FROM sites AS s')) {
+				return [];
+			}
+
+			$sql[] = $query;
+
+			return [['id' => '7', 'display_name' => 'Branch', 'city' => 'Ottawa']];
+		};
+
+		$data = restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch'], restapi_write_definitions()['sites']['fields']);
+
+		expect($data)->toMatchArray(['name' => 'sites/7', 'id' => 7, 'display_name' => 'Branch', 'city' => 'Ottawa']);
+		expect($sql[0])->toContain('hs.site_id');
+	});
+
+	it('answers a create the caller cannot read with what the caller sent, not 404', function () {
+		$sql = [];
+
+		// a user without full device access sees only the sites holding a device they may see
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (str_contains($query, 'FROM sites AS s')) {
+				$sql[] = $query;
+			}
+
+			return [];
+		};
+
+		$data = restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch', 'city' => 'Ottawa'], restapi_write_definitions()['sites']['fields']);
+
+		expect($data)->toBe(['name' => 'sites/7', 'id' => 7, 'display_name' => 'Branch', 'city' => 'Ottawa']);
+		expect($sql[0])->toContain('hs.site_id');
+	});
+
+	it('never answers such a create with write-only values or fields of other objects', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query): array {
+			// the device row, joined to its site, exists but the read filter hides it
+			return str_contains($query, 'FROM host AS h') && !str_contains($query, 'IN (') ? [['id' => '12', 'description' => 'core', 'site' => 'Hidden HQ']] : [];
+		};
+
+		$values = ['description' => 'core', 'hostname' => '192.0.2.1', 'site_id' => 4, 'snmp_community' => 'secret-community'];
+		$data   = restapi_write_read_created(restapi_resource('devices'), 3, 12, $values, restapi_write_definitions()['devices']['fields']);
+
+		expect($data)->toBe(['name' => 'devices/12', 'id' => 12, 'description' => 'core', 'hostname' => '192.0.2.1', 'site_id' => 4]);
+		expect(json_encode($data))->not->toContain('Hidden HQ')->not->toContain('secret-community');
+	});
+
+	it('still reads a new key back through the owner filter', function () {
+		$sql = [];
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $query) use (&$sql): array {
+			if (!str_contains($query, 'FROM plugin_restapi_keys AS k')) {
+				return [];
+			}
+
+			$sql[] = $query;
+
+			return [['id' => '9']];
+		};
+
+		restapi_write_read_created(restapi_resource('keys'), 3, 9, ['display_name' => 'ci'], restapi_write_definitions()['keys']['fields']);
+
+		expect($sql[0])->toContain('k.user_id = 3');
+	});
+
+	it('does not turn a failed read-back into an answer', function () {
+		// only a filter that hides the new object is answered from the request; a query that fails is still an error
+		$GLOBALS['restapi_test_db']['assoc'] = fn (string $query): array|false => str_contains($query, 'FROM sites AS s') ? false : [];
+
+		$e = restapi_test_write_error(fn () => restapi_write_read_created(restapi_resource('sites'), 3, 7, ['display_name' => 'Branch'], restapi_write_definitions()['sites']['fields']));
+
+		expect($e->status)->toBe(500);
+		expect($e->reason)->toBe('QUERY_FAILED');
+	});
+
+	it('logs a create before reading the object back', function () {
+		$source = plugin_test_read_source('includes/dispatch.php');
+		$logged = strpos($source, 'restapi_write_log($ctx, \'create\'');
+		$read   = strpos($source, 'restapi_write_read_created(');
+
+		expect($logged)->toBeInt();
+		expect($read)->toBeInt();
+		expect($logged)->toBeLessThan($read);
+	});
 });
 
 describe('who may write', function () {
