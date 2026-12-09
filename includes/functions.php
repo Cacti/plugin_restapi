@@ -1204,11 +1204,13 @@ function restapi_core_page_timer(): array {
 
 	$never  = ['seconds' => 99999999, 'page' => '', 'logout' => false];
 	$logout = ($config['url_path'] ?? '/') . 'logout.php?action=timeout';
+	$auto   = read_user_setting('user_auto_logout_time', 0);
+	$auto   = is_numeric($auto) ? (int) $auto : 0;
 
 	if (read_config_option('auth_cache_enabled') == 'on' && !empty($_SESSION['cacti_remembers'])) {
 		$timer = $never;
-	} elseif ((int) read_user_setting('user_auto_logout_time', 0) > 0 && is_realm_allowed(8)) {
-		$timer = ['seconds' => (int) read_user_setting('user_auto_logout_time', 0), 'page' => $logout, 'logout' => true];
+	} elseif ($auto > 0 && is_realm_allowed(8)) {
+		$timer = ['seconds' => $auto, 'page' => $logout, 'logout' => true];
 	} else {
 		$timer = ['seconds' => (int) ini_get('session.gc_maxlifetime'), 'page' => $logout, 'logout' => true];
 	}
