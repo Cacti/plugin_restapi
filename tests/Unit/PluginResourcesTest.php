@@ -164,7 +164,12 @@ describe('OpenAPI document', function () {
 		expect($spec['paths']['/devices/{id}:reindex']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Operation']);
 		expect($spec['paths']['/devices/{id}:disable']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Device']);
 		expect($spec['paths']['/trees/{id}/items']['post']['requestBody']['content']['application/json']['schema']['properties'])->not->toHaveKey('treeId')->toHaveKey('title');
-		expect($spec['paths']['/keys']['post']['responses']['200']['content']['application/json']['schema']['allOf'][1]['properties'])->toHaveKey('key');
+		expect($spec['paths']['/keys']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/KeyCreated']);
+		expect($spec['components']['schemas']['KeyCreated'])->toMatchArray(['additionalProperties' => false]);
+		expect($spec['components']['schemas']['KeyCreated']['properties']['key'])->toMatchArray(['type' => 'string', 'readOnly' => true]);
+		expect($spec['components']['schemas']['KeyCreated']['properties'])->toHaveKeys(array_keys($spec['components']['schemas']['Key']['properties']));
+		expect($spec['components']['schemas']['Key']['properties'])->not->toHaveKey('key');
+		expect($spec['paths']['/sites']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Site']);
 		expect($spec['paths']['/graphs/{id}'])->toHaveKey('delete')->not->toHaveKey('patch');
 		expect($spec['paths']['/dataTemplates'])->not->toHaveKey('post');
 
@@ -253,8 +258,13 @@ describe('protobuf description', function () {
 			->toContain('rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty)')
 			->toContain('message OperationMetadata {')
 			->toContain('import "google/longrunning/operations.proto";')
+			->toMatch('/message Key \{.*?\n  optional string key = \d+ \[\(google\.api\.field_behavior\) = OUTPUT_ONLY\];\n\}/s')
+			->toContain("  // The new API key. Shown this once; store it safely. Set only in the answer to\n  // Create.\n  optional string key = ")
 			->not->toContain('message Operation {')
 			->not->toContain('rpc CreateGraphTemplate');
+
+		// only the key carries a member set by Create alone
+		expect(substr_count($proto, 'Set only in the answer to'))->toBe(1);
 	});
 
 	it('binds a child\'s Get and custom methods to its parents as well', function () {

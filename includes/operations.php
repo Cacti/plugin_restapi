@@ -137,6 +137,84 @@ function restapi_operation_document(array $row): array {
 }
 
 /**
+ * The caller operations are shown to: set once a request is authenticated,
+ * null outside a request (the poller, the CLI).
+ *
+ * @param int|null    $user_id Caller to set; null to read.
+ * @param string|null $scopes  Scopes of the caller's key.
+ * @param bool        $reset   Forget the caller.
+ *
+ * @return array{user_id:int,scopes:string}|null
+ */
+function restapi_operation_viewer(?int $user_id = null, ?string $scopes = null, bool $reset = false): ?array {
+	static $viewer = null;
+
+	if ($reset) {
+		$viewer = null;
+	} elseif ($user_id !== null) {
+		$viewer = ['user_id' => $user_id, 'scopes' => (string) $scopes];
+	}
+
+	return $viewer;
+}
+
+/**
+ * The response of a finished operation as the viewer may read it now. The
+ * stored response is the target as its owner saw it when the operation
+ * finished; another key of that user, or the user once their access has
+ * changed, must not read more through it than through the target itself.
+ * So the target is read again with the viewer's scopes, permissions and
+ * fields. When it cannot be read only its type and name are returned.
+ *
+ * @param array<mixed> $response Stored response.
+ * @param string       $target   Resource name of the target, such as devices/12.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_operation_response(array $response, string $target): array {
+	$type    = isset($response['@type']) ? ['@type' => $response['@type']] : [];
+	$minimal = $type + ['name' => $target];
+	$viewer  = restapi_operation_viewer();
+	$slash   = strrpos($target, '/');
+
+	if ($viewer === null || $slash === false) {
+		return $minimal;
+	}
+
+	$res = restapi_resource(substr($target, 0, $slash));
+
+	if ($res === null || !restapi_resource_allowed($res, $viewer['user_id'], $viewer['scopes'])) {
+		return $minimal;
+	}
+
+	try {
+		$data = restapi_run_query($res, $viewer['user_id'], [], [['id', 'eq', [substr($target, $slash + 1)]]], true)['data'];
+	} catch (RestApiError $e) {
+		return $minimal;
+	}
+
+	return $type + (is_array($data) ? $data : []);
+}
+
+/**
+ * An operation as the API returns it: restapi_operation_document() with
+ * the response read again for the caller (restapi_operation_response()).
+ *
+ * @param array<string,mixed> $row Row of plugin_restapi_operations, or a formatted resource row.
+ *
+ * @return array<string,mixed>
+ */
+function restapi_operation_document_for_viewer(array $row): array {
+	$doc = restapi_operation_document($row);
+
+	if (isset($doc['response']) && is_array($doc['response'])) {
+		$doc['response'] = restapi_operation_response($doc['response'], restapi_str($row['target'] ?? ''));
+	}
+
+	return $doc;
+}
+
+/**
  * The google.rpc.Status of a failed operation, in the form Operation.error
  * carries it (numeric code, as in google.longrunning).
  *
@@ -291,6 +369,15 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 			continue;
 		}
 
+		// cancelled while it waited in the queue, by a request that found it running
+		if (($row['cancel_requested'] ?? '') === 'on') {
+			restapi_operation_finish($id, 'cancelled', null, ['code' => 1, 'message' => 'The operation was cancelled']);
+
+			$finished++;
+
+			continue;
+		}
+
 		$params = json_decode(restapi_str($row['params'] ?? ''), true);
 		$params = is_array($params) ? $params : [];
 
@@ -298,12 +385,15 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 			$result = call_user_func($handlers[(string) $row['verb']]['handler'], $id, $row, $params);
 
 			if ($result === null) {
-				// not yet: back in the queue, and left alone for the rest of this run
+				// not yet: back in the queue, and left alone for the rest of this run; a cancel asked for meanwhile ends it instead
 				db_execute_prepared("UPDATE plugin_restapi_operations
-					SET state = 'queued', started = NULL
+					SET error = IF(cancel_requested = 'on', ?, error),
+						ended = IF(cancel_requested = 'on', NOW(), NULL),
+						started = IF(cancel_requested = 'on', started, NULL),
+						state = IF(cancel_requested = 'on', 'cancelled', 'queued')
 					WHERE id = ?
 					AND state = 'running'",
-					[$id]);
+					[json_encode(['code' => 1, 'message' => 'The operation was cancelled']), $id]);
 
 				$skip[] = $id;
 

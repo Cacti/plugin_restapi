@@ -50,7 +50,7 @@ function restapi_send(int $status, mixed $data, array $headers = [], string $typ
 	$state = restapi_request_state();
 
 	if ($state['request_id'] !== '') {
-		restapi_request_finish($state['key_id'], $state['request_id'], $status, $body);
+		restapi_request_finish($state['key_id'], $state['request_id'], $status, $body, $state['committed']);
 	}
 
 	restapi_common_headers();
@@ -373,6 +373,9 @@ function restapi_api_main(): never {
 
 		restapi_key_touch($key, $state['ip'], $path);
 
+		// operations return the resource they acted on only as this caller may read it now
+		restapi_operation_viewer($user_id, (string) $key['scopes']);
+
 		$route          = restapi_route($segments, restapi_str($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 		$state['label'] = $route['label'];
 
@@ -387,11 +390,18 @@ function restapi_api_main(): never {
 			throw new RestApiError(404, 'UNKNOWN_COLLECTION', 'Unknown collection. See /v1/resources for the list.');
 		}
 
+		$writing = in_array($route['type'], ['create', 'update', 'delete', 'write-method'], true);
+
+		// a change must find the object it changes, even a device the user hides once disabled, through its parent too
+		if ($writing) {
+			restapi_acl_hide_disabled(false);
+		}
+
 		if (isset($route['parent']) && $route['res'] !== null && $route['type'] !== 'create') {
 			restapi_require_child($route, $user_id);
 		}
 
-		if (in_array($route['type'], ['create', 'update', 'delete', 'write-method'], true)) {
+		if ($writing) {
 			restapi_write_dispatch($route, $user, $key, $headers);
 		}
 
@@ -515,9 +525,11 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 				$data   = $result['data'];
 
 				// a resource that can be changed carries its etag (AIP-154); without a read mask it is also the ETag header, for If-Match
-				if (restapi_write_definition($route_res) !== null && is_array($data) && empty($route_res['row_format'])) {
+				$write = restapi_write_definition($route_res);
+
+				if ($write !== null && is_array($data) && empty($route_res['row_format'])) {
 					$full         = isset($_GET['read_mask']) ? restapi_run_query($route_res, $user_id, [], [['id', 'eq', [$route['id']]]], true)['data'] : $data;
-					$data['etag'] = restapi_etag(is_array($full) ? $full : []);
+					$data['etag'] = restapi_etag(is_array($full) ? $full : [], $write['etag_ignore'] ?? []);
 
 					if (!isset($_GET['read_mask'])) {
 						$headers['ETag'] = '"' . $data['etag'] . '"';
@@ -662,6 +674,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	}
 
 	$write   = restapi_write_definition($res) ?? ['fields' => []];
+	$ignore  = $write['etag_ignore'] ?? [];
 	$user_id = (int) $user['id'];
 	$key_id  = (int) $key['id'];
 	$type    = $route['type'];
@@ -687,7 +700,9 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	// Cacti functions record who made a change from the session
 	$_SESSION['sess_user_id'] = $user_id;
 
-	$request_id = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? null);
+	// a custom method's whole request message is its body, retry key included
+	$body_request_id = $type === 'write-method' ? restapi_request_id_from_body($body) : null;
+	$request_id      = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? $body_request_id);
 
 	if ($request_id !== '') {
 		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type, restapi_route_target($route), $_GET, $body));
@@ -750,11 +765,14 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 			throw new RestApiError(500, 'SAVE_FAILED', 'The object was not created. See the Cacti log for details.');
 		}
 
+		restapi_request_committed();
+
 		// the object exists now: log it even if the caller cannot read it back
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);
 
-		$data         = restapi_write_read_created($res, $user_id, $id, $values, restapi_write_fields($write, true));
-		$data['etag'] = restapi_etag($data);
+		$data            = restapi_write_read_created($res, $user_id, $id, $values, restapi_write_fields($write, true));
+		$data['etag']    = restapi_etag($data, $ignore);
+		$headers['ETag'] = '"' . $data['etag'] . '"';
 
 		restapi_send(200, restapi_request_created($data, is_array($created) ? (array) ($created['extra'] ?? []) : []), $headers);
 	}
@@ -767,7 +785,7 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	register_shutdown_function('restapi_write_unlock', $name, $lock);
 
 	$current = $get($id);
-	$etag    = restapi_etag($current);
+	$etag    = restapi_etag($current, $ignore);
 
 	if (isset($write['authorize'])) {
 		call_user_func($write['authorize'], (int) $id, $user_id);
@@ -803,16 +821,19 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 			if (cacti_sizeof($values)) {
 				call_user_func(restapi_write_handler($write, 'update'), $id, $values, $current, $ctx);
 
+				restapi_request_committed();
 				restapi_write_log($ctx, 'update', $name, array_keys($values));
 			}
 
-			$data         = $get($id);
-			$data['etag'] = restapi_etag($data);
+			$data            = $get($id);
+			$data['etag']    = restapi_etag($data, $ignore);
+			$headers['ETag'] = '"' . $data['etag'] . '"';
 
 			restapi_send(200, $data, $headers);
 		case 'delete':
 			call_user_func(restapi_write_handler($write, 'delete'), $id, $_GET, $current, $ctx);
 
+			restapi_request_committed();
 			restapi_write_log($ctx, 'delete', $name);
 
 			// google.protobuf.Empty
@@ -832,13 +853,15 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 				$operation = restapi_operation_create($user_id, $key_id, $def['operation'], $name, $params);
 				$handler   = restapi_operation_handlers()[$def['operation']] ?? null;
 
+				restapi_request_committed();
+
 				if ($handler !== null && !$handler['after_poll']) {
 					restapi_operations_kick();
 				}
 
 				restapi_write_log($ctx, $method, $name, ['operations/' . $operation]);
 
-				restapi_send(200, restapi_operation_document(restapi_operation_row($operation)), $headers);
+				restapi_send(200, restapi_operation_document_for_viewer(restapi_operation_row($operation)), $headers);
 			}
 
 			if (!isset($def['handler'])) {
@@ -847,14 +870,16 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 
 			call_user_func($def['handler'], $id, $body, $current, $ctx);
 
+			restapi_request_committed();
 			restapi_write_log($ctx, $method, $name);
 
 			if (!empty($def['empty'])) {
 				restapi_send(200, new stdClass(), $headers);
 			}
 
-			$data         = $get($id);
-			$data['etag'] = restapi_etag($data);
+			$data            = $get($id);
+			$data['etag']    = restapi_etag($data, $ignore);
+			$headers['ETag'] = '"' . $data['etag'] . '"';
 
 			restapi_send(200, $data, $headers);
 	}

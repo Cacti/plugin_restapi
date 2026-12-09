@@ -411,6 +411,20 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			'additionalProperties' => false,
 		] : restapi_openapi_operation_schema();
 
+		// members only a Create answers with, such as a new key's secret, get a closed schema of their own
+		if ($write !== null && cacti_sizeof($write['create_extra'] ?? [])) {
+			foreach ($write['create_extra'] ?? [] as $extra_name => $extra) {
+				$props[restapi_json_name($extra_name)] = ['type' => $extra['type'], 'readOnly' => true, 'description' => $extra['description']];
+			}
+
+			$spec['components']['schemas'][$schema . 'Created'] = [
+				'type'                 => 'object',
+				'description'          => $res['description'] . ' As answered to a Create.',
+				'properties'           => $props,
+				'additionalProperties' => false,
+			];
+		}
+
 		$spec['components']['schemas'][$schema . 'List'] = [
 			'type'       => 'object',
 			'properties' => [
@@ -734,11 +748,7 @@ function restapi_openapi_retry_params(): array {
  */
 function restapi_openapi_create_operation(array $res, array $write, string $tag, string $operation, array $path_params, array $errors, string $parent = ''): array {
 	$schema   = $res['schema'];
-	$response = ['$ref' => '#/components/schemas/' . $schema];
-
-	if ($res['path'] === 'keys') {
-		$response = ['allOf' => [$response, ['type' => 'object', 'properties' => ['key' => ['type' => 'string', 'description' => 'The new API key. Shown this once; store it safely.']]]]];
-	}
+	$response = ['$ref' => '#/components/schemas/' . $schema . (cacti_sizeof($write['create_extra'] ?? []) ? 'Created' : '')];
 
 	return [
 		'tags'        => [$tag],

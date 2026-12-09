@@ -7,6 +7,16 @@
 * security: Defer Cacti's CSRF check for `api.php` only, whose requests carry a bearer key and never a session cookie
 * security: A key created with a retry key (`Idempotency-Key`, `requestId`) is no longer stored with its secret in `plugin_restapi_requests`; a retry returns the key without `key`
 * security: A key created through the API by another key takes that key's allowed networks by default, is refused with `CIDR_ESCALATION` for networks outside them, and expires no later than that key
+* security: A finished operation's `response` is its target read again with the caller's scopes, permissions and fields, so another key of the same user that may not read devices, or a user who has since lost access, no longer reads the device through `/operations`; the response is then only its type and name
+* issue: A change made with a retry key keeps its answer once it has changed something, a server error included, so a retry of a Create whose read-back failed is replayed instead of creating the object again
+* issue: The `ETag` header of a Create, Update or action is the resource's `etag`, so it can be sent back as `If-Match`
+* issue: The `etag` of a key leaves out its use count, last use and last address, which every request with the key changes, so a guarded change to the calling key is no longer refused as stale
+* issue: Custom methods also take `requestId` from the body, where generated clients send it (`body: "*"`), so a repeated `:reindex` or `:poll` no longer queues a second operation
+* issue: An action through a parent (`/sites/{id}/devices/{id}:enable`) finds a disabled device the user hides, as the canonical path does
+* issue: Changing a tree's `sortType`, a branch's `sortChildrenType` or an item's `title` sorts the tree again, as Cacti's tree editor does; branches with their own order keep it
+* issue: A site can be put on a tree without a title, as the field's description says
+* issue: A poll operation cancelled while it waits for the poller ends as cancelled instead of going back to the queue
+* issue: `openapi.json` answers a key Create with a `KeyCreated` schema that declares the one-time `key`, and `restapi.proto` declares `key` as an `OUTPUT_ONLY` field of `Key`
 * issue: Put back Cacti's page timer on the API pages only when another page's timer was left in place, such as a dashboard's auto-refresh, and then as Cacti itself would arm it. The pages reset it on every load, overwriting what Cacti had set: remembered sessions, the guest user and Basic authentication, which Cacti never times out, and a user's own auto logout time, were all given the session lifetime.
 * issue: Hidden built-in collections and approved plugin collections saved under kebab-case names (`plugins/thold/notification-lists`, `foo-bar`) are read under their lowerCamelCase ids, so they stay hidden or approved after the rename, and an old approval row is renamed instead of being left behind; when a row under the new id exists, that row is kept and the old one removed.
 * issue: Confirmations on the API tab (Renew, Revoke, Approve) use a jQuery UI dialog instead of the browser's `confirm()`, and cancelling re-enables the page's buttons, which Cacti's submit debounce had left disabled

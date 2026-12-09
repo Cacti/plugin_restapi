@@ -508,7 +508,7 @@ function restapi_core_resources(): array {
 		'from'         => 'plugin_restapi_operations AS o',
 		'id'           => 'o.id',
 		'acl_callback' => 'restapi_acl_own_operations',
-		'row_format'   => 'restapi_operation_document',
+		'row_format'   => 'restapi_operation_document_for_viewer',
 		'fields'       => [
 			'id'               => ['sql' => 'o.id',                  'type' => 'int',      'description' => 'Operation id.'],
 			'verb'             => ['sql' => 'o.verb',                'type' => 'string',   'description' => 'What the operation does, such as device.reindex.', 'ops' => ['eq', 'in']],

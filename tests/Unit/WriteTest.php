@@ -165,6 +165,13 @@ describe('update guards', function () {
 		expect($a)->toMatch('/^[0-9a-f]{32}$/');
 		expect(restapi_etag(['city' => 'Ottawa', 'id' => 1, 'etag' => 'old']))->toBe($a);
 		expect(restapi_etag(['id' => 1, 'city' => 'Quebec']))->not->toBe($a);
+
+		// fields that change without an edit, such as a key's use count, are left out when asked
+		$b = restapi_etag(['id' => 1, 'use_count' => 4, 'last_ip' => '192.0.2.1'], ['use_count', 'last_ip']);
+
+		expect(restapi_etag(['id' => 1, 'use_count' => 5, 'last_ip' => '192.0.2.9'], ['use_count', 'last_ip']))->toBe($b);
+		expect(restapi_etag(['id' => 2, 'use_count' => 4, 'last_ip' => '192.0.2.1'], ['use_count', 'last_ip']))->not->toBe($b);
+		expect(restapi_etag(['id' => 1, 'use_count' => 5]))->not->toBe(restapi_etag(['id' => 1, 'use_count' => 4]));
 	});
 
 	it('matches quoted, weak, listed and wildcard etags', function () {
@@ -268,6 +275,49 @@ describe('retry keys', function () {
 		'locked'       => [409, '{"reason":"CONCURRENT_UPDATE"}', 'DELETE FROM plugin_restapi_requests'],
 		'etag'         => [409, '{"reason":"ETAG_MISMATCH"}', 'UPDATE plugin_restapi_requests'],
 	]);
+
+	it('keeps any answer once the change was made, so a retry never makes it twice', function (int $status, string $body) {
+		restapi_request_finish(7, 'request-0001', $status, $body, true);
+
+		[$sql, $params] = end($GLOBALS['restapi_test_sql']);
+
+		expect($sql)->toContain('UPDATE plugin_restapi_requests');
+		expect(array_slice($params, 0, 2))->toBe([$status, $body]);
+	})->with([
+		'read back failed' => [500, '{"reason":"QUERY_FAILED"}'],
+		'throttled'        => [429, '{}'],
+	]);
+
+	it('marks the request as having made its change', function () {
+		$state = &restapi_request_state();
+
+		try {
+			expect($state['committed'])->toBeFalse();
+
+			restapi_request_committed();
+
+			expect(restapi_request_state()['committed'])->toBeTrue();
+		} finally {
+			$state['committed'] = false;
+		}
+	});
+
+	it('takes the retry key of a custom method out of its body, in either spelling', function () {
+		$body = ['requestId' => 'request-0001', 'force' => true];
+
+		expect(restapi_request_id_from_body($body))->toBe('request-0001');
+		expect($body)->toBe(['force' => true]);
+
+		$body = ['request_id' => 'request-0002', 'requestId' => 'request-0003'];
+
+		expect(restapi_request_id_from_body($body))->toBe('request-0002');
+		expect($body)->toBe([]);
+
+		$body = ['force' => true];
+
+		expect(restapi_request_id_from_body($body))->toBeNull();
+		expect($body)->toBe(['force' => true]);
+	});
 
 	it('shows a new key once and keeps its answer for retries without the secret', function () {
 		$state = &restapi_request_state();
@@ -475,6 +525,46 @@ describe('long-running operations', function () {
 		expect(restapi_operation_document(['id' => 7, 'state' => 'cancelled'])['error'])->toMatchArray(['code' => 2]);
 	});
 
+	it('returns the target of a finished operation only as the caller may read it now', function () {
+		$type   = ['@type' => 'type.googleapis.com/cacti.restapi.v1.Device'];
+		$stored = $type + ['id' => 3, 'hostname' => 'stored.example', 'notes' => 'stored notes'];
+		$row    = ['id' => 7, 'state' => 'succeeded', 'target' => 'devices/3', 'result' => (string) json_encode($stored)];
+
+		try {
+			// outside a request (poller, CLI) there is no caller
+			expect(restapi_operation_document_for_viewer($row)['response'])->toBe($type + ['name' => 'devices/3']);
+
+			restapi_operation_viewer(1, 'operations');
+
+			// a key that may not read devices sees only what was acted on
+			expect(restapi_operation_document_for_viewer($row)['response'])->toBe($type + ['name' => 'devices/3']);
+			expect(restapi_operation_response($stored, 'nothing/3'))->toBe($type + ['name' => 'nothing/3']);
+			expect(restapi_operation_response([], 'devices'))->toBe(['name' => 'devices']);
+
+			restapi_operation_viewer(1, '*');
+
+			// the device is read again for the caller, not taken from what was stored
+			$GLOBALS['restapi_test_db']['assoc'] = [['id' => '3', 'hostname' => 'now.example']];
+
+			$response = restapi_operation_document_for_viewer($row)['response'];
+
+			expect($response)->toMatchArray($type + ['id' => 3, 'hostname' => 'now.example', 'name' => 'devices/3']);
+			expect((string) json_encode($response))->not->toContain('stored');
+
+			// gone, or hidden from the caller
+			$GLOBALS['restapi_test_db']['assoc'] = [];
+
+			expect(restapi_operation_response($stored, 'devices/3'))->toBe($type + ['name' => 'devices/3']);
+
+			// an operation that has not finished has no response to filter
+			expect(restapi_operation_document_for_viewer(['id' => 7, 'state' => 'queued', 'target' => 'devices/3']))->not->toHaveKey('response');
+		} finally {
+			restapi_operation_viewer(null, null, true);
+		}
+
+		expect(restapi_operation_viewer())->toBeNull();
+	});
+
 	it('carries a failure as a google.rpc.Status with a numeric code', function () {
 		$error = restapi_operation_error(new RestApiError(404, 'RESOURCE_NOT_FOUND', 'gone'));
 
@@ -556,13 +646,36 @@ describe('long-running operations', function () {
 
 		expect(restapi_operations_run(60, true, ['test.wait' => ['handler' => $ready, 'after_poll' => true]]))->toBe(1);
 
-		$requeue = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], "SET state = 'queued', started = NULL")));
+		$requeue = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], "state = IF(cancel_requested = 'on', 'cancelled', 'queued')")));
 
 		expect($requeue)->toHaveCount(1);
-		expect($requeue[0][1])->toBe([5]);
+		expect($requeue[0][1][1])->toBe(5);
+		expect($requeue[0][0])->toContain("started = IF(cancel_requested = 'on', started, NULL)")->toContain("AND state = 'running'");
+		expect(json_decode($requeue[0][1][0], true))->toBe(['code' => 1, 'message' => 'The operation was cancelled']);
 
 		// the second and third selects exclude the operation put back
 		expect($GLOBALS['restapi_test_selects'][1])->toBe(['test.wait', 0, 5]);
+	});
+
+	it('cancels an operation asked to stop while it waited, without running it again', function () {
+		$GLOBALS['restapi_test_ops']       = [['id' => 5, 'verb' => 'test.wait', 'params' => '', 'cancel_requested' => 'on']];
+		$GLOBALS['restapi_test_db']['row'] = function (): array {
+			return array_shift($GLOBALS['restapi_test_ops']) ?? [];
+		};
+
+		$ran = false;
+
+		expect(restapi_operations_run(60, true, ['test.wait' => ['handler' => function () use (&$ran): ?array {
+			$ran = true;
+
+			return null;
+		}, 'after_poll' => true]]))->toBe(1);
+
+		$finished = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], 'SET state = ?')));
+
+		expect($ran)->toBeFalse();
+		expect($finished[0][1][0])->toBe('cancelled');
+		expect(json_decode((string) $finished[0][1][3], true))->toBe(['code' => 1, 'message' => 'The operation was cancelled']);
 	});
 
 	it('fails an operation that waits for the poller after an hour in the queue', function () {

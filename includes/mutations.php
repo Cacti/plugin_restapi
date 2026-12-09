@@ -165,6 +165,11 @@ function restapi_write_definitions(): array {
 			'methods' => [
 				'revoke' => ['handler' => 'restapi_key_revoke_api', 'description' => 'Revoke the key at once.'],
 			],
+			// every request with a key counts its use, so these would make the caller's own guard stale at once
+			'etag_ignore'  => ['last_used', 'last_ip', 'use_count'],
+			'create_extra' => [
+				'key' => ['type' => 'string', 'description' => 'The new API key. Shown this once; store it safely.'],
+			],
 		],
 		'operations' => [
 			'realm'   => ['restapi.php'],
@@ -717,7 +722,16 @@ function restapi_tree_create(array $values, array $ctx): int {
  * @throws RestApiError
  */
 function restapi_tree_update(int $id, array $values, array $current, array $ctx): void {
+	global $config;
+
 	restapi_tree_save($id, $values, restapi_int($ctx['user_id']));
+
+	// a new order applies to what is on the tree, as tree.php does; branches with their own order keep it
+	if (isset($values['sort_type']) && $values['sort_type'] != ($current['sort_type'] ?? null) && $values['sort_type'] != TREE_ORDERING_NONE) {
+		include_once($config['base_path'] . '/lib/api_tree.php');
+
+		api_tree_sort_branch(0, $id);
+	}
 }
 
 /**
@@ -798,7 +812,8 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 		restapi_write_visible('sites', $site, $user_id, 'siteId');
 	}
 
-	$type = $graph > 0 ? TREE_ITEM_TYPE_GRAPH : ($host > 0 ? TREE_ITEM_TYPE_HOST : TREE_ITEM_TYPE_HEADER);
+	// the type only decides whether Cacti requires a title, which only a branch (header) does
+	$type = $graph > 0 ? TREE_ITEM_TYPE_GRAPH : ($host > 0 || $site > 0 ? TREE_ITEM_TYPE_HOST : TREE_ITEM_TYPE_HEADER);
 
 	$id = restapi_cacti_call(function () use ($type, $tree_id, $parent, $title, $graph, $host, $site, $values): mixed {
 		return api_tree_item_save(0, $tree_id, $type, $parent, $title, $graph, $host, $site, restapi_int($values['host_grouping_type'] ?? 1), restapi_int($values['sort_children_type'] ?? 0), false);
@@ -826,6 +841,8 @@ function restapi_tree_item_create(array $values, array $ctx): int {
  * @return void
  */
 function restapi_tree_item_update(int $id, array $values, array $current, array $ctx): void {
+	global $config;
+
 	$sets   = [];
 	$params = [];
 
@@ -844,6 +861,29 @@ function restapi_tree_item_update(int $id, array $values, array $current, array 
 		SET ' . implode(', ', $sets) . '
 		WHERE id = ?',
 		$params);
+
+	include_once($config['base_path'] . '/lib/api_tree.php');
+
+	$tree_id = restapi_int($current['tree_id'] ?? 0);
+
+	// a new title moves the item among its siblings, a new child order reorders its children, as tree.php does
+	if (array_key_exists('title', $values) && $values['title'] !== ($current['title'] ?? null)) {
+		api_tree_sort_branch($id, $tree_id, true, false);
+	}
+
+	if (array_key_exists('sort_children_type', $values) && $values['sort_children_type'] != ($current['sort_children_type'] ?? null)) {
+		$first_child = restapi_int(db_fetch_cell_prepared('SELECT id
+			FROM graph_tree_items
+			WHERE parent = ?
+			AND graph_tree_id = ?
+			ORDER BY position
+			LIMIT 1',
+			[$id, $tree_id]));
+
+		if ($first_child > 0) {
+			api_tree_sort_branch($first_child, $tree_id);
+		}
+	}
 
 	set_config_option('time_last_change_branch', time());
 }

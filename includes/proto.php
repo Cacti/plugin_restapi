@@ -235,6 +235,12 @@ function restapi_proto_document(array $resources, int $user_id): string {
 					$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . $next . " [(google.api.field_behavior) = INPUT_ONLY];\n";
 				}
 			}
+
+			foreach ($write['create_extra'] ?? [] as $fname => $field) {
+				$next++;
+				$messages .= restapi_proto_comment($field['description'] . ' Set only in the answer to Create.', '  ');
+				$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . $next . " [(google.api.field_behavior) = OUTPUT_ONLY];\n";
+			}
 		}
 
 		$messages .= "}\n\n";

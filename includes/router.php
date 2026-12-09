@@ -35,6 +35,7 @@ function &restapi_request_state(): array {
 		'ip'         => '',
 		'start'      => 0.0,
 		'request_id' => '',
+		'committed'  => false,
 	];
 
 	return $state;

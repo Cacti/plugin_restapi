@@ -319,12 +319,21 @@ function restapi_write_read_created(array $res, int $user_id, int|string $id, ar
  * The etag of a resource (AIP-154): a hash of everything it shows, so any
  * change to the object gives a new value.
  *
+ * Fields that change without an edit, such as a key's use count, are
+ * left out, or a guard read before a request would be stale after it.
+ *
  * @param array<string,mixed> $resource Resource as returned by a Get.
+ * @param array<string>       $ignore   Fields left out of the hash.
  *
  * @return string
  */
-function restapi_etag(array $resource): string {
+function restapi_etag(array $resource, array $ignore = []): string {
 	unset($resource['etag']);
+
+	foreach ($ignore as $field) {
+		unset($resource[$field]);
+	}
+
 	ksort($resource);
 
 	return substr(hash('sha256', (string) json_encode($resource)), 0, 32);
@@ -458,6 +467,41 @@ function restapi_request_id(string $header, mixed $param): string {
 }
 
 /**
+ * Take the retry key out of the body of a custom method. Generated clients
+ * send the whole request message as the body (body: "*"), so its
+ * request_id arrives there rather than in the query.
+ *
+ * @param array<string,mixed> $body Request body; the retry key is removed.
+ *
+ * @return mixed The retry key, null when the body has none.
+ */
+function restapi_request_id_from_body(array &$body): mixed {
+	$id = null;
+
+	foreach (['request_id', 'requestId'] as $member) {
+		if (array_key_exists($member, $body)) {
+			$id ??= $body[$member];
+
+			unset($body[$member]);
+		}
+	}
+
+	return $id;
+}
+
+/**
+ * Record that the request has changed something. From then on its answer
+ * is kept for retries whatever it is, so a retry never repeats the change.
+ *
+ * @return void
+ */
+function restapi_request_committed(): void {
+	$state = &restapi_request_state();
+
+	$state['committed'] = true;
+}
+
+/**
  * What a retry must repeat exactly to be answered from the stored result.
  *
  * @param string              $method HTTP method.
@@ -520,17 +564,20 @@ function restapi_request_begin(int $key_id, string $request_id, string $fingerpr
 
 /**
  * Record the response of a request with a retry key. Server errors and
- * throttling are forgotten so that a retry runs again.
+ * throttling are forgotten so that a retry runs again, unless the request
+ * had already made its change: then a retry must get this answer, not
+ * make the change a second time.
  *
  * @param int    $key_id     API key.
  * @param string $request_id Retry key.
  * @param int    $status     HTTP status.
  * @param string $body       Response body.
+ * @param bool   $committed  The request changed something.
  *
  * @return void
  */
-function restapi_request_finish(int $key_id, string $request_id, int $status, string $body): void {
-	if ($status >= 500 || $status === 429 || $status === 409 && (str_contains($body, 'REQUEST_IN_PROGRESS') || str_contains($body, 'CONCURRENT_UPDATE'))) {
+function restapi_request_finish(int $key_id, string $request_id, int $status, string $body, bool $committed = false): void {
+	if (!$committed && ($status >= 500 || $status === 429 || $status === 409 && (str_contains($body, 'REQUEST_IN_PROGRESS') || str_contains($body, 'CONCURRENT_UPDATE')))) {
 		db_execute_prepared('DELETE FROM plugin_restapi_requests
 			WHERE key_id = ?
 			AND request_id = ?
