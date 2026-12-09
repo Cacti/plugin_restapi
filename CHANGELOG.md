@@ -2,6 +2,7 @@
 
 ## 1.2.1
 
+* Put back Cacti's page timer on the API pages only when another page's timer was left in place, such as a dashboard's auto-refresh, and then as Cacti itself would arm it. The pages reset it on every load, overwriting what Cacti had set: remembered sessions, the guest user and Basic authentication, which Cacti never times out, and a user's own auto logout time, were all given the session lifetime.
 * The API now follows Google's API Improvement Proposals (AIP) in the gRPC HTTP/JSON transcoding style. The API has not been released, so the earlier conventions are replaced rather than kept alongside:
   * Errors are `google.rpc.Status` objects (AIP-193) instead of RFC 7807 problems: `{"error": {"code", "message", "status", "details"}}` with the canonical code for the HTTP status, an `ErrorInfo` detail with a stable `reason` (such as `UNKNOWN_FIELD`, `PAGE_TOKEN_MISMATCH`, `API_KEY_EXPIRED`, `RATE_LIMIT_EXCEEDED`) and string metadata, `BadRequest` field violations naming the parameter at fault, and `RetryInfo` on `429`. Write methods get `405` with `UNIMPLEMENTED`, as grpc-gateway answers.
   * Filtering uses one AIP-160 `filter` expression (`AND`, `OR`, `NOT`/`-`, parentheses, `= != < <= > >=`, `:` substring, `:*` presence, `*` wildcards; a bare word searches the searchable fields) in place of `filter[field][op]` and `search`. The expression is parsed into a tree checked against the caller's fields and turned into bound SQL; its length, restrictions and nesting are bounded.

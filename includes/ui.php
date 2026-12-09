@@ -36,8 +36,9 @@ function restapi_ui_url(string $page): string {
 }
 
 /**
- * Include the plugin stylesheet and script once per page, with the session
- * lifetime js/restapi.js resets Cacti's page timer to.
+ * Include the plugin stylesheet and script once per page, with the page timer
+ * Cacti's footer would arm for these pages, which js/restapi.js restores when
+ * another page's timer was left in place.
  *
  * @return void
  */
@@ -52,7 +53,7 @@ function restapi_ui_assets(): void {
 
 	print get_md5_include_css('plugins/restapi/css/restapi.css');
 	print get_md5_include_js('plugins/restapi/js/restapi.js');
-	print "<span id='restapi_page_timeout' data-seconds='" . max(60, (int) ini_get('session.gc_maxlifetime')) . "' hidden></span>";
+	print "<span id='restapi_page_timeout' data-core-timer='" . html_escape((string) json_encode(restapi_core_page_timer())) . "' hidden></span>";
 }
 
 /**
