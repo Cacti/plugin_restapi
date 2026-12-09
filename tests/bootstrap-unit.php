@@ -332,6 +332,24 @@ if (!function_exists('cacti_escapeshellarg')) {
 	}
 }
 
+if (!function_exists('register_process_start')) {
+	function register_process_start($tasktype, $taskname, $taskid = 0, $timeout = 300) {
+		$GLOBALS['restapi_test_calls'][] = ['register_process_start', $tasktype, $taskname, $taskid, $timeout];
+
+		$free = $GLOBALS['restapi_test_registry'] ?? true;
+
+		return is_array($free) ? (bool) array_shift($GLOBALS['restapi_test_registry']) : (bool) $free;
+	}
+}
+
+if (!function_exists('unregister_process')) {
+	function unregister_process($tasktype, $taskname, $taskid = 0, $pid = -1) {
+		$GLOBALS['restapi_test_calls'][] = ['unregister_process', $tasktype, $taskname, $taskid];
+
+		return true;
+	}
+}
+
 defined('POLLER_VERBOSITY_MEDIUM') || define('POLLER_VERBOSITY_MEDIUM', 3);
 
 defined('GT_CUSTOM') || define('GT_CUSTOM', 0);
@@ -407,7 +425,7 @@ if (!function_exists('restapi_test_reset')) {
 		$GLOBALS['restapi_test_calls'] = [];
 		$GLOBALS['restapi_test_mail']  = [];
 
-		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected']);
+		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry']);
 	}
 }
 

@@ -416,6 +416,85 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 }
 
 /**
+ * The background worker: run the operations that need not wait for the
+ * poller, registered in Cacti's process table so that only one runs at a
+ * time and Cacti can see and end it. A request that finds a worker running
+ * starts none; the running one picks up its operation. Before exiting the
+ * worker looks once more for work queued while it was finishing, so that
+ * work does not wait for the next poller cycle.
+ *
+ * @param int $budget Seconds to spend.
+ *
+ * @return int Operations finished.
+ */
+function restapi_operations_worker(int $budget = 300): int {
+	global $config;
+
+	if (!function_exists('register_process_start') && is_file($config['base_path'] . '/lib/poller.php')) {
+		include_once($config['base_path'] . '/lib/poller.php');
+	}
+
+	$registry = function_exists('register_process_start');
+	$finished = 0;
+	$start    = time();
+
+	do {
+		// an operation is failed after an hour, so a worker is only taken over once nothing it holds can still be running
+		if ($registry && !register_process_start('restapi', 'operations', 0, 3600)) {
+			return $finished;
+		}
+
+		try {
+			$finished += restapi_operations_run(max(1, $budget - (time() - $start)), false);
+		} finally {
+			if ($registry) {
+				unregister_process('restapi', 'operations', 0, (int) getmypid());
+			}
+		}
+	} while ($registry && time() - $start < $budget && restapi_operations_waiting());
+
+	return $finished;
+}
+
+/**
+ * True when an operation that need not wait for the poller is queued.
+ *
+ * @return bool
+ */
+function restapi_operations_waiting(): bool {
+	$verbs = array_keys(array_filter(restapi_operation_handlers(), function (array $handler): bool {
+		return !$handler['after_poll'];
+	}));
+
+	if (!cacti_sizeof($verbs)) {
+		return false;
+	}
+
+	return (int) db_fetch_cell_prepared("SELECT COUNT(*)
+		FROM plugin_restapi_operations
+		WHERE state = 'queued'
+		AND verb IN (" . implode(',', array_fill(0, count($verbs), '?')) . ')',
+		$verbs) > 0;
+}
+
+/**
+ * True when a background worker is registered and within its time.
+ *
+ * @return bool
+ */
+function restapi_operations_worker_running(): bool {
+	if (!function_exists('register_process_start') || !db_table_exists('processes')) {
+		return false;
+	}
+
+	return (int) db_fetch_cell("SELECT COUNT(*)
+		FROM processes
+		WHERE tasktype = 'restapi'
+		AND taskname = 'operations'
+		AND UNIX_TIMESTAMP(started) + timeout > UNIX_TIMESTAMP()") > 0;
+}
+
+/**
  * Start a background worker for operations that need not wait for the
  * poller, so they begin at once. The poller picks up anything left.
  *
@@ -426,7 +505,7 @@ function restapi_operations_kick(): void {
 
 	$php = (string) read_config_option('path_php_binary');
 
-	if ($php === '' || !function_exists('exec_background')) {
+	if ($php === '' || !function_exists('exec_background') || restapi_operations_worker_running()) {
 		return;
 	}
 

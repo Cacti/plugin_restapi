@@ -709,6 +709,36 @@ describe('HTTP: changes', function () {
 		restapi_e2e('/sites/' . $site['id'], [], 'DELETE');
 	});
 
+	it('deletes a site as Cacti does: off its trees and off its devices', function () {
+		$tree   = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e site delete'])['json'];
+		$site   = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e gone'])['json'];
+		$item   = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['siteId' => $site['id']])['json'];
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e site device', 'hostname' => '192.0.2.197', 'siteId' => $site['id'], 'availabilityMethod' => 0])['json'];
+
+		expect(restapi_e2e('/sites/' . $site['id'], [], 'DELETE')['status'])->toBe(200);
+		expect(restapi_e2e('/treeItems/' . $item['id'])['status'])->toBe(404);
+		expect(restapi_e2e('/devices/' . $device['id'])['json']['siteId'])->toBe(0);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+		restapi_e2e('/trees/' . $tree['id'], [], 'DELETE');
+	});
+
+	it('keeps a device\'s etag while the poller updates the device', function () {
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e etag', 'hostname' => '192.0.2.198', 'availabilityMethod' => 0])['json'];
+
+		db_execute_prepared('UPDATE host
+			SET status = 3, availability = 50, cur_time = cur_time + 7, total_polls = total_polls + 1, polling_time = 0.5
+			WHERE id = ?',
+			[$device['id']]);
+
+		$read = restapi_e2e('/devices/' . $device['id']);
+
+		expect($read['json']['etag'])->toBe($device['etag']);
+		expect(restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $device['etag'] . '"'], 'PATCH', ['location' => 'rack 1'])['status'])->toBe(200);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
 	it('refuses changes without REST API Edit or while writes are disabled, and still serves reads', function () {
 		set_config_option('restapi_writes_enabled', '');
 

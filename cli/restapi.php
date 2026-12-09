@@ -172,7 +172,7 @@ if (isset($opts['docs'])) {
 }
 
 if (isset($opts['run-operations'])) {
-	print 'Operations finished: ' . restapi_operations_run(300, false) . PHP_EOL;
+	print 'Operations finished: ' . restapi_operations_worker(300) . PHP_EOL;
 
 	exit(0);
 }

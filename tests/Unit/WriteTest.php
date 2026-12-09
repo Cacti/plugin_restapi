@@ -365,6 +365,46 @@ describe('retry keys', function () {
 			$state['request_id'] = '';
 		}
 	});
+
+	it('finishes a retry key its request left in progress when it died', function (bool $committed, string $sql) {
+		$state = &restapi_request_state();
+
+		try {
+			// nothing to do without a retry key, or once restapi_send() has recorded the answer
+			restapi_request_abandoned();
+
+			$state['key_id']     = 7;
+			$state['request_id'] = 'request-0001';
+			$state['committed']  = $committed;
+
+			$GLOBALS['restapi_test_db']['cell'] = '200';
+
+			restapi_request_abandoned();
+
+			expect(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => !str_starts_with($q[0], 'SELECT')))->toBe([]);
+
+			$GLOBALS['restapi_test_db']['cell'] = '0';
+
+			restapi_request_abandoned();
+
+			[$query, $params] = end($GLOBALS['restapi_test_sql']);
+
+			expect($query)->toContain($sql);
+			expect(array_slice($params, -2))->toBe([7, 'request-0001']);
+
+			if ($committed) {
+				expect($params[0])->toBe(500);
+				expect(json_decode($params[1], true)['error']['message'])->toContain('after it made its change');
+			}
+		} finally {
+			$state['key_id']     = 0;
+			$state['request_id'] = '';
+			$state['committed']  = false;
+		}
+	})->with([
+		'nothing changed: released for a retry' => [false, 'DELETE FROM plugin_restapi_requests'],
+		'changed: a retry gets the error'       => [true, 'UPDATE plugin_restapi_requests'],
+	]);
 });
 
 describe('created objects', function () {
@@ -714,6 +754,36 @@ describe('long-running operations', function () {
 
 		expect($GLOBALS['restapi_test_calls'][0][0])->toBe('exec_background');
 		expect($GLOBALS['restapi_test_calls'][0][2])->toContain('cli/restapi.php')->toContain('--run-operations');
+	});
+
+	it('starts no second worker while one is registered', function () {
+		$GLOBALS['restapi_test_settings']['path_php_binary'] = '/usr/bin/php';
+		$GLOBALS['restapi_test_db']['cell']                  = '1';
+
+		restapi_operations_kick();
+
+		expect($GLOBALS['restapi_test_calls'])->toBe([]);
+		expect(end($GLOBALS['restapi_test_sql'])[0])->toContain('FROM processes')->toContain("taskname = 'operations'");
+	});
+
+	it('runs the worker registered in the process table, and only one at a time', function () {
+		// another worker holds the registration: this one runs nothing
+		$GLOBALS['restapi_test_registry'] = false;
+
+		expect(restapi_operations_worker(60))->toBe(0);
+		expect(array_column($GLOBALS['restapi_test_calls'], 0))->toBe(['register_process_start']);
+		expect($GLOBALS['restapi_test_sql'])->toBe([]);
+
+		// registered: runs the queue, unregisters, and looks once more for work queued meanwhile
+		restapi_test_reset();
+
+		$GLOBALS['restapi_test_registry']   = [true, false];
+		$GLOBALS['restapi_test_db']['cell'] = '1';
+
+		restapi_operations_worker(60);
+
+		expect(array_column($GLOBALS['restapi_test_calls'], 0))->toBe(['register_process_start', 'unregister_process', 'register_process_start']);
+		expect(array_slice($GLOBALS['restapi_test_calls'][0], 1))->toBe(['restapi', 'operations', 0, 3600]);
 	});
 });
 

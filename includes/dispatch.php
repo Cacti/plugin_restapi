@@ -274,6 +274,12 @@ function restapi_api_main(): never {
 		$state = restapi_request_state();
 
 		try {
+			restapi_request_abandoned();
+		} catch (Throwable $e) {
+			cacti_log('WARNING: RESTAPI could not release a retry key: ' . $e->getMessage(), false, 'RESTAPI');
+		}
+
+		try {
 			restapi_usage_record(
 				(int) $state['key_id'],
 				(int) $state['user_id'],

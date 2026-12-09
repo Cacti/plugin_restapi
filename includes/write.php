@@ -630,6 +630,40 @@ function restapi_request_replay_filter(string $body, array $fields): string {
 }
 
 /**
+ * Finish a retry key its request left in progress, from the shutdown
+ * handler: a fatal error, the memory limit or a Cacti function that exits
+ * ends the request before restapi_send() records its answer, and every
+ * retry would get REQUEST_IN_PROGRESS until the daily purge. A request
+ * that changed nothing is released so a retry runs again; one that did is
+ * answered with an error that a retry repeats, so the change is not made
+ * twice.
+ *
+ * @return void
+ */
+function restapi_request_abandoned(): void {
+	$state = restapi_request_state();
+
+	if ($state['request_id'] === '') {
+		return;
+	}
+
+	$status = restapi_str(db_fetch_cell_prepared('SELECT status
+		FROM plugin_restapi_requests
+		WHERE key_id = ?
+		AND request_id = ?',
+		[$state['key_id'], $state['request_id']]));
+
+	// no row: the answer was forgotten for a retry; another status: it was recorded
+	if ($status !== '0') {
+		return;
+	}
+
+	$e = new RestApiError(500, 'INTERNAL_ERROR', $state['committed'] ? 'The request failed after it made its change; read the object before changing it again' : 'The request failed. See the Cacti log for details.');
+
+	restapi_request_finish($state['key_id'], $state['request_id'], 500, restapi_response_body(restapi_error_body($e)), $state['committed']);
+}
+
+/**
  * The body of a successful Create. Members the create handler returns as
  * extra, such as a new key's secret, are shown in this response only: with
  * a retry key, the answer kept for retries is stored here without them, so
