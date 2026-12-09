@@ -87,6 +87,13 @@ function restapi_write_definitions(): array {
 				'reindex' => ['operation' => 'device.reindex', 'description' => 'Run every data query of the device again. Long-running: returns an Operation.'],
 				'poll'    => ['operation' => 'device.poll', 'prepare' => 'restapi_device_poll_prepare', 'description' => 'Collect the device in the next poller cycle of its data collector. Long-running: returns an Operation, done once a cycle that started after the request has polled the device.'],
 			],
+			// the poller rewrites these every cycle, so a guard read before a poll would fail after it
+			'etag_ignore'   => [
+				'status', 'status_text', 'availability', 'cur_time', 'avg_time', 'min_time', 'max_time',
+				'polling_time', 'total_polls', 'failed_polls', 'status_event_count', 'status_fail_date',
+				'status_rec_date', 'status_last_error', 'snmp_sysName', 'snmp_sysDescr', 'snmp_sysLocation',
+				'snmp_sysContact', 'snmp_sysObjectID', 'snmp_sysUpTime', 'last_updated',
+			],
 		],
 		'sites' => [
 			'realm'  => ['sites.php'],
@@ -623,7 +630,9 @@ function restapi_site_update(int $id, array $values, array $current, array $ctx)
 }
 
 /**
- * Delete a site; its devices are left without a site, as in Cacti.
+ * Delete a site as sites.php does: its tree items go, its devices and
+ * discovery networks are left without a site, and the title caches of
+ * those devices follow.
  *
  * @param int                 $id      Site id.
  * @param array<string,mixed> $params  Query parameters.
@@ -633,8 +642,38 @@ function restapi_site_update(int $id, array $values, array $current, array $ctx)
  * @return void
  */
 function restapi_site_delete(int $id, array $params, array $current, array $ctx): void {
+	global $config;
+
+	include_once($config['base_path'] . '/lib/api_tree.php');
+	include_once($config['base_path'] . '/lib/utility.php');
+
+	$devices = restapi_rows(db_fetch_assoc_prepared("SELECT id
+		FROM host
+		WHERE site_id = ?
+		AND deleted = ''",
+		[$id]));
+
+	$items = restapi_rows(db_fetch_assoc_prepared('SELECT id, graph_tree_id
+		FROM graph_tree_items
+		WHERE site_id = ?',
+		[$id]));
+
 	db_execute_prepared('DELETE FROM sites WHERE id = ?', [$id]);
+
+	foreach ($items as $item) {
+		api_tree_delete_node(restapi_int($item['graph_tree_id']), 'tbranch:' . restapi_int($item['id']) . '_tsite:' . $id);
+	}
+
 	db_execute_prepared('UPDATE host SET site_id = 0 WHERE site_id = ?', [$id]);
+
+	if (db_table_exists('automation_networks')) {
+		db_execute_prepared('UPDATE automation_networks SET site_id = 0 WHERE site_id = ?', [$id]);
+	}
+
+	foreach ($devices as $device) {
+		update_data_source_title_cache_from_host(restapi_int($device['id']));
+		update_graph_title_cache_from_host(restapi_int($device['id']));
+	}
 
 	set_config_option('time_last_change_site', time());
 	set_config_option('time_last_change_site_device', time());

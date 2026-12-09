@@ -319,6 +319,19 @@ describe('retry keys', function () {
 		expect($body)->toBe(['force' => true]);
 	});
 
+	it('replays a stored answer with only what the caller may read now', function () {
+		$stored = '{"id":12,"name":"devices/12","hostname":"a.example","notes":"secret plans","hostTemplateId":3,"etag":"abc"}';
+
+		expect(restapi_request_replay_id($stored))->toBe(12);
+		expect(restapi_request_replay_id('{"id":"x1"}'))->toBe('x1');
+		expect(restapi_request_replay_id('{"id":[1]}'))->toBe('');
+		expect(restapi_request_replay_id('[]'))->toBe('');
+
+		expect(json_decode(restapi_request_replay_filter($stored, ['id', 'hostname', 'host_template_id']), true))->toBe(['id' => 12, 'name' => 'devices/12', 'hostname' => 'a.example', 'hostTemplateId' => 3, 'etag' => 'abc']);
+		expect(restapi_request_replay_filter('{}', ['id']))->toBe('{}');
+		expect(restapi_request_replay_filter('not json', ['id']))->toBe('not json');
+	});
+
 	it('shows a new key once and keeps its answer for retries without the secret', function () {
 		$state = &restapi_request_state();
 		$key   = ['id' => 9, 'name' => 'keys/9', 'display_name' => 'ci'];

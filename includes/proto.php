@@ -327,12 +327,16 @@ function restapi_proto_document(array $resources, int $user_id): string {
 
 	if ($operations) {
 		$meta .= "  // AIP-151 long-running operations.\n" .
-			"  rpc ListOperations(google.longrunning.ListOperationsRequest) returns (google.longrunning.ListOperationsResponse) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/operations\" };\n  }\n\n" .
+			"  rpc ListOperations(ListOperationsRequest) returns (ListOperationsResponse) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/operations\" };\n  }\n\n" .
 			"  rpc GetOperation(google.longrunning.GetOperationRequest) returns (google.longrunning.Operation) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n" .
 			"  rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { post: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}:cancel\" body: \"*\" };\n  }\n\n" .
 			"  rpc DeleteOperation(google.longrunning.DeleteOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { delete: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n";
 
 		$messages .= "// Metadata of a long-running operation.\nmessage OperationMetadata {\n  // What is done, such as device.reindex.\n  string verb = 1;\n  // Resource name acted on.\n  string target = 2;\n  // queued, running, succeeded, failed or cancelled.\n  string state = 3;\n  int32 progress_percent = 4;\n  bool cancel_requested = 5;\n  google.protobuf.Timestamp create_time = 6;\n  google.protobuf.Timestamp start_time = 7;\n  google.protobuf.Timestamp end_time = 8;\n}\n\n";
+
+		// the list is paged and counted like every other collection, which google.longrunning's own messages cannot carry
+		$messages .= restapi_proto_list_request('ListOperationsRequest');
+		$messages .= "message ListOperationsResponse {\n  repeated google.longrunning.Operation operations = 1;\n  string next_page_token = 2;\n  int32 total_size = 3;\n}\n\n";
 	}
 
 	foreach (['Me' => 'me', 'Version' => 'version', 'Health' => 'health', 'Timespans' => 'timespans'] as $verb => $path) {

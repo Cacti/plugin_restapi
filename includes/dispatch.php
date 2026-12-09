@@ -32,15 +32,16 @@
 /**
  * Send a JSON body with ETag support. Exits.
  *
- * @param int                  $status     HTTP status.
- * @param mixed                $data       Body data.
- * @param array<string,string> $headers    Extra headers.
- * @param string               $type       Content type.
- * @param bool                 $json_names Write member names as JSON names; false for documents with their own names (openapi.json).
+ * @param int                  $status      HTTP status.
+ * @param mixed                $data        Body data.
+ * @param array<string,string> $headers     Extra headers.
+ * @param string               $type        Content type.
+ * @param bool                 $json_names  Write member names as JSON names; false for documents with their own names (openapi.json).
+ * @param bool                 $conditional Answer a matching If-None-Match with 304; false when the ETag does not change with every member of the body.
  *
  * @return never
  */
-function restapi_send(int $status, mixed $data, array $headers = [], string $type = 'application/json', bool $json_names = true): never {
+function restapi_send(int $status, mixed $data, array $headers = [], string $type = 'application/json', bool $json_names = true, bool $conditional = true): never {
 	$body = restapi_response_body($data, $json_names);
 	$etag = isset($headers['ETag']) ? $headers['ETag'] : '"' . sha1($body) . '"';
 
@@ -69,7 +70,7 @@ function restapi_send(int $status, mixed $data, array $headers = [], string $typ
 
 		// Request headers in $_SERVER are always strings.
 		/** @var string $match */
-		if ($match !== '' && in_array($etag, array_map('trim', explode(',', $match)), true)) {
+		if ($conditional && $match !== '' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && in_array($etag, array_map('trim', explode(',', $match)), true)) {
 			http_response_code(304);
 			restapi_response_bytes(0);
 
@@ -397,7 +398,8 @@ function restapi_api_main(): never {
 			restapi_acl_hide_disabled(false);
 		}
 
-		if (isset($route['parent']) && $route['res'] !== null && $route['type'] !== 'create') {
+		// a change checks its parent after its retry key and under its lock, so a retried Delete is replayed rather than 404
+		if (isset($route['parent']) && $route['res'] !== null && $route['type'] !== 'create' && !$writing) {
 			restapi_require_child($route, $user_id);
 		}
 
@@ -534,6 +536,9 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 					if (!isset($_GET['read_mask'])) {
 						$headers['ETag'] = '"' . $data['etag'] . '"';
 					}
+
+					// the edit guard leaves out members that change on their own, so it cannot tell the client its copy is current
+					restapi_send(200, $data, $headers, 'application/json', true, !cacti_sizeof($write['etag_ignore'] ?? []));
 				}
 
 				restapi_send(200, $data, $headers);
@@ -708,6 +713,10 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type, restapi_route_target($route), $_GET, $body));
 
 		if ($stored !== null) {
+			if ($stored['status'] === 200 && $type !== 'delete') {
+				$stored['body'] = restapi_write_replay_body($route, $write, $user_id, $stored['body']);
+			}
+
 			restapi_common_headers();
 
 			foreach ($headers as $name => $value) {
@@ -783,6 +792,10 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	$lock = restapi_write_lock($name);
 
 	register_shutdown_function('restapi_write_unlock', $name, $lock);
+
+	if (isset($route['parent']) && $route['res'] !== null) {
+		restapi_require_child($route, $user_id);
+	}
 
 	$current = $get($id);
 	$etag    = restapi_etag($current, $ignore);
@@ -885,6 +898,52 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	}
 
 	throw new RestApiError(404, 'UNKNOWN_PATH', 'Unknown path');
+}
+
+/**
+ * The stored answer to a change, as it may be replayed to the caller now.
+ * The change is not made again, but the object it answered with is read
+ * again: one the caller can no longer read is refused as a Get would be,
+ * and only the members the caller may still read are replayed. An object
+ * the caller could not read when it was created is replayed with its
+ * name, id and the readable values the caller sent, as it was answered.
+ * Operations are replayed whole once their target is readable; their
+ * response is filtered whenever they are read.
+ *
+ * @param RestapiRoute $route   Route.
+ * @param RestapiWrite $write   Write definition.
+ * @param int          $user_id Caller.
+ * @param string       $body    Stored response body.
+ *
+ * @return string
+ *
+ * @throws RestApiError
+ */
+function restapi_write_replay_body(array $route, array $write, int $user_id, string $body): string {
+	$res = $route['res'];
+	$def = $route['type'] === 'write-method' ? (($write['methods'] ?? [])[$route['method'] ?? ''] ?? []) : [];
+
+	if ($res === null || !empty($def['empty'])) {
+		return $body;
+	}
+
+	$id = $route['type'] === 'create' ? restapi_request_replay_id($body) : $route['id'];
+
+	try {
+		$fresh = restapi_run_query($res, $user_id, [], [['id', 'eq', [$id]]], true)['data'];
+	} catch (RestApiError $e) {
+		if ($route['type'] !== 'create' || $e->status !== 404) {
+			throw $e;
+		}
+
+		return restapi_request_replay_filter($body, array_keys(restapi_resource_fields($res, $user_id)));
+	}
+
+	if (isset($def['operation'])) {
+		return $body;
+	}
+
+	return restapi_request_replay_filter($body, array_keys(is_array($fresh) ? $fresh : []));
 }
 
 /**

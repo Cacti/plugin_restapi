@@ -133,7 +133,11 @@ function restapi_acl_graph_sql(int $user_id): string {
 }
 
 /**
- * Subquery returning the tree ids the user may see.
+ * Subquery returning the tree ids the user may see. A change made through
+ * the API must also find a tree that is not published, as Cacti's tree
+ * editor does, so while writing (restapi_acl_hide_disabled() off) the
+ * published-only condition Cacti always adds is taken out again; the
+ * tree policies still apply.
  *
  * @param int $user_id User id.
  *
@@ -142,19 +146,26 @@ function restapi_acl_graph_sql(int $user_id): string {
 function restapi_acl_tree_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	$writing = !restapi_acl_hide_disabled();
+	$slot    = $user_id . ($writing ? ':a' : ':h');
+
+	if (isset($cache[$slot])) {
+		return $cache[$slot];
 	}
 
 	$total = 0;
 	// Cacti's PHPDoc types $sql_order as int; it is an ORDER BY fragment and '' means none. -1 means no LIMIT.
-	$sql   = get_allowed_trees(false, true, '', '', -1, $total, $user_id); // @phpstan-ignore argument.type
+	$sql   = get_allowed_trees($writing, true, '', '', -1, $total, $user_id); // @phpstan-ignore argument.type
 
 	if (!is_string($sql) || $sql === '') {
-		return $cache[$user_id] = 'SELECT 0';
+		return $cache[$slot] = 'SELECT 0';
 	}
 
-	return $cache[$user_id] = "SELECT restapi_trees.id
+	if ($writing) {
+		$sql = str_replace(['(gt.enabled="on") AND ', "WHERE enabled='on' AND ", "WHERE enabled='on'"], ['', 'WHERE ', ''], $sql);
+	}
+
+	return $cache[$slot] = "SELECT restapi_trees.id
 		FROM ($sql) AS restapi_trees";
 }
 

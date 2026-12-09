@@ -595,6 +595,41 @@ function restapi_request_finish(int $key_id, string $request_id, int $status, st
 }
 
 /**
+ * The id of the object a stored Create answered with, '' when it has none.
+ *
+ * @param string $body Stored response body.
+ *
+ * @return int|string
+ */
+function restapi_request_replay_id(string $body): int|string {
+	$data = json_decode($body, true);
+	$id   = is_array($data) ? ($data['id'] ?? '') : '';
+
+	return is_int($id) || is_string($id) ? $id : '';
+}
+
+/**
+ * A stored answer cut down to the members the caller may read now, plus
+ * the resource name and etag. A body that is not an object is kept.
+ *
+ * @param string        $body   Stored response body, with JSON names.
+ * @param array<string> $fields Fields the caller may read, by protobuf name.
+ *
+ * @return string
+ */
+function restapi_request_replay_filter(string $body, array $fields): string {
+	$data = json_decode($body, true);
+
+	if (!is_array($data) || $data === []) {
+		return $body;
+	}
+
+	$allowed = array_flip(array_merge(['name', 'etag'], restapi_json_names($fields)));
+
+	return restapi_response_body(array_intersect_key($data, $allowed), false);
+}
+
+/**
  * The body of a successful Create. Members the create handler returns as
  * extra, such as a new key's secret, are shown in this response only: with
  * a retry key, the answer kept for retries is stored here without them, so

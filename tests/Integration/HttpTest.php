@@ -549,6 +549,44 @@ describe('HTTP: changes', function () {
 
 		expect($renamed['status'])->toBe(200);
 		expect($renamed['json']['etag'])->toBe($read['json']['etag']);
+
+		// the guard leaves out the last use, so it never answers a conditional read with 304 while that moves
+		db_execute_prepared('UPDATE plugin_restapi_keys SET last_used = NOW() - INTERVAL 1 HOUR WHERE id = ?', [$GLOBALS['restapi_e2e_id']]);
+
+		expect(restapi_e2e($name, ['If-None-Match' => $read['headers']['etag']])['status'])->toBe(200);
+	});
+
+	it('replays a retried change only while its object can still be read', function () {
+		$device  = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e replay', 'hostname' => '192.0.2.194', 'availabilityMethod' => 0])['json'];
+		$headers = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+		$first   = restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes']);
+
+		expect($first['status'])->toBe(200);
+		expect(restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes'])['headers']['idempotent-replayed'] ?? '')->toBe('true');
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+
+		$gone = restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes']);
+
+		expect($gone['status'])->toBe(404);
+		expect($gone['body'])->not->toContain('e2e replay notes');
+	});
+
+	it('replays a retried Delete through a parent after the object is gone', function () {
+		$device   = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e nested delete', 'hostname' => '192.0.2.193', 'availabilityMethod' => 0])['json'];
+		$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates WHERE id NOT IN (SELECT graph_template_id FROM snmp_query_graph)');
+		$graph    = restapi_e2e('/devices/' . $device['id'] . '/graphs', [], 'POST', ['graphTemplateId' => $template])['json'];
+		$headers  = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+		$path     = '/devices/' . $device['id'] . '/graphs/' . $graph['id'];
+
+		expect(restapi_e2e($path, $headers, 'DELETE')['body'])->toBe('{}');
+
+		$again = restapi_e2e($path, $headers, 'DELETE');
+
+		expect([$again['status'], $again['body'], $again['headers']['idempotent-replayed'] ?? ''])->toBe([200, '{}', 'true']);
+		expect(restapi_e2e($path, [], 'DELETE')['status'])->toBe(404);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
 	});
 
 	it('takes a custom method\'s retry key from its body', function () {
@@ -659,7 +697,15 @@ describe('HTTP: changes', function () {
 		expect(restapi_e2e('/treeItems/' . $b['id'], [], 'PATCH', ['sortChildrenType' => 0])['status'])->toBe(200);
 		expect($children())->toBe(['x', 'y']);
 
-		restapi_e2e('/trees/' . $tree['id'], [], 'DELETE');
+		// an unpublished tree can still be changed, published again and deleted
+		$hidden = restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => false]);
+
+		expect([$hidden['status'], $hidden['json']['enabled'] ?? null])->toBe([200, false]);
+		expect(restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['title' => 'while hidden'])['status'])->toBe(200);
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => true])['json']['enabled'] ?? null)->toBeTrue();
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => false])['status'])->toBe(200);
+
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'DELETE')['status'])->toBe(200);
 		restapi_e2e('/sites/' . $site['id'], [], 'DELETE');
 	});
 

@@ -8,6 +8,11 @@
 * security: A key created with a retry key (`Idempotency-Key`, `requestId`) is no longer stored with its secret in `plugin_restapi_requests`; a retry returns the key without `key`
 * security: A key created through the API by another key takes that key's allowed networks by default, is refused with `CIDR_ESCALATION` for networks outside them, and expires no later than that key
 * security: A finished operation's `response` is its target read again with the caller's scopes, permissions and fields, so another key of the same user that may not read devices, or a user who has since lost access, no longer reads the device through `/operations`; the response is then only its type and name
+* security: A retried change is replayed only while the caller can still read its object, and with only the members they may read now, so a replay no longer returns a device whose access was removed
+* issue: A retried Delete through a parent (`/devices/{id}/graphs/{id}`) is replayed after the object is gone, instead of answering `404`; the parent is checked after the retry key, under the write lock
+* issue: A tree can be unpublished (`enabled: false`) through the API, and an unpublished tree can still be changed, published again and deleted; the tree policies still apply
+* issue: A key's Get no longer answers a conditional request with `304` while its last use changes
+* issue: `restapi.proto` lists operations with its own `ListOperationsRequest` and `ListOperationsResponse`, which carry `totalSize` and the usual paging, instead of google.longrunning's, which have no `total_size`
 * issue: A change made with a retry key keeps its answer once it has changed something, a server error included, so a retry of a Create whose read-back failed is replayed instead of creating the object again
 * issue: The `ETag` header of a Create, Update or action is the resource's `etag`, so it can be sent back as `If-Match`
 * issue: The `etag` of a key leaves out its use count, last use and last address, which every request with the key changes, so a guarded change to the calling key is no longer refused as stale

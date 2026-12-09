@@ -72,4 +72,28 @@ describe('row permissions', function () {
 		expect(restapi_acl_tree_sql(902))->toBe("SELECT restapi_trees.id\n\t\tFROM (SELECT id FROM graph_tree WHERE id IN (1, 2)) AS restapi_trees");
 		expect($GLOBALS['restapi_test_calls'])->toContain(['get_allowed_trees', '', -1]);
 	});
+
+	it('also finds unpublished trees while writing, keeping the tree policies', function (int $user, string $cacti, string $writing) {
+		$GLOBALS['restapi_test_tree_sql'] = $cacti;
+
+		restapi_acl_hide_disabled(false);
+
+		try {
+			expect(restapi_acl_tree_sql($user))->toBe($writing === 'SELECT 0' ? $writing : "SELECT restapi_trees.id\n\t\tFROM ($writing) AS restapi_trees");
+		} finally {
+			restapi_acl_hide_disabled(true);
+		}
+
+		// reads keep Cacti's published-only query, cached apart from the one for writes
+		expect(restapi_acl_tree_sql($user))->toBe($cacti === '' ? 'SELECT 0' : "SELECT restapi_trees.id\n\t\tFROM ($cacti) AS restapi_trees");
+
+		$GLOBALS['restapi_test_tree_sql'] = 'SELECT changed';
+
+		expect(restapi_acl_tree_sql($user))->not->toContain('changed');
+	})->with([
+		'tree policies' => [903, 'SELECT id, name FROM graph_tree AS gt LEFT JOIN x WHERE (gt.enabled="on") AND (uap0.user_id IS NULL)', 'SELECT id, name FROM graph_tree AS gt LEFT JOIN x WHERE (uap0.user_id IS NULL)'],
+		'no auth'       => [904, "SELECT id, name FROM graph_tree WHERE enabled='on' ", 'SELECT id, name FROM graph_tree  '],
+		'no auth where' => [905, "SELECT id, name FROM graph_tree WHERE enabled='on' AND id > 0 ", 'SELECT id, name FROM graph_tree WHERE id > 0 '],
+		'no trees'      => [906, '', 'SELECT 0'],
+	]);
 });
