@@ -312,12 +312,30 @@ function restapi_builtin_fit(array $res, array $schema): array {
 }
 
 /**
- * Paths an administrator has hidden.
+ * Paths an administrator has hidden. Paths saved before collection ids
+ * became lowerCamelCase (plugins/thold/notification-lists) are read as
+ * their current path, so a hidden collection stays hidden and the next
+ * Hide or Show saves the list in the current form.
  *
  * @return array<string>
  */
 function restapi_builtin_hidden(): array {
-	return array_values(array_filter(array_map('trim', explode(',', (string) read_config_option('restapi_builtin_hidden')))));
+	$paths = [];
+
+	foreach (array_filter(array_map('trim', explode(',', (string) read_config_option('restapi_builtin_hidden')))) as $path) {
+		$parts = explode('/', $path);
+
+		// the plugin directory keeps its own name; only the collection ids were renamed
+		foreach ($parts as $i => $part) {
+			if ($i > 1) {
+				$parts[$i] = restapi_json_name($part);
+			}
+		}
+
+		$paths[] = implode('/', $parts);
+	}
+
+	return array_values(array_unique($paths));
 }
 
 /**

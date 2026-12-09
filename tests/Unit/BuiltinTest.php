@@ -163,3 +163,14 @@ test('per user row filters are scoped to the caller', function () {
 	expect(restapi_builtin_weathermap_acl(7))->toContain('IN (0, 7)');
 	expect(restapi_builtin_intropage_acl(7))->toBe('t.user_id IN (0, 7)');
 });
+
+test('hidden paths saved before the camelCase rename still hide their collection', function () {
+	$GLOBALS['restapi_test_settings']['restapi_builtin_hidden'] = 'plugins/thold/notification-lists, plugins/syslog/alert-rules,plugins/syslog/alertRules,plugins/backup/backups';
+
+	expect(restapi_builtin_hidden())->toBe(['plugins/thold/notificationLists', 'plugins/syslog/alertRules', 'plugins/backup/backups']);
+
+	// the plugin directory keeps its name, underscores included
+	$GLOBALS['restapi_test_settings']['restapi_builtin_hidden'] = 'plugins/flow_view/dhcp-leases';
+
+	expect(restapi_builtin_hidden())->toBe(['plugins/flow_view/dhcpLeases']);
+});

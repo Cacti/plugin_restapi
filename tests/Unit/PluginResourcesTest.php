@@ -20,6 +20,16 @@ beforeEach(function (): void {
 	restapi_test_reset();
 });
 
+/**
+ * The approval table changes made so far, one line each: the statement
+ * and its parameters.
+ *
+ * @return array<int,string>
+ */
+function restapi_test_approval_changes(): array {
+	return array_map(fn (array $q): string => strtok(trim($q[0]), "\n") . ' ' . implode(',', $q[1]), $GLOBALS['restapi_test_sql']);
+}
+
 describe('plugin resources', function () {
 	it('records hook resources and serves them only once approved', function () {
 		$all = restapi_plugin_resources(true);
@@ -39,6 +49,32 @@ describe('plugin resources', function () {
 		expect(restapi_builtin_resources())->toHaveKey('plugins/backup/backups');
 		expect(restapi_registry())->toHaveKey('plugins/backup/backups');
 	});
+
+	it('carries an approval saved before the camelCase rename over to the current id', function () {
+		$approvals = restapi_plugin_resource_approvals([
+			['plugin' => 'foo', 'resource' => 'boxes', 'fingerprint' => 'fp', 'approved' => 'on', 'approved_fp' => 'fp', 'last_error' => ''],
+			['plugin' => 'foo', 'resource' => 'dhcp-leases', 'fingerprint' => 'fp', 'approved' => 'on', 'approved_fp' => 'fp', 'last_error' => ''],
+		]);
+
+		expect(array_keys($approvals))->toBe(['foo/boxes', 'foo/dhcpLeases']);
+		expect([$approvals['foo/dhcpLeases']['resource'], $approvals['foo/dhcpLeases']['approved']])->toBe(['dhcpLeases', 'on']);
+		expect(restapi_test_approval_changes())->toBe(['UPDATE plugin_restapi_plugin_resources dhcpLeases,foo,dhcp-leases']);
+	});
+
+	it('keeps the row under the current id and deletes the old one when both exist', function (string $legacy, string $current, int $approved_by) {
+		$approvals = restapi_plugin_resource_approvals([
+			['plugin' => 'foo', 'resource' => 'fooBar', 'fingerprint' => 'fp', 'approved' => $current, 'approved_fp' => $current === 'on' ? 'fp' : '', 'approved_by' => $approved_by, 'last_error' => ''],
+			['plugin' => 'foo', 'resource' => 'foo-bar', 'fingerprint' => 'fp', 'approved' => $legacy, 'approved_fp' => $legacy === 'on' ? 'fp' : '', 'approved_by' => 1, 'last_error' => ''],
+		]);
+
+		expect(array_keys($approvals))->toBe(['foo/fooBar']);
+		expect([$approvals['foo/fooBar']['resource'], $approvals['foo/fooBar']['approved']])->toBe(['fooBar', $current]);
+		expect(restapi_test_approval_changes())->toBe(['DELETE FROM plugin_restapi_plugin_resources foo,foo-bar']);
+	})->with([
+		'old approved, current never approved'  => ['on', '', 0],
+		'old approved, current revoked'         => ['on', '', 1],
+		'old unapproved, current approved'      => ['', 'on', 1],
+	]);
 
 	it('reads each table\'s columns with one query per connection', function () {
 		$schema = restapi_builtin_schema(['backups', 'restapi_missing_table'], '');
