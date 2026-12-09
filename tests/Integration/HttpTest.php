@@ -20,13 +20,18 @@
 /**
  * Make a request.
  *
- * @param string               $path    Path below the API base, or an absolute URL.
- * @param array<string,string> $headers Request headers; Authorization is added unless given.
- * @param string               $method  HTTP method.
+ * @param string                   $path    Path below the API base, or an absolute URL.
+ * @param array<string,string>     $headers Request headers; Authorization is added unless given.
+ * @param string                   $method  HTTP method.
+ * @param array<string,mixed>|null $body    JSON body.
  *
  * @return array{status:int,headers:array<string,string>,body:string,json:mixed}
  */
-function restapi_e2e(string $path, array $headers = [], string $method = 'GET'): array {
+function restapi_e2e(string $path, array $headers = [], string $method = 'GET', ?array $body = null): array {
+	if ($body !== null) {
+		$headers['Content-Type'] = 'application/json';
+	}
+
 	if (!array_key_exists('Authorization', $headers)) {
 		$headers['Authorization'] = 'Bearer ' . $GLOBALS['restapi_e2e_key'];
 	}
@@ -39,7 +44,7 @@ function restapi_e2e(string $path, array $headers = [], string $method = 'GET'):
 		}
 	}
 
-	$context = stream_context_create(['http' => ['method' => $method, 'header' => implode("\r\n", $lines), 'ignore_errors' => true, 'timeout' => 30]]);
+	$context = stream_context_create(['http' => ['method' => $method, 'header' => implode("\r\n", $lines), 'ignore_errors' => true, 'timeout' => 30, 'content' => $body === null ? '' : (string) json_encode($body)]]);
 	$url     = str_starts_with($path, 'http') ? $path : getenv('RESTAPI_E2E_BASE') . $path;
 	$body    = (string) @file_get_contents($url, false, $context);
 	$status  = 0;
@@ -76,15 +81,31 @@ beforeAll(function (): void {
 
 	$key = restapi_key_create(1, 'e2e-' . bin2hex(random_bytes(3)), 1, '*', '', 1);
 
-	$GLOBALS['restapi_e2e_id']   = is_array($key) ? $key['id'] : 0;
-	$GLOBALS['restapi_e2e_key']  = is_array($key) ? $key['token'] : '';
-	$GLOBALS['restapi_e2e_cors'] = read_config_option('restapi_cors_origins', true);
+	$GLOBALS['restapi_e2e_id']     = is_array($key) ? $key['id'] : 0;
+	$GLOBALS['restapi_e2e_key']    = is_array($key) ? $key['token'] : '';
+	$GLOBALS['restapi_e2e_cors']   = read_config_option('restapi_cors_origins', true);
+	$GLOBALS['restapi_e2e_limits'] = db_fetch_row('SELECT * FROM plugin_restapi_user_limits WHERE user_id = 1');
+
+	// these tests send bursts of requests, including concurrent ones; the per user bucket is not under test
+	db_execute("REPLACE INTO plugin_restapi_user_limits
+		(user_id, rpm, burst, blocked, notes, updated_by)
+		VALUES (1, 60000, 10000, '', 'restapi e2e tests', 1)");
 });
 
 afterAll(function (): void {
 	if (!empty($GLOBALS['restapi_e2e_id'])) {
 		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$GLOBALS['restapi_e2e_id']]);
 		set_config_option('restapi_cors_origins', (string) ($GLOBALS['restapi_e2e_cors'] ?? ''));
+		db_execute('DELETE FROM plugin_restapi_user_limits WHERE user_id = 1');
+
+		$limits = $GLOBALS['restapi_e2e_limits'] ?? [];
+
+		if (is_array($limits) && cacti_sizeof($limits)) {
+			db_execute_prepared('INSERT INTO plugin_restapi_user_limits
+				(user_id, rpm, burst, blocked, notes, updated_by)
+				VALUES (?, ?, ?, ?, ?, ?)',
+				[$limits['user_id'], $limits['rpm'], $limits['burst'], $limits['blocked'], $limits['notes'], $limits['updated_by']]);
+		}
 	}
 });
 
@@ -108,13 +129,20 @@ describe('HTTP: authentication and read-only methods', function () {
 		expect([$bad['status'], restapi_e2e_reason($bad)])->toBe([401, 'API_KEY_INVALID']);
 	});
 
-	it('answers writes with 405 UNIMPLEMENTED', function (string $method) {
+	it('answers methods the API never uses with 405 UNIMPLEMENTED', function (string $method) {
 		$response = restapi_e2e('/devices', [], $method);
 
 		expect($response['status'])->toBe(405);
 		expect($response['json']['error']['status'])->toBe('UNIMPLEMENTED');
+		expect($response['headers']['allow'])->toBe('GET, HEAD, POST, PATCH, DELETE, OPTIONS');
+	})->with(['PUT', 'TRACE']);
+
+	it('answers a method a path does not support with 405 and what it allows', function () {
+		$response = restapi_e2e('/pollers', [], 'POST', []);
+
+		expect([$response['status'], restapi_e2e_reason($response)])->toBe([405, 'METHOD_NOT_ALLOWED']);
 		expect($response['headers']['allow'])->toBe('GET, HEAD, OPTIONS');
-	})->with(['POST', 'PATCH', 'DELETE']);
+	});
 
 	it('serves the meta endpoints', function () {
 		expect(restapi_e2e('/version')['json'])->toHaveKeys(['api', 'plugin', 'cacti']);
@@ -227,6 +255,528 @@ describe('HTTP: collections added for read-only parity', function () {
 		expect($allowed['headers']['vary'])->toContain('Origin');
 		expect($other['headers'])->not->toHaveKey('access-control-allow-origin');
 		expect($preflight['status'])->toBe(204);
-		expect($preflight['headers'])->toMatchArray(['access-control-allow-methods' => 'GET, HEAD, OPTIONS', 'access-control-allow-headers' => 'Authorization, If-None-Match']);
+		expect($preflight['headers'])->toMatchArray(['access-control-allow-methods' => 'GET, HEAD, POST, PATCH, DELETE, OPTIONS', 'access-control-allow-headers' => 'Authorization, Content-Type, If-Match, If-None-Match, Idempotency-Key']);
+	});
+});
+
+describe('HTTP: changes', function () {
+	it('creates, updates with guards, and deletes a site', function () {
+		$created = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e site', 'city' => 'Toronto', 'latitude' => 43.65]);
+
+		expect($created['status'])->toBe(200);
+		expect($created['json'])->toMatchArray(['displayName' => 'e2e site', 'city' => 'Toronto', 'latitude' => 43.65]);
+
+		$name = $created['json']['name'];
+		$etag = $created['json']['etag'];
+
+		$read = restapi_e2e('/' . $name);
+
+		expect($read['json']['etag'])->toBe($etag);
+		expect($read['headers']['etag'])->toBe('"' . $etag . '"');
+
+		$updated = restapi_e2e('/' . $name, ['If-Match' => '"' . $etag . '"'], 'PATCH', ['city' => 'Ottawa']);
+
+		expect($updated['json']['city'])->toBe('Ottawa');
+		expect($updated['json']['etag'])->not->toBe($etag);
+
+		$stale = restapi_e2e('/' . $name, ['If-Match' => '"' . $etag . '"'], 'PATCH', ['city' => 'Quebec']);
+
+		expect([$stale['status'], $stale['json']['error']['status']])->toBe([412, 'FAILED_PRECONDITION']);
+
+		$stale = restapi_e2e('/' . $name, [], 'PATCH', ['city' => 'Quebec', 'etag' => $etag]);
+
+		expect([$stale['status'], $stale['json']['error']['status']])->toBe([409, 'ABORTED']);
+
+		$masked = restapi_e2e('/' . $name . '?updateMask=city,notes', [], 'PATCH', ['city' => 'Quebec', 'state' => 'ignored']);
+
+		expect($masked['json'])->toMatchArray(['city' => 'Quebec', 'notes' => '']);
+
+		// the ETag header of a change is the resource's etag, so it can be sent back as If-Match
+		expect($created['headers']['etag'])->toBe('"' . $etag . '"');
+		expect($masked['headers']['etag'])->toBe('"' . $masked['json']['etag'] . '"');
+		expect(restapi_e2e('/' . $name, ['If-Match' => $masked['headers']['etag']], 'PATCH', ['city' => 'Montreal'])['status'])->toBe(200);
+		expect(restapi_e2e('/' . $name, [], 'PATCH', ['bogus' => 1])['status'])->toBe(400);
+		expect(restapi_e2e('/' . $name, [], 'DELETE')['body'])->toBe('{}');
+		expect(restapi_e2e('/' . $name)['status'])->toBe(404);
+	});
+
+	it('replays a change made with a retry key and refuses the key for another request', function () {
+		$headers = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+		$first   = restapi_e2e('/sites', $headers, 'POST', ['displayName' => 'e2e retry']);
+		$again   = restapi_e2e('/sites', $headers, 'POST', ['displayName' => 'e2e retry']);
+
+		expect($again['status'])->toBe(200);
+		expect($again['json']['id'])->toBe($first['json']['id']);
+		expect($again['headers']['idempotent-replayed'])->toBe('true');
+		expect($first['headers'])->not->toHaveKey('idempotent-replayed');
+
+		$reused = restapi_e2e('/sites', $headers, 'POST', ['displayName' => 'something else']);
+
+		expect([$reused['status'], restapi_e2e_reason($reused)])->toBe([409, 'REQUEST_ID_REUSED']);
+
+		restapi_e2e('/' . $first['json']['name'], [], 'DELETE');
+	});
+
+	it('refuses a retry key reused for the same body under another parent', function () {
+		$tree_a  = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e retry A'])['json'];
+		$tree_b  = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e retry B'])['json'];
+		$headers = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+
+		$first  = restapi_e2e('/trees/' . $tree_a['id'] . '/items', $headers, 'POST', ['title' => 'e2e branch']);
+		$second = restapi_e2e('/trees/' . $tree_b['id'] . '/items', $headers, 'POST', ['title' => 'e2e branch']);
+
+		expect($first['status'])->toBe(200);
+		expect([$second['status'], restapi_e2e_reason($second)])->toBe([409, 'REQUEST_ID_REUSED']);
+		expect($second['headers'])->not->toHaveKey('idempotent-replayed');
+		expect(restapi_e2e('/trees/' . $tree_b['id'] . '/items')['json']['totalSize'])->toBe(0);
+
+		restapi_e2e('/trees/' . $tree_a['id'], [], 'DELETE');
+		restapi_e2e('/trees/' . $tree_b['id'], [], 'DELETE');
+	});
+
+	it('lets only one of several concurrent changes made from the same etag succeed', function () {
+		$site  = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e race', 'city' => 'Start'])['json'];
+		$multi = curl_multi_init();
+		$calls = [];
+
+		foreach (range(1, 6) as $n) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/' . $site['name']);
+
+			curl_setopt_array($call, [
+				CURLOPT_CUSTOMREQUEST  => 'PATCH',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_TIMEOUT        => 30,
+				CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $GLOBALS['restapi_e2e_key'], 'Content-Type: application/json', 'If-Match: "' . $site['etag'] . '"'],
+				CURLOPT_POSTFIELDS     => (string) json_encode(['city' => 'City ' . $n]),
+			]);
+
+			curl_multi_add_handle($multi, $call);
+
+			$calls[$n] = $call;
+		}
+
+		do {
+			$status = curl_multi_exec($multi, $running);
+
+			if ($running) {
+				curl_multi_select($multi);
+			}
+		} while ($running && $status === CURLM_OK);
+
+		$codes  = [];
+		$cities = [];
+
+		foreach ($calls as $n => $call) {
+			$codes[$n] = curl_getinfo($call, CURLINFO_RESPONSE_CODE);
+
+			if ($codes[$n] === 200) {
+				$cities[] = 'City ' . $n;
+			}
+
+			curl_multi_remove_handle($multi, $call);
+		}
+
+		curl_multi_close($multi);
+
+		// exactly one change wins; every other one read the new etag under the lock and was refused
+		expect(array_count_values($codes)[200] ?? 0)->toBe(1);
+		expect(array_values(array_diff($codes, [200, 409, 412])))->toBe([]);
+		expect(restapi_e2e('/' . $site['name'])['json']['city'])->toBe($cities[0]);
+
+		restapi_e2e('/' . $site['name'], [], 'DELETE');
+	});
+
+	it('makes a change wait for one in progress, then check its guard against what that one wrote', function () {
+		$site  = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e held', 'city' => 'Start'])['json'];
+		$token = restapi_write_lock($site['name']);
+		$multi = curl_multi_init();
+		$calls = [];
+
+		foreach (range(1, 3) as $n) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/' . $site['name']);
+
+			curl_setopt_array($call, [
+				CURLOPT_CUSTOMREQUEST  => 'PATCH',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_TIMEOUT        => 30,
+				CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $GLOBALS['restapi_e2e_key'], 'Content-Type: application/json', 'If-Match: "' . $site['etag'] . '"'],
+				CURLOPT_POSTFIELDS     => (string) json_encode(['city' => 'Stale ' . $n]),
+			]);
+
+			curl_multi_add_handle($multi, $call);
+
+			$calls[] = $call;
+		}
+
+		// let the requests reach the lock; they must still be waiting on it
+		$until = microtime(true) + 1.5;
+
+		do {
+			curl_multi_exec($multi, $running);
+			curl_multi_select($multi, 0.1);
+		} while (microtime(true) < $until);
+
+		expect($running)->toBe(3);
+
+		// the change in progress lands, then frees the object
+		db_execute_prepared("UPDATE sites SET city = 'Holder' WHERE id = ?", [$site['id']]);
+		restapi_write_unlock($site['name'], $token);
+
+		do {
+			$status = curl_multi_exec($multi, $running);
+
+			if ($running) {
+				curl_multi_select($multi);
+			}
+		} while ($running && $status === CURLM_OK);
+
+		$codes = [];
+
+		foreach ($calls as $call) {
+			$codes[] = curl_getinfo($call, CURLINFO_RESPONSE_CODE);
+
+			curl_multi_remove_handle($multi, $call);
+		}
+
+		curl_multi_close($multi);
+
+		expect($codes)->toBe([412, 412, 412]);
+		expect(restapi_e2e('/' . $site['name'])['json']['city'])->toBe('Holder');
+
+		restapi_e2e('/' . $site['name'], [], 'DELETE');
+	});
+
+	it('runs a device through its life: create, actions, operations, graphs, trees and delete', function () {
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e device', 'hostname' => '192.0.2.199', 'snmpVersion' => 2, 'snmpCommunity' => 'e2e-secret', 'availabilityMethod' => 0]);
+
+		expect($device['status'])->toBe(200);
+		expect($device['body'])->not->toContain('e2e-secret');
+
+		$id = $device['json']['id'];
+
+		expect(restapi_e2e('/devices/' . $id . ':disable', [], 'POST')['json']['disabled'])->toBeTrue();
+		expect(restapi_e2e('/devices/' . $id . ':enable', [], 'POST')['json']['disabled'])->toBeFalse();
+
+		// long-running: reindex runs on a worker, poll after the poller
+		$reindex = restapi_e2e('/devices/' . $id . ':reindex', [], 'POST');
+		$poll    = restapi_e2e('/devices/' . $id . ':poll', [], 'POST');
+
+		expect($reindex['json'])->toMatchArray(['done' => false]);
+		expect($reindex['json']['metadata'])->toMatchArray(['verb' => 'device.reindex', 'target' => 'devices/' . $id]);
+
+		restapi_operations_run(60, false);
+
+		$done = restapi_e2e('/' . $reindex['json']['name']);
+
+		expect($done['json'])->toMatchArray(['done' => true]);
+		expect($done['json']['response'])->toMatchArray(['@type' => 'type.googleapis.com/cacti.restapi.v1.Device', 'id' => $id]);
+		expect(restapi_e2e('/' . $poll['json']['name'])['json']['done'])->toBeFalse();
+
+		// the queue runner alone does not finish a poll: no poller cycle has collected the device since the request
+		restapi_operations_run(60, true);
+
+		expect(restapi_e2e('/' . $poll['json']['name'])['json']['metadata']['state'])->toBe('queued');
+
+		// a real cycle of the device's collector, started after the request, polls it; its poller_bottom finishes the operation
+		$polls = (int) db_fetch_cell_prepared('SELECT total_polls FROM host WHERE id = ?', [$id]);
+
+		sleep(2);
+		exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($GLOBALS['config']['base_path'] . '/poller.php') . ' --force 2>&1', $output, $code);
+
+		expect($code)->toBe(0);
+		expect((int) db_fetch_cell_prepared('SELECT total_polls FROM host WHERE id = ?', [$id]))->toBeGreaterThan($polls);
+		expect(restapi_e2e('/' . $poll['json']['name'])['json']['metadata']['state'])->toBe('succeeded');
+		expect(restapi_e2e('/operations?filter=' . rawurlencode('target = "devices/' . $id . '"'))['json']['totalSize'])->toBe(2);
+		expect(restapi_e2e('/' . $poll['json']['name'], [], 'DELETE')['body'])->toBe('{}');
+
+		// a graph from a template that is not a data query's
+		$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates WHERE id NOT IN (SELECT graph_template_id FROM snmp_query_graph)');
+		$graph    = restapi_e2e('/devices/' . $id . '/graphs', [], 'POST', ['graphTemplateId' => $template]);
+
+		expect($graph['status'])->toBe(200);
+		expect($graph['json'])->toMatchArray(['hostId' => $id, 'graphTemplateId' => $template]);
+
+		// a tree, a branch, the device and the graph on it
+		$tree   = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e tree']);
+		$tid    = $tree['json']['id'];
+		$branch = restapi_e2e('/trees/' . $tid . '/items', [], 'POST', ['title' => 'e2e branch']);
+
+		expect($branch['json'])->toMatchArray(['treeId' => $tid, 'type' => 'branch', 'title' => 'e2e branch']);
+		expect(restapi_e2e('/trees/' . $tid . '/items', [], 'POST', ['parentId' => $branch['json']['id'], 'hostId' => $id])['json']['type'])->toBe('device');
+		expect(restapi_e2e('/trees/' . $tid . '/items', [], 'POST', ['parentId' => $branch['json']['id'], 'localGraphId' => $graph['json']['id']])['json']['type'])->toBe('graph');
+		expect(restapi_e2e('/trees/' . $tid . '/items', [], 'POST', ['parentId' => $branch['json']['id'], 'hostId' => $id])['status'])->toBe(409);
+		expect(restapi_e2e('/treeItems/' . $branch['json']['id'], [], 'PATCH', ['parentId' => 999])['json']['error']['details'][0]['reason'])->toBe('IMMUTABLE_FIELD');
+		expect(restapi_e2e('/treeItems/' . $branch['json']['id'], [], 'PATCH', ['title' => 'renamed'])['json']['title'])->toBe('renamed');
+		expect(restapi_e2e('/treeItems/' . $branch['json']['id'], [], 'DELETE')['status'])->toBe(200);
+		expect(restapi_e2e('/trees/' . $tid . '/items')['json']['totalSize'])->toBe(0);
+		expect(restapi_e2e('/trees/' . $tid, [], 'DELETE')['status'])->toBe(200);
+
+		// a device with graphs needs force
+		$refused = restapi_e2e('/devices/' . $id, [], 'DELETE');
+
+		expect([$refused['status'], $refused['json']['error']['status'], restapi_e2e_reason($refused)])->toBe([400, 'FAILED_PRECONDITION', 'DEVICE_HAS_GRAPHS']);
+		expect(restapi_e2e('/devices/' . $id . '?force=true', [], 'DELETE')['status'])->toBe(200);
+		expect(restapi_e2e('/devices/' . $id)['status'])->toBe(404);
+		expect((int) db_fetch_cell_prepared('SELECT COUNT(*) FROM graph_local WHERE host_id = ?', [$id]))->toBe(0);
+	});
+
+	it('creates a key once with its secret, never with more scopes, and revokes it', function () {
+		$created = restapi_e2e('/keys', [], 'POST', ['displayName' => 'e2e child', 'scopes' => 'devices,keys', 'lifetimeDays' => 1]);
+
+		expect($created['status'])->toBe(200);
+		expect($created['json']['key'])->toStartWith('cacti_');
+
+		$child = ['Authorization' => 'Bearer ' . $created['json']['key']];
+
+		expect(restapi_e2e('/me', $child)['json']['key']['scopes'])->toBe(['devices', 'keys']);
+
+		$escalate = restapi_e2e('/keys', $child, 'POST', ['displayName' => 'wider', 'scopes' => '*']);
+
+		expect([$escalate['status'], restapi_e2e_reason($escalate)])->toBe([403, 'SCOPE_ESCALATION']);
+		expect(restapi_e2e('/sites', $child, 'POST', ['displayName' => 'out of scope'])['status'])->toBe(404);
+		expect(restapi_e2e('/' . $created['json']['name'] . ':revoke', [], 'POST')['json']['status'])->toBe('revoked');
+		expect(restapi_e2e('/me', $child)['status'])->toBe(401);
+
+		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$created['json']['id']]);
+	});
+
+	it('guards a change to the calling key with the etag read just before', function () {
+		$name = '/keys/' . $GLOBALS['restapi_e2e_id'];
+		$read = restapi_e2e($name);
+
+		// reading it counted a use of the key; that is no change to the key
+		$renamed = restapi_e2e($name, ['If-Match' => $read['headers']['etag']], 'PATCH', ['displayName' => $read['json']['displayName']]);
+
+		expect($renamed['status'])->toBe(200);
+		expect($renamed['json']['etag'])->toBe($read['json']['etag']);
+
+		// the guard leaves out the last use, so it never answers a conditional read with 304 while that moves
+		db_execute_prepared('UPDATE plugin_restapi_keys SET last_used = NOW() - INTERVAL 1 HOUR WHERE id = ?', [$GLOBALS['restapi_e2e_id']]);
+
+		expect(restapi_e2e($name, ['If-None-Match' => $read['headers']['etag']])['status'])->toBe(200);
+	});
+
+	it('replays a retried change only while its object can still be read', function () {
+		$device  = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e replay', 'hostname' => '192.0.2.194', 'availabilityMethod' => 0])['json'];
+		$headers = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+		$first   = restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes']);
+
+		expect($first['status'])->toBe(200);
+		expect(restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes'])['headers']['idempotent-replayed'] ?? '')->toBe('true');
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+
+		$gone = restapi_e2e('/devices/' . $device['id'], $headers, 'PATCH', ['notes' => 'e2e replay notes']);
+
+		expect($gone['status'])->toBe(404);
+		expect($gone['body'])->not->toContain('e2e replay notes');
+	});
+
+	it('refuses a stale change after a setting the API does not show has changed', function () {
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e hidden setting', 'hostname' => '192.0.2.192', 'availabilityMethod' => 0, 'snmpVersion' => 2, 'snmpCommunity' => 'e2e-one'])['json'];
+		$etag   = $device['etag'];
+
+		$first = restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $etag . '"'], 'PATCH', ['snmpCommunity' => 'e2e-two']);
+
+		expect($first['status'])->toBe(200);
+		expect($first['json']['etag'])->not->toBe($etag);
+		expect($first['body'])->not->toContain('e2e-two');
+
+		$stale = restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $etag . '"'], 'PATCH', ['snmpCommunity' => 'e2e-three']);
+
+		expect([$stale['status'], restapi_e2e_reason($stale)])->toBe([412, 'ETAG_MISMATCH']);
+		expect((string) db_fetch_cell_prepared('SELECT snmp_community FROM host WHERE id = ?', [$device['id']]))->toBe('e2e-two');
+		expect(restapi_e2e('/devices/' . $device['id'])['json']['etag'])->toBe($first['json']['etag']);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
+	it('replays a retried Delete through a parent after the object is gone', function () {
+		$device   = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e nested delete', 'hostname' => '192.0.2.193', 'availabilityMethod' => 0])['json'];
+		$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates WHERE id NOT IN (SELECT graph_template_id FROM snmp_query_graph)');
+		$graph    = restapi_e2e('/devices/' . $device['id'] . '/graphs', [], 'POST', ['graphTemplateId' => $template])['json'];
+		$headers  = ['Idempotency-Key' => 'e2e-' . bin2hex(random_bytes(8))];
+		$path     = '/devices/' . $device['id'] . '/graphs/' . $graph['id'];
+
+		expect(restapi_e2e($path, $headers, 'DELETE')['body'])->toBe('{}');
+
+		$again = restapi_e2e($path, $headers, 'DELETE');
+
+		expect([$again['status'], $again['body'], $again['headers']['idempotent-replayed'] ?? ''])->toBe([200, '{}', 'true']);
+		expect(restapi_e2e($path, [], 'DELETE')['status'])->toBe(404);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
+	it('takes a custom method\'s retry key from its body', function () {
+		$device  = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e body retry', 'hostname' => '192.0.2.197', 'availabilityMethod' => 0])['json'];
+		$body    = ['requestId' => 'e2e-' . bin2hex(random_bytes(8))];
+		$first   = restapi_e2e('/devices/' . $device['id'] . ':reindex', [], 'POST', $body);
+		$again   = restapi_e2e('/devices/' . $device['id'] . ':reindex', [], 'POST', $body);
+
+		expect($first['status'])->toBe(200);
+		expect($again['headers']['idempotent-replayed'] ?? '')->toBe('true');
+		expect($again['json']['name'])->toBe($first['json']['name']);
+		expect(restapi_e2e('/operations?filter=' . rawurlencode('target = "devices/' . $device['id'] . '"'))['json']['totalSize'])->toBe(1);
+
+		db_execute_prepared('DELETE FROM plugin_restapi_operations WHERE target = ?', ['devices/' . $device['id']]);
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
+	it('returns an operation\'s device only as the caller may read it now', function () {
+		$device  = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e op scope', 'hostname' => '192.0.2.196', 'availabilityMethod' => 0])['json'];
+		$reindex = restapi_e2e('/devices/' . $device['id'] . ':reindex', [], 'POST')['json'];
+
+		restapi_operations_run(60, false);
+
+		expect(restapi_e2e('/' . $reindex['name'])['json']['response'])->toMatchArray(['id' => $device['id'], 'hostname' => '192.0.2.196']);
+
+		// another key of the same user that may not read devices sees the operation, not the device
+		$key    = restapi_e2e('/keys', [], 'POST', ['displayName' => 'e2e operations only', 'scopes' => 'operations', 'lifetimeDays' => 1])['json'];
+		$other  = restapi_e2e('/' . $reindex['name'], ['Authorization' => 'Bearer ' . $key['key']]);
+
+		expect($other['status'])->toBe(200);
+		expect($other['json']['response'])->toBe(['@type' => 'type.googleapis.com/cacti.restapi.v1.Device', 'name' => 'devices/' . $device['id']]);
+
+		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$key['id']]);
+		db_execute_prepared('DELETE FROM plugin_restapi_operations WHERE target = ?', ['devices/' . $device['id']]);
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
+	it('acts on a disabled device through its site while the user hides disabled devices', function () {
+		$site   = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e hidden'])['json'];
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e hidden', 'hostname' => '192.0.2.195', 'availabilityMethod' => 0, 'siteId' => $site['id'], 'disabled' => true])['json'];
+		$hidden = db_fetch_cell("SELECT value FROM settings_user WHERE user_id = 1 AND name = 'hide_disabled'");
+
+		db_execute("REPLACE INTO settings_user (user_id, name, value) VALUES (1, 'hide_disabled', 'on')");
+
+		try {
+			$enabled = restapi_e2e('/sites/' . $site['id'] . '/devices/' . $device['id'] . ':enable', [], 'POST');
+		} finally {
+			if ($hidden === false || $hidden === null) {
+				db_execute("DELETE FROM settings_user WHERE user_id = 1 AND name = 'hide_disabled'");
+			} else {
+				db_execute_prepared("REPLACE INTO settings_user (user_id, name, value) VALUES (1, 'hide_disabled', ?)", [$hidden]);
+			}
+		}
+
+		expect($enabled['status'])->toBe(200);
+		expect($enabled['json']['disabled'])->toBeFalse();
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+		restapi_e2e('/sites/' . $site['id'], [], 'DELETE');
+	});
+
+	it('puts a site on a tree without a title and keeps the tree in order after changes', function () {
+		$tree = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e order', 'sortType' => 1])['json'];
+		$site = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e tree site'])['json'];
+		$item = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['siteId' => $site['id']]);
+
+		expect($item['status'])->toBe(200);
+		expect($item['json'])->toMatchArray(['type' => 'site', 'title' => 'e2e tree site']);
+
+		$b = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['title' => 'b'])['json'];
+		$a = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['title' => 'a'])['json'];
+
+		$titles = function () use ($tree): array {
+			$list = restapi_e2e('/trees/' . $tree['id'] . '/items?filter=' . rawurlencode('type = "branch"') . '&orderBy=position')['json'];
+
+			return array_column($list['treeItems'], 'title');
+		};
+
+		// a manual order the tree keeps until it is told to sort
+		db_execute_prepared('UPDATE graph_tree_items SET position = ? WHERE id = ?', [1, $b['id']]);
+		db_execute_prepared('UPDATE graph_tree_items SET position = ? WHERE id = ?', [2, $a['id']]);
+
+		expect($titles())->toBe(['b', 'a']);
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['sortType' => 2])['status'])->toBe(200);
+		expect($titles())->toBe(['a', 'b']);
+
+		// renaming a branch moves it among its sorted siblings
+		expect(restapi_e2e('/treeItems/' . $a['id'], [], 'PATCH', ['title' => 'c'])['status'])->toBe(200);
+		expect($titles())->toBe(['b', 'c']);
+
+		// a branch told to order its children manually is sorted no more; back to inherit, it is
+		$x = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['parentId' => $b['id'], 'title' => 'y'])['json'];
+		$y = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['parentId' => $b['id'], 'title' => 'x'])['json'];
+
+		$children = function () use ($tree, $b): array {
+			$list = restapi_e2e('/trees/' . $tree['id'] . '/items?filter=' . rawurlencode('parentId = ' . $b['id']) . '&orderBy=position')['json'];
+
+			return array_column($list['treeItems'], 'title');
+		};
+
+		expect($children())->toBe(['x', 'y']);
+		expect(restapi_e2e('/treeItems/' . $b['id'], [], 'PATCH', ['sortChildrenType' => 1])['status'])->toBe(200);
+
+		db_execute_prepared('UPDATE graph_tree_items SET position = ? WHERE id = ?', [1, $x['id']]);
+		db_execute_prepared('UPDATE graph_tree_items SET position = ? WHERE id = ?', [2, $y['id']]);
+
+		expect($children())->toBe(['y', 'x']);
+		expect(restapi_e2e('/treeItems/' . $b['id'], [], 'PATCH', ['sortChildrenType' => 0])['status'])->toBe(200);
+		expect($children())->toBe(['x', 'y']);
+
+		// an unpublished tree can still be changed, published again and deleted
+		$hidden = restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => false]);
+
+		expect([$hidden['status'], $hidden['json']['enabled'] ?? null])->toBe([200, false]);
+		expect(restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['title' => 'while hidden'])['status'])->toBe(200);
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => true])['json']['enabled'] ?? null)->toBeTrue();
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'PATCH', ['enabled' => false])['status'])->toBe(200);
+
+		expect(restapi_e2e('/trees/' . $tree['id'], [], 'DELETE')['status'])->toBe(200);
+		restapi_e2e('/sites/' . $site['id'], [], 'DELETE');
+	});
+
+	it('deletes a site as Cacti does: off its trees and off its devices', function () {
+		$tree   = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e site delete'])['json'];
+		$site   = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e gone'])['json'];
+		$item   = restapi_e2e('/trees/' . $tree['id'] . '/items', [], 'POST', ['siteId' => $site['id']])['json'];
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e site device', 'hostname' => '192.0.2.197', 'siteId' => $site['id'], 'availabilityMethod' => 0])['json'];
+
+		expect(restapi_e2e('/sites/' . $site['id'], [], 'DELETE')['status'])->toBe(200);
+		expect(restapi_e2e('/treeItems/' . $item['id'])['status'])->toBe(404);
+		expect(restapi_e2e('/devices/' . $device['id'])['json']['siteId'])->toBe(0);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+		restapi_e2e('/trees/' . $tree['id'], [], 'DELETE');
+	});
+
+	it('keeps a device\'s etag while the poller updates the device', function () {
+		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e etag', 'hostname' => '192.0.2.198', 'availabilityMethod' => 0])['json'];
+
+		db_execute_prepared('UPDATE host
+			SET status = 3, availability = 50, cur_time = cur_time + 7, total_polls = total_polls + 1, polling_time = 0.5
+			WHERE id = ?',
+			[$device['id']]);
+
+		$read = restapi_e2e('/devices/' . $device['id']);
+
+		expect($read['json']['etag'])->toBe($device['etag']);
+		expect(restapi_e2e('/devices/' . $device['id'], ['If-Match' => '"' . $device['etag'] . '"'], 'PATCH', ['location' => 'rack 1'])['status'])->toBe(200);
+
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
+	it('refuses changes without REST API Edit or while writes are disabled, and still serves reads', function () {
+		set_config_option('restapi_writes_enabled', '');
+
+		$disabled = restapi_e2e('/sites', [], 'POST', ['displayName' => 'x']);
+
+		set_config_option('restapi_writes_enabled', 'on');
+
+		expect([$disabled['status'], restapi_e2e_reason($disabled)])->toBe([403, 'API_WRITES_DISABLED']);
+
+		$realm = restapi_realm_id('restapi_edit.php');
+
+		db_execute_prepared('DELETE FROM user_auth_realm WHERE user_id = 1 AND realm_id = ?', [$realm]);
+
+		$denied = restapi_e2e('/sites', [], 'POST', ['displayName' => 'x']);
+		$read   = restapi_e2e('/sites');
+
+		db_execute_prepared('INSERT INTO user_auth_realm (realm_id, user_id) VALUES (?, 1)', [$realm]);
+
+		expect([$denied['status'], $denied['json']['error']['status'], restapi_e2e_reason($denied)])->toBe([403, 'PERMISSION_DENIED', 'API_EDIT_REALM_MISSING']);
+		expect($read['status'])->toBe(200);
 	});
 });

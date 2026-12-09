@@ -47,7 +47,7 @@ require_once $autoload;
 $GLOBALS['restapi_test_settings']     = [];
 $GLOBALS['restapi_test_db']           = [];
 $GLOBALS['config']                    = ['base_path' => $cacti_root, 'url_path' => '/cacti/', 'proxy_headers' => false, 'cacti_version' => $cacti_version];
-$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101];
+$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101, 'restapi_edit.php' => 163, 'tree.php' => 153, 'restapi_admin.php' => 106];
 
 if (!function_exists('__')) {
 	function __(...$args) {
@@ -312,6 +312,44 @@ if (!function_exists('db_fetch_insert_id')) {
 	}
 }
 
+if (!function_exists('db_affected_rows')) {
+	function db_affected_rows($db_conn = false) {
+		$rows = $GLOBALS['restapi_test_affected'] ?? 1;
+
+		return is_array($rows) ? (int) array_shift($GLOBALS['restapi_test_affected']) : $rows;
+	}
+}
+
+if (!function_exists('exec_background')) {
+	function exec_background($filename, $args = '', $redirect_args = '') {
+		$GLOBALS['restapi_test_calls'][] = ['exec_background', $filename, $args];
+	}
+}
+
+if (!function_exists('cacti_escapeshellarg')) {
+	function cacti_escapeshellarg($string, $quote = true) {
+		return escapeshellarg((string) $string);
+	}
+}
+
+if (!function_exists('register_process_start')) {
+	function register_process_start($tasktype, $taskname, $taskid = 0, $timeout = 300) {
+		$GLOBALS['restapi_test_calls'][] = ['register_process_start', $tasktype, $taskname, $taskid, $timeout];
+
+		$free = $GLOBALS['restapi_test_registry'] ?? true;
+
+		return is_array($free) ? (bool) array_shift($GLOBALS['restapi_test_registry']) : (bool) $free;
+	}
+}
+
+if (!function_exists('unregister_process')) {
+	function unregister_process($tasktype, $taskname, $taskid = 0, $pid = -1) {
+		$GLOBALS['restapi_test_calls'][] = ['unregister_process', $tasktype, $taskname, $taskid];
+
+		return true;
+	}
+}
+
 defined('POLLER_VERBOSITY_MEDIUM') || define('POLLER_VERBOSITY_MEDIUM', 3);
 
 defined('GT_CUSTOM') || define('GT_CUSTOM', 0);
@@ -387,7 +425,7 @@ if (!function_exists('restapi_test_reset')) {
 		$GLOBALS['restapi_test_calls'] = [];
 		$GLOBALS['restapi_test_mail']  = [];
 
-		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms']);
+		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry']);
 	}
 }
 
@@ -407,6 +445,9 @@ require_once $includes . '/openapi.php';
 require_once $includes . '/proto.php';
 require_once $includes . '/router.php';
 require_once $includes . '/export.php';
+require_once $includes . '/write.php';
+require_once $includes . '/operations.php';
+require_once $includes . '/mutations.php';
 require_once $includes . '/manifest.php';
 require_once $includes . '/cards.php';
 require_once dirname(__DIR__) . '/setup.php';

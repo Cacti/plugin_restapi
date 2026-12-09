@@ -30,6 +30,25 @@
  */
 
 /**
+ * Whether row permissions honour the user's "hide disabled devices"
+ * preference. A change made through the API must still find the device it
+ * just disabled, so writes turn the preference off for the request.
+ *
+ * @param bool|null $honour New value, or null to read.
+ *
+ * @return bool
+ */
+function restapi_acl_hide_disabled(?bool $honour = null): bool {
+	static $value = true;
+
+	if ($honour !== null) {
+		$value = $honour;
+	}
+
+	return $value;
+}
+
+/**
  * Base WHERE shared by the device and graph subqueries: skip deleted
  * devices and honour the user's "hide disabled devices" preference.
  *
@@ -40,7 +59,7 @@
 function restapi_acl_base_where(int $user_id): string {
 	$where = "WHERE ((h.id > 0 AND h.deleted = '') OR h.id IS NULL)";
 
-	if (read_user_setting('hide_disabled', false, false, $user_id) == 'on') {
+	if (restapi_acl_hide_disabled() && read_user_setting('hide_disabled', false, false, $user_id) == 'on') {
 		$where .= " AND (h.disabled = '' OR h.disabled IS NULL)";
 	}
 
@@ -57,8 +76,8 @@ function restapi_acl_base_where(int $user_id): string {
 function restapi_acl_device_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	if (isset($cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')])) {
+		return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')];
 	}
 
 	$where = restapi_acl_base_where($user_id);
@@ -67,7 +86,7 @@ function restapi_acl_device_sql(int $user_id): string {
 		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
-	return $cache[$user_id] = "SELECT DISTINCT h.id
+	return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')] = "SELECT DISTINCT h.id
 		FROM host AS h
 		LEFT JOIN graph_local AS gl
 		ON h.id = gl.host_id
@@ -88,8 +107,8 @@ function restapi_acl_device_sql(int $user_id): string {
 function restapi_acl_graph_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	if (isset($cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')])) {
+		return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')];
 	}
 
 	$where = restapi_acl_base_where($user_id);
@@ -102,7 +121,7 @@ function restapi_acl_graph_sql(int $user_id): string {
 		$where = get_policy_where((int) read_config_option('graph_auth_method'), get_policies($user_id), $where);
 	}
 
-	return $cache[$user_id] = "SELECT gl.id
+	return $cache[$user_id . (restapi_acl_hide_disabled() ? ':h' : ':a')] = "SELECT gl.id
 		FROM graph_templates_graph AS gtg
 		INNER JOIN graph_local AS gl
 		ON gl.id = gtg.local_graph_id
@@ -114,7 +133,11 @@ function restapi_acl_graph_sql(int $user_id): string {
 }
 
 /**
- * Subquery returning the tree ids the user may see.
+ * Subquery returning the tree ids the user may see. A change made through
+ * the API must also find a tree that is not published, as Cacti's tree
+ * editor does, so while writing (restapi_acl_hide_disabled() off) the
+ * published-only condition Cacti always adds is taken out again; the
+ * tree policies still apply.
  *
  * @param int $user_id User id.
  *
@@ -123,19 +146,26 @@ function restapi_acl_graph_sql(int $user_id): string {
 function restapi_acl_tree_sql(int $user_id): string {
 	static $cache = [];
 
-	if (isset($cache[$user_id])) {
-		return $cache[$user_id];
+	$writing = !restapi_acl_hide_disabled();
+	$slot    = $user_id . ($writing ? ':a' : ':h');
+
+	if (isset($cache[$slot])) {
+		return $cache[$slot];
 	}
 
 	$total = 0;
 	// Cacti's PHPDoc types $sql_order as int; it is an ORDER BY fragment and '' means none. -1 means no LIMIT.
-	$sql   = get_allowed_trees(false, true, '', '', -1, $total, $user_id); // @phpstan-ignore argument.type
+	$sql   = get_allowed_trees($writing, true, '', '', -1, $total, $user_id); // @phpstan-ignore argument.type
 
 	if (!is_string($sql) || $sql === '') {
-		return $cache[$user_id] = 'SELECT 0';
+		return $cache[$slot] = 'SELECT 0';
 	}
 
-	return $cache[$user_id] = "SELECT restapi_trees.id
+	if ($writing) {
+		$sql = str_replace(['(gt.enabled="on") AND ', "WHERE enabled='on' AND ", "WHERE enabled='on'"], ['', 'WHERE ', ''], $sql);
+	}
+
+	return $cache[$slot] = "SELECT restapi_trees.id
 		FROM ($sql) AS restapi_trees";
 }
 

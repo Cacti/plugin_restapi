@@ -121,6 +121,54 @@ function restapi_table_definitions(): array {
 
 	$tables['plugin_restapi_plugin_resources'] = $data;
 
+	$data              = [];
+	$data['columns'][] = ['name' => 'id',               'type' => 'int(10)',      'unsigned' => true, 'NULL' => false, 'auto_increment' => true];
+	$data['columns'][] = ['name' => 'user_id',          'type' => 'int(10)',      'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][] = ['name' => 'key_id',           'type' => 'int(10)',      'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][] = ['name' => 'verb',             'type' => 'varchar(64)',  'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'target',           'type' => 'varchar(255)', 'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'params',           'type' => 'text',         'NULL' => true];
+	$data['columns'][] = ['name' => 'state',            'type' => 'varchar(16)',  'NULL' => false, 'default' => 'queued'];
+	$data['columns'][] = ['name' => 'progress',         'type' => 'tinyint(3)',   'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][] = ['name' => 'cancel_requested', 'type' => 'char(2)',      'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'result',           'type' => 'mediumtext',   'NULL' => true];
+	$data['columns'][] = ['name' => 'error',            'type' => 'text',         'NULL' => true];
+	$data['columns'][] = ['name' => 'created',          'type' => 'datetime',     'NULL' => false];
+	$data['columns'][] = ['name' => 'started',          'type' => 'datetime',     'NULL' => true];
+	$data['columns'][] = ['name' => 'ended',            'type' => 'datetime',     'NULL' => true];
+	$data['primary']   = ['id'];
+	$data['keys'][]    = ['name' => 'user_id', 'columns' => ['user_id']];
+	$data['keys'][]    = ['name' => 'state', 'columns' => ['state']];
+	$data['type']      = 'InnoDB';
+	$data['comment']   = 'REST API long-running operations (AIP-151)';
+
+	$tables['plugin_restapi_operations'] = $data;
+
+	$data              = [];
+	$data['columns'][] = ['name' => 'key_id',      'type' => 'int(10)',      'unsigned' => true, 'NULL' => false];
+	$data['columns'][] = ['name' => 'request_id',  'type' => 'varchar(128)', 'NULL' => false];
+	$data['columns'][] = ['name' => 'fingerprint', 'type' => 'char(64)',     'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'status',      'type' => 'smallint(5)',  'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][] = ['name' => 'response',    'type' => 'mediumtext',   'NULL' => true];
+	$data['columns'][] = ['name' => 'created',     'type' => 'datetime',     'NULL' => false];
+	$data['primary']   = ['key_id', 'request_id'];
+	$data['keys'][]    = ['name' => 'created', 'columns' => ['created']];
+	$data['type']      = 'InnoDB';
+	$data['comment']   = 'REST API write requests by retry key (Idempotency-Key, AIP-155)';
+
+	$tables['plugin_restapi_requests'] = $data;
+
+	$data              = [];
+	$data['columns'][] = ['name' => 'name',    'type' => 'varchar(191)', 'NULL' => false];
+	$data['columns'][] = ['name' => 'token',   'type' => 'char(32)',     'NULL' => false, 'default' => ''];
+	$data['columns'][] = ['name' => 'expires', 'type' => 'datetime',     'NULL' => false];
+	$data['primary']   = ['name'];
+	$data['keys'][]    = ['name' => 'expires', 'columns' => ['expires']];
+	$data['type']      = 'InnoDB';
+	$data['comment']   = 'REST API write locks: one change at a time per object, so update guards hold';
+
+	$tables['plugin_restapi_locks'] = $data;
+
 	return $tables;
 }
 

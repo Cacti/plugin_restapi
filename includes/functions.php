@@ -72,6 +72,7 @@ function restapi_defaults(): array {
 		'restapi_builtin_plugins'     => 'on',
 		'restapi_public_path'         => '',
 		'restapi_cors_origins'        => '',
+		'restapi_writes_enabled'      => 'on',
 	];
 }
 
@@ -458,7 +459,9 @@ function restapi_scopes_normalize(array|string $scopes): string {
 }
 
 /**
- * True when a key's scope list grants a resource.
+ * True when a key's scope list grants a resource. A collection whose items
+ * are parts of another object (a tree's items, a data source's items) is
+ * granted with its parent's scope.
  *
  * @param string $scopes Stored scope list.
  * @param string $scope  Resource scope, e.g. devices or plugin:apcupsd.
@@ -477,7 +480,9 @@ function restapi_scope_allows(string $scopes, string $scope): bool {
 		}, $item);
 	}, explode(',', $scopes));
 
-	return in_array($scope, $granted, true);
+	$parents = ['treeItems' => 'trees', 'dataSourceItems' => 'dataSources'];
+
+	return in_array($scope, $granted, true) || (isset($parents[$scope]) && in_array($parents[$scope], $granted, true));
 }
 
 /**
@@ -564,6 +569,50 @@ function restapi_ip_allowed(string $ip, string $cidrs): bool {
 }
 
 /**
+ * True when every network of a list lies inside one of the networks of
+ * another, so a key limited to the first list is never usable from more
+ * places than one limited to the second. An empty outer list allows any
+ * network.
+ *
+ * @param string $cidrs Normalised comma separated list to check; empty means any network.
+ * @param string $outer Normalised comma separated list it must stay within.
+ *
+ * @return bool
+ */
+function restapi_cidrs_within(string $cidrs, string $outer): bool {
+	if (trim($outer) === '') {
+		return true;
+	}
+
+	if (trim($cidrs) === '') {
+		return false;
+	}
+
+	foreach (explode(',', $cidrs) as $cidr) {
+		[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+
+		$inside = false;
+
+		foreach (explode(',', $outer) as $range) {
+			$range_bits = (int) array_pad(explode('/', trim($range), 2), 2, '')[1];
+
+			// a network at least as narrow whose address falls in the range lies wholly inside it
+			if ((int) $bits >= $range_bits && restapi_ip_allowed($net, $range)) {
+				$inside = true;
+
+				break;
+			}
+		}
+
+		if (!$inside) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
  * Create and store a new key for a user.
  *
  * @param int    $user_id      Owner.
@@ -573,10 +622,11 @@ function restapi_ip_allowed(string $ip, string $cidrs): bool {
  * @param string $cidrs        Normalised CIDR allowlist.
  * @param int    $created_by   Acting user.
  * @param int    $rotated_from Previous key id when renewing.
+ * @param string $expires_max  Latest expiry (Y-m-d H:i:s), '' for none.
  *
  * @return array{id:int,token:string}|false
  */
-function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0): array|false {
+function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0, string $expires_max = ''): array|false {
 	$cfg    = restapi_config();
 	$pepper = restapi_pepper();
 
@@ -613,10 +663,20 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 		$name = __('API Key', 'restapi');
 	}
 
+	$expires = 'DATE_ADD(NOW(), INTERVAL ? DAY)';
+	$params  = [$user_id, $name, $key['prefix'], restapi_key_hash($key['secret'], $pepper), $cfg['current'], $scopes, $cidrs, $created_by, $days];
+
+	if ($expires_max !== '') {
+		$expires  = 'LEAST(' . $expires . ', CAST(? AS DATETIME))';
+		$params[] = $expires_max;
+	}
+
+	$params[] = $rotated_from;
+
 	db_execute_prepared('INSERT INTO plugin_restapi_keys
 		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from)
-		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, DATE_ADD(NOW(), INTERVAL ? DAY), ?)',
-		[$user_id, $name, $key['prefix'], restapi_key_hash($key['secret'], $pepper), $cfg['current'], $scopes, $cidrs, $created_by, $days, $rotated_from]);
+		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?)',
+		$params);
 
 	$id = (int) db_fetch_insert_id();
 
@@ -760,6 +820,40 @@ function restapi_plugin_status_names(): array {
 }
 
 /**
+ * Name of the file a new key is downloaded as: cacti-api-key-<name>.env.
+ *
+ * @param string $name Key name.
+ *
+ * @return string
+ */
+function restapi_key_filename(string $name): string {
+	$slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
+
+	return 'cacti-api-key' . ($slug === '' ? '' : '-' . substr($slug, 0, 40)) . '.env';
+}
+
+/**
+ * Contents of the file a new key is downloaded as, in .env form for
+ * scripts and tools that read environment files.
+ *
+ * @param string $name  Key name.
+ * @param string $token The key.
+ * @param string $base  API base URL.
+ *
+ * @return string
+ */
+function restapi_key_file(string $name, string $token, string $base): string {
+	$name = (string) preg_replace('/[\r\n]+/', ' ', $name);
+
+	return '# Cacti REST API key "' . $name . '", created ' . date('Y-m-d H:i T') . "\n" .
+		"# Cacti shows a key only once. Keep this file in a password manager or a secrets\n" .
+		"# store, never in version control. If it is lost, renew or revoke the key under\n" .
+		"# API > My API Keys.\n" .
+		'CACTI_API_URL=' . $base . "\n" .
+		'CACTI_API_KEY=' . $token . "\n";
+}
+
+/**
  * ACL of the keys collection: a caller only ever sees its own keys.
  *
  * @param int $user_id Caller.
@@ -768,6 +862,18 @@ function restapi_plugin_status_names(): array {
  */
 function restapi_acl_own_keys(int $user_id): string {
 	return 'k.user_id = ' . $user_id;
+}
+
+/**
+ * ACL of the operations collection: REST API administrators see every
+ * operation, others only their own.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_acl_own_operations(int $user_id): string {
+	return restapi_user_has_realm($user_id, ['restapi_admin.php']) ? '1 = 1' : 'o.user_id = ' . $user_id;
 }
 
 /**
@@ -1060,6 +1166,18 @@ function restapi_maintenance(bool $force = false): void {
 	db_execute('DELETE FROM plugin_restapi_keys
 		WHERE (revoked = "on" AND revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
 		OR (expires IS NOT NULL AND expires < DATE_SUB(NOW(), INTERVAL 90 DAY))');
+
+	// retry keys answer repeats for a day; finished operations stay a week
+	db_execute('DELETE FROM plugin_restapi_requests
+		WHERE created < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+
+	db_execute("DELETE FROM plugin_restapi_operations
+		WHERE state IN ('succeeded', 'failed', 'cancelled')
+		AND ended < DATE_SUB(NOW(), INTERVAL 7 DAY)");
+
+	// write locks left by a request that died
+	db_execute('DELETE FROM plugin_restapi_locks
+		WHERE expires < NOW()');
 
 	restapi_send_reminders();
 }

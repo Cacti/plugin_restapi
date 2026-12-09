@@ -121,10 +121,11 @@ describe('OpenAPI document', function () {
 		expect($spec['paths']['/plugins/{id}']['get']['parameters'][0]['schema'])->toBe(['type' => 'string', 'pattern' => '^[a-z0-9_]{1,64}$']);
 	});
 
-	it('keeps every referenced schema through the response scrubber', function () {
-		$spec = restapi_scrub(restapi_openapi_spec(1));
+	it('resolves every referenced schema, and keeps write-only credentials out of what is read', function () {
+		$spec = restapi_openapi_spec(1);
+		$json = (string) json_encode($spec, JSON_UNESCAPED_SLASHES);
 
-		preg_match_all('~"#/components/(schemas|responses)/([^"]+)"~', (string) json_encode($spec, JSON_UNESCAPED_SLASHES), $refs, PREG_SET_ORDER);
+		preg_match_all('~"#/components/(schemas|responses)/([^"]+)"~', $json, $refs, PREG_SET_ORDER);
 
 		expect($refs)->not->toBeEmpty();
 
@@ -133,7 +134,49 @@ describe('OpenAPI document', function () {
 		}
 
 		expect(array_keys($spec['components']['schemas']['DeviceList']['properties']))->toBe(['devices', 'nextPageToken', 'totalSize']);
-		expect($GLOBALS['restapi_test_log'] ?? [])->each->not->toContain('scrubbed');
+
+		// the response body sends the document as it is: no renaming, no scrubbing
+		expect(json_decode(restapi_response_body($spec, false), true))->toBe(json_decode($json, true));
+
+		$create = $spec['paths']['/devices']['post']['requestBody']['content']['application/json']['schema']['properties'];
+
+		expect($create['snmpCommunity'])->toMatchArray(['type' => 'string', 'writeOnly' => true]);
+		expect($spec['components']['schemas']['Device']['properties'])->not->toHaveKey('snmpCommunity');
+	});
+
+	it('describes Create, Update, Delete, custom methods and operations', function () {
+		$spec    = restapi_openapi_spec(1);
+		$devices = $spec['paths']['/devices'];
+		$device  = $spec['paths']['/devices/{id}'];
+
+		expect($devices['post']['requestBody']['content']['application/json']['schema']['required'])->toBe(['description', 'hostname']);
+		expect(array_column($devices['post']['parameters'], 'name'))->toBe(['Idempotency-Key', 'requestId']);
+		expect($devices['post']['responses'])->toHaveKeys(['200', '403', '409']);
+
+		expect(array_column($device['patch']['parameters'], 'name'))->toBe(['id', 'updateMask', 'If-Match', 'Idempotency-Key', 'requestId']);
+		expect($device['patch']['requestBody']['content']['application/json']['schema']['properties'])->toHaveKeys(['etag', 'hostTemplateId', 'snmpCommunity']);
+		expect($spec['paths']['/trees/{id}/items']['post']['requestBody'])->toBeArray();
+		expect($spec['paths']['/treeItems/{id}']['patch']['requestBody']['content']['application/json']['schema']['properties'])->not->toHaveKey('parentId');
+		expect($device['patch']['responses'])->toHaveKey('412');
+		expect(array_column($device['delete']['parameters'], 'name'))->toContain('force')->toContain('etag');
+		expect($device['delete']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Empty']);
+
+		expect($spec['paths']['/devices/{id}:reindex']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Operation']);
+		expect($spec['paths']['/devices/{id}:disable']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Device']);
+		expect($spec['paths']['/trees/{id}/items']['post']['requestBody']['content']['application/json']['schema']['properties'])->not->toHaveKey('treeId')->toHaveKey('title');
+		expect($spec['paths']['/keys']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/KeyCreated']);
+		expect($spec['components']['schemas']['KeyCreated'])->toMatchArray(['additionalProperties' => false]);
+		expect($spec['components']['schemas']['KeyCreated']['properties']['key'])->toMatchArray(['type' => 'string', 'readOnly' => true]);
+		expect($spec['components']['schemas']['KeyCreated']['properties'])->toHaveKeys(array_keys($spec['components']['schemas']['Key']['properties']));
+		expect($spec['components']['schemas']['Key']['properties'])->not->toHaveKey('key');
+		expect($spec['paths']['/sites']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Site']);
+		expect($spec['paths']['/graphs/{id}'])->toHaveKey('delete')->not->toHaveKey('patch');
+		expect($spec['paths']['/dataTemplates'])->not->toHaveKey('post');
+
+		expect($spec['components']['schemas']['Device']['properties']['etag'])->toMatchArray(['readOnly' => true]);
+		expect($spec['components']['schemas']['Operation']['properties'])->toHaveKeys(['name', 'metadata', 'done', 'error', 'response']);
+		expect($spec['paths']['/operations/{id}:cancel']['post']['responses']['200']['content']['application/json']['schema'])->toBe(['$ref' => '#/components/schemas/Empty']);
+		expect($spec['info']['description'])->toContain('Idempotency-Key')->toContain('If-Match');
 	});
 });
 
@@ -192,6 +235,40 @@ describe('protobuf description', function () {
 			->toContain('optional string display_name = 3;')
 			->toContain('optional google.protobuf.Timestamp last_updated = ')
 			->toContain('rpc GetMe(google.protobuf.Empty) returns (google.protobuf.Struct)');
+	});
+
+	it('describes changes as Create, Update, Delete, custom and Operations rpcs', function () {
+		$proto = restapi_proto_spec(1);
+
+		expect($proto)->toContain("rpc CreateDevice(CreateDeviceRequest) returns (Device) {\n    option (google.api.http) = {\n      post: \"/v1/devices\"\n      body: \"device\"")
+			->toContain('rpc UpdateDevice(UpdateDeviceRequest) returns (Device)')
+			->toContain('patch: "/v1/{device.name=devices/*}" body: "device"')
+			->toContain("message DeleteDeviceRequest {\n  string name = 1 [")
+			->toContain('bool force = 3;')
+			->toContain("rpc ReindexDevice(ReindexDeviceRequest) returns (google.longrunning.Operation) {\n    option (google.api.http) = { post: \"/v1/{name=devices/*}:reindex\" body: \"*\" };\n    option (google.longrunning.operation_info) = {\n      response_type: \"Device\"")
+			->toContain('rpc DisableDevice(DisableDeviceRequest) returns (Device)')
+			->toContain('additional_bindings { post: "/v1/{parent=trees/*}/items" body: "tree_item" }')
+			->toContain('optional string snmp_community = ')
+			->toContain('[(google.api.field_behavior) = INPUT_ONLY]')
+			->toContain('optional string description = 3 [(google.api.field_behavior) = REQUIRED];')
+			->toContain('[(google.api.field_behavior) = OUTPUT_ONLY]')
+			->toContain('(google.api.field_behavior) = IMMUTABLE')
+			->toContain('string etag = ')
+			->toContain('rpc GetOperation(google.longrunning.GetOperationRequest) returns (google.longrunning.Operation)')
+			->toContain("rpc ListOperations(ListOperationsRequest) returns (ListOperationsResponse) {\n    option (google.api.http) = { get: \"/v1/operations\" };")
+			->toContain("message ListOperationsResponse {\n  repeated google.longrunning.Operation operations = 1;\n  string next_page_token = 2;\n  int32 total_size = 3;\n}")
+			->toContain("message ListOperationsRequest {\n  // AIP-160 filter.\n  string filter = 1;")
+			->not->toContain('google.longrunning.ListOperationsResponse')
+			->toContain('rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty)')
+			->toContain('message OperationMetadata {')
+			->toContain('import "google/longrunning/operations.proto";')
+			->toMatch('/message Key \{.*?\n  optional string key = \d+ \[\(google\.api\.field_behavior\) = OUTPUT_ONLY\];\n\}/s')
+			->toContain("  // The new API key. Shown this once; store it safely. Set only in the answer to\n  // Create.\n  optional string key = ")
+			->not->toContain('message Operation {')
+			->not->toContain('rpc CreateGraphTemplate');
+
+		// only the key carries a member set by Create alone
+		expect(substr_count($proto, 'Set only in the answer to'))->toBe(1);
 	});
 
 	it('binds a child\'s Get and custom methods to its parents as well', function () {

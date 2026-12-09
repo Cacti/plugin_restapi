@@ -68,6 +68,13 @@ describe('scopes', function () {
 		expect(restapi_scope_allows('graphs', 'plugin:graphs'))->toBeFalse();
 	});
 
+	it('grants the items of a tree or data source with the parent scope', function () {
+		expect(restapi_scope_allows('graphs,trees', 'treeItems'))->toBeTrue();
+		expect(restapi_scope_allows('data-sources', 'dataSourceItems'))->toBeTrue();
+		expect(restapi_scope_allows('treeItems', 'trees'))->toBeFalse();
+		expect(restapi_scope_allows('graphs', 'treeItems'))->toBeFalse();
+	});
+
 	it('still honours keys scoped before collection ids became camelCase', function () {
 		expect(restapi_scope_allows('graphs,data-sources', 'dataSources'))->toBeTrue();
 		expect(restapi_scope_allows('graphs,data-sources', 'dataTemplates'))->toBeFalse();
@@ -97,4 +104,39 @@ describe('network allowlists', function () {
 		'ipv4 vs ipv6 list'     => ['10.0.0.1', '2001:db8::/32', false],
 		'garbage address'       => ['nope', '10.0.0.0/8', false],
 	]);
+
+	it('tells whether every network of a list lies inside another list', function (string $cidrs, string $outer, bool $within) {
+		expect(restapi_cidrs_within($cidrs, $outer))->toBe($within);
+	})->with([
+		'any outer'            => ['0.0.0.0/0', '', true],
+		'any inner'            => ['', '10.0.0.0/8', false],
+		'narrower inside'      => ['10.1.0.0/16,10.2.3.4/32', '10.0.0.0/8', true],
+		'same range'           => ['10.0.0.0/8', '10.0.0.0/8', true],
+		'wider than outer'     => ['10.0.0.0/7', '10.0.0.0/8', false],
+		'everything'           => ['0.0.0.0/0', '10.0.0.0/8', false],
+		'one of two outside'   => ['10.1.0.0/16,192.168.0.0/24', '10.0.0.0/8', false],
+		'second outer range'   => ['192.168.1.0/24', '10.0.0.0/8,192.168.0.0/16', true],
+		'ipv6 inside'          => ['2001:db8:1::/48', '2001:db8::/32', true],
+		'ipv4 in ipv6 outer'   => ['10.0.0.0/8', '2001:db8::/32', false],
+	]);
+});
+
+describe('key download', function () {
+	it('names the file after the key, safely', function () {
+		expect(restapi_key_filename('Grafana Prod #2'))->toBe('cacti-api-key-grafana-prod-2.env');
+		expect(restapi_key_filename('../../etc/passwd'))->toBe('cacti-api-key-etc-passwd.env');
+		expect(restapi_key_filename('***'))->toBe('cacti-api-key.env');
+		expect(strlen(restapi_key_filename(str_repeat('a', 100))))->toBe(strlen('cacti-api-key-.env') + 40);
+	});
+
+	it('writes the URL and key as environment variables with storage advice', function () {
+		$file = restapi_key_file("ci\nINJECTED=1", 'cacti_1a2b3c4d_' . str_repeat('x', 43), 'https://cacti.example.com/cacti/api/v1');
+
+		expect($file)->toStartWith('# Cacti REST API key "ci INJECTED=1", created ')
+			->toContain("CACTI_API_URL=https://cacti.example.com/cacti/api/v1\n")
+			->toContain('CACTI_API_KEY=cacti_1a2b3c4d_' . str_repeat('x', 43) . "\n")
+			->toContain('password manager')
+			->toContain('never in version control');
+		expect(preg_match_all('/^[A-Z_]+=/m', $file))->toBe(2);
+	});
 });

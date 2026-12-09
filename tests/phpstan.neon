@@ -41,15 +41,26 @@ parameters:
         # A field of a resource after restapi_normalize_resource().
         RestapiField: 'array{type: string, description: string, realm: array<string>, ops: array<string>, sort: bool, search: bool, sql?: string, link?: string, source?: string, enum?: array<int|string>}'
         # A resource after restapi_normalize_resource().
-        RestapiResource: 'array{name: string, path: string, scope: string, plugin: string, title: string, description: string, realm: array<string>, acl: array{device?: string, graph?: string, tree?: string, site?: string, device_allow_zero?: bool}, where: string, children: array<string, array{resource: string, field: string}>, cost: int, item: bool, connection: string, fields: array<string, RestapiField>, default_fields: array<string>, default_sort: string, schema: string, tag?: string, from?: string, id?: string, key?: array<string>|string, handler?: callable-string, acl_callback?: callable-string, id_pattern?: string, _builtin?: bool, _approved?: bool, _reason?: string, _hidden?: bool, _errors?: array<string>, _dropped?: array<string>, _fingerprint?: string}'
+        RestapiResource: 'array{name: string, path: string, scope: string, plugin: string, title: string, description: string, realm: array<string>, acl: array{device?: string, graph?: string, tree?: string, site?: string, device_allow_zero?: bool}, where: string, children: array<string, array{resource: string, field: string}>, cost: int, item: bool, connection: string, fields: array<string, RestapiField>, default_fields: array<string>, default_sort: string, schema: string, tag?: string, from?: string, id?: string, key?: array<string>|string, handler?: callable-string, acl_callback?: callable-string, id_pattern?: string, row_format?: string, _builtin?: bool, _approved?: bool, _reason?: string, _hidden?: bool, _errors?: array<string>, _dropped?: array<string>, _fingerprint?: string}'
         # A node of a parsed AIP-160 filter (restapi_filter_parse()).
         RestapiFilterNode: 'array{op: "and"|"or", args: array<int, array<string, mixed>>}|array{op: "not", arg: array<string, mixed>}|array{op: "text", value: string}|array{op: "cmp", field: string, cmp: string, value: mixed}'
         # State of the filter parser (restapi_filter_expression() and friends).
         RestapiFilterState: 'array{tokens: array<int, array{0: string, 1: string, 2: int}>, pos: int, terms: int, fields: array<string, RestapiField>}'
         # A resolved request path (restapi_route()); RestapiItemRoute is one whose resource is known, RestapiChildRoute one addressed through its parent.
-        RestapiRoute: 'array{type: string, res: RestapiResource|null, id: int|string, child: string, cost: int, label: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
-        RestapiItemRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
-        RestapiChildRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, parent: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        # method is the custom method of a write-method route; parent is also set for a Create under a parent (POST trees/3/items).
+        RestapiRoute: 'array{type: string, res: RestapiResource|null, id: int|string, child: string, cost: int, label: string, method?: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        RestapiItemRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, method?: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        RestapiChildRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, method?: string, parent: array{res: RestapiResource, id: int|string, field: string, child: string}}'
+        # State of the current request (restapi_request_state()).
+        RestapiRequestState: 'array{key_id: int, user_id: int, label: string, ip: string, start: float, request_id: string, committed: bool}'
+        # A writable field of a write definition (restapi_write_definitions()).
+        RestapiWriteField: 'array{type: string, required?: bool, create_only?: bool, input_only?: bool, default?: scalar, max?: int, min?: int|float, max_value?: int|float, enum?: array<int|string>, pattern?: string, description?: string}'
+        # A custom method of a write definition: a handler, or a long-running operation.
+        RestapiWriteMethod: 'array{handler?: callable-string, operation?: string, prepare?: callable-string, empty?: bool, description?: string}'
+        # What can be changed in a collection and how (restapi_write_definitions()).
+        RestapiWrite: 'array{realm?: array<string>, fields: array<string, RestapiWriteField>, create?: callable-string, update?: callable-string, delete?: callable-string, delete_params?: array<string>, authorize?: callable-string, methods?: array<string, RestapiWriteMethod>, etag_ignore?: array<string>, guard_sql?: string, create_extra?: array<string, array{type: string, description: string}>}'
+        # The handler of an operation verb (restapi_operation_handlers()): the function that does the work and whether it waits for a poller cycle.
+        RestapiOperationHandler: 'array{handler: callable, after_poll: bool}'
         # A graph export column (restapi_export_columns_from_items()).
         RestapiExportColumn: 'array{name: string, legend: string, item_type: string, stacked: bool, data_source: string, consolidation_function: string, cdef: string|null, graph_item_id: int}'
         # The result of Cacti's rrdtool_function_xport().

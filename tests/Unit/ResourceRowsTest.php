@@ -30,7 +30,7 @@
  * @return array<string,mixed>
  */
 function restapi_test_builtin_res(array $extra = []): array {
-	return $extra + ['plugin' => 'backup', 'realm' => ['restapi'], 'fields' => ['id' => [], 'name' => []], '_reason' => '', '_hidden' => false, '_dropped' => []];
+	return $extra + ['plugin' => 'backup', 'realm' => ['restapi'], 'fields' => ['id' => [], 'display_name' => []], '_reason' => '', '_hidden' => false, '_dropped' => []];
 }
 
 /**
@@ -59,12 +59,12 @@ describe('plugin resource rows', function () {
 			->and($rows[1]['detail'])->toContain('size')
 			->and($rows[2]['detail'])->toBe('Table missing')
 			->and($rows[1]['realm'])->toBe('restapi')
-			->and($rows[1]['fields'])->toBe('id, name');
+			->and($rows[1]['fields'])->toBe('id, displayName');
 	});
 
 	it('labels hook resources with the plugin publisher and their approval state', function () {
 		$published = [
-			'plugins/testplugin/approved' => ['realm' => ['restapi'], 'fields' => ['id' => []]],
+			'plugins/testplugin/approved' => ['realm' => ['restapi'], 'fields' => ['id' => [], 'battery_charge' => []]],
 			'plugins/testplugin/changed'  => ['realm' => ['restapi']],
 			'plugins/testplugin/invalid'  => ['realm' => ['restapi']],
 			'plugins/testplugin/pending'  => ['realm' => ['restapi']],
@@ -91,7 +91,7 @@ describe('plugin resource rows', function () {
 				'plugins/testplugin/invalid'  => 'invalid',
 				'plugins/testplugin/pending'  => 'pending',
 			])
-			->and($rows[1]['fields'])->toBe('id')
+			->and($rows[1]['fields'])->toBe('id, batteryCharge')
 			->and($rows[3]['realm'])->toBe('')
 			->and($rows[4]['detail'])->toBe('Bad field');
 	});

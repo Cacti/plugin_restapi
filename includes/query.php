@@ -549,6 +549,11 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 		$query['page_size'] = 1;
 	}
 
+	// a resource with its own response shape (operations) always reads every field
+	if (!empty($res['row_format'])) {
+		$query['fields'] = array_keys($fields);
+	}
+
 	if (!empty($res['handler'])) {
 		$context = new RestApiContext($user_id, $res, array_merge($forced, $hints['filters']), $hints['search']);
 		$rows    = call_user_func($res['handler'], $context);
@@ -623,6 +628,10 @@ function restapi_run_query(array $res, int $user_id, array $params, array $force
 		foreach ($rows as $row) {
 			$data[] = restapi_add_name(restapi_format_row($row, $fields, $query['fields']), $res);
 		}
+	}
+
+	if (!empty($res['row_format']) && is_callable($res['row_format'])) {
+		$data = array_map($res['row_format'], $data);
 	}
 
 	if ($single) {

@@ -1,22 +1,73 @@
 # Cacti REST API Plugin (`restapi`)
 
-A **read-only** API for Cacti 1.2.32 and later that follows Google's [API Improvement Proposals](https://google.aip.dev/) (resource names, AIP-160 filters, page tokens, `google.rpc.Status` errors) in the gRPC HTTP/JSON transcoding style. It is described by an **OpenAPI 3.1** document and a **proto3** file, and browsable through interactive documentation that follows the active Cacti theme.
+An API for Cacti 1.2.32 and later that follows Google's [API Improvement Proposals](https://google.aip.dev/) (resource names, AIP-160 filters, page tokens, `google.rpc.Status` errors) in the gRPC HTTP/JSON transcoding style. It is described by an **OpenAPI 3.1** document and a **proto3** file, and browsable through interactive documentation that follows the active Cacti theme.
 
-* `GET`, `HEAD` and `OPTIONS` only. `POST`, `PUT`, `PATCH` and `DELETE` are refused with `405` (`UNIMPLEMENTED`) before Cacti is even loaded.
-* Every request runs as a real Cacti user. Realm permissions decide which resources a caller sees, and Cacti's graph, device, template and tree policies decide which rows.
-* Each resource publishes an explicit list of columns. Secrets such as SNMP communities and passwords, database credentials and data input values are never selectable, filterable or returned.
-* Users create, renew and revoke their own API keys under **API > My API Keys** (also on **Profile > API Keys**).
-* Rate limits work at two levels, per user and system wide, plus a failed authentication budget per client address.
-* Everything lives in its own **API** top tab: documentation, column reference and graph export help for every API user, plus usage, keys, limits, plugin resources and status for administrators.
-* **Built-in support for 27 Cacti plugins** (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap, NPC and more): their data is served as soon as the plugin is enabled, with no change to that plugin. See [Built-in plugin support](#built-in-plugin-support).
-* Other plugins can publish their own resources without changing this plugin (see [docs/PLUGIN_DEVELOPERS.md](docs/PLUGIN_DEVELOPERS.md)).
-
-To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
+To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab). What is planned next is in the [roadmap](ROADMAP.md).
 
 ![The API > Usage dashboard: request rates against the limits, burst tokens, throttling and errors](docs/images/api-usage.png)
 
+## Features
+
+### Standards based and predictable
+
+* Designed to Google's API Improvement Proposals: every collection is listed, read, filtered, sorted and paged the same way, so learning one teaches all of them. See [Querying](#querying).
+* Self describing: an OpenAPI 3.1 document and a proto3 file, generated for the calling user, ready for client generators, Postman, gRPC gateways and AI tools.
+* Interactive documentation inside Cacti (**API > Endpoints**), in your Cacti theme, with a console to try requests. See [Documentation pages](#documentation-pages).
+* Clear, machine-readable errors: every error has a stable `reason`, names the field at fault and says when to retry.
+
+### Powerful queries without custom code
+
+* Filters such as `status = 1 AND description:core*` or `lastUpdated >= "2026-12-01"`, sorting on several fields, and free text search.
+* Ask for only the fields you need (`readMask`) and page through large results with signed page tokens; `totalSize` tells you how many rows match. See [Paging and row limits](#paging-and-row-limits).
+* Follow relationships: `/sites/3/devices`, `/devices/12/graphs`, `/trees/1/items`.
+* Graphs as PNG or SVG, and graph data as JSON or CSV, using Cacti's own time spans. See [Graph data export](#graph-data-export).
+* Conditional requests (`ETag`, `If-None-Match`) make repeated polling nearly free.
+
+### Safe automation of changes
+
+* Create, update and delete devices, sites, trees, tree items, graphs and API keys through Cacti's own functions, with the same effects as in the UI. Enable, disable, reindex or poll a device. See [Making changes](#making-changes).
+* Update guards (`If-Match`, `etag`) stop you overwriting someone else's change.
+* Retry keys (`Idempotency-Key`): repeating a request after a timeout never creates a duplicate.
+* Slow work such as a reindex returns an operation you can poll or cancel; the Cacti poller finishes it.
+* Nothing can be changed unless an administrator grants **REST API Edit**, on top of Cacti's own permission for the object, and one setting turns every change off.
+
+### Secure by design
+
+* API keys only, stored as a peppered HMAC-SHA256 hash. A key is shown once, with **Copy** and **Download**; renew it with a grace period or revoke it at once. See [API keys](#api-keys).
+* A key can be limited to some resources (for example graphs only, or one plugin) and to some networks.
+* Every request runs as a real Cacti user, with that user's realm, device, graph, template and tree permissions. An object the caller may not see answers `404`, so its existence is not revealed. See [Permissions](#permissions).
+* Credentials such as SNMP communities and passwords are never returned, and a final scrubber removes anything that looks like a secret. See [Security model](#security-model).
+* HTTPS is required by default, other web sites are refused by default ([CORS](#calling-from-web-pages-cors)), and each client address has a failed authentication budget.
+
+### Protects your Cacti server
+
+* Rate limits at two levels, per user and system wide, with the standard `RateLimit-*` and `Retry-After` headers. See [Rate limits](#rate-limits).
+* Every request is capped at a maximum number of rows.
+* Expensive calls, such as graph images and exports, cost more.
+
+### Visibility for administrators
+
+* Everything lives in its own **API** tab, see [The API tab](#the-api-tab):
+  * a status dashboard showing whether the API is healthy;
+  * who is calling, how often, how fast and with which errors, by user, endpoint and client address;
+  * per user limits and blocking, and every key in one list.
+* Graph the API's own traffic, response time and keys in Cacti. See [Graphing the API in Cacti](#graphing-the-api-in-cacti).
+* Expiry reminders by email, and hourly housekeeping.
+
+### Works with your plugins
+
+* Read access to 27 Cacti plugins out of the box, including Thold, Syslog, Monitor, MacTrack, HMIB and Weathermap. It adapts to the installed version of each plugin and needs no change to the plugin. See [Built-in plugin support](#built-in-plugin-support).
+* Any other plugin can publish its own data with one hook. restapi provides permissions, querying, documentation and rate limits, and an administrator approves each resource before it is served. See [Extending the API from other plugins](#extending-the-api-from-other-plugins).
+
+### Easy to run
+
+* No extra services: it runs inside Cacti, on its PHP and database.
+* Short URLs (`/cacti/api/v1/...`), key management from the command line, a validator for plugin resources, and a health endpoint. See [Command line](#command-line).
+* Translated into every language Cacti supports.
+
 ## Contents
 
+* [Features](#features)
 * [Requirements](#requirements)
 * [Installation](#installation)
 * [The pepper file: config.php](#the-pepper-file-configphp)
@@ -27,6 +78,7 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 * [Querying](#querying)
   * [Paging and row limits](#paging-and-row-limits)
   * [Graph data export](#graph-data-export)
+* [Making changes](#making-changes)
 * [Resources and columns](#resources-and-columns)
 * [Built-in plugin support](#built-in-plugin-support)
 * [Rate limits](#rate-limits)
@@ -38,6 +90,8 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 * [Command line](#command-line)
 * [Security model](#security-model)
 * [Extending the API from other plugins](#extending-the-api-from-other-plugins)
+* [Translations](#translations)
+* [Roadmap](#roadmap)
 * [Development](#development)
 
 ## Requirements
@@ -216,6 +270,9 @@ The API never grants more than the Cacti UI does:
 | Key scope covers the resource | key scopes | `404` |
 | Row permissions (devices, graphs, trees, sites) | `get_policies()`, `get_policy_where()`, `get_allowed_trees()`, the user's *hide disabled* setting | the row is not returned and not counted |
 | Field realm (for example device `notes` needs the Devices realm) | resource definition | `400 Unknown field` |
+| Changes only: *Allow Changes Through the API* is on | Settings > REST API | `403` (`API_WRITES_DISABLED`) |
+| Changes only: holds *REST API Edit* (General Administration) | realms | `403` (`API_EDIT_REALM_MISSING`) |
+| Changes only: holds Cacti's edit permission for the object (Devices, Sites, Trees, Graphs) and, for trees, Cacti's per-tree authorization | realms, `cacti_authorize_resource()` | `403` (`EDIT_PERMISSION_MISSING`) |
 
 The interactive documentation and `/v1/openapi.json` use the same checks, so each user's documentation lists only what that user can call.
 
@@ -229,15 +286,17 @@ curl -H "Authorization: Bearer cacti_1a2b3c4d_..." https://cacti.example.com/cac
 
 Under **Profile > API Keys** (or **API > My API Keys**) a user can:
 
-* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**.
-* **Renew** a key. This issues a replacement with the same name, scopes and networks. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
+* **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`; the `trees` scope also covers tree items and `dataSources` covers data source items) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**, with **Copy** and **Download** buttons. *Download* saves a `cacti-api-key-<name>.env` file holding `CACTI_API_URL` and `CACTI_API_KEY`. The browser builds the file, so the key is not sent to the server again. Cacti stores only a hash of the key and cannot show it again. Keep it in a password manager or a secrets store. If it is lost, renew the key.
+* **Renew** a key. This issues a replacement with the same name, scopes and networks, shown once in the same way. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
 * **Revoke** a key immediately.
+
+Renew, Revoke and other changes made from the API tab ask for confirmation in a dialog first.
 
 Owners get an email reminder before a key expires (*Expiry Reminder*, default 14 days) if their account has an email address. Administrators can revoke any key, and can create keys from the command line (useful for service accounts).
 
 ## Querying
 
-All paths are below `.../plugins/restapi/api.php/v1`. The API follows Google's [API Improvement Proposals](https://google.aip.dev/) (AIP) for read-only resource-oriented APIs, in the same HTTP/JSON form a gRPC service has behind gRPC transcoding. JSON members use lowerCamelCase JSON names, as the proto3 JSON mapping and Google's own APIs do (`hostTemplateId`, `nextPageToken`); collection ids are lowerCamelCase too (`dataSources`, `graphTemplates`, [AIP-122](https://google.aip.dev/122)). As with gRPC transcoding, requests may also use the protobuf (snake_case) names: `page_size` works like `pageSize`, and `host_template_id` like `hostTemplateId` in `filter`, `orderBy` and `readMask`; sending both spellings of one parameter is refused with `DUPLICATE_PARAMETER`. A protobuf description of everything the caller may see is at `/restapi.proto`.
+All paths are below `.../plugins/restapi/api.php/v1`. The API follows Google's [API Improvement Proposals](https://google.aip.dev/) (AIP) for resource-oriented APIs, in the same HTTP/JSON form a gRPC service has behind gRPC transcoding. JSON members use lowerCamelCase JSON names, as the proto3 JSON mapping and Google's own APIs do (`hostTemplateId`, `nextPageToken`); collection ids are lowerCamelCase too (`dataSources`, `graphTemplates`, [AIP-122](https://google.aip.dev/122)). As with gRPC transcoding, requests may also use the protobuf (snake_case) names: `page_size` works like `pageSize`, and `host_template_id` like `hostTemplateId` in `filter`, `orderBy` and `readMask`; sending both spellings of one parameter is refused with `DUPLICATE_PARAMETER`. A protobuf description of everything the caller may see is at `/restapi.proto`.
 
 | Method | Path | AIP |
 |---|---|---|
@@ -313,7 +372,10 @@ Because AIP-122 reserves `name` for the resource name, a column called `name` (s
 | 401 | `UNAUTHENTICATED` | `API_KEY_MISSING`, `API_KEY_INVALID`, `API_KEY_EXPIRED`, `API_KEY_REVOKED`, `API_KEY_ADDRESS_DENIED`, `ACCOUNT_DISABLED`, `ACCOUNT_BLOCKED`, `API_REALM_MISSING` |
 | 403 | `PERMISSION_DENIED` | `HTTPS_REQUIRED` |
 | 404 | `NOT_FOUND` | `UNKNOWN_COLLECTION`, `RESOURCE_NOT_FOUND`, `UNKNOWN_METHOD`, `UNKNOWN_PATH`, `NO_ITEM_ENDPOINT` |
-| 405 | `UNIMPLEMENTED` | `METHOD_NOT_ALLOWED` (any write method) |
+| 403 | `PERMISSION_DENIED` | `API_WRITES_DISABLED`, `API_EDIT_REALM_MISSING`, `EDIT_PERMISSION_MISSING`, `SCOPE_ESCALATION` |
+| 405 | `UNIMPLEMENTED` | `METHOD_NOT_ALLOWED` (the path does not support the method; the `Allow` header lists those it does) |
+| 409 | `ABORTED` / `ALREADY_EXISTS` | `ETAG_MISMATCH` (body etag), `REQUEST_ID_REUSED`, `REQUEST_IN_PROGRESS`, `CONCURRENT_UPDATE` / `ALREADY_EXISTS` |
+| 412 | `FAILED_PRECONDITION` | `ETAG_MISMATCH` (If-Match) |
 | 429 | `RESOURCE_EXHAUSTED` | `RATE_LIMIT_EXCEEDED` (metadata `limit`: `user` or `system`), `AUTH_FAILURES_EXCEEDED` |
 | 500 | `INTERNAL` | `INTERNAL_ERROR`, `QUERY_FAILED`, `RENDER_FAILED`, `EXPORT_FAILED` |
 | 501 / 503 | `UNIMPLEMENTED` / `UNAVAILABLE` | `RENDERING_UNAVAILABLE` / `API_DISABLED`, `API_NOT_CONFIGURED` |
@@ -414,6 +476,41 @@ curl -g -H "Authorization: Bearer $KEY" \
 ```
 
 The summary members correspond one to one to the CSV header lines (Title, Vertical Label, Start Date, End Date, Step, Total Rows, Expected Rows, Missing Rows, Graph ID, Host ID, Nth Percentile, Summation). `date` uses the CSV's `Y-m-d H:i:s` format in the server time zone (`timezone`); `timestamp` is unix time. Unknown values (`NaN` in the CSV) are `null`. Legends are trimmed of RRDtool's alignment padding.
+
+## Making changes
+
+Accounts that hold **REST API Edit** (under General Administration in User Management; the admin account has it after installation) can change Cacti through the API, within Cacti's own edit permission for each kind of object:
+
+| Collection | Create (`POST`) | Update (`PATCH`) | Delete | Actions (`POST`) | Cacti permission |
+|---|---|---|---|---|---|
+| `devices` | yes, also `/sites/{id}/devices` | yes | yes; with graphs only with `force=true` | `:enable`, `:disable`, `:reindex`, `:poll` | Devices |
+| `sites` | yes | yes | yes (its devices are left without a site) | | Sites |
+| `trees` | yes | yes | yes, with its items | | Trees, and Cacti's per-tree authorization |
+| `treeItems` | yes, usually as `/trees/{id}/items` | title, sorting, grouping | yes (a branch with its contents) | | Trees |
+| `graphs` | yes, also `/devices/{id}/graphs` | | yes; `keepDataSources=true` keeps its data sources | | Graphs |
+| `keys` | yes, for yourself, never with more scopes or networks than the calling key nor outliving it; the secret is returned once | name | revokes | `:revoke` | REST API User |
+| `operations` | | | yes, once done | `:cancel` | REST API User |
+
+```sh
+# Create a device; the body takes JSON or snake_case names
+curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: 6f1c2b0e-7c55-4a3e-9d2a-1e8f0b6c9a10' \
+  -d '{"description": "core-sw2", "hostname": "10.0.0.2", "hostTemplateId": 3, "snmpVersion": 2, "snmpCommunity": "s3cret"}' \
+  https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices
+
+# Change it only if nobody else changed it since it was read
+curl -X PATCH -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'If-Match: "<etag>"' \
+  -d '{"location": "Rack 4"}' https://cacti.example.com/cacti/plugins/restapi/api.php/v1/devices/31
+```
+
+* **Create** ([AIP-133](https://google.aip.dev/133)) returns the new object. Required fields, types and limits are in the OpenAPI document; values Cacti itself refuses come back as `INVALID_VALUE` naming the field.
+* **Update** ([AIP-134](https://google.aip.dev/134)) changes the fields in the body. With `updateMask=location,notes` it changes exactly those fields, resetting a masked field that the body leaves out (or sends as `null`) to its default. A reset value must pass the same checks as a value sent, so a field whose empty value it cannot take, such as `snmpTimeout`, is refused with `INVALID_VALUE`; `updateMask=*` leaves write-only fields (SNMP credentials) alone unless the body sends them. Members that cannot be changed, such as `name`, `id` and `etag`, are ignored, so a client can send back what it read ([AIP-203](https://google.aip.dev/203)); a field fixed at creation (`treeItems` `parentId`) refuses a different value with `IMMUTABLE_FIELD`.
+* **Delete** ([AIP-135](https://google.aip.dev/135)) returns `{}`.
+* **Update guards** ([AIP-154](https://google.aip.dev/154)): every object that can be changed has an `etag`, also sent as the `ETag` header of a Get. Send it back as `If-Match` (a mismatch is `412 FAILED_PRECONDITION`) or as the `etag` member of the body (a mismatch is `409 ABORTED`) and the change only happens if the object is unchanged. Changes to one object are made one at a time: reading it, checking the guard and changing it happen under a write lock, so of two changes sent from the same etag only the first succeeds and the second sees what the first wrote. A change that waits more than 5 seconds for another one gets `409 CONCURRENT_UPDATE` with `Retry-After`. The lock covers changes made through the API, not edits made in the Cacti UI at the same moment.
+* **Retry keys** ([AIP-155](https://google.aip.dev/155)): send `Idempotency-Key` (or `requestId=`) with any change. A retry with the same key and request returns the first answer, marked `Idempotent-Replayed: true`, instead of changing anything again; the same key with a different request, including the same body sent to another object or under another parent (`/trees/3/items` and `/trees/4/items`), is `REQUEST_ID_REUSED`. Keys are kept for a day. The secret of a key created with `POST /v1/keys` is in the first answer only: a retry returns the key without its `key` member, and the secret is never stored with the retry key.
+* **Long-running operations** ([AIP-151](https://google.aip.dev/151)): `:reindex` and `:poll` answer at once with an `Operation` (`operations/7`). Poll `GET /v1/operations/7` until `done` is true; it then holds the device in `response`, or an `error`. A reindex starts straight away in a background worker. A poll completes once a cycle of the device's own data collector that started after the request has polled the device: a cycle already running when the request arrived does not count, as it may have passed the device already. It fails if the device is disabled (`400 FAILED_PRECONDITION`, `DEVICE_DISABLED`) or deleted first, or if no cycle collects it within an hour. `POST /v1/operations/7:cancel` stops one; `GET /v1/operations` lists yours (administrators see all). The Cacti poller also runs anything queued, and finished operations are kept for a week.
+
+Administrators can switch every change off under **Settings > REST API > Allow Changes Through the API**; reads keep working.
 
 ## Resources and columns
 
@@ -536,7 +633,7 @@ The screenshots below use the *deepness* theme. The API tab follows whichever Ca
 
 ![API > Status: configuration, API keys, last hour, rate limits, plugin resources and maintenance cards](docs/images/api-status.png)
 
-**Usage** answers "who is calling the API, and how hard?" for the chosen window. The cards compare the peak and average request rates with the system limit and show the burst tokens left. The **Throttling and Errors** card turns red when requests fail. In this example a client sent 25 requests with a bad key: every one of them counts as an error and appears under *(unauthenticated)*, so a misconfigured client is easy to spot.
+**Usage** answers "who is calling the API, and how hard?" for the chosen window. The cards compare the peak and average request rates with the system limit and show the burst tokens left. The **Throttling and Errors** card turns red when requests fail. In this example a client kept sending a bad key: every one of those requests counts as an error and appears under *(unauthenticated)*, and once the address used up its failed authentication budget the rest were throttled, so a misconfigured client is easy to spot.
 
 ![API > Usage: system summary, peak and average rate against the limit, burst tokens left, throttling and errors, and requests per minute](docs/images/api-usage.png)
 
@@ -546,13 +643,15 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 **Limits** sets how many rows a request may return (see [Paging and row limits](#paging-and-row-limits)) and the per user rate limit overrides. A screenshot is in that section.
 
-**Plugin Resources** lists every resource published for another plugin, filtered by plugin and publisher. The **Fields** column lists exactly which columns are exposed. Built-in definitions (*Publisher: API*) are served as soon as their plugin is enabled and read *N/A* under *Approved*. **Hide** removes a resource from the API without disabling the plugin.
+**Plugin Resources** lists every resource published for another plugin, filtered by plugin and publisher. The **Fields** column lists exactly which columns are exposed, under the names clients use. Built-in definitions (*Publisher: API*) are served as soon as their plugin is enabled and read *N/A* under *Approved*. **Hide** removes a resource from the API without disabling the plugin.
 
-![API > Plugin Resources: built-in resources for apcupsd, audit, flowview, hmib and intropage with their fields and status](docs/images/api-plugin-resources.png)
+![API > Plugin Resources: built-in resources for apcupsd, audit, backup, evidence, gexport, hmib and intropage with their fields and status](docs/images/api-plugin-resources.png)
 
-**My API Keys** is where every API user manages their own keys. A key has a name, a lifetime up to the administrator's maximum, its scopes, and optionally the networks it may be used from. Leave *All resources I can see* checked for a key that follows the user's Cacti permissions. Otherwise choose individual core objects and plugins, so that, for example, a Grafana key can read only graphs. The secret is shown once, when the key is created.
+**My API Keys** is where every API user manages their own keys. A key has a name, a lifetime up to the administrator's maximum, its scopes, and optionally the networks it may be used from. Leave *All resources I can see* checked for a key that follows the user's Cacti permissions. Otherwise choose individual core objects and plugins, so that, for example, a Grafana key can read only graphs and trees. The secret is shown once, when the key is created or renewed, with **Copy** and **Download** buttons and a ready-to-run example. Renew and Revoke ask for confirmation first.
 
 ![API > My API Keys: the key list and the Create an API Key form with lifetime, scopes and allowed networks](docs/images/api-my-api-keys.png)
+
+![A new API key, shown once, with Copy and Download buttons and a curl example](docs/images/api-new-key.png)
 
 **Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the AIP-160 comparators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `read_mask=`, `filter=` and `order_by=` parameters.
 
@@ -562,7 +661,9 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 
 **API > Endpoints** renders the caller's OpenAPI document with [RapiDoc](https://github.com/rapi-doc/RapiDoc) (MIT, vendored in `assets/rapidoc`, no CDN). RapiDoc runs in a shadow DOM inside the normal Cacti page, and its colours and fonts are read from the active Cacti theme at load time. Any theme, including custom ones, is followed without per-theme configuration.
 
-To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway.
+To try requests, click **Authenticate** and paste one of your keys. The page never sends the Cacti session cookie to the API, and the API ignores it anyway. The key is kept only while the page is open; it is not stored in the browser.
+
+![API > Endpoints: List Devices with the readMask help open, showing every field it accepts](docs/images/api-endpoints.png)
 
 Each request parameter has a caret next to its name that opens and folds its help: the description, the allowed values (for example the fields `readMask` accepts) and any limits, all shown below the input rather than beside it. Help starts folded, like the help boxes on the other API tabs, and the browser remembers per parameter name (`restapi.help.param.<name>` in local storage) which help you opened, so opening `filter` once keeps it open on every collection and on later visits.
 
@@ -575,17 +676,20 @@ php plugins/restapi/cli/restapi.php --revoke-key=<id> [--reason=<text>]
 php plugins/restapi/cli/restapi.php --validate        # plugin resources: hook published and built-in
 php plugins/restapi/cli/restapi.php --maintenance     # run the hourly housekeeping now
 php plugins/restapi/cli/restapi.php --docs            # print the column reference as Markdown
+php plugins/restapi/cli/restapi.php --run-operations  # run queued long-running operations now
 ```
 
 ## Security model
 
-* **Read only.** Writes are refused before Cacti is bootstrapped. No code path changes Cacti data. The only tables the API writes to are its own usage, bucket and key bookkeeping.
+* **Changes are opt-in and permissioned.** Nobody can change anything through the API without *REST API Edit*, which only the admin account holds after installation, plus Cacti's own edit permission for the object; *Allow Changes Through the API* turns every change off at once. Changes go through Cacti's own functions (`api_device_save()`, `api_tree_item_save()`, `create_complete_graph_from_template()`, ...) so they have the same effects as in the UI, and each is written to the Cacti log (`RESTAPI event=write action=... name=... user=... key=...`).
+* **Write-only secrets.** SNMP credentials can be set when creating or updating a device but are never returned.
+* **No CSRF exposure.** Cacti's CSRF check is deferred for `api.php` because API requests carry a bearer key and never a session cookie, so there is nothing for a forged cross-site request to ride on.
 * **No sessions.** API requests use a no-op session handler and never create a Cacti session or cookie. A Cacti session cookie alone is rejected, so the API cannot be driven by cross-site requests.
 * **Allowlisted output.** Each resource lists its columns explicitly. Nothing is selected with `*`. Field names and SQL are checked against a sensitive-name pattern (passwords, passphrases, communities, tokens, secrets, privacy and auth protocol settings, SNMPv3 users and contexts, engine ids, database credentials, and similar). The response serializer also removes any member matching that pattern as a last line of defence.
 * **Injection safe.** Clients never supply SQL fragments. Field, operator and sort names are validated against the registry, and values are bound as prepared statement parameters.
 * **Hashed keys.** Keys are hashed with HMAC-SHA256 and a pepper kept outside the database, compared in constant time. Prefixes allow indexed lookups, and a hash is computed even for unknown prefixes.
 * **HTTPS by default**, with `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-cache` on responses.
-* **Audit trail.** Key creation, renewal and revocation, limit changes and approvals are written to the Cacti log with the acting user.
+* **Audit trail.** Every change, key creation, renewal and revocation, limit changes and approvals are written to the Cacti log with the acting user.
 
 ## Extending the API from other plugins
 
@@ -600,6 +704,10 @@ The resource definition, validation rules, the permission helpers available to h
 ## Translations
 
 The interface is translated into every language Cacti supports, and follows the user's Cacti language when *Language Support* is enabled under **Configuration > Settings > General**. The catalogs live in `locales/po/<locale>.po` and are compiled to `locales/LC_MESSAGES/<locale>.mo`. They started as machine translations; corrections are welcome through Cacti's Weblate. After changing translatable strings, run `locales/build_gettext.sh` to refresh `cacti.pot`, merge it into every catalog and rebuild the `.mo` files. API responses are not translated, so clients can rely on them.
+
+## Roadmap
+
+[ROADMAP.md](ROADMAP.md) lists what the API does not do yet, roughly in the order users are likely to ask for it: a native gRPC endpoint, webhooks, changes to more of Cacti, batch calls, multi-graph data, and writes for plugin resources. Issues and pull requests that take an item on are welcome.
 
 ## Development
 
