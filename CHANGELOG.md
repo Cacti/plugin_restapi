@@ -1,6 +1,6 @@
 ## ChangeLog
 
---- 1.3.0 ---
+--- 1.3 ---
 
 * security: Changes through the API need the new REST API Edit realm (General Administration) plus Cacti's own edit realm for the object and its per-tree authorization; key scopes still apply, a key cannot create a key with wider scopes, Allow Changes Through the API (Settings > REST API) turns every change off, and every change is written to the Cacti log with the user and key
 * security: SNMP credentials can be written but are never returned (`writeOnly` in OpenAPI, `INPUT_ONLY` in the proto)
@@ -93,7 +93,7 @@
 * feature: Translation template `locales/po/cacti.pot` and translations for all 42 Cacti locales, machine translated as a starting point for review in Weblate
 * feature: README screenshot tour of the API tab, with images in `docs/images/`
 
---- 1.2.0 ---
+--- 1.2 ---
 
 * feature: New API top tab with API Documentation, Column Reference, Graph Export and My API Keys for every API user, and Usage, All Keys, Limits, Plugin Resources and Status for administrators; the Utilities menu entries are gone, and `docs.php`, `restapi_keys.php` and `restapi_admin.php` redirect to the matching sub-tab
 * feature: Built-in plugin support for 27 Cacti plugins (alarmmanager, apcupsd, audit, backup, evidence, flowview, gexport, gpsmap, hmib, intropage, mactrack, maint, mikrotik, monitor, npc, reportit, routerconfigs, servcheck, slowlog, stream, syslog, tags, thold, topx, weathermap, webseer, wmi), served as soon as the plugin is enabled; definitions are fitted to the installed schema on every request, keep credentials and payloads out, follow each plugin's realms and per-user rules, and use the plugin's own database connection for syslog and flowview
@@ -101,14 +101,14 @@
 * feature: Resource definitions may set `item => false` (collection only, for tables without a single integer key) and `key` (extra stable sort columns)
 * feature: Apache and nginx short URL rules in the README and on API > Status, filled in for the installation
 
---- 1.1.0 ---
+--- 1.1 ---
 
 * feature: Graph data export matching Cacti's Export Graph CSV (`graph_xport.php`): `GET /graphs/{id}/data` returns the same summary and rows, as JSON or as the identical CSV with `format=csv`
 * feature: Time selection by Cacti time span (`timespan=last_day`, `prev_week`, ... anchored at the last poller run, or `anchor=now`), by explicit `start`/`end`, or the user's default time span; `GET /timespans` lists them, and graph images accept the same parameters
 * feature: Column selection with `columns=col1,col3`; `GET /graphs/{id}/columns` and `GET /graphTemplates/{id}/columns` list the export columns, and the new Graph Export documentation page shows them per graph template
 * feature: Short URLs: links and the OpenAPI servers entry follow the path the client called, so a rewrite such as `/cacti/api/v1/...` works; new Short API Path setting, and Apache and nginx snippets in `contrib/`
 
---- 1.0.0 ---
+--- 1.0 ---
 
 * security: Permissions from Cacti realms, graph, device, template and tree policies, and field-level realms; credentials are never published
 * security: API keys with scopes, network allowlists, lifetimes, renewal with a grace period, revocation and a peppered HMAC store (`config.php` generated from `config.php.dist`)
