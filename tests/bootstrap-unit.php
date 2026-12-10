@@ -211,7 +211,11 @@ if (!function_exists('api_plugin_register_hook')) {
 
 if (!function_exists('api_plugin_register_realm')) {
 	function api_plugin_register_realm($plugin, $file, $display, $admin = true) {
-		$GLOBALS['restapi_test_calls'][] = ['api_plugin_register_realm', $file];
+		$GLOBALS['restapi_test_calls'][] = ['api_plugin_register_realm', $file, $admin];
+
+		if (isset($GLOBALS['restapi_test_register_realm'])) {
+			($GLOBALS['restapi_test_register_realm'])($file);
+		}
 	}
 }
 
@@ -431,7 +435,7 @@ if (!function_exists('restapi_test_reset')) {
 		$GLOBALS['restapi_test_calls'] = [];
 		$GLOBALS['restapi_test_mail']  = [];
 
-		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry'], $GLOBALS['restapi_test_alive']);
+		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry'], $GLOBALS['restapi_test_alive'], $GLOBALS['restapi_test_register_realm']);
 	}
 }
 

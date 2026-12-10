@@ -58,7 +58,48 @@ function restapi_setup_registration(): void {
 
 	api_plugin_register_realm('restapi', 'restapi.php,restapi_keys.php,docs.php', __('REST API User', 'restapi'), 1);
 	api_plugin_register_realm('restapi', 'restapi_admin.php', __('REST API Admin', 'restapi'), 1);
-	api_plugin_register_realm('restapi', 'restapi_edit.php', __('REST API Edit', 'restapi'), 1);
+
+	/* Cacti gives a new realm to its admin account and to whoever is
+	 * logged in when it is added. An upgrade adds this one from the first
+	 * plugin page any user opens, so only the admin account gets it. */
+	$edit_realm = restapi_edit_realm_id();
+
+	api_plugin_register_realm('restapi', 'restapi_edit.php', __('REST API Edit', 'restapi'), false);
+
+	if ($edit_realm === 0) {
+		restapi_grant_edit_realm_to_admin();
+	}
+}
+
+/**
+ * The plugin realm id of REST API Edit.
+ *
+ * @return int The id in plugin_realms, or 0 while the realm is not registered.
+ */
+function restapi_edit_realm_id(): int {
+	return restapi_int(db_fetch_cell_prepared('SELECT id
+		FROM plugin_realms
+		WHERE plugin = ?
+		AND file = ?',
+		['restapi', 'restapi_edit.php']));
+}
+
+/**
+ * Gives REST API Edit to Cacti's admin account (Settings > Authentication),
+ * and to no one else, when the realm is first registered.
+ *
+ * @return void
+ */
+function restapi_grant_edit_realm_to_admin(): void {
+	$realm_id = restapi_edit_realm_id();
+	$admin_id = restapi_int(read_config_option('admin_user'));
+
+	if ($realm_id > 0 && $admin_id > 0) {
+		db_execute_prepared('REPLACE INTO user_auth_realm
+			(user_id, realm_id)
+			VALUES (?, ?)',
+			[$admin_id, $realm_id + 100]);
+	}
 }
 
 /**
