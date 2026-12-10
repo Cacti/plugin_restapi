@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 09:21-0500\n"
+"POT-Creation-Date: 2026-12-08 11:31-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Afrikaans\n"
@@ -471,14 +471,14 @@ msgstr "Rye per versoek"
 msgid "Default Page Size"
 msgstr "Verstek-bladsygrootte"
 
-#: includes/page_admin.php
+#: includes/page_admin.php setup.php
 #, fuzzy
 #| msgid "Rows returned when a request does not set per_page or limit."
-msgid "Rows returned when a request does not set page_size, or sets it to 0."
+msgid "Rows returned when a request does not set pageSize, or sets it to 0."
 msgstr "Rye wat teruggestuur word wanneer 'n versoek nie per_page of limit stel nie."
 
-#: includes/page_admin.php
-msgid "Largest page_size a client receives; larger requests are reduced to it."
+#: includes/page_admin.php setup.php
+msgid "Largest pageSize a client receives; larger requests are reduced to it."
 msgstr ""
 
 #: includes/page_admin.php setup.php
@@ -1065,17 +1065,27 @@ msgid "Show or hide help"
 msgstr "Wys of versteek hulp"
 
 #: includes/ui.php
+msgid "Cancel"
+msgstr ""
+
+#: includes/ui.php
 #, php-format
 msgid "New API Key: %s"
 msgstr "Nuwe API-sleutel: %s"
 
 #: includes/ui.php
-msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+#, fuzzy
+#| msgid "Copy this key now. It is shown only once and cannot be retrieved later."
+msgid "Copy or download this key now. It is shown only once and cannot be retrieved later. Keep it in a password manager or a secrets store."
 msgstr "Kopieer hierdie sleutel nou. Dit word net een keer gewys en kan later nie herwin word nie."
 
 #: includes/ui.php
 msgid "Copy"
 msgstr "Kopieer"
+
+#: includes/ui.php
+msgid "Download"
+msgstr ""
 
 #: includes/ui.php
 msgid "Example:"
@@ -1222,11 +1232,23 @@ msgid "REST API Admin"
 msgstr "REST API-administrateur"
 
 #: setup.php
+#, fuzzy
+#| msgid "REST API Admin"
+msgid "REST API Edit"
+msgstr "REST API-administrateur"
+
+#: setup.php
 msgid "Normal User"
 msgstr "Normale gebruiker"
 
 #: setup.php
 msgid "System Administration"
+msgstr "Stelseladministrasie"
+
+#: setup.php
+#, fuzzy
+#| msgid "System Administration"
+msgid "General Administration"
 msgstr "Stelseladministrasie"
 
 #: setup.php
@@ -1259,6 +1281,14 @@ msgid "Refuse API requests that did not arrive over HTTPS (honours trusted proxy
 msgstr "Weier API-versoeke wat nie oor HTTPS aangekom het nie (eerbiedig vertroude proxy-opskrifte). Deaktiveer dit slegs vir toetsing."
 
 #: setup.php
+msgid "Allow Changes Through the API"
+msgstr ""
+
+#: setup.php
+msgid "When checked, users holding the REST API Edit permission, and the Cacti permission for the object, may create, change and delete objects through the API. When unchecked the API is read-only and every change is refused."
+msgstr ""
+
+#: setup.php
 msgid "Allowed Web Origins (CORS)"
 msgstr ""
 
@@ -1273,16 +1303,6 @@ msgstr "Kort API-pad"
 #: setup.php
 msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
 msgstr "Opsionele publieke pad van die API sonder die weergawe, byvoorbeeld /cacti/api. Dit moet deur 'n webbediener-rewrite na plugins/restapi/api.php gekarteer word (sien die README). Word gebruik in sleutelvoorbeelde, die dokumentasie en die OpenAPI-bedienerslys; API-antwoorde gebruik altyd die pad wat die kliënt geroep het. Laat leeg vir /plugins/restapi/api.php."
-
-#: setup.php
-#, fuzzy
-#| msgid "Rows returned when a request does not set per_page or limit."
-msgid "Rows returned when a request does not set pageSize, or sets it to 0."
-msgstr "Rye wat teruggestuur word wanneer 'n versoek nie per_page of limit stel nie."
-
-#: setup.php
-msgid "Largest pageSize a client receives; larger requests are reduced to it."
-msgstr ""
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1383,6 +1403,11 @@ msgstr "Ingeboude plugin-ondersteuning"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Bedien die data van bekende Cacti-plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap en baie meer) sodra hulle geaktiveer is, met definisies wat saam met hierdie plugin verskaf word. Individuele hulpbronne kan versteek word onder API > Plugin-hulpbronne."
+
+#, fuzzy
+#~| msgid "Rows returned when a request does not set per_page or limit."
+#~ msgid "Rows returned when a request does not set page_size, or sets it to 0."
+#~ msgstr "Rye wat teruggestuur word wanneer 'n versoek nie per_page of limit stel nie."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "Grootste per_page of limit wat 'n kliënt mag versoek."
