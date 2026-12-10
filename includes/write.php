@@ -250,11 +250,10 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 }
 
 /**
- * The value a field is reset to on Update: its default, or else the empty
- * value of its type (0, '' or false). Either must pass the field's own
- * checks, as a value sent by the client would; a field whose empty value
- * does not (a port with a minimum of 1, an enum without 0) cannot be reset
- * and must be sent with a value.
+ * The value a field is reset to on Update: its declared default, which
+ * must pass the field's own checks, as a value sent by the client would.
+ * A field without a default (an SNMP version, where 0 turns SNMP off) is
+ * never reset to the empty value of its type; it must be sent with a value.
  *
  * @param RestapiWriteField $field Writable field definition.
  * @param string            $name  JSON name, for errors.
@@ -264,12 +263,16 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
  * @throws RestApiError
  */
 function restapi_write_reset(array $field, string $name): int|float|bool|string {
-	$value = $field['default'] ?? ($field['type'] === 'bool' ? false : ($field['type'] === 'int' || $field['type'] === 'float' ? 0 : ''));
+	$refused = new RestApiError(400, 'INVALID_VALUE', $name . ' has no default it can be reset to; send a value', ['field' => $name], [], $name);
+
+	if (!array_key_exists('default', $field)) {
+		throw $refused;
+	}
 
 	try {
-		return restapi_write_cast($value, $field, $name);
+		return restapi_write_cast($field['default'], $field, $name);
 	} catch (RestApiError $e) {
-		throw new RestApiError(400, 'INVALID_VALUE', $name . ' has no default it can be reset to; send a value', ['field' => $name], [], $name);
+		throw $refused;
 	}
 }
 
@@ -489,18 +492,34 @@ function restapi_write_unlock(string $name, string $token): void {
 }
 
 /**
- * The retry key of a request (AIP-155): the Idempotency-Key header or the
- * requestId parameter. '' when the client sent none.
+ * The retry key of a request (AIP-155): the Idempotency-Key header, or the
+ * requestId parameter in the query or a custom method's body. '' when the
+ * client sent none. A request that sends it in more than one place must
+ * send the same key in each, so a key is never silently ignored.
  *
- * @param string $header Idempotency-Key header.
- * @param mixed  $param  requestId parameter.
+ * @param string $header    Idempotency-Key header.
+ * @param mixed  ...$params requestId parameters, null where absent.
  *
  * @return string
  *
  * @throws RestApiError
  */
-function restapi_request_id(string $header, mixed $param): string {
-	$id = trim($header !== '' ? $header : (is_string($param) ? $param : ''));
+function restapi_request_id(string $header, mixed ...$params): string {
+	$ids = [];
+
+	foreach (array_merge([$header], $params) as $value) {
+		$value = is_string($value) ? trim($value) : '';
+
+		if ($value !== '') {
+			$ids[$value] = true;
+		}
+	}
+
+	if (count($ids) > 1) {
+		throw new RestApiError(400, 'REQUEST_ID_MISMATCH', 'The request sends different retry keys (Idempotency-Key header and requestId); send one key, or the same key in each place', [], [], 'request_id');
+	}
+
+	$id = (string) array_key_first($ids);
 
 	if ($id !== '' && !preg_match('/^[A-Za-z0-9._:-]{8,128}$/', $id)) {
 		throw new RestApiError(400, 'INVALID_REQUEST_ID', 'A retry key (Idempotency-Key header or requestId) is 8 to 128 letters, digits, dots, colons, dashes or underscores; a UUID is ideal', [], [], 'request_id');
@@ -516,25 +535,28 @@ function restapi_request_id(string $header, mixed $param): string {
  *
  * @param array<string,mixed> $body Request body; the retry key is removed.
  *
- * @return mixed The retry key, null when the body has none.
+ * @return array<mixed> The retry keys found, in either spelling; empty when the body has none.
  */
-function restapi_request_id_from_body(array &$body): mixed {
-	$id = null;
+function restapi_request_id_from_body(array &$body): array {
+	$ids = [];
 
 	foreach (['request_id', 'requestId'] as $member) {
 		if (array_key_exists($member, $body)) {
-			$id ??= $body[$member];
+			$ids[] = $body[$member];
 
 			unset($body[$member]);
 		}
 	}
 
-	return $id;
+	return $ids;
 }
 
 /**
- * Record that the request has changed something. From then on its answer
- * is kept for retries whatever it is, so a retry never repeats the change.
+ * Record that the request has changed something, or is about to: a Create
+ * is marked just before its handler runs, since a Cacti function may write
+ * rows and then exit. From then on its answer is kept for retries whatever
+ * it is, so a retry never repeats the change; a Create that fails before
+ * writing anything then needs a new retry key.
  *
  * @return void
  */
@@ -703,7 +725,7 @@ function restapi_request_abandoned(): void {
 		return;
 	}
 
-	$e = new RestApiError(500, 'INTERNAL_ERROR', $state['committed'] ? 'The request failed after it made its change; read the object before changing it again' : 'The request failed. See the Cacti log for details.');
+	$e = new RestApiError(500, 'INTERNAL_ERROR', $state['committed'] ? 'The request failed once it had started its change, which may have been made; read the object before changing it again' : 'The request failed. See the Cacti log for details.');
 
 	restapi_request_finish($state['key_id'], $state['request_id'], 500, restapi_response_body(restapi_error_body($e)), $state['committed']);
 }

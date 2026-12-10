@@ -473,7 +473,11 @@ function restapi_operations_waiting(?array $handlers = null): bool {
 }
 
 /**
- * True when a background worker is registered and within its time.
+ * True when a background worker is registered, within its time and still
+ * alive. A worker killed by a fatal error or the OOM killer leaves its row
+ * behind; that one does not count, so a new worker is started and Cacti's
+ * register_process_start() clears the row. Without Cacti's process check
+ * the worker is started and register_process_start() decides.
  *
  * @return bool
  */
@@ -482,11 +486,13 @@ function restapi_operations_worker_running(): bool {
 		return false;
 	}
 
-	return (int) db_fetch_cell("SELECT COUNT(*)
+	$pid = (int) db_fetch_cell("SELECT pid
 		FROM processes
 		WHERE tasktype = 'restapi'
 		AND taskname = 'operations'
-		AND UNIX_TIMESTAMP(started) + timeout > UNIX_TIMESTAMP()") > 0;
+		AND UNIX_TIMESTAMP(started) + timeout > UNIX_TIMESTAMP()");
+
+	return $pid > 0 && function_exists('cacti_process_still_running') && cacti_process_still_running($pid);
 }
 
 /**

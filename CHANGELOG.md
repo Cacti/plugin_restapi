@@ -18,6 +18,10 @@
 * issue: The `ETag` header of a Create, Update or action is the resource's `etag`, so it can be sent back as `If-Match`
 * issue: The `etag` of a key leaves out its use count, last use and last address, which every request with the key changes, so a guarded change to the calling key is no longer refused as stale
 * issue: Custom methods also take `requestId` from the body, where generated clients send it (`body: "*"`), so a repeated `:reindex` or `:poll` no longer queues a second operation
+* issue: A request that sends different retry keys in the `Idempotency-Key` header, the `requestId` parameter or a custom method's body is refused with `400 REQUEST_ID_MISMATCH`, instead of one key silently winning
+* issue: A Create keeps its answer for retries from the moment its handler starts, so a Cacti function that writes rows and then exits or fails no longer lets a retry create a second object
+* issue: An Update no longer resets a field without a declared default to `0`, `''` or `false`: `updateMask=snmpVersion,availabilityMethod` with `{}` is refused with `INVALID_VALUE` instead of turning SNMP and availability checks off, and a branch's `title` cannot be blanked
+* issue: A background operations worker that died without unregistering (a fatal error or the OOM killer) no longer stops a new one from starting for up to an hour; only a registered worker that is still running counts
 * issue: An action through a parent (`/sites/{id}/devices/{id}:enable`) finds a disabled device the user hides, as the canonical path does
 * issue: Changing a tree's `sortType`, a branch's `sortChildrenType` or an item's `title` sorts the tree again, as Cacti's tree editor does; branches with their own order keep it
 * issue: A site can be put on a tree without a title, as the field's description says
