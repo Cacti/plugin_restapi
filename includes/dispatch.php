@@ -711,8 +711,8 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	$_SESSION['sess_user_id'] = $user_id;
 
 	// a custom method's whole request message is its body, retry key included
-	$body_request_id = $type === 'write-method' ? restapi_request_id_from_body($body) : null;
-	$request_id      = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? $body_request_id);
+	$body_request_ids = $type === 'write-method' ? restapi_request_id_from_body($body) : [];
+	$request_id       = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? null, ...$body_request_ids);
 
 	if ($request_id !== '') {
 		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type, restapi_route_target($route), $_GET, $body));
@@ -772,14 +772,15 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 
 		$values = restapi_write_values($body, restapi_write_fields($write, true), array_keys($res['fields']), true);
 
+		// a core function can write rows and then exit or fail, so from here a retry must not create a second object
+		restapi_request_committed();
+
 		$created = call_user_func(restapi_write_handler($write, 'create'), $values, $ctx);
 		$id      = is_array($created) ? $created['id'] : $created;
 
 		if (!is_int($id) && !is_string($id)) {
 			throw new RestApiError(500, 'SAVE_FAILED', 'The object was not created. See the Cacti log for details.');
 		}
-
-		restapi_request_committed();
 
 		// the object exists now: log it even if the caller cannot read it back
 		restapi_write_log($ctx, 'create', $res['path'] . '/' . $id);

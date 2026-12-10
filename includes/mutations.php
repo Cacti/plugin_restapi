@@ -53,19 +53,19 @@ function restapi_write_definitions(): array {
 				'host_template_id'     => ['type' => 'int', 'default' => 0, 'min' => 0, 'description' => 'Device template id. Changing it applies the template, as in Cacti.'],
 				'site_id'              => ['type' => 'int', 'default' => 0, 'min' => 0, 'description' => 'Site id, 0 for none.'],
 				'poller_id'            => ['type' => 'int', 'default' => 1, 'min' => 1, 'description' => 'Data collector id.'],
-				'location'             => ['type' => 'string', 'max' => 40, 'description' => 'Location within the site.'],
-				'external_id'          => ['type' => 'string', 'max' => 40, 'description' => 'External (CMDB) id.'],
-				'notes'                => ['type' => 'string', 'max' => 65535, 'description' => 'Free text notes.'],
+				'location'             => ['type' => 'string', 'default' => '', 'max' => 40, 'description' => 'Location within the site.'],
+				'external_id'          => ['type' => 'string', 'default' => '', 'max' => 40, 'description' => 'External (CMDB) id.'],
+				'notes'                => ['type' => 'string', 'default' => '', 'max' => 65535, 'description' => 'Free text notes.'],
 				'disabled'             => ['type' => 'bool', 'default' => false, 'description' => 'True to stop polling the device.'],
 				'snmp_version'         => ['type' => 'int', 'enum' => [0, 1, 2, 3], 'description' => 'SNMP version (0 none). Default: the Cacti default.'],
 				'snmp_community'       => ['type' => 'string', 'max' => 100, 'input_only' => true, 'description' => 'SNMP v1/v2c community. Write only.'],
-				'snmp_username'        => ['type' => 'string', 'max' => 50, 'input_only' => true, 'description' => 'SNMPv3 user. Write only.'],
-				'snmp_password'        => ['type' => 'string', 'max' => 50, 'input_only' => true, 'description' => 'SNMPv3 authentication passphrase. Write only.'],
-				'snmp_auth_protocol'   => ['type' => 'string', 'enum' => $snmp_auth, 'input_only' => true, 'description' => 'SNMPv3 authentication protocol. Write only.'],
-				'snmp_priv_passphrase' => ['type' => 'string', 'max' => 200, 'input_only' => true, 'description' => 'SNMPv3 privacy passphrase. Write only.'],
-				'snmp_priv_protocol'   => ['type' => 'string', 'enum' => $snmp_priv, 'input_only' => true, 'description' => 'SNMPv3 privacy protocol. Write only.'],
-				'snmp_context'         => ['type' => 'string', 'max' => 64, 'input_only' => true, 'description' => 'SNMPv3 context. Write only.'],
-				'snmp_engine_id'       => ['type' => 'string', 'max' => 64, 'input_only' => true, 'description' => 'SNMPv3 engine id. Write only.'],
+				'snmp_username'        => ['type' => 'string', 'default' => '', 'max' => 50, 'input_only' => true, 'description' => 'SNMPv3 user. Write only.'],
+				'snmp_password'        => ['type' => 'string', 'default' => '', 'max' => 50, 'input_only' => true, 'description' => 'SNMPv3 authentication passphrase. Write only.'],
+				'snmp_auth_protocol'   => ['type' => 'string', 'default' => '[None]', 'enum' => $snmp_auth, 'input_only' => true, 'description' => 'SNMPv3 authentication protocol. Write only.'],
+				'snmp_priv_passphrase' => ['type' => 'string', 'default' => '', 'max' => 200, 'input_only' => true, 'description' => 'SNMPv3 privacy passphrase. Write only.'],
+				'snmp_priv_protocol'   => ['type' => 'string', 'default' => '[None]', 'enum' => $snmp_priv, 'input_only' => true, 'description' => 'SNMPv3 privacy protocol. Write only.'],
+				'snmp_context'         => ['type' => 'string', 'default' => '', 'max' => 64, 'input_only' => true, 'description' => 'SNMPv3 context. Write only.'],
+				'snmp_engine_id'       => ['type' => 'string', 'default' => '', 'max' => 64, 'input_only' => true, 'description' => 'SNMPv3 engine id. Write only.'],
 				'snmp_port'            => ['type' => 'int', 'min' => 1, 'max_value' => 65535, 'description' => 'SNMP port.'],
 				'snmp_timeout'         => ['type' => 'int', 'min' => 1, 'max_value' => 60000, 'description' => 'SNMP timeout in ms.'],
 				'availability_method'  => ['type' => 'int', 'enum' => [0, 1, 2, 3, 4, 5, 6], 'description' => 'Availability detection method code.'],
@@ -100,17 +100,17 @@ function restapi_write_definitions(): array {
 			'realm'  => ['sites.php'],
 			'fields' => [
 				'display_name' => ['type' => 'string', 'required' => true, 'max' => 100, 'description' => 'Site name.'],
-				'address1'     => ['type' => 'string', 'max' => 100, 'description' => 'Address line 1.'],
-				'address2'     => ['type' => 'string', 'max' => 100, 'description' => 'Address line 2.'],
-				'city'         => ['type' => 'string', 'max' => 50, 'description' => 'City.'],
-				'state'        => ['type' => 'string', 'max' => 20, 'description' => 'State or region.'],
-				'postal_code'  => ['type' => 'string', 'max' => 20, 'description' => 'Postal code.'],
-				'country'      => ['type' => 'string', 'max' => 30, 'description' => 'Country.'],
-				'timezone'     => ['type' => 'string', 'max' => 40, 'description' => 'Time zone.'],
+				'address1'     => ['type' => 'string', 'default' => '', 'max' => 100, 'description' => 'Address line 1.'],
+				'address2'     => ['type' => 'string', 'default' => '', 'max' => 100, 'description' => 'Address line 2.'],
+				'city'         => ['type' => 'string', 'default' => '', 'max' => 50, 'description' => 'City.'],
+				'state'        => ['type' => 'string', 'default' => '', 'max' => 20, 'description' => 'State or region.'],
+				'postal_code'  => ['type' => 'string', 'default' => '', 'max' => 20, 'description' => 'Postal code.'],
+				'country'      => ['type' => 'string', 'default' => '', 'max' => 30, 'description' => 'Country.'],
+				'timezone'     => ['type' => 'string', 'default' => '', 'max' => 40, 'description' => 'Time zone.'],
 				'latitude'     => ['type' => 'float', 'min' => -90, 'max_value' => 90, 'description' => 'Latitude.'],
 				'longitude'    => ['type' => 'float', 'min' => -180, 'max_value' => 180, 'description' => 'Longitude.'],
-				'alternate_id' => ['type' => 'string', 'max' => 30, 'description' => 'Alternate (external) id.'],
-				'notes'        => ['type' => 'string', 'max' => 65535, 'description' => 'Notes.'],
+				'alternate_id' => ['type' => 'string', 'default' => '', 'max' => 30, 'description' => 'Alternate (external) id.'],
+				'notes'        => ['type' => 'string', 'default' => '', 'max' => 65535, 'description' => 'Notes.'],
 			],
 			'create'    => 'restapi_site_create',
 			'update'    => 'restapi_site_update',
@@ -136,7 +136,7 @@ function restapi_write_definitions(): array {
 			'fields' => [
 				'tree_id'            => ['type' => 'int', 'required' => true, 'create_only' => true, 'min' => 1, 'description' => 'Tree id. Set by the path when created under trees/{id}/items.'],
 				'parent_id'          => ['type' => 'int', 'default' => 0, 'create_only' => true, 'min' => 0, 'description' => 'Parent branch id, 0 for the tree root.'],
-				'title'              => ['type' => 'string', 'max' => 255, 'description' => 'Branch title; required for a branch, optional for the others.'],
+				'title'              => ['type' => 'string', 'default' => '', 'max' => 255, 'description' => 'Branch title; required for a branch, optional for the others.'],
 				'local_graph_id'     => ['type' => 'int', 'default' => 0, 'create_only' => true, 'min' => 0, 'description' => 'Graph id, for a graph item.'],
 				'host_id'            => ['type' => 'int', 'default' => 0, 'create_only' => true, 'min' => 0, 'description' => 'Device id, for a device item.'],
 				'site_id'            => ['type' => 'int', 'default' => 0, 'create_only' => true, 'min' => 0, 'description' => 'Site id, for a site item.'],
@@ -882,9 +882,15 @@ function restapi_tree_item_create(array $values, array $ctx): int {
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_tree_item_update(int $id, array $values, array $current, array $ctx): void {
 	global $config;
+
+	if (array_key_exists('title', $values) && trim(restapi_str($values['title'])) === '' && ($current['type'] ?? '') === 'branch') {
+		throw new RestApiError(400, 'REQUIRED_FIELD', 'A branch needs a title', ['field' => 'title'], [], 'title');
+	}
 
 	$sets   = [];
 	$params = [];

@@ -96,4 +96,17 @@ describe('row permissions', function () {
 		'no auth where' => [905, "SELECT id, name FROM graph_tree WHERE enabled='on' AND id > 0 ", 'SELECT id, name FROM graph_tree WHERE id > 0 '],
 		'no trees'      => [906, '', 'SELECT 0'],
 	]);
+
+	it('removes every published-only condition Cacti\'s get_allowed_trees() writes', function () {
+		$source = (string) file_get_contents($GLOBALS['config']['base_path'] . '/lib/auth.php');
+
+		expect(preg_match('/^function get_allowed_trees\(.*?^}/ms', $source, $match))->toBe(1);
+
+		$core = $match[0];
+
+		// the fragments must still be there as Cacti writes them, and none may be left once they are removed
+		expect($core)->toContain('(gt.enabled="on") AND ')->toContain("WHERE enabled='on'");
+		expect(preg_match_all('/(?<!uag\.)\benabled\s*=\s*[\'"]on/', $core))->toBeGreaterThan(0);
+		expect(preg_match_all('/(?<!uag\.)\benabled\s*=\s*[\'"]on/', restapi_acl_tree_unpublished($core)))->toBe(0);
+	});
 });

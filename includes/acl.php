@@ -162,11 +162,26 @@ function restapi_acl_tree_sql(int $user_id): string {
 	}
 
 	if ($writing) {
-		$sql = str_replace(['(gt.enabled="on") AND ', "WHERE enabled='on' AND ", "WHERE enabled='on'"], ['', 'WHERE ', ''], $sql);
+		$sql = restapi_acl_tree_unpublished($sql);
 	}
 
 	return $cache[$slot] = "SELECT restapi_trees.id
 		FROM ($sql) AS restapi_trees";
+}
+
+/**
+ * Take the published-only condition out of the tree query Cacti's
+ * get_allowed_trees() builds (lib/auth.php), keeping the tree policies.
+ * The fragments are the ones Cacti 1.2.x writes; a unit test reads that
+ * function and fails when they change. Should they change unnoticed, the
+ * condition stays and unpublished trees stay hidden, which is safe.
+ *
+ * @param string $sql Query from get_allowed_trees().
+ *
+ * @return string
+ */
+function restapi_acl_tree_unpublished(string $sql): string {
+	return str_replace(['(gt.enabled="on") AND ', "WHERE enabled='on' AND ", "WHERE enabled='on'"], ['', 'WHERE ', ''], $sql);
 }
 
 /**

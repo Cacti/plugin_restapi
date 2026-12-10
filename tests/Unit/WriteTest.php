@@ -40,12 +40,13 @@ function restapi_test_writable(): array {
 	return [
 		'description' => ['type' => 'string', 'required' => true, 'max' => 10],
 		'port'        => ['type' => 'int', 'min' => 1, 'max_value' => 65535, 'default' => 161],
-		'ratio'       => ['type' => 'float'],
-		'disabled'    => ['type' => 'bool'],
+		'ratio'       => ['type' => 'float', 'default' => 0.0],
+		'disabled'    => ['type' => 'bool', 'default' => false],
 		'level'       => ['type' => 'int', 'enum' => [1, 2]],
-		'code'        => ['type' => 'string', 'pattern' => '/^[A-Z]+$/'],
+		'code'        => ['type' => 'string', 'pattern' => '/^[A-Z]+$/', 'default' => ''],
 		'timeout'     => ['type' => 'int', 'min' => 1, 'max_value' => 60000],
-		'community'   => ['type' => 'string', 'max' => 100, 'input_only' => true],
+		'community'   => ['type' => 'string', 'max' => 100, 'input_only' => true, 'default' => ''],
+		'version'     => ['type' => 'int', 'enum' => [0, 1, 2, 3]],
 	];
 }
 
@@ -92,24 +93,31 @@ describe('writable values', function () {
 			->toBe(['port' => 161, 'disabled' => false, 'ratio' => 0.0, 'code' => '']);
 	});
 
-	it('refuses to reset a field without a default whose empty value its own checks refuse', function (array $body, ?string $mask, string $field) {
+	it('refuses to reset a field without a default, or whose default its own checks refuse', function (array $body, ?string $mask, string $field) {
 		$e = restapi_test_write_error(fn () => restapi_write_values($body, restapi_test_writable(), [], false, $mask === null ? null : restapi_write_mask($mask, restapi_test_writable(), $body)));
 
 		expect([$e->status, $e->reason, $e->field, $e->metadata])->toBe([400, 'INVALID_VALUE', $field, ['field' => $field]]);
 	})->with([
-		'minimum sent as null' => [['timeout' => null], null, 'timeout'],
-		'enum sent as null'    => [['level' => null], null, 'level'],
-		'masked and omitted'   => [[], 'timeout', 'timeout'],
-		'every field'          => [['description' => 'core', 'timeout' => 5], '*', 'level'],
+		'minimum sent as null'   => [['timeout' => null], null, 'timeout'],
+		'enum sent as null'      => [['level' => null], null, 'level'],
+		'masked and omitted'     => [[], 'timeout', 'timeout'],
+		'empty value would pass' => [[], 'version', 'version'],
+		'every field'            => [['description' => 'core', 'timeout' => 5, 'version' => 2], '*', 'level'],
 	]);
+
+	it('refuses a reset to a declared default that the field\'s own checks refuse', function () {
+		$e = restapi_test_write_error(fn () => restapi_write_reset(['type' => 'int', 'min' => 1, 'default' => 0], 'snmpPort'));
+
+		expect([$e->status, $e->reason, $e->field])->toBe([400, 'INVALID_VALUE', 'snmpPort']);
+	});
 
 	it('leaves write-only fields the body omits out of an updateMask of *', function () {
 		$writable = restapi_test_writable();
-		$body     = ['description' => 'core', 'port' => 162, 'level' => 1, 'timeout' => 5];
+		$body     = ['description' => 'core', 'port' => 162, 'level' => 1, 'timeout' => 5, 'version' => 2];
 
 		expect(restapi_write_mask('*', $writable, $body))->not->toContain('community');
 		expect(restapi_write_values($body, $writable, [], false, restapi_write_mask('*', $writable, $body)))
-			->toBe(['description' => 'core', 'port' => 162, 'ratio' => 0.0, 'disabled' => false, 'level' => 1, 'code' => '', 'timeout' => 5]);
+			->toBe(['description' => 'core', 'port' => 162, 'ratio' => 0.0, 'disabled' => false, 'level' => 1, 'code' => '', 'timeout' => 5, 'version' => 2]);
 
 		// sent, or named in the mask, it is changed as asked
 		expect(restapi_write_mask('*', $writable, $body + ['community' => 'public']))->toContain('community');
@@ -248,12 +256,29 @@ describe('update guards', function () {
 });
 
 describe('retry keys', function () {
-	it('reads the header first, then requestId, and validates the key', function () {
+	it('reads the key from the header, the query or the body, and validates it', function () {
 		expect(restapi_request_id('', null))->toBe('');
-		expect(restapi_request_id(' 0f8c-11aa-22bb ', 'ignored-key'))->toBe('0f8c-11aa-22bb');
+		expect(restapi_request_id(' 0f8c-11aa-22bb ', null))->toBe('0f8c-11aa-22bb');
 		expect(restapi_request_id('', 'request-0001'))->toBe('request-0001');
+		expect(restapi_request_id('', null, 'request-0001'))->toBe('request-0001');
 		expect(restapi_test_write_error(fn () => restapi_request_id('short', null))->reason)->toBe('INVALID_REQUEST_ID');
 		expect(restapi_test_write_error(fn () => restapi_request_id('', 'has spaces in it'))->field)->toBe('request_id');
+	});
+
+	it('accepts the same key sent twice and refuses two different keys', function (string $header, array $params) {
+		$e = restapi_test_write_error(fn () => restapi_request_id($header, ...$params));
+
+		expect([$e->status, $e->reason, $e->field])->toBe([400, 'REQUEST_ID_MISMATCH', 'request_id']);
+	})->with([
+		'header and query'       => ['request-0001', ['request-0002']],
+		'header and body'        => ['request-0001', [null, 'request-0002']],
+		'query and body'         => ['', ['request-0001', 'request-0002']],
+		'both body spellings'    => ['', [null, 'request-0001', 'request-0002']],
+	]);
+
+	it('takes a key repeated in each place once', function () {
+		expect(restapi_request_id('request-0001', ' request-0001 ', 'request-0001'))->toBe('request-0001');
+		expect(restapi_request_id('12345678', '12345678'))->toBe('12345678');
 	});
 
 	it('fingerprints the request without the retry key or pretty', function () {
@@ -354,17 +379,17 @@ describe('retry keys', function () {
 	it('takes the retry key of a custom method out of its body, in either spelling', function () {
 		$body = ['requestId' => 'request-0001', 'force' => true];
 
-		expect(restapi_request_id_from_body($body))->toBe('request-0001');
+		expect(restapi_request_id_from_body($body))->toBe(['request-0001']);
 		expect($body)->toBe(['force' => true]);
 
 		$body = ['request_id' => 'request-0002', 'requestId' => 'request-0003'];
 
-		expect(restapi_request_id_from_body($body))->toBe('request-0002');
+		expect(restapi_request_id_from_body($body))->toBe(['request-0002', 'request-0003']);
 		expect($body)->toBe([]);
 
 		$body = ['force' => true];
 
-		expect(restapi_request_id_from_body($body))->toBeNull();
+		expect(restapi_request_id_from_body($body))->toBe([]);
 		expect($body)->toBe(['force' => true]);
 	});
 
@@ -446,7 +471,7 @@ describe('retry keys', function () {
 
 			if ($committed) {
 				expect($params[0])->toBe(500);
-				expect(json_decode($params[1], true)['error']['message'])->toContain('after it made its change');
+				expect(json_decode($params[1], true)['error']['message'])->toContain('may have been made');
 			}
 		} finally {
 			$state['key_id']     = 0;
@@ -817,12 +842,22 @@ describe('long-running operations', function () {
 
 	it('starts no second worker while one is registered', function () {
 		$GLOBALS['restapi_test_settings']['path_php_binary'] = '/usr/bin/php';
-		$GLOBALS['restapi_test_db']['cell']                  = '1';
+		$GLOBALS['restapi_test_db']['cell']                  = '1234';
 
 		restapi_operations_kick();
 
 		expect($GLOBALS['restapi_test_calls'])->toBe([]);
 		expect(end($GLOBALS['restapi_test_sql'])[0])->toContain('FROM processes')->toContain("taskname = 'operations'");
+	});
+
+	it('starts a worker when the registered one has died without unregistering', function () {
+		$GLOBALS['restapi_test_settings']['path_php_binary'] = '/usr/bin/php';
+		$GLOBALS['restapi_test_db']['cell']                  = '1234';
+		$GLOBALS['restapi_test_alive']                       = false;
+
+		restapi_operations_kick();
+
+		expect($GLOBALS['restapi_test_calls'][0][0])->toBe('exec_background');
 	});
 
 	it('runs the worker registered in the process table, and only one at a time', function () {
