@@ -36,7 +36,8 @@ function restapi_test_intropage_stubs(): void {
 	}
 
 	function intropage_register_panel(array $panel) {
-		$GLOBALS['restapi_test_intropage']['register'][] = $panel['panel_id'];
+		$GLOBALS['restapi_test_intropage']['register'][]                  = $panel['panel_id'];
+		$GLOBALS['restapi_test_intropage']['panels'][$panel['panel_id']]  = $panel;
 
 		return $GLOBALS['restapi_test_intropage']['result'][$panel['panel_id']] ?? true;
 	}
@@ -126,7 +127,7 @@ describe('Intropage panel sync', function () {
 		restapi_intropage_sync();
 
 		expect($GLOBALS['restapi_test_intropage']['register'])->toHaveCount(13);
-		expect($GLOBALS['restapi_test_settings']['restapi_intropage_sync'])->toMatch('/^[0-9a-f]{40}$/');
+		expect($GLOBALS['restapi_test_settings']['restapi_intropage_sync'])->toMatch('/^[0-9a-f]{64}$/');
 	});
 
 	it('skips an unchanged sync unless forced', function () {
@@ -176,6 +177,52 @@ describe('Intropage panel sync', function () {
 
 		expect($GLOBALS['restapi_test_intropage']['register'])->toHaveCount(13);
 		expect($GLOBALS['restapi_test_intropage']['unregister'])->toBe(['restapi_status_gone']);
+	});
+
+	it('keeps a panel an administrator disabled disabled', function () {
+		restapi_test_intropage_stubs();
+
+		$GLOBALS['restapi_test_intropage']['rows'] = [
+			['panel_id' => 'restapi_status_config', 'level' => '1', 'enabled' => '0'],
+			['panel_id' => 'restapi_status_keys', 'level' => '1', 'enabled' => '1'],
+		];
+
+		restapi_intropage_sync(true);
+
+		$panels = $GLOBALS['restapi_test_intropage']['panels'];
+
+		expect($panels['restapi_status_config']['enabled'])->toBeFalse();
+		expect($panels['restapi_status_keys']['enabled'])->toBeTrue();
+		expect($panels['restapi_usage_peak']['enabled'])->toBeTrue();
+	});
+
+	it('drops the shared render of a panel that was a system panel', function () {
+		restapi_test_intropage_stubs();
+
+		$GLOBALS['restapi_test_intropage']['rows'] = [
+			['panel_id' => 'restapi_status_config', 'level' => '0', 'enabled' => '1'],
+			['panel_id' => 'restapi_status_keys', 'level' => '1', 'enabled' => '1'],
+		];
+
+		restapi_intropage_sync(true);
+
+		$deletes = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => str_starts_with($query[0], 'DELETE')));
+
+		expect($deletes)->toHaveCount(2);
+		expect($deletes[0][0])->toContain('plugin_intropage_panel_dashboard')->toContain('pd.user_id = 0');
+		expect($deletes[1][0])->toContain('FROM plugin_intropage_panel_data')->toContain('user_id = 0');
+		expect(array_column($deletes, 1))->toBe([['restapi_status_config'], ['restapi_status_config']]);
+		expect($GLOBALS['restapi_test_intropage']['panels']['restapi_status_config']['level'])->toBe(1);
+	});
+
+	it('drops only the panel data row where Intropage has no dashboard placements', function () {
+		restapi_test_intropage_stubs();
+
+		$GLOBALS['restapi_test_tables'] = fn (string $table): bool => $table !== 'plugin_intropage_panel_dashboard';
+
+		restapi_intropage_drop_system_row('restapi_usage_peak');
+
+		expect(array_column($GLOBALS['restapi_test_sql'], 1))->toBe([['restapi_usage_peak']]);
 	});
 
 	it('logs a rejected panel and syncs again next time', function () {
@@ -233,7 +280,7 @@ describe('Intropage panel definitions', function () {
 			expect(strlen($panel['name']))->toBeLessThanOrEqual(30);
 			expect(strlen($panel['description']))->toBeLessThanOrEqual(200);
 			expect(strlen($panel['update_func']))->toBeLessThanOrEqual(30);
-			expect($panel['level'])->toBe(str_starts_with($panel['panel_id'], 'restapi_status_') ? 0 : 1);
+			expect($panel['level'])->toBe(1);
 			expect($panel['request_vars'])->toBe([]);
 		}
 	});
@@ -267,11 +314,11 @@ describe('Intropage panel rendering', function () {
 
 		$GLOBALS['restapi_test_settings']['restapi_last_maintenance'] = (string) time();
 
-		restapi_intropage_update(['id' => 7, 'panel_id' => 'restapi_status_maintenance'], 0);
+		restapi_intropage_update(['id' => 7, 'panel_id' => 'restapi_status_maintenance'], 3);
 
 		[$panel, $user_id] = $GLOBALS['restapi_test_intropage']['saved'][0];
 
-		expect($user_id)->toBe(0);
+		expect($user_id)->toBe(3);
 		expect($panel['alarm'])->toBe('green');
 		expect($panel['data'])->toStartWith(restapi_intropage_css_link())->toContain('<card_tiles>')->not->toContain('ccCardHeader')->not->toContain('run_maintenance');
 		expect(substr_count($panel['data'], '<link '))->toBe(1);
@@ -345,18 +392,33 @@ describe('Intropage panel rendering', function () {
 		expect($GLOBALS['restapi_test_intropage']['saved'])->toHaveCount(3);
 	});
 
-	it('shows Usage only to holders of REST API Admin', function () {
+	it('shows Status and Usage panels only to holders of REST API Admin', function () {
+		restapi_test_intropage_stubs();
+
 		$GLOBALS['restapi_test_denied_realms'] = [restapi_realm_id('restapi_admin.php')];
 
-		$parts = restapi_intropage_render('restapi_usage_peak', 4);
+		foreach (['restapi_status_config', 'restapi_usage_peak'] as $panel_id) {
+			$parts = restapi_intropage_render($panel_id, 4);
 
-		expect($parts['severity'])->toBe('none');
-		expect($parts['body'])->toContain('REST API Admin');
+			expect($parts['severity'])->toBe('none');
+			expect($parts['body'])->toContain('REST API Admin');
+		}
+
+		restapi_intropage_update(['id' => 11, 'panel_id' => 'restapi_status_config'], 5);
+
+		$panel = $GLOBALS['restapi_test_intropage']['saved'][0][0];
+
+		expect($panel['alarm'])->toBe('grey');
+		expect($panel['data'])->toContain('REST API Admin')->not->toContain('restapiKv')->not->toContain('<card_');
+	});
+
+	it('shows no card to the system user', function () {
+		expect(restapi_intropage_render('restapi_status_config', 0)['body'])->toContain('REST API Admin');
 	});
 
 	it('answers a panel that is not a known card with a notice', function () {
 		foreach (['restapi_status_gone', 'monitor_fleet_down'] as $panel_id) {
-			expect(restapi_intropage_render($panel_id, 0))->toBe(['severity' => 'none', 'body' => "<p class='ccEmpty'>This card is no longer available.</p>"]);
+			expect(restapi_intropage_render($panel_id, 3))->toBe(['severity' => 'none', 'body' => "<p class='ccEmpty'>This card is no longer available.</p>"]);
 		}
 	});
 });

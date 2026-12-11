@@ -24,9 +24,9 @@
 
 /*
  * Intropage panels: every card of the API tab's Status and Usage dashboards
- * is registered as an Intropage panel while Intropage is installed. Status
- * panels are system panels; Usage panels are per user panels shown only to
- * holders of REST API Admin, like the Usage tab. Not to be confused with
+ * is registered as an Intropage panel while Intropage is installed. Every
+ * panel is a per user panel shown only to holders of REST API Admin, like
+ * the Status and Usage tabs. Not to be confused with
  * includes/plugins/intropage.php, which serves Intropage data through the API.
  */
 
@@ -56,12 +56,8 @@ function restapi_intropage_panels(): array {
 	restapi_intropage_load();
 
 	$panels = [];
-	$levels = [
-		'status' => defined('PANEL_SYSTEM') ? PANEL_SYSTEM : 0,
-		'usage'  => defined('PANEL_USER') ? PANEL_USER : 1,
-	];
 
-	foreach ($levels as $dash => $level) {
+	foreach (['status', 'usage'] as $dash) {
 		foreach (restapi_admin_card_catalog($dash) as $key => $title) {
 			$description = $dash === 'status'
 				? __('The %s card of API > Status.', $title, 'restapi')
@@ -74,7 +70,7 @@ function restapi_intropage_panels(): array {
 				'name'         => mb_strcut($title, 0, 30, 'UTF-8'),
 				'description'  => mb_strcut($description, 0, 200, 'UTF-8'),
 				'class'        => 'restapi',
-				'level'        => $level,
+				'level'        => defined('PANEL_USER') ? PANEL_USER : 1,
 				'width'        => 'quarter-panel',
 				'height'       => 'normal',
 				'refresh'      => 300,
@@ -94,7 +90,9 @@ function restapi_intropage_panels(): array {
  * Register the panels with Intropage. Cheap when nothing changed: the
  * definitions and plugin version are hashed and compared with the last
  * successful sync. Panels registered earlier that are no longer defined
- * are withdrawn.
+ * are withdrawn, a panel an administrator disabled stays disabled, and a
+ * panel that was a system panel loses its shared render (see
+ * restapi_intropage_drop_system_row()).
  *
  * @param bool $force Register even when nothing changed.
  *
@@ -107,7 +105,7 @@ function restapi_intropage_sync(bool $force = false): void {
 
 	$panels     = restapi_intropage_panels();
 	$info       = plugin_restapi_version();
-	$hash       = sha1((string) json_encode($panels) . ($info['version'] ?? ''));
+	$hash       = hash('sha256', (string) json_encode($panels) . ($info['version'] ?? ''));
 	$current    = restapi_rows(intropage_get_panel_registrations('restapi'));
 	$ids        = restapi_str_list(array_column($panels, 'panel_id'));
 	$registered = restapi_str_list(array_column($current, 'panel_id'));
@@ -125,21 +123,58 @@ function restapi_intropage_sync(bool $force = false): void {
 		}
 	}
 
-	$ok = true;
+	$rows = array_column($current, null, 'panel_id');
+	$ok   = true;
 
 	foreach ($panels as $panel) {
+		$row = $rows[restapi_str($panel['panel_id'])] ?? null;
+
+		if ($row !== null) {
+			$panel['enabled'] = (bool) restapi_int($row['enabled'] ?? 1);
+		}
+
 		$result = intropage_register_panel($panel);
 
 		if ($result !== true) {
 			$ok = false;
 
 			cacti_log('WARNING: RESTAPI could not register Intropage panel ' . restapi_str($panel['panel_id']) . ': ' . implode(' ', restapi_str_list($result)), false, 'RESTAPI');
+		} elseif ($row !== null && restapi_int($row['level'] ?? 1) === 0) {
+			restapi_intropage_drop_system_row(restapi_str($panel['panel_id']));
 		}
 	}
 
 	if ($ok) {
 		set_config_option('restapi_intropage_sync', $hash);
 	}
+}
+
+/**
+ * Remove the shared render of a panel that was registered as a system
+ * panel. Intropage serves a user the user 0 row before their own, and
+ * re-registering does not remove it, so without this every user granted
+ * the panel would keep seeing the render made for no user in particular.
+ * Dashboard placements of that row go with it; users add the panel again.
+ *
+ * @param string $panel_id Panel id.
+ *
+ * @return void
+ */
+function restapi_intropage_drop_system_row(string $panel_id): void {
+	if (db_table_exists('plugin_intropage_panel_dashboard')) {
+		db_execute_prepared('DELETE pda
+			FROM plugin_intropage_panel_dashboard AS pda
+			INNER JOIN plugin_intropage_panel_data AS pd
+			ON pd.id = pda.panel_id
+			WHERE pd.panel_id = ?
+			AND pd.user_id = 0',
+			[$panel_id]);
+	}
+
+	db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+		WHERE panel_id = ?
+		AND user_id = 0',
+		[$panel_id]);
 }
 
 /**
@@ -221,8 +256,16 @@ function restapi_intropage_usage_context(): array {
 }
 
 /**
- * The body and severity a panel shows to a user. Status cards are at most
- * four rows, within the smallest panel; Usage cards are cut to $rows.
+ * The body and severity a panel shows to a user: only holders of REST API
+ * Admin see a card, as only they see the Status and Usage tabs. Status
+ * cards are at most four rows, within the smallest panel; Usage cards are
+ * cut to $rows.
+ *
+ * The check runs whenever Intropage renders the panel for the user, so an
+ * administrator who loses the realm keeps the stored render until the
+ * panel's next refresh (at most its 5 minute interval). That is accepted:
+ * the render holds only what they could see moments before, and the next
+ * refresh replaces it with the permission notice.
  *
  * @param string $panel_id Panel id.
  * @param int    $user_id  Intropage user, 0 for a system panel.
@@ -234,10 +277,10 @@ function restapi_intropage_render(string $panel_id, int $user_id, int $rows = 5)
 	$card  = restapi_intropage_card($panel_id);
 	$parts = null;
 
-	if ($card !== null && $card[0] === 'usage' && !restapi_user_is_admin($user_id)) {
+	if ($card !== null && ($user_id <= 0 || !restapi_user_is_admin($user_id))) {
 		return [
 			'severity' => 'none',
-			'body'     => "<p class='ccEmpty'>" . __('API usage is shown to users with the REST API Admin permission.', 'restapi') . '</p>',
+			'body'     => "<p class='ccEmpty'>" . __('REST API panels are shown to users with the REST API Admin permission.', 'restapi') . '</p>',
 		];
 	}
 
