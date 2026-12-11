@@ -105,20 +105,23 @@ function restapi_intropage_sync(bool $force = false): void {
 		return;
 	}
 
-	$panels  = restapi_intropage_panels();
-	$info    = plugin_restapi_version();
-	$hash    = sha1((string) json_encode($panels) . ($info['version'] ?? ''));
-	$current = restapi_rows(intropage_get_panel_registrations('restapi'));
+	$panels     = restapi_intropage_panels();
+	$info       = plugin_restapi_version();
+	$hash       = sha1((string) json_encode($panels) . ($info['version'] ?? ''));
+	$current    = restapi_rows(intropage_get_panel_registrations('restapi'));
+	$ids        = restapi_str_list(array_column($panels, 'panel_id'));
+	$registered = restapi_str_list(array_column($current, 'panel_id'));
 
-	if (!$force && read_config_option('restapi_intropage_sync') === $hash && count($current) === count($panels)) {
+	sort($ids);
+	sort($registered);
+
+	if (!$force && read_config_option('restapi_intropage_sync') === $hash && $registered === $ids) {
 		return;
 	}
 
-	$ids = array_column($panels, 'panel_id');
-
-	foreach ($current as $row) {
-		if (!in_array($row['panel_id'] ?? '', $ids, true) && function_exists('intropage_unregister_panel')) {
-			intropage_unregister_panel(restapi_str($row['panel_id'] ?? ''));
+	foreach ($registered as $panel_id) {
+		if (!in_array($panel_id, $ids, true) && function_exists('intropage_unregister_panel')) {
+			intropage_unregister_panel($panel_id);
 		}
 	}
 
@@ -199,6 +202,25 @@ function restapi_intropage_lines(array $panel, int $user_id): int {
 }
 
 /**
+ * The all-users Usage context the Usage panels share. Intropage collects
+ * the seven panels for every administrator in one run, so the aggregates
+ * are read once per minute of a run rather than once per panel and user.
+ *
+ * @return array{window:int,drill:int,requests:int,throttled:int,errors:int,users:int,ips:int,average:float|int,peak:int,current:int,series:array<int,float>,rpm:int,burst:int,level:float}
+ */
+function restapi_intropage_usage_context(): array {
+	static $cache = [];
+
+	$minute = intdiv(time(), 60);
+
+	if (!isset($cache[$minute])) {
+		$cache = [$minute => restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1)];
+	}
+
+	return $cache[$minute];
+}
+
+/**
  * The body and severity a panel shows to a user. Status cards are at most
  * four rows, within the smallest panel; Usage cards are cut to $rows.
  *
@@ -222,7 +244,7 @@ function restapi_intropage_render(string $panel_id, int $user_id, int $rows = 5)
 	if ($card !== null) {
 		$parts = $card[0] === 'status'
 			? restapi_admin_status_card_parts($card[1], true)
-			: restapi_admin_usage_card_parts($card[1], restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1), $rows);
+			: restapi_admin_usage_card_parts($card[1], restapi_intropage_usage_context(), $rows);
 	}
 
 	return $parts ?? [

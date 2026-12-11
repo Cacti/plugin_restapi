@@ -106,6 +106,7 @@ function restapi_test_intropage_stubs(): void {
 
 beforeEach(function (): void {
 	restapi_test_reset();
+	restapi_intropage_load();
 
 	$GLOBALS['restapi_test_intropage'] = [];
 });
@@ -151,6 +152,24 @@ describe('Intropage panel sync', function () {
 		restapi_intropage_sync();
 
 		$GLOBALS['restapi_test_intropage']['rows']     = [['panel_id' => 'restapi_status_config'], ['panel_id' => 'restapi_status_gone']];
+		$GLOBALS['restapi_test_intropage']['register'] = [];
+
+		restapi_intropage_sync();
+
+		expect($GLOBALS['restapi_test_intropage']['register'])->toHaveCount(13);
+		expect($GLOBALS['restapi_test_intropage']['unregister'])->toBe(['restapi_status_gone']);
+	});
+
+	it('registers again when the panel count matches but the ids do not', function () {
+		restapi_test_intropage_stubs();
+
+		restapi_intropage_sync();
+
+		$rows = array_map(fn (array $panel): array => ['panel_id' => $panel['panel_id']], restapi_intropage_panels());
+
+		$rows[0] = ['panel_id' => 'restapi_status_gone'];
+
+		$GLOBALS['restapi_test_intropage']['rows']     = $rows;
 		$GLOBALS['restapi_test_intropage']['register'] = [];
 
 		restapi_intropage_sync();
@@ -311,6 +330,19 @@ describe('Intropage panel rendering', function () {
 
 		expect(substr_count((string) $tab['body'], '<card_bar>'))->toBe(6);
 		expect($tab['body'])->not->toContain('more');
+	});
+
+	it('reads the Usage aggregates once for all Usage panels', function () {
+		restapi_test_intropage_stubs();
+
+		foreach (['restapi_usage_peak', 'restapi_usage_average', 'restapi_usage_tokens'] as $panel_id) {
+			restapi_intropage_update(['id' => 10, 'panel_id' => $panel_id], 3);
+		}
+
+		$totals = array_filter(array_column($GLOBALS['restapi_test_sql'], 0), fn (string $sql): bool => str_contains($sql, 'COUNT(DISTINCT u.ip)'));
+
+		expect(count($totals))->toBeLessThanOrEqual(1);
+		expect($GLOBALS['restapi_test_intropage']['saved'])->toHaveCount(3);
 	});
 
 	it('shows Usage only to holders of REST API Admin', function () {
