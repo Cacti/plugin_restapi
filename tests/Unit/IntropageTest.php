@@ -234,6 +234,12 @@ describe('Intropage panel rendering', function () {
 		expect(restapi_intropage_fit('<p>ok!</p>', 9))->toContain('too large');
 	});
 
+	it('links the scoped panel stylesheet with the Cacti URL path and plugin version', function () {
+		$GLOBALS['config']['url_path'] = '/cacti/';
+
+		expect(restapi_intropage_css_link())->toBe("<link rel='stylesheet' href='/cacti/plugins/restapi/css/intropage.css?v=" . plugin_restapi_version()['version'] . "'>");
+	});
+
 	it('saves a Status card body without the card chrome or the Run Now button', function () {
 		restapi_test_intropage_stubs();
 
@@ -245,7 +251,8 @@ describe('Intropage panel rendering', function () {
 
 		expect($user_id)->toBe(0);
 		expect($panel['alarm'])->toBe('green');
-		expect($panel['data'])->toContain('<card_tiles>')->not->toContain('ccCardHeader')->not->toContain('run_maintenance');
+		expect($panel['data'])->toStartWith(restapi_intropage_css_link())->toContain('<card_tiles>')->not->toContain('ccCardHeader')->not->toContain('run_maintenance');
+		expect(substr_count($panel['data'], '<link '))->toBe(1);
 	});
 
 	it('shows the everyone Usage card to a REST API administrator', function () {
@@ -259,6 +266,7 @@ describe('Intropage panel rendering', function () {
 
 		expect($user_id)->toBe(3);
 		expect($panel['data'])->toContain('<card_gauge>');
+		expect(substr_count($panel['data'], '<link '))->toBe(1);
 		expect($panel['alarm'])->toBe('green');
 	});
 

@@ -1,0 +1,35 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+/* The rules REST API panels need on an Intropage dashboard, each scoped to a restapi class. */
+
+.restapiMono {
+	font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+.restapiKv {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.restapiKv th,
+.restapiKv td {
+	padding: 4px 6px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.restapiKv th {
+	width: 35%;
+	font-weight: normal;
+	opacity: 0.75;
+	white-space: nowrap;
+}

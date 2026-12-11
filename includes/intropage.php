@@ -249,6 +249,23 @@ function restapi_intropage_fit(string $html, int $max = RESTAPI_INTROPAGE_MAX_HT
 }
 
 /**
+ * The stylesheet link every panel starts with: Intropage loads only the
+ * Card API stylesheet, and the Configuration card uses the plugin's
+ * key/value table. css/intropage.css holds only rules scoped to restapi
+ * classes, so nothing leaks into the dashboard.
+ *
+ * @return string
+ */
+function restapi_intropage_css_link(): string {
+	global $config;
+
+	$info = plugin_restapi_version();
+	$url  = restapi_str($config['url_path'] ?? '/') . 'plugins/restapi/css/intropage.css?v=' . rawurlencode($info['version'] ?? '');
+
+	return "<link rel='stylesheet' href='" . html_escape($url) . "'>";
+}
+
+/**
  * Intropage update function of every panel: renders the card body and
  * saves it as the panel's data.
  *
@@ -261,8 +278,9 @@ function restapi_intropage_update(array $panel, int $user_id): void {
 	restapi_intropage_load();
 
 	$parts = restapi_intropage_render(restapi_str($panel['panel_id'] ?? ''), $user_id);
+	$link  = restapi_intropage_css_link();
 
-	$panel['data']  = restapi_intropage_fit($parts['body']);
+	$panel['data']  = $link . restapi_intropage_fit($parts['body'], RESTAPI_INTROPAGE_MAX_HTML - strlen($link));
 	$panel['alarm'] = restapi_intropage_alarm($parts['severity']);
 
 	if (function_exists('save_panel_result')) {
