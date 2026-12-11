@@ -387,6 +387,42 @@ function restapi_card_key_counts(array $keys, ?int $now = null): array {
 }
 
 /**
+ * The items of a list that fit a panel of $rows rows, $per_row to a row.
+ * When some are left out, the last row is kept for a "+N more" line; at
+ * least one row of items is always kept.
+ *
+ * @template T
+ *
+ * @param array<int,T> $items   Items in display order.
+ * @param int          $per_row Items to a row.
+ * @param int|null     $rows    Rows available, null for no limit.
+ *
+ * @return array{0:array<int,T>,1:int} Items kept and how many were left out.
+ */
+function restapi_card_fit(array $items, int $per_row, ?int $rows): array {
+	if ($rows === null || count($items) <= $rows * $per_row) {
+		return [$items, 0];
+	}
+
+	$kept = array_slice($items, 0, max(1, $rows - 1) * $per_row);
+
+	return [$kept, count($items) - count($kept)];
+}
+
+/**
+ * The "+N more" line under a list cut to fit a panel, linking to the
+ * dashboard that shows it all.
+ *
+ * @param int    $count Items left out.
+ * @param string $url   Dashboard URL.
+ *
+ * @return string
+ */
+function restapi_card_more(int $count, string $url): string {
+	return "<p class='ccBarLabel'><a href='" . html_escape($url) . "'>" . __('+%d more', $count, 'restapi') . '</a></p>';
+}
+
+/**
  * A short age such as "12 min", "3 h" or "2 d".
  *
  * @param int $seconds Age in seconds.

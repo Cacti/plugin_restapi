@@ -186,14 +186,29 @@ function restapi_intropage_card(string $panel_id): ?array {
 }
 
 /**
- * The body and severity a panel shows to a user.
+ * Rows a panel has room for, as Intropage sizes its own panels: the user's
+ * Number of Lines (5 by default), doubled or tripled for taller panels.
+ *
+ * @param array<string,mixed> $panel   Intropage panel.
+ * @param int                 $user_id Intropage user.
+ *
+ * @return int
+ */
+function restapi_intropage_lines(array $panel, int $user_id): int {
+	return function_exists('get_panel_lines_count') ? restapi_int(get_panel_lines_count(restapi_str($panel['height'] ?? 'normal'), $user_id)) : 5;
+}
+
+/**
+ * The body and severity a panel shows to a user. Status cards are at most
+ * four rows, within the smallest panel; Usage cards are cut to $rows.
  *
  * @param string $panel_id Panel id.
  * @param int    $user_id  Intropage user, 0 for a system panel.
+ * @param int    $rows     Rows the panel has room for.
  *
  * @return array{severity:string,body:string}
  */
-function restapi_intropage_render(string $panel_id, int $user_id): array {
+function restapi_intropage_render(string $panel_id, int $user_id, int $rows = 5): array {
 	$card  = restapi_intropage_card($panel_id);
 	$parts = null;
 
@@ -207,7 +222,7 @@ function restapi_intropage_render(string $panel_id, int $user_id): array {
 	if ($card !== null) {
 		$parts = $card[0] === 'status'
 			? restapi_admin_status_card_parts($card[1], true)
-			: restapi_admin_usage_card_parts($card[1], restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1));
+			: restapi_admin_usage_card_parts($card[1], restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1), $rows);
 	}
 
 	return $parts ?? [
@@ -262,7 +277,7 @@ function restapi_intropage_css_link(): string {
 function restapi_intropage_update(array $panel, int $user_id): void {
 	restapi_intropage_load();
 
-	$parts = restapi_intropage_render(restapi_str($panel['panel_id'] ?? ''), $user_id);
+	$parts = restapi_intropage_render(restapi_str($panel['panel_id'] ?? ''), $user_id, restapi_intropage_lines($panel, $user_id));
 	$link  = restapi_intropage_css_link();
 
 	$panel['data']  = $link . restapi_intropage_fit($parts['body'], RESTAPI_INTROPAGE_MAX_HTML - strlen($link));

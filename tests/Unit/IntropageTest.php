@@ -61,6 +61,12 @@ function restapi_test_intropage_stubs(): void {
 		return 0;
 	}
 
+	function get_panel_lines_count(string $height, int $user_id): int {
+		$lines = $GLOBALS['restapi_test_intropage']['lines'] ?? 5;
+
+		return $lines * (['double' => 2, 'triple' => 3][$height] ?? 1);
+	}
+
 	function save_panel_result(array $panel, int $user_id = 0): void {
 		$GLOBALS['restapi_test_intropage']['saved'][] = [$panel, $user_id];
 	}
@@ -109,6 +115,7 @@ describe('Intropage panel sync', function () {
 		restapi_intropage_sync(true);
 
 		expect($GLOBALS['restapi_test_intropage'])->toBe([]);
+		expect(restapi_intropage_lines(['height' => 'double'], 1))->toBe(5);
 		expect($GLOBALS['restapi_test_settings'])->not->toHaveKey('restapi_intropage_sync');
 	});
 
@@ -264,6 +271,46 @@ describe('Intropage panel rendering', function () {
 		expect($panel['data'])->toContain('<card_gauge>');
 		expect(substr_count($panel['data'], '<link '))->toBe(1);
 		expect($panel['alarm'])->toBe('green');
+	});
+
+	it('sizes panels by the Intropage lines setting and height', function () {
+		restapi_test_intropage_stubs();
+
+		expect(restapi_intropage_lines([], 1))->toBe(5);
+		expect(restapi_intropage_lines(['height' => 'normal'], 1))->toBe(5);
+		expect(restapi_intropage_lines(['height' => 'double'], 1))->toBe(10);
+		expect(restapi_intropage_lines(['height' => 'triple'], 1))->toBe(15);
+
+		$GLOBALS['restapi_test_intropage']['lines'] = 10;
+
+		expect(restapi_intropage_lines(['height' => 'normal'], 1))->toBe(10);
+	});
+
+	it('keeps a row for "+N more" when a list is cut, and at least one row of items', function () {
+		expect(restapi_card_fit([1, 2, 3], 1, 3))->toBe([[1, 2, 3], 0]);
+		expect(restapi_card_fit([1, 2, 3, 4], 1, 3))->toBe([[1, 2], 2]);
+		expect(restapi_card_fit([1, 2, 3, 4, 5], 2, 1))->toBe([[1, 2], 3]);
+		expect(restapi_card_fit([1, 2, 3, 4], 1, null))->toBe([[1, 2, 3, 4], 0]);
+	});
+
+	it('cuts the users card to a normal panel and links to the Usage tab, leaving the tab unchanged', function () {
+		restapi_test_intropage_stubs();
+
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql): array {
+			return str_contains($sql, 'MAX(m.total)') ? array_map(fn (int $id): array => ['user_id' => $id, 'username' => 'user' . $id, 'peak' => 10], range(1, 8)) : [];
+		};
+
+		restapi_intropage_update(['id' => 9, 'panel_id' => 'restapi_usage_users', 'height' => 'normal'], 3);
+
+		$data = $GLOBALS['restapi_test_intropage']['saved'][0][0]['data'];
+
+		expect(substr_count($data, '<card_bar>') + substr_count($data, '+4 more'))->toBe(5);
+		expect($data)->toContain("href='/cacti/plugins/restapi/restapi.php?tab=usage'>+4 more</a>");
+
+		$tab = restapi_admin_usage_card_parts('users', restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1));
+
+		expect(substr_count((string) $tab['body'], '<card_bar>'))->toBe(6);
+		expect($tab['body'])->not->toContain('more');
 	});
 
 	it('shows Usage only to holders of REST API Admin', function () {
