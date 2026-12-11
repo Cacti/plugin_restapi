@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- develop ---
+
+* feature: The cards of the API tab's Status and Usage dashboards are registered as Intropage panels when Intropage is installed; Usage panels are shown only to REST API administrators
+
 --- 1.3 ---
 
 * security: Changes through the API need the new REST API Edit realm (General Administration) plus Cacti's own edit realm for the object and its per-tree authorization; key scopes still apply, a key cannot create a key with wider scopes, Allow Changes Through the API (Settings > REST API) turns every change off, and every change is written to the Cacti log with the user and key

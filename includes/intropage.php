@@ -1,0 +1,271 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Intropage panels: every card of the API tab's Status and Usage dashboards
+ * is registered as an Intropage panel while Intropage is installed. Status
+ * panels are system panels; Usage panels are per user panels shown only to
+ * holders of REST API Admin, like the Usage tab. Not to be confused with
+ * includes/plugins/intropage.php, which serves Intropage data through the API.
+ */
+
+// Intropage keeps panel HTML in a MySQL TEXT column.
+const RESTAPI_INTROPAGE_MAX_HTML = 60000;
+
+/**
+ * Load what the card renderers need. Intropage includes this file on its
+ * own, from the poller and from the dashboard.
+ *
+ * @return void
+ */
+function restapi_intropage_load(): void {
+	include_once(__DIR__ . '/loader.php');
+	include_once(__DIR__ . '/ui.php');
+	include_once(__DIR__ . '/cards.php');
+	include_once(__DIR__ . '/page_admin.php');
+}
+
+/**
+ * Intropage panel width for a card's span of the 8 column grid.
+ *
+ * @param int $span Columns.
+ *
+ * @return string
+ */
+function restapi_intropage_width(int $span): string {
+	if ($span <= 2) {
+		return 'quarter-panel';
+	}
+
+	return $span <= 5 ? 'half-panel' : 'full-panel';
+}
+
+/**
+ * The panel definitions: one per card of the Status and Usage dashboards.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function restapi_intropage_panels(): array {
+	restapi_intropage_load();
+
+	$spans  = restapi_admin_card_spans();
+	$panels = [];
+	$levels = [
+		'status' => defined('PANEL_SYSTEM') ? PANEL_SYSTEM : 0,
+		'usage'  => defined('PANEL_USER') ? PANEL_USER : 1,
+	];
+
+	foreach ($levels as $dash => $level) {
+		foreach (restapi_admin_card_catalog($dash) as $key => $title) {
+			$description = $dash === 'status'
+				? __('The %s card of API > Status.', $title, 'restapi')
+				: __('The %s card of API > Usage for all users, over the last %d minutes.', $title, RESTAPI_USAGE_WINDOW, 'restapi');
+
+			// Intropage limits are in bytes; a translation must not be cut mid character.
+			$panels[] = [
+				'panel_id'     => 'restapi_' . $dash . '_' . $key,
+				'plugin'       => 'restapi',
+				'name'         => mb_strcut($title, 0, 30, 'UTF-8'),
+				'description'  => mb_strcut($description, 0, 200, 'UTF-8'),
+				'class'        => 'restapi',
+				'level'        => $level,
+				'width'        => restapi_intropage_width($spans[$key]),
+				'height'       => 'normal',
+				'refresh'      => 300,
+				'trefresh'     => 0,
+				'update_func'  => 'restapi_intropage_update',
+				'include_file' => 'plugins/restapi/includes/intropage.php',
+				'enabled'      => true,
+				'request_vars' => [],
+			];
+		}
+	}
+
+	return $panels;
+}
+
+/**
+ * Register the panels with Intropage. Cheap when nothing changed: the
+ * definitions and plugin version are hashed and compared with the last
+ * successful sync. Panels registered earlier that are no longer defined
+ * are withdrawn.
+ *
+ * @param bool $force Register even when nothing changed.
+ *
+ * @return void
+ */
+function restapi_intropage_sync(bool $force = false): void {
+	if (!function_exists('intropage_register_panel') || !function_exists('intropage_get_panel_registrations')) {
+		return;
+	}
+
+	$panels  = restapi_intropage_panels();
+	$info    = plugin_restapi_version();
+	$hash    = sha1((string) json_encode($panels) . ($info['version'] ?? ''));
+	$current = restapi_rows(intropage_get_panel_registrations('restapi'));
+
+	if (!$force && read_config_option('restapi_intropage_sync') === $hash && count($current) === count($panels)) {
+		return;
+	}
+
+	$ids = array_column($panels, 'panel_id');
+
+	foreach ($current as $row) {
+		if (!in_array($row['panel_id'] ?? '', $ids, true) && function_exists('intropage_unregister_panel')) {
+			intropage_unregister_panel(restapi_str($row['panel_id'] ?? ''));
+		}
+	}
+
+	$ok = true;
+
+	foreach ($panels as $panel) {
+		$result = intropage_register_panel($panel);
+
+		if ($result !== true) {
+			$ok = false;
+
+			cacti_log('WARNING: RESTAPI could not register Intropage panel ' . restapi_str($panel['panel_id']) . ': ' . implode(' ', restapi_str_list($result)), false, 'RESTAPI');
+		}
+	}
+
+	if ($ok) {
+		set_config_option('restapi_intropage_sync', $hash);
+	}
+}
+
+/**
+ * Withdraw every panel from Intropage, on uninstall.
+ *
+ * @return void
+ */
+function restapi_intropage_unregister(): void {
+	if (function_exists('intropage_unregister_plugin_panels')) {
+		intropage_unregister_plugin_panels('restapi');
+	}
+
+	db_execute_prepared('DELETE FROM settings
+		WHERE name = ?',
+		['restapi_intropage_sync']);
+}
+
+/**
+ * Intropage alarm colour of a card severity.
+ *
+ * @param string $severity Card severity.
+ *
+ * @return string red|yellow|green|grey
+ */
+function restapi_intropage_alarm(string $severity): string {
+	return match ($severity) {
+		'down', 'crit', 'error' => 'red',
+		'warn'                  => 'yellow',
+		'up', 'ok'              => 'green',
+		default                 => 'grey',
+	};
+}
+
+/**
+ * The dashboard and card key of a panel id.
+ *
+ * @param string $panel_id Panel id, such as restapi_status_config.
+ *
+ * @return array{0:string,1:string}|null Null when the panel is not one of ours.
+ */
+function restapi_intropage_card(string $panel_id): ?array {
+	if (!preg_match('/^restapi_(status|usage)_([a-z]+)$/', $panel_id, $match)) {
+		return null;
+	}
+
+	return [$match[1], $match[2]];
+}
+
+/**
+ * The body and severity a panel shows to a user.
+ *
+ * @param string $panel_id Panel id.
+ * @param int    $user_id  Intropage user, 0 for a system panel.
+ *
+ * @return array{severity:string,body:string}
+ */
+function restapi_intropage_render(string $panel_id, int $user_id): array {
+	$card  = restapi_intropage_card($panel_id);
+	$parts = null;
+
+	if ($card !== null && $card[0] === 'usage' && !restapi_user_is_admin($user_id)) {
+		return [
+			'severity' => 'none',
+			'body'     => "<p class='ccEmpty'>" . __('API usage is shown to users with the REST API Admin permission.', 'restapi') . '</p>',
+		];
+	}
+
+	if ($card !== null) {
+		$parts = $card[0] === 'status'
+			? restapi_admin_status_card_parts($card[1], true)
+			: restapi_admin_usage_card_parts($card[1], restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1));
+	}
+
+	return $parts ?? [
+		'severity' => 'none',
+		'body'     => "<p class='ccEmpty'>" . __('This card is no longer available.', 'restapi') . '</p>',
+	];
+}
+
+/**
+ * Panel HTML that fits Intropage's data column: the card body, or a short
+ * notice when the body is too large.
+ *
+ * @param string $html Card body.
+ * @param int    $max  Largest size in bytes.
+ *
+ * @return string
+ */
+function restapi_intropage_fit(string $html, int $max = RESTAPI_INTROPAGE_MAX_HTML): string {
+	if (strlen($html) <= $max) {
+		return $html;
+	}
+
+	return "<p class='ccEmpty'>" . __('This card is too large for a dashboard panel. Open it on the API tab.', 'restapi') . '</p>';
+}
+
+/**
+ * Intropage update function of every panel: renders the card body and
+ * saves it as the panel's data.
+ *
+ * @param array<string,mixed> $panel   Intropage panel (panel_id, id, ...).
+ * @param int                 $user_id Intropage user, 0 for a system panel.
+ *
+ * @return void
+ */
+function restapi_intropage_update(array $panel, int $user_id): void {
+	restapi_intropage_load();
+
+	$parts = restapi_intropage_render(restapi_str($panel['panel_id'] ?? ''), $user_id);
+
+	$panel['data']  = restapi_intropage_fit($parts['body']);
+	$panel['alarm'] = restapi_intropage_alarm($parts['severity']);
+
+	if (function_exists('save_panel_result')) {
+		save_panel_result($panel, $user_id);
+	}
+}

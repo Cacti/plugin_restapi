@@ -86,6 +86,7 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 * [Graphing the API in Cacti](#graphing-the-api-in-cacti)
 * [The API tab](#the-api-tab)
   * [A tour of the API tab](#a-tour-of-the-api-tab)
+* [Intropage integration](#intropage-integration)
 * [Documentation pages](#documentation-pages)
 * [Command line](#command-line)
 * [Security model](#security-model)
@@ -656,6 +657,19 @@ Below the cards, the same window is broken down three ways. **Who Is Querying** 
 **Column Reference** documents one object at a time, limited to what the caller may see: its URL, related collections, default sort, scope and request cost. Each column is listed with its type, whether it is returned by default, the AIP-160 comparators it accepts, and whether it can be sorted and searched. This is the page to keep open while writing `read_mask=`, `filter=` and `order_by=` parameters.
 
 ![API > Column Reference: the Devices object with each field's type, default, filters, sort, search and description](docs/images/api-column-reference.png)
+
+## Intropage integration
+
+When the [Intropage](https://github.com/Cacti/plugin_intropage) plugin is installed, every card of the **Status** and **Usage** dashboards is also offered as an Intropage panel. Users add them to their dashboards from Intropage like any other panel, and Intropage panel permissions decide who may.
+
+| Panel ids | Level | Shows |
+|---|---|---|
+| `restapi_status_config`, `restapi_status_keys`, `restapi_status_traffic`, `restapi_status_limits`, `restapi_status_resources`, `restapi_status_maintenance` | System | The Status cards, the same for every user. The Maintenance panel has no Run Now button; run it from the API tab. |
+| `restapi_usage_summary`, `restapi_usage_peak`, `restapi_usage_average`, `restapi_usage_tokens`, `restapi_usage_health`, `restapi_usage_trend`, `restapi_usage_users` | User | The Usage cards for all users over the last 15 minutes. Like the Usage tab, they are shown only to users holding *REST API Admin*; anyone else sees a short notice. |
+
+A panel shows the card's body without its toolbar, and its alarm colour follows the card: red at or above a limit, yellow for a warning, green when fine and grey when there is nothing to judge. Panels refresh every 5 minutes. Their width follows the card: quarter for the small rate cards, half for most, full for the Usage summary.
+
+The panels are registered when the plugin is installed or upgraded, checked again after every poller run (nothing is written unless the definitions changed or a panel is missing), and withdrawn when the plugin is uninstalled. Without Intropage nothing is registered and nothing changes. The panels take no request variables: the API has no site filter, so there is no `site` variable.
 
 ## Documentation pages
 
