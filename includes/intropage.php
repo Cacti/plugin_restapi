@@ -47,29 +47,14 @@ function restapi_intropage_load(): void {
 }
 
 /**
- * Intropage panel width for a card's span of the 8 column grid.
- *
- * @param int $span Columns.
- *
- * @return string
- */
-function restapi_intropage_width(int $span): string {
-	if ($span <= 2) {
-		return 'quarter-panel';
-	}
-
-	return $span <= 5 ? 'half-panel' : 'full-panel';
-}
-
-/**
  * The panel definitions: one per card of the Status and Usage dashboards.
+ * Every panel is one Intropage column wide, like the core panels.
  *
  * @return array<int,array<string,mixed>>
  */
 function restapi_intropage_panels(): array {
 	restapi_intropage_load();
 
-	$spans  = restapi_admin_card_spans();
 	$panels = [];
 	$levels = [
 		'status' => defined('PANEL_SYSTEM') ? PANEL_SYSTEM : 0,
@@ -90,7 +75,7 @@ function restapi_intropage_panels(): array {
 				'description'  => mb_strcut($description, 0, 200, 'UTF-8'),
 				'class'        => 'restapi',
 				'level'        => $level,
-				'width'        => restapi_intropage_width($spans[$key]),
+				'width'        => 'quarter-panel',
 				'height'       => 'normal',
 				'refresh'      => 300,
 				'trefresh'     => 0,

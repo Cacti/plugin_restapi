@@ -212,12 +212,8 @@ describe('Intropage panel definitions', function () {
 		}
 	});
 
-	it('maps card spans to panel widths', function () {
-		$widths = array_column(restapi_intropage_panels(), 'width', 'panel_id');
-
-		expect($widths['restapi_usage_summary'])->toBe('full-panel');
-		expect($widths['restapi_usage_peak'])->toBe('quarter-panel');
-		expect($widths['restapi_status_config'])->toBe('half-panel');
+	it('makes every panel one column wide', function () {
+		expect(array_unique(array_column(restapi_intropage_panels(), 'width')))->toBe(['quarter-panel']);
 	});
 });
 
