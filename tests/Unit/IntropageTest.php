@@ -109,6 +109,8 @@ beforeEach(function (): void {
 	restapi_test_reset();
 	restapi_intropage_load();
 
+	unset($GLOBALS['restapi_test_insert_id']);
+
 	$GLOBALS['restapi_test_intropage'] = [];
 });
 
@@ -196,7 +198,7 @@ describe('Intropage panel sync', function () {
 		expect($panels['restapi_usage_peak']['enabled'])->toBeTrue();
 	});
 
-	it('drops the shared render of a panel that was a system panel', function () {
+	it('moves a panel that was a system panel to per user results on sync', function () {
 		restapi_test_intropage_stubs();
 
 		$GLOBALS['restapi_test_intropage']['rows'] = [
@@ -206,25 +208,72 @@ describe('Intropage panel sync', function () {
 
 		restapi_intropage_sync(true);
 
-		$deletes = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => str_starts_with($query[0], 'DELETE')));
+		$shared = array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => str_contains($query[0], 'AND user_id = 0'));
 
-		expect($deletes)->toHaveCount(2);
-		expect($deletes[0][0])->toContain('plugin_intropage_panel_dashboard')->toContain('pd.user_id = 0');
-		expect($deletes[1][0])->toContain('FROM plugin_intropage_panel_data')->toContain('user_id = 0');
-		expect(array_column($deletes, 1))->toBe([['restapi_status_config'], ['restapi_status_config']]);
+		expect(array_column($shared, 1))->toBe([['restapi_status_config']]);
 		expect($GLOBALS['restapi_test_intropage']['panels']['restapi_status_config']['level'])->toBe(1);
 	});
 
-	it('drops only the panel data row where Intropage has no dashboard placements', function () {
-		restapi_test_intropage_stubs();
+	it('gives each user placing a former system panel their own row and keeps the placement', function () {
+		$shared = [['id' => 100, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'double']];
 
-		$GLOBALS['restapi_test_tables'] = fn (string $table): bool => $table !== 'plugin_intropage_panel_dashboard';
+		$GLOBALS['restapi_test_insert_id']   = 300;
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql) use (&$shared): array {
+			return match (true) {
+				str_contains($sql, 'AND user_id = 0')  => $shared,
+				str_contains($sql, 'DISTINCT user_id') => [['user_id' => 5], ['user_id' => 7]],
+				default                                => [['id' => 201, 'user_id' => 7]],
+			};
+		};
 
-		restapi_intropage_drop_system_row('restapi_usage_peak');
+		restapi_intropage_migrate_system_rows('restapi_status_config');
 
-		expect(array_column($GLOBALS['restapi_test_sql'], 1))->toBe([['restapi_usage_peak']]);
+		$writes = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => !str_starts_with($query[0], 'SELECT')));
+
+		// user 5 gets a row with the shared row's priority, interval and height; user 7 keeps their own
+		expect($writes[0][0])->toContain('INSERT INTO plugin_intropage_panel_data');
+		expect($writes[0][1])->toBe(['restapi_status_config', 5, 40, 300, 0, 'double', 301]);
+
+		// placements change only the row they point at, so position and height stay
+		foreach ([1, 2] as $i) {
+			expect($writes[$i][0])->toContain('UPDATE IGNORE plugin_intropage_panel_dashboard')->toContain('SET panel_id = ?')->not->toContain('priority')->not->toContain('height');
+		}
+
+		expect($writes[1][1])->toBe([300, 100, 5]);
+		expect($writes[2][1])->toBe([201, 100, 7]);
+		expect($writes[3][0])->toContain('DELETE FROM plugin_intropage_panel_dashboard');
+		expect($writes[4][0])->toContain('DELETE FROM plugin_intropage_panel_render_cache');
+		expect($writes[5][0])->toContain('DELETE FROM plugin_intropage_panel_data');
+		expect(array_column(array_slice($writes, 3), 1))->toBe([[100], [100], [100]]);
+		expect($writes)->toHaveCount(6);
+
+		// the shared row is gone, so a second run changes nothing
+		$shared                         = [];
+		$GLOBALS['restapi_test_sql']    = [];
+
+		restapi_intropage_migrate_system_rows('restapi_status_config');
+
+		expect(array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => !str_starts_with($query[0], 'SELECT')))->toBe([]);
 	});
 
+	it('only removes the shared row where Intropage has no placements or render cache', function () {
+		$GLOBALS['restapi_test_tables']      = fn (string $table): bool => $table === 'plugin_intropage_panel_data';
+		$GLOBALS['restapi_test_db']['assoc'] = fn (string $sql): array => str_contains($sql, 'AND user_id = 0') ? [['id' => 100, 'priority' => 40, 'refresh_interval' => 300, 'trend_interval' => 0, 'height' => 'normal']] : [];
+
+		restapi_intropage_migrate_system_rows('restapi_usage_peak');
+
+		$writes = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $query): bool => !str_starts_with($query[0], 'SELECT')));
+
+		expect($writes)->toHaveCount(1);
+		expect($writes[0][0])->toContain('DELETE FROM plugin_intropage_panel_data');
+
+		$GLOBALS['restapi_test_tables'] = false;
+		$GLOBALS['restapi_test_sql']    = [];
+
+		restapi_intropage_migrate_system_rows('restapi_usage_peak');
+
+		expect($GLOBALS['restapi_test_sql'])->toBe([]);
+	});
 	it('logs a rejected panel and syncs again next time', function () {
 		restapi_test_intropage_stubs();
 

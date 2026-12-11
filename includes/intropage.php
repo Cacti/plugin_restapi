@@ -91,8 +91,8 @@ function restapi_intropage_panels(): array {
  * definitions and plugin version are hashed and compared with the last
  * successful sync. Panels registered earlier that are no longer defined
  * are withdrawn, a panel an administrator disabled stays disabled, and a
- * panel that was a system panel loses its shared render (see
- * restapi_intropage_drop_system_row()).
+ * panel that was a system panel moves to per user results (see
+ * restapi_intropage_migrate_system_rows()).
  *
  * @param bool $force Register even when nothing changed.
  *
@@ -140,7 +140,7 @@ function restapi_intropage_sync(bool $force = false): void {
 
 			cacti_log('WARNING: RESTAPI could not register Intropage panel ' . restapi_str($panel['panel_id']) . ': ' . implode(' ', restapi_str_list($result)), false, 'RESTAPI');
 		} elseif ($row !== null && restapi_int($row['level'] ?? 1) === 0) {
-			restapi_intropage_drop_system_row(restapi_str($panel['panel_id']));
+			restapi_intropage_migrate_system_rows(restapi_str($panel['panel_id']));
 		}
 	}
 
@@ -150,33 +150,91 @@ function restapi_intropage_sync(bool $force = false): void {
 }
 
 /**
- * Remove the shared render of a panel that was registered as a system
- * panel. Intropage serves a user the user 0 row before their own, and
- * re-registering does not remove it, so without this every user granted
- * the panel would keep seeing the render made for no user in particular.
- * Dashboard placements of that row go with it; users add the panel again.
+ * Move a panel registered earlier as a system panel to per user results.
+ * Intropage serves a user the shared user 0 row, which re-registering does
+ * not remove, and users' dashboards place the panel by that row's id. Each
+ * user placing it gets a row of their own (an existing one is reused), due
+ * at once so the next poller run fills it through the realm check; their
+ * placements move to it keeping their position and height; then the shared
+ * row and its cached renders go. Running it again changes nothing.
  *
  * @param string $panel_id Panel id.
  *
  * @return void
  */
-function restapi_intropage_drop_system_row(string $panel_id): void {
-	if (db_table_exists('plugin_intropage_panel_dashboard')) {
-		db_execute_prepared('DELETE pda
-			FROM plugin_intropage_panel_dashboard AS pda
-			INNER JOIN plugin_intropage_panel_data AS pd
-			ON pd.id = pda.panel_id
-			WHERE pd.panel_id = ?
-			AND pd.user_id = 0',
-			[$panel_id]);
+function restapi_intropage_migrate_system_rows(string $panel_id): void {
+	if (!db_table_exists('plugin_intropage_panel_data')) {
+		return;
 	}
 
-	db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+	$shared = restapi_rows(db_fetch_assoc_prepared('SELECT id, priority, refresh_interval, trend_interval, height
+		FROM plugin_intropage_panel_data
 		WHERE panel_id = ?
 		AND user_id = 0',
-		[$panel_id]);
-}
+		[$panel_id]));
 
+	if ($shared === []) {
+		return;
+	}
+
+	$placements = db_table_exists('plugin_intropage_panel_dashboard');
+	$caches     = db_table_exists('plugin_intropage_panel_render_cache');
+	$own        = [];
+
+	foreach (restapi_rows(db_fetch_assoc_prepared('SELECT id, user_id
+		FROM plugin_intropage_panel_data
+		WHERE panel_id = ?
+		AND user_id > 0',
+		[$panel_id])) as $row) {
+		$own[restapi_int($row['user_id'])] = restapi_int($row['id']);
+	}
+
+	foreach ($shared as $row) {
+		$shared_id = restapi_int($row['id']);
+
+		if ($placements) {
+			$users = restapi_rows(db_fetch_assoc_prepared('SELECT DISTINCT user_id
+				FROM plugin_intropage_panel_dashboard
+				WHERE panel_id = ?
+				AND user_id > 0',
+				[$shared_id]));
+
+			foreach ($users as $user) {
+				$user_id = restapi_int($user['user_id']);
+
+				if (!isset($own[$user_id])) {
+					db_execute_prepared("INSERT INTO plugin_intropage_panel_data
+						(panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval, height, last_update)
+						VALUES (?, ?, '', ?, 'grey', ?, ?, ?, DATE_SUB(NOW(), INTERVAL ? SECOND))",
+						[$panel_id, $user_id, $row['priority'], $row['refresh_interval'], $row['trend_interval'], $row['height'], restapi_int($row['refresh_interval']) + 1]);
+
+					$own[$user_id] = restapi_int(db_fetch_insert_id());
+				}
+
+				// IGNORE: the user may already place their own row on that dashboard
+				db_execute_prepared('UPDATE IGNORE plugin_intropage_panel_dashboard
+					SET panel_id = ?
+					WHERE panel_id = ?
+					AND user_id = ?',
+					[$own[$user_id], $shared_id, $user_id]);
+			}
+
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
+				WHERE panel_id = ?',
+				[$shared_id]);
+		}
+
+		if ($caches) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_render_cache
+				WHERE panel_data_id = ?',
+				[$shared_id]);
+		}
+
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+			WHERE id = ?',
+			[$shared_id]);
+	}
+}
 /**
  * Withdraw every panel from Intropage, on uninstall.
  *
