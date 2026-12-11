@@ -175,6 +175,49 @@ describe('upgrade', function () {
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('UPDATE plugin_config');
 	});
 
+	it('gives a newly added REST API Edit realm to the admin account only', function () {
+		$_SERVER['PHP_SELF']                              = '/cacti/index.php';
+		$_SESSION['sess_user_id']                         = 9;
+		$GLOBALS['restapi_test_settings']['admin_user']   = 1;
+		$registered                                       = false;
+
+		// the plugin row still records 1.2.1, and the Edit realm gets id 63 once registered
+		$GLOBALS['restapi_test_db']['cell'] = function (string $sql) use (&$registered) {
+			if (str_contains($sql, 'plugin_realms')) {
+				return $registered ? 63 : false;
+			}
+
+			return '1.2.1';
+		};
+
+		$GLOBALS['restapi_test_register_realm'] = function (string $file) use (&$registered): void {
+			$registered = $registered || $file === 'restapi_edit.php';
+		};
+
+		restapi_check_upgrade(prune_test_dir(null));
+
+		unset($_SESSION['sess_user_id']);
+
+		$edit = array_values(array_filter($GLOBALS['restapi_test_calls'], static fn (array $call): bool => $call[0] === 'api_plugin_register_realm' && $call[1] === 'restapi_edit.php'));
+
+		expect($edit)->toBe([['api_plugin_register_realm', 'restapi_edit.php', false]]);
+
+		$grants = array_values(array_filter($GLOBALS['restapi_test_sql'], static fn (array $query): bool => str_contains($query[0], 'user_auth_realm')));
+
+		expect($grants)->toHaveCount(1);
+		expect($grants[0][1])->toBe([1, 163]);
+	});
+
+	it('leaves the REST API Edit grants alone when the realm already exists', function () {
+		$_SERVER['PHP_SELF']                            = '/cacti/index.php';
+		$GLOBALS['restapi_test_settings']['admin_user'] = 1;
+		$GLOBALS['restapi_test_db']['cell']             = static fn (string $sql): mixed => str_contains($sql, 'plugin_realms') ? 63 : '1.2.1';
+
+		restapi_check_upgrade(prune_test_dir(null));
+
+		expect(array_filter($GLOBALS['restapi_test_sql'], static fn (array $query): bool => str_contains($query[0], 'user_auth_realm')))->toBe([]);
+	});
+
 	it('does nothing on other pages or when the version is unchanged', function () {
 		$_SERVER['PHP_SELF']                   = '/cacti/graph_view.php';
 
