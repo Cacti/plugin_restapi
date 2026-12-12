@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- develop ---
+
+* feature: The stat tiles of the Status cards (API Keys, Last Hour, Rate Limits, Plugin Resources) and of the Usage Summary panel on Intropage open the list behind their number: All Keys filtered to Active, Expiring Soon, In Grace Period or Revoked (30 Days), the Usage tab for the same window, the Limits tab's overrides or blocked users, and Plugin Resources by status; All Keys, Limits and Plugin Resources gain the matching filters, and the Plugin Resources card now counts the same rows the tab lists
+
 --- 1.3.1 ---
 
 * security#32: A newly added REST API Edit realm is given to Cacti's admin account only (Settings > Authentication > Admin User); upgrading to 1.3 also gave it to whichever user opened a plugin page first after the upgrade, and such a grant has to be removed by hand on User Management > Permissions

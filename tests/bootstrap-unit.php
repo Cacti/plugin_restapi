@@ -103,6 +103,19 @@ if (!function_exists('__esc')) {
 	}
 }
 
+// Core's Card API widgets live in lib/html.php; the tile helpers only need these two.
+if (!function_exists('card_tiles')) {
+	function card_tiles(array $tiles): string {
+		return '<card_tiles>' . json_encode($tiles);
+	}
+}
+
+if (!function_exists('card_severity')) {
+	function card_severity($severity) {
+		return in_array($severity, ['up', 'warn', 'down'], true) ? $severity : 'none';
+	}
+}
+
 if (!function_exists('restapi_test_db_answer')) {
 	/**
 	 * Answer a stubbed query from $GLOBALS['restapi_test_db'][$kind]: a fixed

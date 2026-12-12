@@ -72,11 +72,7 @@ function restapi_test_intropage_stubs(): void {
 		$GLOBALS['restapi_test_intropage']['saved'][] = [$panel, $user_id];
 	}
 
-	if (!function_exists('card_tiles')) {
-		function card_tiles(array $tiles): string {
-			return '<card_tiles>' . json_encode($tiles);
-		}
-
+	if (!function_exists('card_pill')) {
 		function card_pill(string $label, string $severity = 'none'): string {
 			return '<card_pill>' . $label;
 		}
@@ -426,6 +422,22 @@ describe('Intropage panel rendering', function () {
 
 		expect(substr_count((string) $tab['body'], '<card_bar>'))->toBe(6);
 		expect($tab['body'])->not->toContain('more');
+	});
+
+	it('links the Summary panel tiles to the Usage tab for its window, but not the tab\'s own card', function () {
+		restapi_test_intropage_stubs();
+
+		$GLOBALS['restapi_test_db']['row'] = ['requests' => 10, 'throttled' => 1, 'errors' => 2, 'users' => 3, 'ips' => 4];
+
+		restapi_intropage_update(['id' => 12, 'panel_id' => 'restapi_usage_summary', 'height' => 'triple'], 3);
+
+		$data = $GLOBALS['restapi_test_intropage']['saved'][0][0]['data'];
+
+		expect(substr_count($data, 'restapiDashTileLink" href="/cacti/plugins/restapi/restapi.php?tab=usage&amp;window=' . RESTAPI_USAGE_WINDOW . '"'))->toBe(5);
+
+		$tab = restapi_admin_usage_card_parts('summary', restapi_admin_usage_context(RESTAPI_USAGE_WINDOW, -1));
+
+		expect($tab['body'])->toStartWith('<card_tiles>')->not->toContain('restapiDashTileLink');
 	});
 
 	it('reads the Usage aggregates once for all Usage panels', function () {
