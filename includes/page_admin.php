@@ -24,6 +24,9 @@
 
 // Administration sub-tabs: usage, keys, limits, plugin resources and status.
 
+// The Usage window in minutes when none is chosen.
+const RESTAPI_USAGE_WINDOW = 15;
+
 /**
  * Handle an administrative POST and redirect back to the tab.
  *
@@ -287,7 +290,7 @@ function restapi_admin_usage_request(): array {
 	$window = restapi_int(get_nfilter_request_var('window'));
 
 	if (!isset(restapi_admin_windows()[$window])) {
-		$window = 15;
+		$window = RESTAPI_USAGE_WINDOW;
 	}
 
 	$drill = isset_request_var('user_id') && get_nfilter_request_var('user_id') !== '' ? restapi_int(get_filter_request_var('user_id')) : -1;
@@ -408,10 +411,31 @@ function restapi_admin_usage_top_users(int $window, int $limit): array {
  * @return string '' for an unknown card.
  */
 function restapi_admin_usage_card(string $key, array $ctx): string {
+	$parts = restapi_admin_usage_card_parts($key, $ctx);
+
+	if ($parts === null) {
+		return '';
+	}
+
+	$catalog = restapi_admin_card_catalog(restapi_admin_usage_dash($ctx['drill']));
+
+	return restapi_card_chrome($key, $catalog[$key], restapi_admin_card_spans()[$key], $parts['severity'], $parts['body']);
+}
+
+/**
+ * The body and severity of a Usage card, without the card chrome.
+ *
+ * @param string                                                                                                                                                                           $key  Card key.
+ * @param array{window:int,drill:int,requests:int,throttled:int,errors:int,users:int,ips:int,average:float|int,peak:int,current:int,series:array<int,float>,rpm:int,burst:int,level:float} $ctx  Context from restapi_admin_usage_context().
+ * @param int|null                                                                                                                                                                         $rows Rows of a dashboard panel the card must fit, null for the API tab.
+ *
+ * @return array{severity:string,body:string}|null Null for an unknown card.
+ */
+function restapi_admin_usage_card_parts(string $key, array $ctx, ?int $rows = null): ?array {
 	$catalog = restapi_admin_card_catalog(restapi_admin_usage_dash($ctx['drill']));
 
 	if (!isset($catalog[$key])) {
-		return '';
+		return null;
 	}
 
 	$rpm      = (float) $ctx['rpm'];
@@ -443,7 +467,9 @@ function restapi_admin_usage_card(string $key, array $ctx): string {
 			$tiles[] = ['value' => __('%s/min', number_format_i18n($ctx['rpm']), 'restapi'), 'label' => $ctx['drill'] < 0 ? __('System Limit', 'restapi') : __('User Limit', 'restapi')];
 			$tiles[] = ['value' => number_format_i18n((int) $ctx['level']), 'label' => __('Tokens Left of %s', number_format_i18n($ctx['burst']), 'restapi'), 'severity' => $tok_sev];
 
-			$body     = card_tiles($tiles);
+			[$tiles, $cut] = restapi_card_fit($tiles, 2, $rows);
+
+			$body     = card_tiles($tiles) . ($cut > 0 ? restapi_card_more($cut, restapi_ui_url('restapi.php?tab=usage')) : '');
 			$severity = restapi_card_worst([$peak_sev, $thr_sev, $tok_sev]);
 
 			break;
@@ -475,14 +501,22 @@ function restapi_admin_usage_card(string $key, array $ctx): string {
 
 			break;
 		default:
-			$users = restapi_admin_usage_top_users($ctx['window'], 6);
+			$users = restapi_admin_usage_top_users($ctx['window'], $rows === null ? 6 : PHP_INT_MAX);
 			$sevs  = [];
 			$body  = '';
 
 			foreach ($users as $user) {
-				$sev    = restapi_card_severity($user['peak'], $user['rpm']);
-				$sevs[] = $sev;
-				$body .= card_bar(restapi_card_percent($user['peak'], $user['rpm']), __('%s: %s of %s per minute', $user['label'], number_format_i18n($user['peak']), number_format_i18n($user['rpm']), 'restapi'), $sev);
+				$sevs[] = restapi_card_severity($user['peak'], $user['rpm']);
+			}
+
+			[$shown, $cut] = restapi_card_fit($users, 1, $rows);
+
+			foreach ($shown as $i => $user) {
+				$body .= card_bar(restapi_card_percent($user['peak'], $user['rpm']), __('%s: %s of %s per minute', $user['label'], number_format_i18n($user['peak']), number_format_i18n($user['rpm']), 'restapi'), $sevs[$i]);
+			}
+
+			if ($cut > 0) {
+				$body .= restapi_card_more($cut, restapi_ui_url('restapi.php?tab=usage'));
 			}
 
 			if ($body === '') {
@@ -492,7 +526,7 @@ function restapi_admin_usage_card(string $key, array $ctx): string {
 			$severity = restapi_card_worst($sevs);
 	}
 
-	return restapi_card_chrome($key, $catalog[$key], restapi_admin_card_spans()[$key], $severity, $body);
+	return ['severity' => $severity, 'body' => $body];
 }
 
 /**
@@ -1205,10 +1239,30 @@ function restapi_admin_status_row(string $label, string $value): string {
  * @return string '' for an unknown card.
  */
 function restapi_admin_status_card(string $key): string {
+	$parts = restapi_admin_status_card_parts($key);
+
+	if ($parts === null) {
+		return '';
+	}
+
+	return restapi_card_chrome($key, restapi_admin_card_catalog('status')[$key], restapi_admin_card_spans()[$key], $parts['severity'], $parts['body']);
+}
+
+/**
+ * The body and severity of a Status card, without the card chrome.
+ *
+ * @param string $key   Card key.
+ * @param bool   $embed Shown outside the API tab, such as on an Intropage
+ *                      dashboard: leaves out the maintenance help and the
+ *                      Run Now button, so the card fits a standard panel.
+ *
+ * @return array{severity:string,body:string}|null Null for an unknown card.
+ */
+function restapi_admin_status_card_parts(string $key, bool $embed = false): ?array {
 	$catalog = restapi_admin_card_catalog('status');
 
 	if (!isset($catalog[$key])) {
-		return '';
+		return null;
 	}
 
 	switch ($key) {
@@ -1308,11 +1362,11 @@ function restapi_admin_status_card(string $key): string {
 				['value' => $last > 0 ? restapi_card_age($age) : __('Never', 'restapi'), 'label' => __('Since the Last Run', 'restapi'), 'severity' => $severity],
 				['value' => number_format_i18n(restapi_setting_int('restapi_usage_retention', 1, 365)), 'label' => __('Usage Kept (Days)', 'restapi')],
 			])
-				. "<p class='ccBarLabel'>" . __('Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders.', 'restapi') . '</p>'
-				. restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'run_maintenance'], __('Run Now', 'restapi'));
+				. ($embed ? '' : "<p class='ccBarLabel'>" . __('Runs hourly from the poller: purges old usage, ends grace periods, deletes keys revoked or expired more than 90 days ago and emails expiry reminders.', 'restapi') . '</p>'
+					. restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'run_maintenance'], __('Run Now', 'restapi')));
 	}
 
-	return restapi_card_chrome($key, $catalog[$key], restapi_admin_card_spans()[$key], $severity, $body);
+	return ['severity' => $severity, 'body' => $body];
 }
 
 /**

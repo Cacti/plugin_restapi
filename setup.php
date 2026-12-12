@@ -41,8 +41,9 @@ function plugin_restapi_install(): void {
 }
 
 /**
- * Hooks and realms. Safe to run again on upgrade: hooks are only added
- * once and the access realm's file list is brought up to date.
+ * Hooks, realms and Intropage panels. Safe to run again on upgrade: hooks
+ * are only added once, the access realm's file list is brought up to date
+ * and the panels are registered again.
  *
  * @return void
  */
@@ -69,6 +70,10 @@ function restapi_setup_registration(): void {
 	if ($edit_realm === 0) {
 		restapi_grant_edit_realm_to_admin();
 	}
+
+	include_once(__DIR__ . '/includes/intropage.php');
+
+	restapi_intropage_sync(true);
 }
 
 /**
@@ -128,6 +133,10 @@ function restapi_show_tab(): void {
  * @return bool
  */
 function plugin_restapi_uninstall(): bool {
+	include_once(__DIR__ . '/includes/intropage.php');
+
+	restapi_intropage_unregister();
+
 	db_execute('DELETE FROM settings
 		WHERE name LIKE "restapi\_%"');
 
@@ -498,6 +507,14 @@ function restapi_poller_bottom(): void {
 		restapi_operations_run(60, true);
 	} catch (Throwable $e) {
 		cacti_log('WARNING: RESTAPI operations failed: ' . $e->getMessage(), false, 'RESTAPI');
+	}
+
+	try {
+		include_once(__DIR__ . '/includes/intropage.php');
+
+		restapi_intropage_sync();
+	} catch (Throwable $e) {
+		cacti_log('WARNING: RESTAPI Intropage panel sync failed: ' . $e->getMessage(), false, 'RESTAPI');
 	}
 }
 
