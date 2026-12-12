@@ -1,8 +1,9 @@
 ## ChangeLog
 
---- develop ---
+--- 1.3.1 ---
 
-* feature: The cards of the API tab's Status and Usage dashboards are registered as Intropage panels when Intropage is installed; Usage panels are shown only to REST API administrators
+* security#32: A newly added REST API Edit realm is given to Cacti's admin account only (Settings > Authentication > Admin User); upgrading to 1.3 also gave it to whichever user opened a plugin page first after the upgrade, and such a grant has to be removed by hand on User Management > Permissions
+* feature#36: Share the REST API Status and Usage cards with Intropage: register them as Intropage panels (per user, checked against the REST API Admin realm), so administrators can add them to their Intropage dashboards; other users get a short notice, and panels an earlier sync registered as shared move to per-user panels keeping their dashboard placements
 
 --- 1.3 ---
 
@@ -13,7 +14,6 @@
 * security: A key created through the API by another key takes that key's allowed networks by default, is refused with `CIDR_ESCALATION` for networks outside them, and expires no later than that key
 * security: A finished operation's `response` is its target read again with the caller's scopes, permissions and fields, so another key of the same user that may not read devices, or a user who has since lost access, no longer reads the device through `/operations`; the response is then only its type and name
 * security: A retried change is replayed only while the caller can still read its object, and with only the members they may read now, so a replay no longer returns a device whose access was removed; a Create whose object the caller cannot read now is replayed with only its id and name
-* security: Upgrading to 1.3 gives the new REST API Edit realm to Cacti's admin account only; Cacti also gave it to whichever user opened a plugin page first after the upgrade
 * issue: The `etag` of a device, site, tree or tree item also covers the settings the API can change but does not show, such as SNMP credentials and timeouts, through a digest keyed from the pepper, so a change made from a stale `etag` can no longer overwrite a change to one of them
 * issue: A retried Delete through a parent (`/devices/{id}/graphs/{id}`) is replayed after the object is gone, instead of answering `404`; the parent is checked after the retry key, under the write lock
 * issue: A tree can be unpublished (`enabled: false`) through the API, and an unpublished tree can still be changed, published again and deleted; the tree policies still apply
