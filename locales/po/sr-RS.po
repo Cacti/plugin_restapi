@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 11:31-0500\n"
+"POT-Creation-Date: 2026-12-11 16:56-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Serbian\n"
@@ -45,6 +45,11 @@ msgstr "Додај картицу"
 #: includes/cards.php
 msgid "Choose a card"
 msgstr "Изаберите картицу"
+
+#: includes/cards.php
+#, php-format
+msgid "+%d more"
+msgstr ""
 
 #: includes/cards.php
 #, php-format
@@ -94,6 +99,28 @@ msgstr "Cacti API кључ \"%s\" истиче %s"
 #, php-format
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Ваш Cacti API кључ \"%s\" (cacti_%s_...) истиче %s. Отворите свој Cacti профил, картицу API кључеви, и изаберите Обнови да бисте добили заменски кључ."
+
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of API > Status."
+msgstr ""
+
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of API > Usage for all users, over the last %d minutes."
+msgstr ""
+
+#: includes/intropage.php
+msgid "REST API panels are shown to users with the REST API Admin permission."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This card is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This card is too large for a dashboard panel. Open it on the API tab."
+msgstr ""
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
