@@ -196,6 +196,51 @@ describe('status figures', function () {
 		expect(restapi_card_key_counts($keys, $now))->toBe(['active' => 1, 'expiring' => 1, 'grace' => 1, 'expired' => 1, 'revoked' => 1, 'users' => 2]);
 	});
 
+	it('lists the keys of each status the API Keys card counts', function () {
+		$now  = 1_800_000_000;
+		$keys = [
+			['id' => 1, 'user_id' => 1, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now + 90 * 86400), 'grace_until' => null],
+			['id' => 2, 'user_id' => 1, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now + 86400), 'grace_until' => null],
+			['id' => 3, 'user_id' => 2, 'revoked' => '', 'expires' => date('Y-m-d H:i:s', $now + 86400), 'grace_until' => date('Y-m-d H:i:s', $now + 3600)],
+			['id' => 4, 'user_id' => 2, 'revoked' => '', 'expires' => null, 'grace_until' => date('Y-m-d H:i:s', $now - 60)],
+			['id' => 5, 'user_id' => 4, 'revoked' => '', 'expires' => null, 'grace_until' => null],
+		];
+
+		$GLOBALS['restapi_test_settings']['restapi_key_reminder_days'] = '14';
+
+		$counts = restapi_card_key_counts($keys, $now);
+
+		foreach (['active' => [1, 5], 'expiring' => [2], 'grace' => [3]] as $status => $ids) {
+			$listed = restapi_card_keys_with_status($keys, $status, $now);
+
+			expect(array_column($listed, 'id'))->toBe($ids);
+			expect(count($listed))->toBe($counts[$status]);
+		}
+	});
+
+	it('counts plugin resources by the Plugin Resources status filter', function () {
+		$rows = array_map(fn (string $status): array => ['status' => $status], ['served', 'served', 'hidden', 'unavailable', 'approved', 'pending', 'changed', 'invalid', 'disabled']);
+
+		expect(restapi_card_resource_counts($rows))->toBe(['served' => 2, 'hidden' => 1, 'unavailable' => 1, 'approved' => 1, 'pending' => 1, 'attention' => 2, 'disabled' => 1]);
+		expect(restapi_card_resource_group('changed'))->toBe('attention');
+		expect(restapi_card_resource_group('pending'))->toBe('pending');
+	});
+
+	it('renders a tile with an href as a link to its list, and other tiles as core does', function () {
+		$html = restapi_card_tiles([
+			['value' => '3', 'label' => 'Active', 'severity' => 'up', 'href' => '/cacti/plugins/restapi/restapi.php?tab=keys&status=active', 'title' => 'List "these" keys'],
+			['value' => '7', 'label' => 'Users <with> Keys'],
+		]);
+
+		expect($html)->toBe('<div class="ccTiles">'
+			. '<a class="ccTile ccTile--up restapiDashTileLink" href="/cacti/plugins/restapi/restapi.php?tab=keys&amp;status=active" title="List &quot;these&quot; keys"><span class="ccTileValue">3</span><span class="ccTileLabel">Active</span></a>'
+			. '<div class="ccTile ccTile--none"><span class="ccTileValue">7</span><span class="ccTileLabel">Users &lt;with&gt; Keys</span></div>'
+			. '</div>');
+
+		expect(restapi_card_tiles([['value' => '1', 'label' => 'Linked', 'href' => '/x']]))->toContain('<a class="ccTile ccTile--none restapiDashTileLink" href="/x">');
+		expect(restapi_card_tiles([['value' => '1', 'label' => 'Plain', 'href' => '']]))->toBe('<card_tiles>' . json_encode([['value' => '1', 'label' => 'Plain', 'href' => '']]));
+	});
+
 	it('gives a short age', function () {
 		expect(restapi_card_age(-5))->toBe('0 min');
 		expect(restapi_card_age(754))->toBe('12 min');

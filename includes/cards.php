@@ -387,6 +387,88 @@ function restapi_card_key_counts(array $keys, ?int $now = null): array {
 }
 
 /**
+ * The keys of one lifecycle status, classified as the API Keys card counts
+ * them, so the All Keys list a card tile opens shows the tile's number.
+ *
+ * @param array<int,RestapiRow> $keys   Key rows (revoked, expires, grace_until).
+ * @param string                $status active, expiring or grace.
+ * @param int|null              $now    Unix time, for tests.
+ *
+ * @return array<int,RestapiRow>
+ */
+function restapi_card_keys_with_status(array $keys, string $status, ?int $now = null): array {
+	return array_values(array_filter($keys, fn (array $key): bool => restapi_key_status($key, $now) === $status));
+}
+
+/**
+ * The Plugin Resources filter a resource row status falls under: a changed
+ * definition and an invalid one both need attention.
+ *
+ * @param string $status Status from restapi_resource_rows().
+ *
+ * @return string
+ */
+function restapi_card_resource_group(string $status): string {
+	return in_array($status, ['changed', 'invalid'], true) ? 'attention' : $status;
+}
+
+/**
+ * Plugin resource rows by Plugin Resources filter, counted from the same
+ * rows the Plugin Resources tab lists.
+ *
+ * @param array<int,array{status:string}> $rows Rows from restapi_resource_rows().
+ *
+ * @return array{served:int,hidden:int,unavailable:int,approved:int,pending:int,attention:int,disabled:int}
+ */
+function restapi_card_resource_counts(array $rows): array {
+	$counts = ['served' => 0, 'hidden' => 0, 'unavailable' => 0, 'approved' => 0, 'pending' => 0, 'attention' => 0, 'disabled' => 0];
+
+	foreach ($rows as $row) {
+		$group = restapi_card_resource_group($row['status']);
+
+		if (isset($counts[$group])) {
+			$counts[$group]++;
+		}
+	}
+
+	return $counts;
+}
+
+/**
+ * Card API stat tiles like core's card_tiles(), where a tile with an 'href'
+ * is a link to the list behind its number, with 'title' as its tooltip.
+ * Without links the tiles are core's own.
+ *
+ * @param array<int,array{value:string,label:string,severity?:string,href?:string,title?:string}> $tiles Tiles.
+ *
+ * @return string
+ */
+function restapi_card_tiles(array $tiles): string {
+	if (!in_array(true, array_map(fn (array $tile): bool => ($tile['href'] ?? '') !== '', $tiles), true)) {
+		return card_tiles($tiles);
+	}
+
+	$html = '<div class="ccTiles">';
+
+	foreach ($tiles as $tile) {
+		$class = 'ccTile ccTile--' . card_severity($tile['severity'] ?? 'none');
+		$inner = '<span class="ccTileValue">' . html_escape($tile['value']) . '</span>'
+			. '<span class="ccTileLabel">' . html_escape($tile['label']) . '</span>';
+
+		if (($tile['href'] ?? '') === '') {
+			$html .= '<div class="' . $class . '">' . $inner . '</div>';
+		} else {
+			$title = $tile['title'] ?? '';
+
+			$html .= '<a class="' . $class . ' restapiDashTileLink" href="' . html_escape($tile['href']) . '"'
+				. ($title !== '' ? ' title="' . html_escape($title) . '"' : '') . '>' . $inner . '</a>';
+		}
+	}
+
+	return $html . '</div>';
+}
+
+/**
  * The items of a list that fit a panel of $rows rows, $per_row to a row.
  * When some are left out, the last row is kept for a "+N more" line; at
  * least one row of items is always kept.
