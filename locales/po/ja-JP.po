@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Japanese\n"
@@ -237,6 +237,10 @@ msgstr "1 分あたりのリクエスト数"
 msgid "Users Nearest Their Limit"
 msgstr "制限に最も近いユーザー"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "リクエスト"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "アクティブなユーザー"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "クライアントアドレス"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "クライアントアドレス"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "アドレス"
 msgid "Users"
 msgstr "ユーザー"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "使用可能"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "猶予期間中"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "失効 (30 日)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "すべて"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "検索"
@@ -433,14 +463,6 @@ msgstr "ユーザー、キー名、クライアントアドレス、または漏
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "ステータス"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "すべて"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "使用可能"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "システム: %s リクエスト/分、バースト %s。ユーザーごとのデフォルト: %s リクエスト/分、バースト %s。デフォルトは [設定] > [REST API] で変更できます。"
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "ユーザーの上書き"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "表示"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "ユーザーの上書き"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "ブロック済みユーザー"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "現在の上書き設定"
 
@@ -582,6 +624,10 @@ msgstr "更新日時"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "上書き設定はありません。すべてのユーザーがデフォルトの制限を使用しています。"
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "プラグイン"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "要対応"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "プラグイン"
 
@@ -647,9 +697,11 @@ msgstr "公開元"
 msgid "All Publishers"
 msgstr "すべての公開元"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "表示"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "ステータス"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "ベース URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "猶予期間中"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "失効 (30 日)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "キーを持つユーザー"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "ユーザーの上書き"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "ユーザーの上書き"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "ブロック済みユーザー"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "プラグイン承認済み"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "承認待ち"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "要対応"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
