@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Korean\n"
@@ -237,6 +237,10 @@ msgstr "분당 요청 수"
 msgid "Users Nearest Their Limit"
 msgstr "제한에 가장 가까운 사용자"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "요청"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "활성 사용자"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "클라이언트 주소"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "클라이언트 주소"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "주소"
 msgid "Users"
 msgstr "사용자"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "사용 가능"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "유예 기간 중"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "폐기됨 (30일)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "모두"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "검색"
@@ -433,14 +463,6 @@ msgstr "사용자, 키 이름, 클라이언트 주소 또는 유출된 키의 �
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "상태"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "모두"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "사용 가능"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "시스템: %s 요청/분, 버스트 %s. 사용자별 기본값: %s 요청/분, 버스트 %s. 기본값은 설정 > REST API에서 변경합니다."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "사용자 재정의"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "표시"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "사용자 재정의"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "차단된 사용자"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "현재 재정의"
 
@@ -582,6 +624,10 @@ msgstr "업데이트됨"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "재정의가 없습니다. 모든 사용자가 기본 제한을 사용합니다."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "플러그인"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "조치 필요"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "플러그인"
 
@@ -647,9 +697,11 @@ msgstr "게시자"
 msgid "All Publishers"
 msgstr "모든 게시자"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "표시"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "상태"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "기본 URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "유예 기간 중"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "폐기됨 (30일)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "키가 있는 사용자"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "사용자 재정의"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "사용자 재정의"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "차단된 사용자"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "플러그인 승인됨"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "승인 대기 중"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "조치 필요"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
