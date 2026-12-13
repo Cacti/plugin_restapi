@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Serbian\n"
@@ -237,6 +237,10 @@ msgstr "Захтева по минуту"
 msgid "Users Nearest Their Limit"
 msgstr "Корисници најближи ограничењу"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "Захтеви"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "Активни корисници"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "Адресе клијената"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "Адресе клијената"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "Адреса"
 msgid "Users"
 msgstr "Корисници"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "Употребљиви"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "У прелазном периоду"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "Опозвани (30 дана)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Све"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Претрага"
@@ -433,14 +463,6 @@ msgstr "Корисник, назив кључа, адреса клијента �
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Статус"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "Све"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "Употребљиви"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "Систем: %s захтева/минут, налет %s. Подразумевано по кориснику: %s захтева/минут, налет %s. Промените подразумеване вредности у Подешавања > REST API."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "Корисничка заобилажења"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Прикажи"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "Корисничка заобилажења"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Блокирани корисници"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "Тренутна заобилажења"
 
@@ -582,6 +624,10 @@ msgstr "Ажурирано"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "Нема заобилажења. Сваки корисник има подразумевана ограничења."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "Додатак"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "Захтевају пажњу"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "Додаци"
 
@@ -647,9 +697,11 @@ msgstr "Издавач"
 msgid "All Publishers"
 msgstr "Сви издавачи"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "Прикажи"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "Статус"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "Основни URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "У прелазном периоду"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "Опозвани (30 дана)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "Корисници са кључевима"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "Корисничка заобилажења"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "Корисничка заобилажења"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "Блокирани корисници"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "Додатак одобрен"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "Чека одобрење"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "Захтевају пажњу"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
