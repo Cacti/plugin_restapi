@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hebrew (Israel)\n"
@@ -237,6 +237,10 @@ msgstr "בקשות לדקה"
 msgid "Users Nearest Their Limit"
 msgstr "משתמשים הקרובים למגבלה"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "בקשות"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "משתמשים פעילים"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "כתובות לקוח"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "כתובות לקוח"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "כתובת"
 msgid "Users"
 msgstr "משתמשים"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "שמיש"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "בתקופת חסד"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "בוטלו (30 ימים)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "הכל"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "חיפוש"
@@ -433,14 +463,6 @@ msgstr "משתמש, שם מפתח, כתובת לקוח או קידומת של מ
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "מצב"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "הכל"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "שמיש"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "מערכת: %s בקשות/דקה, פרץ %s. ברירת מחדל למשתמש: %s בקשות/דקה, פרץ %s. שנה את ברירות המחדל תחת הגדרות > REST API."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "דריסות למשתמשים"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "הצג"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "דריסות למשתמשים"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "משתמשים חסומים"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "עקיפות נוכחיות"
 
@@ -582,6 +624,10 @@ msgstr "עודכן"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "אין עקיפות. לכל המשתמשים יש את מגבלות ברירת המחדל."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "תוסף"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "דורשים תשומת לב"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "תוספים"
 
@@ -647,9 +697,11 @@ msgstr "מפרסם"
 msgid "All Publishers"
 msgstr "כל המפרסמים"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "הצג"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "מצב"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "כתובת בסיס"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "בתקופת חסד"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "בוטלו (30 ימים)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "משתמשים עם מפתחות"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "דריסות למשתמשים"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "דריסות למשתמשים"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "משתמשים חסומים"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "התוסף אושר"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "ממתין לאישור"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "דורשים תשומת לב"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
