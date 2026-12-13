@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Spanish\n"
@@ -237,6 +237,10 @@ msgstr "Solicitudes por minuto"
 msgid "Users Nearest Their Limit"
 msgstr "Usuarios más cerca de su límite"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "Solicitudes"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "Usuarios activos"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "Direcciones de cliente"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "Direcciones de cliente"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "Dirección"
 msgid "Users"
 msgstr "Usuarios"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "Utilizables"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "En periodo de gracia"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "Revocadas (30 días)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Todas"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Buscar"
@@ -433,14 +463,6 @@ msgstr "Usuario, nombre de clave, dirección de cliente o prefijo de una clave f
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Estado"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "Todas"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "Utilizables"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "Sistema: %s solicitudes/minuto, ráfaga %s. Predeterminado por usuario: %s solicitudes/minuto, ráfaga %s. Cambie los valores predeterminados en Configuración > REST API."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "Excepciones de usuario"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Mostrar"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "Excepciones de usuario"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Usuarios bloqueados"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "Anulaciones actuales"
 
@@ -582,6 +624,10 @@ msgstr "Actualizado"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "No hay anulaciones. Todos los usuarios tienen los límites predeterminados."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "Plugin"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "Requieren atención"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -647,9 +697,11 @@ msgstr "Publicador"
 msgid "All Publishers"
 msgstr "Todos los publicadores"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "Mostrar"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "Estado"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "URL base"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "En periodo de gracia"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "Revocadas (30 días)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "Usuarios con claves"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "Excepciones de usuario"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "Excepciones de usuario"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "Usuarios bloqueados"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "Plugin aprobado"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "Pendientes de aprobación"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "Requieren atención"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
