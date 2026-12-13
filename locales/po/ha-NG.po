@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hausa\n"
@@ -237,6 +237,10 @@ msgstr "Buƙatu a kowane Minti"
 msgid "Users Nearest Their Limit"
 msgstr "Masu Amfani Mafi Kusa da Iyakarsu"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "Buƙatu"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "Masu Amfani Masu Aiki"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "Adiresoshin Abokin Ciniki"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "Adiresoshin Abokin Ciniki"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "Adireshi"
 msgid "Users"
 msgstr "Masu Amfani"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "Ana iya amfani"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "A Lokacin Alheri"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "An Soke (Kwanaki 30)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Duka"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Bincika"
@@ -433,14 +463,6 @@ msgstr "Mai amfani, sunan maɓalli, adireshin abokin ciniki, ko prefix na maɓal
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Matsayi"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "Duka"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "Ana iya amfani"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "Tsari: buƙatu %s/minti, fashewa %s. Tsoho ga kowane mai amfani: buƙatu %s/minti, fashewa %s. Canza tsoffin a ƙarƙashin Saituna > REST API."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "Keɓancewar Masu Amfani"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Nuna"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "Keɓancewar Masu Amfani"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Masu Amfani da aka Toshe"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "Sauye-sauyen da ke Akwai"
 
@@ -582,6 +624,10 @@ msgstr "An Sabunta"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "Babu sauye-sauye. Kowane mai amfani yana da tsoffin iyakoki."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "Plugin"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "Suna Buƙatar Kulawa"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -647,9 +697,11 @@ msgstr "Mai Wallafa"
 msgid "All Publishers"
 msgstr "Duk Masu Wallafa"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "Nuna"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "Matsayi"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "URL na Tushe"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "A Lokacin Alheri"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "An Soke (Kwanaki 30)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "Masu Amfani da Maɓallai"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "Keɓancewar Masu Amfani"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "Keɓancewar Masu Amfani"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "Masu Amfani da aka Toshe"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "An Amince da Plugin"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "Ana Jiran Amincewa"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "Suna Buƙatar Kulawa"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
