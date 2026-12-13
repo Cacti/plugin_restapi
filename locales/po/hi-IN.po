@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hindi\n"
@@ -237,6 +237,10 @@ msgstr "प्रति मिनट अनुरोध"
 msgid "Users Nearest Their Limit"
 msgstr "सीमा के निकटतम उपयोगकर्ता"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "अनुरोध"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "सक्रिय उपयोगकर्ता"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "क्लाइंट पते"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "क्लाइंट पते"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "पता"
 msgid "Users"
 msgstr "उपयोगकर्ता"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "प्रयोग योग्य"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "अनुग्रह अवधि में"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "निरस्त (30 दिन)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "सभी"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "खोजें"
@@ -433,14 +463,6 @@ msgstr "उपयोगकर्ता, कुंजी नाम, क्ला�
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "स्थिति"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "सभी"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "प्रयोग योग्य"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "सिस्टम: %s अनुरोध/मिनट, बर्स्ट %s। प्रति उपयोगकर्ता डिफ़ॉल्ट: %s अनुरोध/मिनट, बर्स्ट %s। डिफ़ॉल्ट मान सेटिंग्स > REST API में बदलें।"
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "उपयोगकर्ता ओवरराइड"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "दिखाएँ"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "उपयोगकर्ता ओवरराइड"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "अवरुद्ध उपयोगकर्ता"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "वर्तमान ओवरराइड"
 
@@ -582,6 +624,10 @@ msgstr "अद्यतन किया गया"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "कोई ओवरराइड नहीं। प्रत्येक उपयोगकर्ता की डिफ़ॉल्ट सीमाएँ हैं।"
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "प्लगइन"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "ध्यान आवश्यक"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "प्लगइन"
 
@@ -647,9 +697,11 @@ msgstr "प्रकाशक"
 msgid "All Publishers"
 msgstr "सभी प्रकाशक"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "दिखाएँ"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "स्थिति"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "बेस URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "अनुग्रह अवधि में"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "निरस्त (30 दिन)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "कुंजियों वाले उपयोगकर्ता"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "उपयोगकर्ता ओवरराइड"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "उपयोगकर्ता ओवरराइड"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "अवरुद्ध उपयोगकर्ता"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "प्लगइन स्वीकृत"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "स्वीकृति की प्रतीक्षा में"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "ध्यान आवश्यक"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
