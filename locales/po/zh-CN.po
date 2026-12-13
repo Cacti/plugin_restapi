@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -237,6 +237,10 @@ msgstr "每分钟请求数"
 msgid "Users Nearest Their Limit"
 msgstr "最接近限制的用户"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "请求"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "活动用户"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "客户端地址"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "客户端地址"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "地址"
 msgid "Users"
 msgstr "用户"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "可用"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "处于宽限期"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "已撤销（30 天）"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "全部"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "搜索"
@@ -433,14 +463,6 @@ msgstr "用户、密钥名称、客户端地址或泄露密钥的密钥前缀"
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "状态"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "全部"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "可用"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "系统：%s 请求/分钟，突发 %s。每用户默认：%s 请求/分钟，突发 %s。请在 设置 > REST API 下更改默认值。"
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "用户覆盖设置"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "显示"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "用户覆盖设置"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "已阻止用户"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "当前覆盖"
 
@@ -582,6 +624,10 @@ msgstr "更新时间"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "没有覆盖设置。所有用户均使用默认限制。"
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "插件"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "需要关注"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "插件"
 
@@ -647,9 +697,11 @@ msgstr "发布者"
 msgid "All Publishers"
 msgstr "所有发布者"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "显示"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "状态"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "基础 URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "处于宽限期"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "已撤销（30 天）"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "拥有密钥的用户"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "用户覆盖设置"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "用户覆盖设置"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "已阻止用户"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "插件已批准"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "等待批准"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "需要关注"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
