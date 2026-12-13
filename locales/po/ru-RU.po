@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Russian\n"
@@ -237,6 +237,10 @@ msgstr "Запросов в минуту"
 msgid "Users Nearest Their Limit"
 msgstr "Пользователи, близкие к лимиту"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "Запросы"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "Активные пользователи"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "Адреса клиентов"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "Адреса клиентов"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "Адрес"
 msgid "Users"
 msgstr "Пользователи"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "Пригодные"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "В льготном периоде"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "Отозвано (30 дней)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "Все"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "Поиск"
@@ -433,14 +463,6 @@ msgstr "Пользователь, имя ключа, адрес клиента �
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "Состояние"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "Все"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "Пригодные"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "Система: %s запросов/минуту, всплеск %s. По умолчанию на пользователя: %s запросов/минуту, всплеск %s. Измените значения по умолчанию в Настройки > REST API."
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "Переопределения пользователей"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "Показать"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "Переопределения пользователей"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "Заблокированные пользователи"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "Текущие переопределения"
 
@@ -582,6 +624,10 @@ msgstr "Обновлено"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "Нет переопределений. У всех пользователей лимиты по умолчанию."
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "Плагин"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "Требуют внимания"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "Плагины"
 
@@ -647,9 +697,11 @@ msgstr "Издатель"
 msgid "All Publishers"
 msgstr "Все издатели"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "Показать"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "Состояние"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "Базовый URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "В льготном периоде"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "Отозвано (30 дней)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "Пользователи с ключами"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "Переопределения пользователей"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "Переопределения пользователей"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "Заблокированные пользователи"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "Плагин одобрен"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "Ожидают одобрения"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "Требуют внимания"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
