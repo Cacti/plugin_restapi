@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:56-0500\n"
+"POT-Creation-Date: 2026-12-12 17:50-0500\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Amharic\n"
@@ -237,6 +237,10 @@ msgstr "ጥያቄዎች በደቂቃ"
 msgid "Users Nearest Their Limit"
 msgstr "ወደ ገደባቸው የቀረቡ ተጠቃሚዎች"
 
+#: includes/page_admin.php
+msgid "Open these requests on the Usage tab"
+msgstr ""
+
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
 msgstr "ጥያቄዎች"
@@ -266,7 +270,17 @@ msgid "Active Users"
 msgstr "ንቁ ተጠቃሚዎች"
 
 #: includes/page_admin.php
+msgid "List these users"
+msgstr ""
+
+#: includes/page_admin.php
 msgid "Client Addresses"
+msgstr "የደንበኛ አድራሻዎች"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Client Addresses"
+msgid "List these addresses"
 msgstr "የደንበኛ አድራሻዎች"
 
 #: includes/page_admin.php
@@ -422,6 +436,22 @@ msgstr "አድራሻ"
 msgid "Users"
 msgstr "ተጠቃሚዎች"
 
+#: includes/page_admin.php
+msgid "Usable"
+msgstr "ሊሰራ የሚችል"
+
+#: includes/page_admin.php
+msgid "In Grace Period"
+msgstr "በእፎይታ ጊዜ ውስጥ"
+
+#: includes/page_admin.php
+msgid "Revoked (30 Days)"
+msgstr "የተሻሩ (30 ቀናት)"
+
+#: includes/page_admin.php includes/ui.php
+msgid "All"
+msgstr "ሁሉም"
+
 #: includes/page_admin.php includes/ui.php
 msgid "Search"
 msgstr "ፈልግ"
@@ -433,14 +463,6 @@ msgstr "ተጠቃሚ፣ የቁልፍ ስም፣ የደንበኛ አድራሻ ወ�
 #: includes/page_admin.php includes/ui.php restapi.php
 msgid "Status"
 msgstr "ሁኔታ"
-
-#: includes/page_admin.php includes/ui.php
-msgid "All"
-msgstr "ሁሉም"
-
-#: includes/page_admin.php
-msgid "Usable"
-msgstr "ሊሰራ የሚችል"
 
 #: includes/page_admin.php
 msgid "Go"
@@ -564,6 +586,26 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "ስርዓት፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ለእያንዳንዱ ተጠቃሚ ነባሪ፦ %s ጥያቄዎች/ደቂቃ፣ ፍንዳታ %s። ነባሪዎቹን በቅንብሮች > REST API ስር ይቀይሩ።"
 
 #: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "Overrides"
+msgstr "የተጠቃሚ መሻሪያዎች"
+
+#: includes/page_admin.php includes/page_docs.php
+msgid "Show"
+msgstr "አሳይ"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "All Overrides"
+msgstr "የተጠቃሚ መሻሪያዎች"
+
+#: includes/page_admin.php
+msgid "Blocked Users"
+msgstr "የታገዱ ተጠቃሚዎች"
+
+#: includes/page_admin.php
 msgid "Current Overrides"
 msgstr "የአሁን መሻሪያዎች"
 
@@ -582,6 +624,10 @@ msgstr "የተዘመነው"
 #: includes/page_admin.php
 msgid "No overrides. Every user has the default limits."
 msgstr "ምንም መሻሪያዎች የሉም። እያንዳንዱ ተጠቃሚ ነባሪ ገደቦች አሉት።"
+
+#: includes/page_admin.php
+msgid "No user is blocked."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -632,6 +678,10 @@ msgid "Plugin"
 msgstr "ተሰኪ"
 
 #: includes/page_admin.php
+msgid "Need Attention"
+msgstr "ትኩረት የሚያስፈልጋቸው"
+
+#: includes/page_admin.php
 msgid "Plugins"
 msgstr "ተሰኪዎች"
 
@@ -647,9 +697,11 @@ msgstr "አታሚ"
 msgid "All Publishers"
 msgstr "ሁሉም አታሚዎች"
 
-#: includes/page_admin.php includes/page_docs.php
-msgid "Show"
-msgstr "አሳይ"
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "Status"
+msgid "All Statuses"
+msgstr "ሁኔታ"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -766,16 +818,18 @@ msgid "Base URL"
 msgstr "መሰረታዊ URL"
 
 #: includes/page_admin.php
-msgid "In Grace Period"
-msgstr "በእፎይታ ጊዜ ውስጥ"
-
-#: includes/page_admin.php
-msgid "Revoked (30 Days)"
-msgstr "የተሻሩ (30 ቀናት)"
+msgid "List these keys"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "ቁልፍ ያላቸው ተጠቃሚዎች"
+
+#: includes/page_admin.php
+#, fuzzy
+#| msgid "User Overrides"
+msgid "List these overrides"
+msgstr "የተጠቃሚ መሻሪያዎች"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -790,8 +844,8 @@ msgid "User Overrides"
 msgstr "የተጠቃሚ መሻሪያዎች"
 
 #: includes/page_admin.php
-msgid "Blocked Users"
-msgstr "የታገዱ ተጠቃሚዎች"
+msgid "List these resources"
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -808,10 +862,6 @@ msgstr "ተሰኪው ጸድቋል"
 #: includes/page_admin.php
 msgid "Awaiting Approval"
 msgstr "ማጽደቅን በመጠባበቅ ላይ"
-
-#: includes/page_admin.php
-msgid "Need Attention"
-msgstr "ትኩረት የሚያስፈልጋቸው"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
