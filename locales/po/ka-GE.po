@@ -1,17 +1,6 @@
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
-"Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-12 17:50-0500\n"
-"PO-Revision-Date: 2026-12-06 19:34-0500\n"
-"Last-Translator: Machine translation (review in Weblate)\n"
-"Language-Team: Georgian\n"
-"Language: ka-GE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-13 18:06-0500\nPO-Revision-Date: 2026-12-15 11:18+0000\nLast-Translator: Ekaterine papava <papava.e@gtu.ge>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/restapi/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
@@ -24,7 +13,7 @@ msgstr "განახლების გარეშე"
 
 #: includes/cards.php
 msgid "Open in a dialog"
-msgstr "დიალოგში გახსნა"
+msgstr "გახსნა დიალოგურ ფანჯარაში"
 
 #: includes/cards.php
 msgid "Refresh"
@@ -36,7 +25,7 @@ msgstr "გვერდიდან წაშლა"
 
 #: includes/cards.php
 msgid "Drag to reorder card"
-msgstr "გადაათრიეთ ბარათის გადასალაგებლად"
+msgstr "გადაათრიეთ ბარათის მიმდევრობის შესაცვლელად"
 
 #: includes/cards.php
 msgid "Add Card"
@@ -466,7 +455,7 @@ msgstr "სტატუსი"
 
 #: includes/page_admin.php
 msgid "Go"
-msgstr "გადასვლა"
+msgstr "მიდი"
 
 #: includes/page_admin.php includes/page_docs.php includes/ui.php
 msgid "Name"
@@ -494,7 +483,7 @@ msgstr "ბოლო გამოყენება"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Actions"
-msgstr "მოქმედებები"
+msgstr "ქმედებები"
 
 #: includes/page_admin.php
 msgid "No keys found."
@@ -586,10 +575,8 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "სისტემა: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი თითო მომხმარებელზე: %s მოთხოვნა/წუთში, პიკური %s. ნაგულისხმევი მნიშვნელობები შეცვალეთ აქ: პარამეტრები > REST API."
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "User Overrides"
 msgid "Overrides"
-msgstr "მომხმარებლის გადაფარვები"
+msgstr "გადაფარვები"
 
 #: includes/page_admin.php includes/page_docs.php
 msgid "Show"
@@ -667,7 +654,7 @@ msgstr "არასწორი"
 
 #: includes/page_admin.php
 msgid "Unavailable"
-msgstr "მიუწვდომელი"
+msgstr "ხელმიუწვდომელია"
 
 #: includes/page_admin.php setup.php
 msgid "API"
@@ -679,7 +666,7 @@ msgstr "დამატება"
 
 #: includes/page_admin.php
 msgid "Need Attention"
-msgstr "საჭიროებს ყურადღებას"
+msgstr "საჭიროა ყურადღება"
 
 #: includes/page_admin.php
 msgid "Plugins"
@@ -698,10 +685,8 @@ msgid "All Publishers"
 msgstr "ყველა გამომცემელი"
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "Status"
 msgid "All Statuses"
-msgstr "სტატუსი"
+msgstr "ყველა სტატუსი"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
@@ -786,7 +771,7 @@ msgstr "არა"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Yes"
-msgstr "დიახ"
+msgstr "კი"
 
 #: includes/page_admin.php
 msgid "HTTPS Required"
@@ -865,7 +850,7 @@ msgstr "დამტკიცების მოლოდინში"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Never"
-msgstr "არასოდეს"
+msgstr "არასდროს"
 
 #: includes/page_admin.php
 msgid "Since the Last Run"
@@ -949,10 +934,9 @@ msgid "How to Query"
 msgstr "როგორ გავაგზავნოთ მოთხოვნა"
 
 #: includes/page_docs.php
-#, fuzzy, php-format
-#| msgid "Choose columns with %s (or %s for every column you may see)."
+#, php-format
 msgid "Choose columns with %s (or %s for every column you may see). Every row also carries its resource name, such as %s."
-msgstr "აირჩიეთ სვეტები %s-ით (ან %s ყველა თქვენთვის ხილული სვეტისთვის)."
+msgstr "აირჩიეთ სვეტები %s-ით (ან %s ყველა თქვენთვის ხილული სვეტისთვის). ყველა მწკრივი ასევე ატარებს მისი რესურსის სახელს. მაგ: %s."
 
 #: includes/page_docs.php
 #, php-format
@@ -965,10 +949,9 @@ msgid "Combine restrictions with AND, OR, NOT and parentheses; %s matches a subs
 msgstr ""
 
 #: includes/page_docs.php
-#, fuzzy, php-format
-#| msgid "Sort with %s (minus for descending) and search with %s. Page with %s and %s, or read any row range with %s and %s."
+#, php-format
 msgid "Order with %s. Page with %s and the %s of the previous response, or read any row range with %s."
-msgstr "დაალაგეთ %s-ით (მინუსი კლებადობისთვის) და მოძებნეთ %s-ით. დაყავით გვერდებად %s-ით და %s-ით, ან წაიკითხეთ სტრიქონების ნებისმიერი დიაპაზონი %s-ით და %s-ით."
+msgstr "დალაგება %s-ით. გვერდები %s-ით და %s-ით წინა პასუხიდან, ან ნებისმიერი მწკრივების შუალედი წაკითხვა %s-ით."
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -1044,7 +1027,7 @@ msgstr "ელემენტის ტიპი"
 
 #: includes/page_docs.php
 msgid "Data Source"
-msgstr "მონაცემთა წყარო"
+msgstr "მონაცემების წყარო"
 
 #: includes/page_docs.php
 msgid "Consolidation"
@@ -1143,7 +1126,7 @@ msgstr "დახმარების ჩვენება ან დამა
 
 #: includes/ui.php
 msgid "Cancel"
-msgstr ""
+msgstr "გაუქმება"
 
 #: includes/ui.php
 #, php-format
@@ -1162,7 +1145,7 @@ msgstr "კოპირება"
 
 #: includes/ui.php
 msgid "Download"
-msgstr ""
+msgstr "გადმოწერა"
 
 #: includes/ui.php
 msgid "Example:"
@@ -1316,17 +1299,15 @@ msgstr "REST API ადმინისტრატორი"
 
 #: setup.php
 msgid "Normal User"
-msgstr "ჩვეულებრივი მომხმარებელი"
+msgstr "ნორმალური მომხმარებელი"
 
 #: setup.php
 msgid "System Administration"
 msgstr "სისტემის ადმინისტრირება"
 
 #: setup.php
-#, fuzzy
-#| msgid "System Administration"
 msgid "General Administration"
-msgstr "სისტემის ადმინისტრირება"
+msgstr "ზოგადი ადმინისტრირება"
 
 #: setup.php
 #, php-format
