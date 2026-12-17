@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.png binary
+*.gif binary
 *.mo binary
 
 # Not shipped in release archives
