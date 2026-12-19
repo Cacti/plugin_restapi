@@ -60,7 +60,7 @@ describe('manifest pruning', function () {
 	it('removes tombstones, the tests tree and phpunit.xml but keeps shipped and whitelisted files', function () {
 		$dir = prune_test_dir(
 			['tombstones' => ['composer.json', 'vendor/'], 'expected' => ['manifest.json', 'setup.php', 'includes/'], 'whitelist' => ['config.php']],
-			['composer.json', 'vendor/autoload.php', 'vendor/sub/x.php', 'tests/Unit/a.php', 'phpunit.xml', 'setup.php', 'includes/a.php', 'config.php', '.gitattributes']
+			['composer.json', 'vendor/autoload.php', 'vendor/sub/x.php', 'tests/unit/a.php', 'phpunit.xml', 'setup.php', 'includes/a.php', 'config.php', '.gitattributes']
 		);
 
 		restapi_prune_files($dir);
