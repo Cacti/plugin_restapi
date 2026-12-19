@@ -14,8 +14,8 @@
     </php>
     <testsuites>
         <testsuite name="Plugin REST API">
-            <directory>tests/Security</directory>
-            <directory>tests/Unit</directory>
+            <directory suffix="_test.php">tests/security</directory>
+            <directory suffix="_test.php">tests/unit</directory>
         </testsuite>
     </testsuites>
 
@@ -28,7 +28,7 @@
     <source>
         <include>
             <file>setup.php</file>
-            <directory>includes</directory>
+            <directory suffix="_test.php">includes</directory>
         </include>
         <!-- Page renderers and loaders run only inside a live Cacti; see tests/bin/patch-coverage.php. -->
         <exclude>
