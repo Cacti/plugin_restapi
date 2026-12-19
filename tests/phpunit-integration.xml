@@ -12,7 +12,7 @@
          beStrictAboutOutputDuringTests="false">
     <testsuites>
         <testsuite name="Plugin REST API integration">
-            <directory>Integration</directory>
+            <directory suffix="_test.php">integration</directory>
         </testsuite>
     </testsuites>
 </phpunit>
