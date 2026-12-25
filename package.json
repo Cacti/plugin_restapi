@@ -9,6 +9,6 @@
     "vendor": "node scripts/vendor.mjs"
   },
   "devDependencies": {
-    "rapidoc": "15.0.0"
+    "rapidoc": "15.1.0"
   }
 }
