@@ -1,22 +1,11 @@
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
-"Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
-"PO-Revision-Date: 2026-12-06 19:34-0500\n"
-"Last-Translator: Machine translation (review in Weblate)\n"
-"Language-Team: Swedish\n"
-"Language: sv-SE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-13 18:06-0500\nPO-Revision-Date: 2026-12-26 12:11+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
 msgid "Not in this plugin version: %s"
-msgstr "Inte i denna pluginversion: %s"
+msgstr "Inte i denna insticksmodulversion: %s"
 
 #: includes/cards.php
 msgid "No Refresh"
@@ -36,11 +25,11 @@ msgstr "Ta bort från sidan"
 
 #: includes/cards.php
 msgid "Drag to reorder card"
-msgstr "Dra för att flytta kortet"
+msgstr "Dra för att ändra ordning på kortet"
 
 #: includes/cards.php
 msgid "Add Card"
-msgstr "Lägg till kort"
+msgstr "Lägg till kreditkort"
 
 #: includes/cards.php
 msgid "Choose a card"
@@ -49,7 +38,7 @@ msgstr "Välj ett kort"
 #: includes/cards.php
 #, php-format
 msgid "+%d more"
-msgstr ""
+msgstr "+%d mer"
 
 #: includes/cards.php
 #, php-format
@@ -103,24 +92,24 @@ msgstr "Din Cacti API-nyckel \"%s\" (cacti_%s_...) upphör %s. Öppna din Cacti-
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
-msgstr ""
+msgstr "Kortet %s i API > Status."
 
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Usage for all users, over the last %d minutes."
-msgstr ""
+msgstr "Kortet %s i API > Användning för alla användare under de senaste %d minuten."
 
 #: includes/intropage.php
 msgid "REST API panels are shown to users with the REST API Admin permission."
-msgstr ""
+msgstr "REST API-panel visas till användare med behörighet för REST API-administratör."
 
 #: includes/intropage.php
 msgid "This card is no longer available."
-msgstr ""
+msgstr "Denna karta är inte längre tillgänglig."
 
 #: includes/intropage.php
 msgid "This card is too large for a dashboard panel. Open it on the API tab."
-msgstr ""
+msgstr "Denna karta är för stor för ett panel i dashboard. Öppna den på API-fliken."
 
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
@@ -179,7 +168,7 @@ msgstr "Senaste %d timmarna"
 
 #: includes/page_admin.php
 msgid "Last Day"
-msgstr "Senaste dagen"
+msgstr "Senaste dygnet"
 
 #: includes/page_admin.php
 msgid "Last Week"
@@ -199,7 +188,7 @@ msgstr "Hastighetsgränser"
 
 #: includes/page_admin.php restapi.php setup.php
 msgid "Plugin Resources"
-msgstr "Pluginresurser"
+msgstr "Insticksmodulresurser"
 
 #: includes/page_admin.php
 msgid "Maintenance"
@@ -239,7 +228,7 @@ msgstr "Användare närmast sin gräns"
 
 #: includes/page_admin.php
 msgid "Open these requests on the Usage tab"
-msgstr ""
+msgstr "Öppna dessa begäran på fliken Användning"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Requests"
@@ -271,17 +260,15 @@ msgstr "Aktiva användare"
 
 #: includes/page_admin.php
 msgid "List these users"
-msgstr ""
+msgstr "Visa dessa användare"
 
 #: includes/page_admin.php
 msgid "Client Addresses"
 msgstr "Klientadresser"
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "Client Addresses"
 msgid "List these addresses"
-msgstr "Klientadresser"
+msgstr "Lista dessa adresser"
 
 #: includes/page_admin.php
 #, php-format
@@ -397,7 +384,7 @@ msgstr "Adresser"
 
 #: includes/page_admin.php
 msgid "Last Seen"
-msgstr "Senast sedd"
+msgstr "Senast synlig"
 
 #: includes/page_admin.php
 msgid "(unauthenticated)"
@@ -521,14 +508,12 @@ msgid "Default Page Size"
 msgstr "Standard sidstorlek"
 
 #: includes/page_admin.php setup.php
-#, fuzzy
-#| msgid "Rows returned when a request does not set per_page or limit."
 msgid "Rows returned when a request does not set pageSize, or sets it to 0."
-msgstr "Rader som returneras när en begäran inte anger per_page eller limit."
+msgstr "Rader som returneras när en begäran inte anger pageSize eller sätter det till 0."
 
 #: includes/page_admin.php setup.php
 msgid "Largest pageSize a client receives; larger requests are reduced to it."
-msgstr ""
+msgstr "Största pageSize som klienten får; större begäran reduceras till detta."
 
 #: includes/page_admin.php setup.php
 msgid "Maximum Page Size"
@@ -543,10 +528,9 @@ msgid "Paging and Row Limits"
 msgstr "Sidindelning och radgränser"
 
 #: includes/page_admin.php
-#, fuzzy, php-format
-#| msgid "Every collection request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and %s, or any row range with %s and %s: %s returns rows 201 to 400. A request over the maximum is refused with 400. These are the same values as under Settings > REST API."
+#, php-format
 msgid "Every List request returns at most the Maximum Page Size. Clients read larger results a page at a time with %s and the %s of the previous response, or any row range with %s: %s returns rows 201 to 400. A larger %s is reduced to the maximum. These are the same values as under Settings > REST API."
-msgstr "Varje samlingsbegäran returnerar högst Maximal sidstorlek. Klienter läser större resultat en sida i taget med %s och %s, eller valfritt radintervall med %s och %s: %s returnerar raderna 201 till 400. En begäran över maxvärdet avvisas med 400. Det är samma värden som under Inställningar > REST API."
+msgstr "Varje listbegäran returnerar högst maximal sidstorlek. Klienter läser större resultat en sida i taget med %s och %s, eller valfritt radintervall med %s och %s: %s returnerar raderna 201 till 400. En begäran över maxvärdet avvisas med 400. Det är samma värden som under Inställningar > REST API."
 
 #: includes/page_admin.php
 msgid "Set a Per User Override"
@@ -578,7 +562,7 @@ msgstr "Nivåer för hastighetsbegränsning"
 
 #: includes/page_admin.php
 msgid "Every request is charged first to the caller's user bucket and then to the shared system bucket. Graph images cost 10 tokens, graph data 5, everything else 1 unless a plugin sets a higher cost."
-msgstr "Varje förfrågan debiteras först anroparens användarbucket och sedan den delade systembucketen. Grafbilder kostar 10 token, grafdata 5, allt annat 1 om inte ett plugin anger en högre kostnad."
+msgstr "Varje förfrågan debiteras först anroparens användarbucket och sedan den delade systembucketen. Grafbilder kostar 10 token, grafdata 5, allt annat 1 om inte ett insticksmodul anger en högre kostnad."
 
 #: includes/page_admin.php
 #, php-format
@@ -586,20 +570,16 @@ msgid "System: %s requests/minute, burst %s. Default per user: %s requests/minut
 msgstr "System: %s förfrågningar/minut, burst %s. Standard per användare: %s förfrågningar/minut, burst %s. Ändra standardvärdena under Inställningar > REST API."
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "User Overrides"
 msgid "Overrides"
-msgstr "Användaråsidosättningar"
+msgstr "Åsidosättningar"
 
 #: includes/page_admin.php includes/page_docs.php
 msgid "Show"
 msgstr "Visa"
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "User Overrides"
 msgid "All Overrides"
-msgstr "Användaråsidosättningar"
+msgstr "Alla åsidosättningar"
 
 #: includes/page_admin.php
 msgid "Blocked Users"
@@ -627,7 +607,7 @@ msgstr "Inga åsidosättningar. Alla användare har standardgränserna."
 
 #: includes/page_admin.php
 msgid "No user is blocked."
-msgstr ""
+msgstr "Ingen användare är blockerad."
 
 #: includes/page_admin.php includes/ui.php
 msgid "Default"
@@ -651,7 +631,7 @@ msgstr "Dold"
 
 #: includes/page_admin.php
 msgid "Plugin disabled"
-msgstr "Plugin inaktiverat"
+msgstr "Insticksmodul inaktiverat"
 
 #: includes/page_admin.php
 msgid "Pending approval"
@@ -667,7 +647,7 @@ msgstr "Ogiltig"
 
 #: includes/page_admin.php
 msgid "Unavailable"
-msgstr "Ej tillgänglig"
+msgstr "Inte tillgänglig"
 
 #: includes/page_admin.php setup.php
 msgid "API"
@@ -675,7 +655,7 @@ msgstr "API"
 
 #: includes/page_admin.php
 msgid "Plugin"
-msgstr "Plugin"
+msgstr "Insticksmodul"
 
 #: includes/page_admin.php
 msgid "Need Attention"
@@ -683,11 +663,11 @@ msgstr "Kräver uppmärksamhet"
 
 #: includes/page_admin.php
 msgid "Plugins"
-msgstr "Plugin"
+msgstr "Insticksmoduler"
 
 #: includes/page_admin.php
 msgid "All Plugins"
-msgstr "Alla plugin"
+msgstr "Alla insticksmodul"
 
 #: includes/page_admin.php
 msgid "Publisher"
@@ -698,22 +678,20 @@ msgid "All Publishers"
 msgstr "Alla utgivare"
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "Status"
 msgid "All Statuses"
-msgstr "Status"
+msgstr "Alla statusar"
 
 #: includes/page_admin.php
 msgid "About Plugin Resources"
-msgstr "Om pluginresurser"
+msgstr "Om insticksmodulresurser"
 
 #: includes/page_admin.php
 msgid "Other plugins can publish read-only resources through the restapi_resources hook. A resource is served only after an administrator approves it here, and needs approval again whenever its definition changes. See docs/PLUGIN_DEVELOPERS.md."
-msgstr "Andra plugin kan publicera skrivskyddade resurser via kroken restapi_resources. En resurs tillhandahålls först efter att en administratör har godkänt den här, och måste godkännas igen när dess definition ändras. Se docs/PLUGIN_DEVELOPERS.md."
+msgstr "Andra insticksmodul kan publicera skrivskyddade resurser via kroken restapi_resources. En resurs tillhandahålls först efter att en administratör har godkänt den här, och måste godkännas igen när dess definition ändras. Se docs/PLUGIN_DEVELOPERS.md."
 
 #: includes/page_admin.php
 msgid "Built-in resources ship with the REST API and are served as soon as their plugin is enabled. Columns the installed plugin version lacks are left out automatically; credentials and secrets are never published. A plugin that publishes the same resource itself through the restapi_resources hook takes precedence once approved."
-msgstr "Inbyggda resurser levereras med REST API och tillhandahålls så snart deras plugin är aktiverat. Kolumner som saknas i den installerade pluginversionen utelämnas automatiskt; inloggningsuppgifter och hemligheter publiceras aldrig. Ett plugin som själv publicerar samma resurs via kroken restapi_resources har företräde när det har godkänts."
+msgstr "Inbyggda resurser levereras med REST API och tillhandahålls så snart deras insticksmodul är aktiverat. Kolumner som saknas i den installerade pluginversionen utelämnas automatiskt; inloggningsuppgifter och hemligheter publiceras aldrig. Ett insticksmodul som själv publicerar samma resurs via kroken restapi_resources har företräde när det har godkänts."
 
 #: includes/page_admin.php
 msgid "Resources"
@@ -721,7 +699,7 @@ msgstr "Resurser"
 
 #: includes/page_admin.php
 msgid "Built-in Plugin Support is turned off under Settings > REST API."
-msgstr "Inbyggt pluginstöd är avstängt under Inställningar > REST API."
+msgstr "Inbyggt stöd för insticksmoduler är avstängt under Inställningar > REST API."
 
 #: includes/page_admin.php
 msgid "Fields"
@@ -745,7 +723,7 @@ msgstr "Inbyggda resurser behöver inget godkännande."
 
 #: includes/page_admin.php
 msgid "N/A"
-msgstr "Ej tillämpligt"
+msgstr "Inte tillämpligt"
 
 #: includes/page_admin.php
 msgid "Hide"
@@ -819,17 +797,15 @@ msgstr "Bas-URL"
 
 #: includes/page_admin.php
 msgid "List these keys"
-msgstr ""
+msgstr "Visa dessa nycklar"
 
 #: includes/page_admin.php
 msgid "Users with Keys"
 msgstr "Användare med nycklar"
 
 #: includes/page_admin.php
-#, fuzzy
-#| msgid "User Overrides"
 msgid "List these overrides"
-msgstr "Användaråsidosättningar"
+msgstr "Visa dessa åsidosättningar"
 
 #: includes/page_admin.php setup.php
 msgid "System Burst"
@@ -845,7 +821,7 @@ msgstr "Användaråsidosättningar"
 
 #: includes/page_admin.php
 msgid "List these resources"
-msgstr ""
+msgstr "Visa dessa resurser"
 
 #: includes/page_admin.php
 msgid "Built-in Served"
@@ -857,7 +833,7 @@ msgstr "Inbyggda otillgängliga"
 
 #: includes/page_admin.php
 msgid "Plugin Approved"
-msgstr "Plugin godkänt"
+msgstr "Insticksmodul godkänt"
 
 #: includes/page_admin.php
 msgid "Awaiting Approval"
@@ -949,26 +925,24 @@ msgid "How to Query"
 msgstr "Så gör du förfrågningar"
 
 #: includes/page_docs.php
-#, fuzzy, php-format
-#| msgid "Choose columns with %s (or %s for every column you may see)."
+#, php-format
 msgid "Choose columns with %s (or %s for every column you may see). Every row also carries its resource name, such as %s."
-msgstr "Välj kolumner med %s (eller %s för alla kolumner du får se)."
+msgstr "Välj kolumner med %s (eller %s för alla kolumner du får se). Varje rad innehåller också resursens namn, t.ex. %s."
 
 #: includes/page_docs.php
 #, php-format
 msgid "Filter with one AIP-160 expression using the comparators in the Filters column, e.g. %s or %s."
-msgstr ""
+msgstr "Filtrera med ett AIP-160-uttryck med jämförare i kolumnen Filtrera, t.ex. %s eller %s."
 
 #: includes/page_docs.php
 #, php-format
 msgid "Combine restrictions with AND, OR, NOT and parentheses; %s matches a substring, %s a non-empty value, and a bare word searches the Search columns, e.g. %s."
-msgstr ""
+msgstr "Kombinera begränsningar med AND, OR, NOT och parenteser; %s matchar en delsträng, %s en icke-tom värde, och en enkel ord söker i Sök-kolumnerna, t.ex. %s."
 
 #: includes/page_docs.php
-#, fuzzy, php-format
-#| msgid "Sort with %s (minus for descending) and search with %s. Page with %s and %s, or read any row range with %s and %s."
+#, php-format
 msgid "Order with %s. Page with %s and the %s of the previous response, or read any row range with %s."
-msgstr "Sortera med %s (minus för fallande) och sök med %s. Bläddra med %s och %s, eller läs valfritt radintervall med %s och %s."
+msgstr "Sortera med %s. Bläddra med %s och %s från föregående svar eller läs valfritt radintervall med %s."
 
 #: includes/page_docs.php
 msgid "Only the columns and rows your Cacti permissions allow are listed and returned. Credentials such as SNMP communities and passwords are never available."
@@ -1025,10 +999,8 @@ msgid "Per graph, %s gives the columns with the legends filled in; per template,
 msgstr "Per graf ger %s kolumnerna med ifyllda förklaringar; per mall %s."
 
 #: includes/page_docs.php
-#, fuzzy
-#| msgid "Columns Returned by /graphs/{id}/data"
 msgid "Columns Returned by /graphs/{id}:export"
-msgstr "Kolumner som returneras av /graphs/{id}/data"
+msgstr "Kolumner som returneras av /graphs/{id}/export"
 
 #: includes/page_docs.php
 msgid "Column"
@@ -1130,7 +1102,7 @@ msgstr "Nyckeln kunde inte skapas. Se Cacti-loggen."
 #: includes/registry.php
 #, php-format
 msgid "Plugin: %s"
-msgstr "Plugin: %s"
+msgstr "Insticksmodul: %s"
 
 #: includes/ui.php
 #, php-format
@@ -1143,7 +1115,7 @@ msgstr "Visa eller dölj hjälp"
 
 #: includes/ui.php
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 #: includes/ui.php
 #, php-format
@@ -1151,8 +1123,6 @@ msgid "New API Key: %s"
 msgstr "Ny API-nyckel: %s"
 
 #: includes/ui.php
-#, fuzzy
-#| msgid "Copy this key now. It is shown only once and cannot be retrieved later."
 msgid "Copy or download this key now. It is shown only once and cannot be retrieved later. Keep it in a password manager or a secrets store."
 msgstr "Kopiera denna nyckel nu. Den visas bara en gång och kan inte hämtas senare."
 
@@ -1162,7 +1132,7 @@ msgstr "Kopiera"
 
 #: includes/ui.php
 msgid "Download"
-msgstr ""
+msgstr "Ladda ner"
 
 #: includes/ui.php
 msgid "Example:"
@@ -1184,7 +1154,7 @@ msgstr "REST API"
 
 #: includes/ui.php
 msgid "The REST API is not configured yet (plugins/restapi/config.php is missing). Ask your Cacti administrator to open the API tab."
-msgstr "REST API är inte konfigurerat ännu (plugins/restapi/config.php saknas). Be din Cacti-administratör att öppna fliken API."
+msgstr "REST API är inte konfigurerat ännu (insticksmoduler/restapi/config.php saknas). Be din Cacti-administratör att öppna fliken API."
 
 #: includes/ui.php
 msgid "Issue a replacement key? The current key keeps working for the grace period."
@@ -1309,24 +1279,20 @@ msgid "REST API Admin"
 msgstr "REST API-administratör"
 
 #: setup.php
-#, fuzzy
-#| msgid "REST API Admin"
 msgid "REST API Edit"
-msgstr "REST API-administratör"
+msgstr "REST API-redigerare"
 
 #: setup.php
 msgid "Normal User"
-msgstr "Normal användare"
+msgstr "Vanlig användare"
 
 #: setup.php
 msgid "System Administration"
 msgstr "Systemadministration"
 
 #: setup.php
-#, fuzzy
-#| msgid "System Administration"
 msgid "General Administration"
-msgstr "Systemadministration"
+msgstr "Allmän administration"
 
 #: setup.php
 #, php-format
@@ -1359,19 +1325,19 @@ msgstr "Avvisa API-förfrågningar som inte kom via HTTPS (respekterar betrodda 
 
 #: setup.php
 msgid "Allow Changes Through the API"
-msgstr ""
+msgstr "Tillåt ändringar genom API"
 
 #: setup.php
 msgid "When checked, users holding the REST API Edit permission, and the Cacti permission for the object, may create, change and delete objects through the API. When unchecked the API is read-only and every change is refused."
-msgstr ""
+msgstr "När det är markerat kan användare med behörighet för REST API-Redigering och Cacti-behörighet för objekt skapa, ändra och ta bort objekt genom API. När det är avmarkerat är API endast läsbar och alla ändringar avvisas."
 
 #: setup.php
 msgid "Allowed Web Origins (CORS)"
-msgstr ""
+msgstr "Tillåtna webborigin (CORS)"
 
 #: setup.php
 msgid "Web sites whose pages may call the API from a browser, one origin per line, such as https://grafana.example.com. Enter * to allow any site; API keys are still required. Leave empty to refuse browser calls from other sites."
-msgstr ""
+msgstr "Webbplatser vars sidor kan anropa API:et från en webbläsare, en källa per rad, till exempel https://grafana.example.com. Sätt * för att tillåta alla webbplatser; API-nycklar krävs ändå. Lämna tom för att neka anrop från andra webbplatser via webbläsare."
 
 #: setup.php
 msgid "Short API Path"
@@ -1379,7 +1345,7 @@ msgstr "Kort API-sökväg"
 
 #: setup.php
 msgid "Optional public path of the API without the version, for example /cacti/api. It must be mapped to plugins/restapi/api.php by a web server rewrite (see the README). Used in key examples, the documentation and the OpenAPI servers list; API responses always use the path the client called. Leave empty for /plugins/restapi/api.php."
-msgstr "Valfri offentlig sökväg till API:et utan versionen, till exempel /cacti/api. Den måste mappas till plugins/restapi/api.php med en omskrivning i webbservern (se README). Används i nyckelexempel, dokumentationen och OpenAPI-serverlistan; API-svar använder alltid den sökväg som klienten anropade. Lämna tomt för /plugins/restapi/api.php."
+msgstr "Valfri offentlig sökväg till API:et utan versionen, till exempel /cacti/api. Den måste mappas till insticksmoduler/restapi/api.php med en omskrivning i webbservern (se README). Används i nyckelexempel, dokumentationen och OpenAPI-serverlistan; API-svar använder alltid den sökväg som klienten anropade. Lämna tomt för /insticksmoduler/restapi/api.php."
 
 #: setup.php
 msgid "Default Key Lifetime"
@@ -1467,19 +1433,19 @@ msgstr "Hur länge användningsstatistik per minut sparas."
 
 #: setup.php
 msgid "Automatically Approve Plugin Resources"
-msgstr "Godkänn pluginresurser automatiskt"
+msgstr "Godkänn insticksmodulresurser automatiskt"
 
 #: setup.php
 msgid "When unchecked, resources published by other plugins stay hidden until approved under API > Plugin Resources. Changed definitions always need approval again unless this is checked."
-msgstr "När detta inte är markerat förblir resurser som publicerats av andra plugin dolda tills de godkänts under API > Pluginresurser. Ändrade definitioner måste alltid godkännas igen om inte detta är markerat."
+msgstr "När detta inte är markerat förblir resurser som publicerats av andra insticksmodul dolda tills de godkänts under API > Pluginresurser. Ändrade definitioner måste alltid godkännas igen om inte detta är markerat."
 
 #: setup.php
 msgid "Built-in Plugin Support"
-msgstr "Inbyggt pluginstöd"
+msgstr "Inbyggt stöd för insticksmoduler"
 
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
-msgstr "Tillhandahåll data från välkända Cacti-plugin (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, med definitioner som levereras med detta plugin. Enskilda resurser kan döljas under API > Pluginresurser."
+msgstr "Tillhandahåll data från välkända Cacti-insticksmodul (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, med definitioner som levereras med detta plugin. Enskilda resurser kan döljas under API > Pluginresurser."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "Största per_page eller limit som en klient får begära."
