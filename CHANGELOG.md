@@ -4,6 +4,7 @@
 
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
 * feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
+* issue#54: `acknowledged` of a thold threshold was reversed: it is now false while an alert waits for someone to acknowledge it
 * issue#54: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
 * issue#54: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue#54: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list

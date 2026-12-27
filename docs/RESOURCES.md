@@ -1780,7 +1780,7 @@ Thresholds and their current state. Row permissions follow the graph the thresho
 | `lasttime` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Time of the last breach or restoral. |
 | `lastchanged` | datetime |  | `>` `>=` `<` `<=` `:*` | yes |  | Time the state last changed. |
 | `repeatAlert` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Re-alert cycle in polling intervals. |
-| `acknowledged` | bool |  | `=` `:*` | yes |  | True when the alert is acknowledged. |
+| `acknowledged` | bool |  | `=` `:*` | yes |  | False while an alert waits for someone to acknowledge it, true otherwise. |
 | `exempt` | bool |  | `=` `:*` | yes |  | True when exempt from weekend/holiday rules. |
 | `notifyAlert` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Alert notification list id. See `/plugins/thold/notificationLists`. |
 | `notifyWarning` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Warning notification list id. See `/plugins/thold/notificationLists`. |
