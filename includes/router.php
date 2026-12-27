@@ -168,6 +168,23 @@ function restapi_route(array $segments, string $http = 'GET'): array {
 		return $route;
 	}
 
+	$path = implode('/', $segments);
+	$template = preg_replace('#^([a-z]+)/([1-9][0-9]{0,9})(?=[:/])#', '$1/{id}', $path);
+
+	if ($path === 'metrics' || ($template !== null && isset(RESTAPI_INSIGHTS[$template]) && !str_contains($path, '{'))) {
+		if (!$read) {
+			throw restapi_method_error($http, 'GET');
+		}
+
+		$route['type']  = $path === 'metrics' ? 'metrics' : 'insight';
+		$route['child'] = (string) $template;
+		$route['label'] = '/' . $template;
+		$route['cost']  = 10;
+		$route['id']    = (int) ($segments[1] ?? 0);
+
+		return $route;
+	}
+
 	$method = '';
 	$last   = count($segments) - 1;
 	$colon  = strpos($segments[$last], ':');
@@ -221,6 +238,18 @@ function restapi_route(array $segments, string $http = 'GET'): array {
 	$route['res']   = $res;
 	$route['cost']  = $res['cost'];
 	$route['label'] = '/' . $res['path'];
+
+	if (!$rest && $method === 'sync' && in_array($res['path'], ['devices', 'sites'], true)) {
+		if ($http !== 'POST') {
+			throw restapi_method_error($http, 'POST');
+		}
+
+		$route['type'] = 'sync';
+		$route['label'] .= ':sync';
+		$route['cost'] = 5;
+
+		return $route;
+	}
 
 	if (!cacti_sizeof($rest)) {
 		if ($method !== '') {

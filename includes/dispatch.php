@@ -96,14 +96,15 @@ function restapi_send(int $status, mixed $data, array $headers = [], string $typ
  *
  * @param string $content Body.
  * @param string $type    Content type.
+ * @param string $cache   Cache policy.
  *
  * @return never
  */
-function restapi_send_raw(string $content, string $type): never {
+function restapi_send_raw(string $content, string $type, string $cache = 'private, max-age=60'): never {
 	restapi_common_headers();
 
 	header('Content-Type: ' . $type);
-	header('Cache-Control: private, max-age=60');
+	header('Cache-Control: ' . $cache);
 	header('Content-Length: ' . strlen($content));
 
 	http_response_code(200);
@@ -472,6 +473,35 @@ function restapi_dispatch(array $route, array $user, array $key, array $headers)
 	$route_res = $route['res'];
 
 	switch ($route['type']) {
+		case 'insight':
+			$tool = restapi_insights($user_id, $scopes)[RESTAPI_INSIGHTS[$route['child']]] ?? null;
+
+			if ($tool === null) {
+				throw new RestApiError(404, 'UNKNOWN_PATH', 'Monitoring operation unavailable');
+			}
+
+			if (str_starts_with($route['child'], 'graphs/')) {
+				restapi_require_local_rrd();
+				restapi_require_graph((int) $route['id'], $user_id);
+			}
+
+			restapi_send(200, restapi_insight_run($route, $tool, $_GET), $headers, 'application/json', false);
+		case 'metrics':
+			if ($scopes !== '*' || !restapi_user_is_admin($user_id) || !restapi_user_has_realm($user_id, 'host.php')) {
+				throw new RestApiError(403, 'PERMISSION_DENIED', 'Metrics require an unrestricted key, API administration and device access');
+			}
+
+			foreach ($headers as $name => $value) {
+				header($name . ': ' . $value);
+			}
+
+			restapi_send_raw(restapi_metrics($user_id), 'text/plain; version=0.0.4; charset=utf-8', 'private, no-store');
+		case 'sync':
+			if ($route_res === null || array_diff(array_keys($_GET), ['pretty'])) {
+				throw new RestApiError(400, 'UNKNOWN_PARAMETER', 'Send inventory cursors in the request body');
+			}
+
+			restapi_send(200, restapi_inventory_sync($route_res, $user_id, restapi_request_body()), $headers);
 		case 'index':
 			$list = [];
 
@@ -757,6 +787,14 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 
 	$allowed = array_merge(['request_id', 'pretty'], restapi_write_params($type, $write));
 
+	if (in_array($type, ['create', 'update'], true) && in_array($res['path'], ['devices', 'sites'], true)) {
+		$allowed[] = 'validate_only';
+
+		if (array_key_exists('validate_only', $_GET) && !in_array($_GET['validate_only'], ['true', 'false'], true)) {
+			throw new RestApiError(400, 'INVALID_VALUE', 'validateOnly must be true or false', field: 'validateOnly');
+		}
+	}
+
 	foreach (array_keys($_GET) as $param) {
 		if (!in_array($param, $allowed, true)) {
 			$names = restapi_json_names($allowed);
@@ -773,6 +811,13 @@ function restapi_write_dispatch(array $route, array $user, array $key, array $he
 	// a custom method's whole request message is its body, retry key included
 	$body_request_ids = $type === 'write-method' || $batch ? restapi_request_id_from_body($body) : [];
 	$request_id       = restapi_request_id(restapi_str($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''), $_GET['request_id'] ?? null, ...$body_request_ids);
+
+	if (($_GET['validate_only'] ?? '') === 'true') {
+		// A preview consumes no retry key. A later write with the same key must run.
+		$preview = restapi_write_perform($route, $write, $ctx, $body, $_GET, restapi_str($_SERVER['HTTP_IF_MATCH'] ?? ''));
+
+		restapi_send(200, $preview, $headers);
+	}
 
 	if ($request_id !== '') {
 		$stored = restapi_request_begin($key_id, $request_id, restapi_request_fingerprint($type, restapi_route_target($route), $_GET, $body));
@@ -855,6 +900,10 @@ function restapi_write_perform(array $route, array $write, array $ctx, array $bo
 		}
 
 		$values = restapi_write_values($body, restapi_write_fields($write, true), array_keys($res['fields']), true);
+
+		if (($params['validate_only'] ?? '') === 'true') {
+			return restapi_preview($res, $write, $user_id, $values);
+		}
 
 		// a core function can write rows and then exit or fail, so from here a retry must not create a second object
 		restapi_request_committed();
@@ -952,6 +1001,10 @@ function restapi_write_change(array $route, array $write, array $ctx, array $bod
 			}
 
 			$values = restapi_write_values($body, $fields, array_keys($res['fields']), false, restapi_write_mask($params['update_mask'] ?? null, $fields, $body));
+
+			if (($params['validate_only'] ?? '') === 'true') {
+				return restapi_preview($res, $write, $user_id, $values, $current);
+			}
 
 			if (cacti_sizeof($values)) {
 				call_user_func(restapi_write_handler($write, 'update'), $id, $values, $current, $ctx);
