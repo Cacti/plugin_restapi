@@ -1025,3 +1025,23 @@ describe('device poll operations', function () {
 		expect(restapi_test_write_error(fn () => restapi_op_device_poll(5, [], ['device_id' => 12]))->reason)->toBe('DEVICE_DISABLED');
 	});
 });
+
+describe('a tree item Cacti did not add', function () {
+	it('is a conflict only when the item is there, and can be retried otherwise', function () {
+		$state = &restapi_request_state();
+		$seen  = [];
+
+		foreach (['12', false] as $found) {
+			$GLOBALS['restapi_test_db']['cell'] = $found;
+
+			restapi_request_committed();
+
+			$e      = restapi_tree_item_error(1, 2, 30, 0, 0);
+			$seen[] = [$e->status, $e->reason, $state['committed']];
+		}
+
+		$state['committed'] = false;
+
+		expect($seen)->toBe([[409, 'ALREADY_EXISTS', true], [500, 'SAVE_FAILED', false]]);
+	});
+});

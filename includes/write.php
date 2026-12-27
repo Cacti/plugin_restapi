@@ -558,12 +558,14 @@ function restapi_request_id_from_body(array &$body): array {
  * it is, so a retry never repeats the change; a Create that fails before
  * writing anything then needs a new retry key.
  *
+ * @param bool $committed False when the handler finds that nothing was changed after all.
+ *
  * @return void
  */
-function restapi_request_committed(): void {
+function restapi_request_committed(bool $committed = true): void {
 	$state = &restapi_request_state();
 
-	$state['committed'] = true;
+	$state['committed'] = $committed;
 }
 
 /**

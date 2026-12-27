@@ -73,6 +73,12 @@ if (!function_exists('set_config_option')) {
 	}
 }
 
+if (!function_exists('cacti_is_https')) {
+	function cacti_is_https() {
+		return $GLOBALS['restapi_test_https'] ?? false;
+	}
+}
+
 if (!function_exists('get_current_page')) {
 	function get_current_page($basename = true) {
 		return $GLOBALS['restapi_test_page'] ?? 'index.php';

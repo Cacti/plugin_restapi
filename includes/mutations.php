@@ -877,14 +877,47 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 	});
 
 	if (empty($id)) {
-		$e = new RestApiError(409, 'ALREADY_EXISTS', 'That graph, device or site is already on this branch');
-
-		$e->canonical = 'ALREADY_EXISTS';
-
-		throw $e;
+		throw restapi_tree_item_error($tree_id, $parent, $graph, $host, $site);
 	}
 
 	return restapi_int($id);
+}
+
+/**
+ * Why Cacti did not add a tree item. It answers false for a duplicate and for
+ * any failure to save, and only a duplicate is final. Nothing was added in
+ * either case, so a failed request is not kept for retries.
+ *
+ * @param int $tree_id Tree.
+ * @param int $parent  Parent branch, 0 for the tree itself.
+ * @param int $graph   Graph id, or 0.
+ * @param int $host    Device id, or 0.
+ * @param int $site    Site id, or 0.
+ *
+ * @return RestApiError
+ */
+function restapi_tree_item_error(int $tree_id, int $parent, int $graph, int $host, int $site): RestApiError {
+	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
+	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
+
+	$exists = $item > 0 ? db_fetch_cell_prepared('SELECT id
+		FROM graph_tree_items
+		WHERE `' . $column . '` = ?
+		AND parent = ?
+		AND graph_tree_id = ?',
+		[$item, $parent, $tree_id]) : false;
+
+	if (empty($exists)) {
+		restapi_request_committed(false);
+
+		return new RestApiError(500, 'SAVE_FAILED', 'Cacti could not save the tree item. See the Cacti log for details.');
+	}
+
+	$e = new RestApiError(409, 'ALREADY_EXISTS', 'That graph, device or site is already on this branch');
+
+	$e->canonical = 'ALREADY_EXISTS';
+
+	return $e;
 }
 
 /**
