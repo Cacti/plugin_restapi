@@ -1797,7 +1797,7 @@ Thresholds and their current state. Row permissions follow the graph the thresho
 
 `GET /plugins/thold/log` (List), `GET /plugins/thold/log/{id}` (Get)
 
-Threshold breach, notification and restoral history. Row permissions follow the device.
+Threshold breach, notification and restoral history. Row permissions follow the graph the threshold belongs to.
 
 | Field | Type | Default | Filters | Sort | Search | Description |
 |---|---|---|---|---|---|---|

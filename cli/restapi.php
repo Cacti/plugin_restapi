@@ -70,6 +70,10 @@ if (isset($opts['create-key'])) {
 	$scopes = restapi_scopes_normalize((string) ($opts['scopes'] ?? '*'));
 	$cidrs  = restapi_cidrs_normalize((string) ($opts['cidrs'] ?? ''));
 
+	if ($scopes === false) {
+		restapi_cli_fail('--scopes must be * or a comma separated list of collections and plugin:<name> entries');
+	}
+
 	if ($cidrs === false) {
 		restapi_cli_fail('--cidrs must be IP addresses or CIDR ranges');
 	}

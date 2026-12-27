@@ -1102,6 +1102,11 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 function restapi_key_create_api(array $values, array $ctx): array {
 	$user_id = restapi_int($ctx['user_id']);
 	$scopes  = restapi_scopes_normalize(restapi_str($values['scopes'] ?? '*'));
+
+	if ($scopes === false) {
+		throw new RestApiError(400, 'INVALID_VALUE', 'scopes must be * or a comma separated list of collections and plugin:<name> entries', ['field' => 'scopes'], [], 'scopes');
+	}
+
 	$mine    = restapi_str($ctx['scopes'] ?? '*');
 
 	if ($mine !== '*' && ($scopes === '*' || array_diff(explode(',', $scopes), explode(',', $mine)))) {

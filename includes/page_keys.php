@@ -147,6 +147,14 @@ function restapi_keys_create(int $user_id): void {
 		}
 	}
 
+	$scopes = restapi_scopes_normalize($scopes);
+
+	if ($scopes === false) {
+		raise_message('restapi_err', __('Select the resources the key may use.', 'restapi'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
+
 	$cidrs = restapi_cidrs_normalize(restapi_str(get_nfilter_request_var('cidrs')));
 
 	if ($cidrs === false) {
@@ -155,7 +163,7 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$new = restapi_key_create($user_id, $name, $days, restapi_scopes_normalize($scopes ?: ['*']), $cidrs, $user_id);
+	$new = restapi_key_create($user_id, $name, $days, $scopes, $cidrs, $user_id);
 
 	if ($new === false) {
 		raise_message('restapi_err', __('The key could not be created. See the Cacti log.', 'restapi'), MESSAGE_LEVEL_ERROR);

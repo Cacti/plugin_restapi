@@ -191,3 +191,20 @@ describe('expiry reminders', function () {
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET reminded = 1');
 	});
 });
+
+describe('scopes of a key made through the API', function () {
+	it('refuses a scope list it cannot read before anything is stored', function () {
+		$GLOBALS['restapi_test_db']['cell'] = '0';
+
+		try {
+			restapi_key_create_api(['display_name' => 'child', 'scopes' => 'graphs;trees'], ['user_id' => 3]);
+		} catch (RestApiError $e) {
+			expect([$e->status, $e->reason, $e->field])->toBe([400, 'INVALID_VALUE', 'scopes']);
+			expect(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], 'INSERT')))->toBe([]);
+
+			return;
+		}
+
+		throw new RuntimeException('expected a RestApiError');
+	});
+});

@@ -56,10 +56,18 @@ describe('scopes', function () {
 	it('normalises scope lists and keeps the wildcard exclusive', function () {
 		expect(restapi_scopes_normalize(['graphs', 'trees', 'graphs']))->toBe('graphs,trees');
 		expect(restapi_scopes_normalize(['graphs', '*']))->toBe('*');
-		expect(restapi_scopes_normalize(['plugin:apcupsd', 'bad scope!']))->toBe('plugin:apcupsd');
+		expect(restapi_scopes_normalize('graphs, plugin:apcupsd'))->toBe('graphs,plugin:apcupsd');
 		expect(restapi_scopes_normalize(['dataSources', 'graphTemplates']))->toBe('dataSources,graphTemplates');
-		expect(restapi_scopes_normalize([]))->toBe('*');
 	});
+
+	it('refuses a list it cannot read instead of granting more than was asked for', function (array|string $scopes) {
+		expect(restapi_scopes_normalize($scopes))->toBeFalse();
+	})->with([
+		'nothing'         => [''],
+		'no entries'      => [[]],
+		'wrong separator' => ['graphs;trees'],
+		'one bad entry'   => [['plugin:apcupsd', 'bad scope!']],
+	]);
 
 	it('grants only listed scopes', function () {
 		expect(restapi_scope_allows('*', 'devices'))->toBeTrue();

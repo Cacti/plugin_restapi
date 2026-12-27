@@ -2,6 +2,8 @@
 
 --- develop ---
 
+* issue: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
+* issue: Threshold Log follows graph permission like the Thresholds collection and thold's own log
 * issue#34: Deleting a device that has data sources but no graphs is refused with `DEVICE_HAS_DATA_SOURCES` unless `force=true`, instead of leaving its data sources disabled and without a device
 * issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables
 * issue#49: API > Plugin Resources lists resources awaiting approval even when the API looked up the approved ones earlier in the same request

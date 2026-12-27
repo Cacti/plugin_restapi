@@ -174,3 +174,11 @@ test('hidden paths saved before the camelCase rename still hide their collection
 
 	expect(restapi_builtin_hidden())->toBe(['plugins/flow_view/dhcpLeases']);
 });
+
+it('gives threshold history the row permissions of the thresholds', function (): void {
+	$thold = restapi_builtin_descriptor('thold');
+
+	// thold's own log follows graph permission: one device can hold graphs a user may not see
+	expect($thold['resources']['thresholds']['acl'])->toBe(['graph' => 'td.local_graph_id'])
+		->and($thold['resources']['log']['acl'])->toBe(['graph' => 'tl.local_graph_id']);
+});
