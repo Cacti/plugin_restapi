@@ -62,21 +62,21 @@ function restapi_insights(int $user_id, string $scopes): array {
 	/** @var string $provider Optional plugin callable. */
 	$provider = 'mcp_rest_insights';
 
-	return is_callable($provider) ? $provider($user_id): [];
+	return is_callable($provider) ? $provider($user_id) : [];
 }
 
 /**
  * Convert HTTP query strings to the types declared by the tool. Its registry
  * checks ranges, required arguments, exposure and row permissions.
  *
- * @param RestapiRoute         $route Route.
+ * @param RestapiRoute        $route Route.
  * @param array<string,mixed> $tool  Visible tool.
  * @param array<string,mixed> $query Query parameters.
  *
  * @return array<string,mixed>
  */
 function restapi_insight_run(array $route, array $tool, array $query): array {
-	$args = [];
+	$args   = [];
 	$schema = (array) ($tool['inputSchema'] ?? []);
 	$fields = (array) ($schema['properties'] ?? []);
 
@@ -93,7 +93,7 @@ function restapi_insight_run(array $route, array $tool, array $query): array {
 			throw new RestApiError(400, 'UNKNOWN_PARAMETER', 'Unknown or invalid parameter', field: $name);
 		}
 
-		$field = (array) $fields[$name];
+		$field       = (array) $fields[$name];
 		$args[$name] = match ($field['type'] ?? '') {
 			'integer' => preg_match('/^[0-9]+$/D', $value) ? (int) $value : $value,
 			'number'  => is_numeric($value) && is_finite((float) $value) ? (float) $value : $value,
@@ -124,7 +124,7 @@ function restapi_insight_run(array $route, array $tool, array $query): array {
  */
 function restapi_metrics(int $user_id): string {
 	$errors_sql = db_column_exists('host', 'current_errors') ? 'SUM(current_errors)' : 'NULL';
-	$rows = db_fetch_assoc_prepared("SELECT status, COUNT(*) AS devices, $errors_sql AS errors
+	$rows       = db_fetch_assoc_prepared("SELECT status, COUNT(*) AS devices, $errors_sql AS errors
 		FROM host WHERE disabled <> 'on' AND id IN (" . restapi_acl_device_sql($user_id) . ') GROUP BY status', []);
 
 	if ($rows === false) {
@@ -164,7 +164,7 @@ function restapi_metrics(int $user_id): string {
  * @return array<string,mixed>
  */
 function restapi_inventory_sync(array $res, int $user_id, array $body): array {
-	$body = restapi_normalize_params($body);
+	$body  = restapi_normalize_params($body);
 	$after = $body['after_id'] ?? 0;
 	$known = $body['known'] ?? [];
 
@@ -179,19 +179,19 @@ function restapi_inventory_sync(array $res, int $user_id, array $body): array {
 	}
 
 	$forced = [['id', 'gt', [$after]]];
-	$end = null;
+	$end    = null;
 
 	if (count($known) === 100) {
-		$end = max(array_keys($known));
+		$end      = max(array_keys($known));
 		$forced[] = ['id', 'lte', [$end]];
 	}
 
-	$write = restapi_write_definition($res);
-	$ignore = $write['etag_ignore'] ?? [];
-	$fields = array_diff(array_keys(restapi_resource_fields($res, $user_id)), $ignore);
-	$result = restapi_run_query($res, $user_id, ['read_mask' => implode(',', $fields), 'order_by' => 'id', 'page_size' => '100'], $forced);
+	$write   = restapi_write_definition($res);
+	$ignore  = $write['etag_ignore'] ?? [];
+	$fields  = array_diff(array_keys(restapi_resource_fields($res, $user_id)), $ignore);
+	$result  = restapi_run_query($res, $user_id, ['read_mask' => implode(',', $fields), 'order_by' => 'id', 'page_size' => '100'], $forced);
 	$changes = [];
-	$rows = restapi_rows($result['data']);
+	$rows    = restapi_rows($result['data']);
 
 	// A full page may be followed by another page even if the count changed.
 	if ($rows && count($rows) === $result['query']['page_size']) {
@@ -199,7 +199,7 @@ function restapi_inventory_sync(array $res, int $user_id, array $body): array {
 	}
 
 	foreach ($rows as $row) {
-		$id = restapi_int($row['id']);
+		$id          = restapi_int($row['id']);
 		$fingerprint = restapi_etag($row);
 
 		if (($known[$id] ?? '') !== $fingerprint) {
@@ -237,7 +237,7 @@ function restapi_preview(array $res, array $write, int $user_id, array $values, 
 		// The read projection omits credentials. A partial edit still has to
 		// satisfy the selected protocols using the stored passphrases.
 		$stored = isset($current['id']) ? restapi_row(db_fetch_row_prepared('SELECT snmp_version, snmp_auth_protocol, snmp_password,
-			snmp_priv_protocol, snmp_priv_passphrase, host_template_id, site_id, poller_id FROM host WHERE id = ?', [$current['id']])): [];
+			snmp_priv_protocol, snmp_priv_passphrase, host_template_id, site_id, poller_id FROM host WHERE id = ?', [$current['id']])) : [];
 		$device = $values + $stored + restapi_device_defaults();
 		restapi_device_references($device);
 
@@ -252,7 +252,7 @@ function restapi_preview(array $res, array $write, int $user_id, array $values, 
 		}
 	}
 
-	$fields = restapi_resource_fields($res, $user_id);
+	$fields  = restapi_resource_fields($res, $user_id);
 	$changes = [];
 
 	foreach ($values as $field => $value) {

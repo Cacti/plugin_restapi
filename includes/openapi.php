@@ -610,11 +610,11 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 
 		$spec['paths'][$path . ':sync']['post'] = [
-			'summary' => 'Compare up to 100 known configuration fingerprints in ascending id order',
+			'summary'     => 'Compare up to 100 known configuration fingerprints in ascending id order',
 			'operationId' => 'sync' . ucfirst($collection),
 			'requestBody' => ['content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
 				'afterId' => ['type' => 'integer', 'minimum' => 0],
-				'known' => ['type' => 'object', 'maxProperties' => 100, 'additionalProperties' => ['type' => 'string', 'pattern' => '^[a-f0-9]{32}$']],
+				'known'   => ['type' => 'object', 'maxProperties' => 100, 'additionalProperties' => ['type' => 'string', 'pattern' => '^[a-f0-9]{32}$']],
 			]]]]],
 			'responses' => ['200' => ['description' => 'Changed resources and fingerprints, removed names and nextId. Resume until nextId is null.']] + $errors,
 		];
@@ -622,12 +622,12 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		foreach ([$path => 'post', $path . '/{id}' => 'patch'] as $target => $method) {
 			if (isset($spec['paths'][$target][$method])) {
 				/** @var array{parameters:array<int,mixed>,responses:array<int,array{content:array<string,array{schema:mixed}>}>} $operation */
-				$operation = $spec['paths'][$target][$method];
+				$operation                 = $spec['paths'][$target][$method];
 				$operation['parameters'][] = [
-					'name' => 'validateOnly', 'in' => 'query', 'schema' => ['type' => 'boolean'],
+					'name'        => 'validateOnly', 'in' => 'query', 'schema' => ['type' => 'boolean'],
 					'description' => 'Validate input and return field changes without saving. Write-only fields are redacted.',
 				];
-				$original = $operation['responses']['200']['content']['application/json']['schema'];
+				$original                                                               = $operation['responses']['200']['content']['application/json']['schema'];
 				$operation['responses']['200']['content']['application/json']['schema'] = ['anyOf' => [$original, [
 					'type' => 'object', 'required' => ['validateOnly', 'changes'], 'properties' => [
 						'validateOnly' => ['const' => true], 'changes' => ['type' => 'array', 'items' => ['type' => 'object']],
@@ -640,7 +640,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 
 	if ($scopes === '*' && restapi_user_is_admin($user_id) && restapi_user_has_realm($user_id, 'host.php')) {
 		$spec['paths']['/metrics']['get'] = [
-			'summary' => 'Prometheus device and polling gauges', 'operationId' => 'getMetrics',
+			'summary'   => 'Prometheus device and polling gauges', 'operationId' => 'getMetrics',
 			'responses' => ['200' => ['description' => 'Metrics', 'content' => ['text/plain' => ['schema' => ['type' => 'string']]]]] + $errors,
 		];
 	}
@@ -652,8 +652,8 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			continue;
 		}
 
-		$tool = $tools[$id];
-		$input = (array) $tool['inputSchema'];
+		$tool   = $tools[$id];
+		$input  = (array) $tool['inputSchema'];
 		$params = [];
 
 		foreach ((array) $input['properties'] as $name => $schema) {
@@ -663,9 +663,9 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		}
 
 		$spec['paths']['/' . $path]['get'] = [
-			'summary' => $tool['label'], 'description' => $tool['description'], 'operationId' => restapi_json_name($id),
+			'summary'    => $tool['label'], 'description' => $tool['description'], 'operationId' => restapi_json_name($id),
 			'parameters' => $params,
-			'responses' => ['200' => ['description' => 'Monitoring result', 'content' => ['application/json' => ['schema' => $tool['outputSchema']]]]] + $errors,
+			'responses'  => ['200' => ['description' => 'Monitoring result', 'content' => ['application/json' => ['schema' => $tool['outputSchema']]]]] + $errors,
 		];
 	}
 

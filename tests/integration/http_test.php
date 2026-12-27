@@ -1120,15 +1120,15 @@ describe('the key limit', function () {
 describe('HTTP: inventory and monitoring', function () {
 	it('previews a change without storing it or consuming a retry key', function () {
 		$headers = ['Idempotency-Key' => 'preview-' . bin2hex(random_bytes(8))];
-		$input = ['displayName' => 'e2e preview', 'city' => 'Toronto'];
+		$input   = ['displayName' => 'e2e preview', 'city' => 'Toronto'];
 		$preview = restapi_e2e('/sites?validateOnly=true', $headers, 'POST', $input);
 		expect($preview['json']['validateOnly'])->toBeTrue();
 		expect((int) db_fetch_cell("SELECT COUNT(*) FROM sites WHERE name = 'e2e preview'"))->toBe(0);
 		$created = restapi_e2e('/sites', $headers, 'POST', $input)['json'];
-		$path = '/' . $created['name'];
+		$path    = '/' . $created['name'];
 
 		try {
-			$change = ['city' => 'Montreal'];
+			$change  = ['city' => 'Montreal'];
 			$preview = restapi_e2e($path . '?validateOnly=true', [], 'PATCH', $change);
 			expect($preview['json']['changes'])->toBe([['field' => 'city', 'before' => 'Toronto', 'after' => 'Montreal']]);
 			expect(restapi_e2e($path . '?validateOnly=true', ['If-Match' => '"old"'], 'PATCH', $change)['status'])->toBe(412);
@@ -1141,7 +1141,7 @@ describe('HTTP: inventory and monitoring', function () {
 	});
 
 	it('redacts write-only fields and checks device references during validation', function () {
-		$input = ['description' => 'Preview', 'hostname' => '192.0.2.90', 'snmpCommunity' => 'example-private-value'];
+		$input    = ['description' => 'Preview', 'hostname' => '192.0.2.90', 'snmpCommunity' => 'example-private-value'];
 		$response = restapi_e2e('/devices?validateOnly=true', [], 'POST', $input);
 		expect($response['status'])->toBe(200);
 		expect($response['body'])->not->toContain($input['snmpCommunity']);
@@ -1154,7 +1154,7 @@ describe('HTTP: inventory and monitoring', function () {
 
 	it('synchronizes only new, changed and removed sites', function () {
 		$site = restapi_e2e('/sites', [], 'POST', ['displayName' => 'sync site'])['json'];
-		$id = $site['id'];
+		$id   = $site['id'];
 		$sync = fn ($known) => restapi_e2e('/sites:sync', [], 'POST', ['afterId' => $id - 1, 'known' => $known])['json'];
 		$path = '/' . $site['name'];
 
@@ -1180,11 +1180,13 @@ describe('HTTP: inventory and monitoring', function () {
 		expect($response['headers']['content-type'])->toContain('text/plain; version=0.0.4');
 		expect($response['body'])->toContain('# TYPE cacti_devices gauge', 'cacti_devices{state="up"} ');
 		$paths = restapi_e2e('/openapi.json')['json']['paths'];
+
 		if (!isset($paths['/events'])) {
 			expect(restapi_e2e('/events')['status'])->toBe(404);
 
 			return;
 		}
+
 		foreach (['/events', '/devices/1:diagnose', '/pollers/1/statistics', '/topology', '/interfaces', '/diagnostics/coverage'] as $url) {
 			expect(restapi_e2e($url)['status'])->toBe(200, $url);
 		}
