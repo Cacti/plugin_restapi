@@ -85,6 +85,22 @@ if (!function_exists('cacti_log')) {
 	}
 }
 
+if (!function_exists('cacti_version_compare')) {
+	function cacti_version_compare($version1, $version2, $operator = '>') {
+		return version_compare($version1, $version2, $operator);
+	}
+}
+
+if (!function_exists('raise_message')) {
+	function raise_message($message_id, $message = '', $message_level = 0) {
+		$GLOBALS['restapi_test_calls'][] = ['raise_message', $message_id];
+	}
+}
+
+if (!defined('MESSAGE_LEVEL_ERROR')) {
+	define('MESSAGE_LEVEL_ERROR', 3);
+}
+
 if (!function_exists('cacti_sizeof')) {
 	function cacti_sizeof($array) {
 		return is_array($array) || $array instanceof Countable ? count($array) : 0;

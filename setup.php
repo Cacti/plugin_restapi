@@ -28,6 +28,10 @@
  * @return void
  */
 function plugin_restapi_install(): void {
+	if (restapi_refuse_old_cacti()) {
+		return;
+	}
+
 	include_once(__DIR__ . '/includes/functions.php');
 	include_once(__DIR__ . '/includes/database.php');
 
@@ -38,6 +42,41 @@ function plugin_restapi_install(): void {
 	if (!restapi_config_generate()) {
 		cacti_log('WARNING: RESTAPI installed without config.php; the API stays unavailable until it exists. See the REST API tab > Status.', false, 'RESTAPI');
 	}
+}
+
+/**
+ * Undo the install on a Cacti older than the compat floor in INFO. Cacti
+ * 1.2.31 installs such a plugin anyway, and its tables then fail to create.
+ *
+ * @return bool True when this Cacti is too old.
+ */
+function restapi_refuse_old_cacti(): bool {
+	global $config;
+
+	$compat  = plugin_restapi_version()['compat'] ?? '';
+	$version = $config['cacti_version'] ?? '';
+
+	if (!is_string($version) || !cacti_version_compare($version, $compat, '<')) {
+		return false;
+	}
+
+	$message = __('The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed.', $compat, $version, 'restapi');
+
+	// Cacti records the plugin before calling its install function.
+	db_execute_prepared('DELETE FROM plugin_config
+		WHERE directory = ?',
+		['restapi']);
+
+	raise_message('restapi_compat', $message, MESSAGE_LEVEL_ERROR);
+
+	// a message raised on the command line is never shown
+	if (PHP_SAPI === 'cli') {
+		print 'ERROR: ' . $message . PHP_EOL;
+	}
+
+	cacti_log('ERROR: RESTAPI ' . $message, false, 'RESTAPI');
+
+	return true;
 }
 
 /**
