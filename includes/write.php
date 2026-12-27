@@ -565,7 +565,8 @@ function restapi_request_id_from_body(array &$body): array {
 function restapi_request_committed(bool $committed = true): void {
 	$state = &restapi_request_state();
 
-	$state['committed'] = $committed;
+	// changes a batch made before this one stay made
+	$state['committed'] = $committed || $state['changed'];
 }
 
 /**
@@ -782,4 +783,23 @@ function restapi_write_allowed(array $write, int $user_id): void {
 	if (cacti_sizeof($realms) && !restapi_user_has_realm($user_id, $realms)) {
 		throw new RestApiError(403, 'EDIT_PERMISSION_MISSING', 'Your account does not have the Cacti permission to change these objects', ['realm' => implode(',', $realms)]);
 	}
+}
+
+/**
+ * Only advertise methods the same caller could dispatch. Row permissions
+ * still depend on the specific object selected at request time.
+ *
+ * @param RestapiWrite $write   Resource write definition.
+ * @param int          $user_id Caller.
+ *
+ * @return bool
+ */
+function restapi_can_describe_writes(array $write, int $user_id): bool {
+	try {
+		restapi_write_allowed($write, $user_id);
+	} catch (RestApiError $error) {
+		return false;
+	}
+
+	return true;
 }

@@ -47,7 +47,7 @@ require_once $autoload;
 $GLOBALS['restapi_test_settings']     = [];
 $GLOBALS['restapi_test_db']           = [];
 $GLOBALS['config']                    = ['base_path' => $cacti_root, 'url_path' => '/cacti/', 'proxy_headers' => false, 'cacti_version' => $cacti_version];
-$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101, 'restapi_edit.php' => 163, 'tree.php' => 153, 'restapi_admin.php' => 106];
+$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'sites.php' => 3, 'graphs.php' => 5, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101, 'restapi_edit.php' => 163, 'tree.php' => 153, 'restapi_admin.php' => 106];
 
 if (!function_exists('__')) {
 	function __(...$args) {
@@ -463,6 +463,7 @@ if (!function_exists('restapi_test_reset')) {
 			'restapi_page_size_default' => '50',
 			'restapi_page_size_max'     => '500',
 			'restapi_builtin_plugins'   => 'on',
+			'restapi_writes_enabled'    => 'on',
 		];
 		$GLOBALS['restapi_test_db']    = [];
 		$GLOBALS['restapi_test_log']   = [];
@@ -493,6 +494,7 @@ require_once $includes . '/export.php';
 require_once $includes . '/write.php';
 require_once $includes . '/operations.php';
 require_once $includes . '/mutations.php';
+require_once $includes . '/batch.php';
 require_once $includes . '/manifest.php';
 require_once $includes . '/cards.php';
 require_once dirname(__DIR__) . '/setup.php';

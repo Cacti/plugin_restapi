@@ -36,6 +36,7 @@ function &restapi_request_state(): array {
 		'start'      => 0.0,
 		'request_id' => '',
 		'committed'  => false,
+		'changed'    => false,
 	];
 
 	return $state;
@@ -223,7 +224,7 @@ function restapi_route(array $segments, string $http = 'GET'): array {
 
 	if (!cacti_sizeof($rest)) {
 		if ($method !== '') {
-			throw restapi_unknown_method($method);
+			return restapi_route_batch($route, $method, $http);
 		}
 
 		if ($read) {

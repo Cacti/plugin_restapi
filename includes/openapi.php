@@ -267,7 +267,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 							'properties' => [
 								'code'    => ['type' => 'integer', 'description' => 'HTTP status code.'],
 								'message' => ['type' => 'string', 'description' => 'Developer facing message in English.'],
-								'status'  => ['type' => 'string', 'description' => 'Canonical google.rpc.Code name.', 'enum' => ['INVALID_ARGUMENT', 'UNAUTHENTICATED', 'PERMISSION_DENIED', 'NOT_FOUND', 'UNIMPLEMENTED', 'RESOURCE_EXHAUSTED', 'INTERNAL', 'UNAVAILABLE']],
+								'status'  => ['type' => 'string', 'description' => 'Canonical google.rpc.Code name.', 'enum' => ['INVALID_ARGUMENT', 'UNAUTHENTICATED', 'PERMISSION_DENIED', 'NOT_FOUND', 'UNIMPLEMENTED', 'RESOURCE_EXHAUSTED', 'INTERNAL', 'UNAVAILABLE', 'ALREADY_EXISTS', 'ABORTED', 'FAILED_PRECONDITION', 'CANCELLED', 'DEADLINE_EXCEEDED', 'UNKNOWN']],
 								'details' => [
 									'type'        => 'array',
 									'description' => 'Always starts with a google.rpc.ErrorInfo. google.rpc.BadRequest names the request field at fault, google.rpc.ResourceInfo names a resource that was not found, and google.rpc.RetryInfo says when to retry.',
@@ -428,9 +428,9 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 		$spec['components']['schemas'][$schema . 'List'] = [
 			'type'       => 'object',
 			'properties' => [
-				restapi_json_name(restapi_collection_key($res)) => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/' . $schema]],
-				'nextPageToken'                                 => ['type' => 'string', 'description' => 'Token for the next page; empty on the last page.'],
-				'totalSize'                                     => ['type' => 'integer', 'description' => 'Rows matching the filter across all pages.'],
+				restapi_json_name(restapi_collection_key($res))   => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/' . $schema]],
+				'nextPageToken'                                   => ['type' => 'string', 'description' => 'Token for the next page; empty on the last page.'],
+				'totalSize'                                       => ['type' => 'integer', 'description' => 'Rows matching the filter across all pages.'],
 			],
 		];
 
@@ -467,9 +467,11 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 			],
 		];
 
-		if ($write !== null) {
+		if ($write !== null && restapi_can_describe_writes($write, $user_id)) {
 			restapi_openapi_add_writes($spec['paths'], $res, $write, $tag, $id_param, $errors);
 		}
+
+		restapi_openapi_add_batches($spec['paths'], $res, $write !== null && restapi_can_describe_writes($write, $user_id) ? $write : null, $tag, $fields, $errors);
 
 		foreach ($res['children'] as $child => $rel) {
 			$child_res = restapi_resource($rel['resource'], $res['plugin']);
@@ -492,7 +494,7 @@ function restapi_openapi_spec(int $user_id, string $scopes = '*'): array {
 
 			$child_write = restapi_write_definition($child_res);
 
-			if (isset($child_write['create'])) {
+			if (isset($child_write['create']) && restapi_can_describe_writes($child_write, $user_id)) {
 				$spec['paths']['/' . $res['path'] . '/{id}/' . $child]['post'] = restapi_openapi_create_operation($child_res, $child_write, $tag, 'create' . str_replace('.', '', $child_res['schema']) . 'In' . str_replace('.', '', $schema), [$id_param], $errors, $rel['field']);
 			}
 

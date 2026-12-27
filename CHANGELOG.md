@@ -2,6 +2,8 @@
 
 --- develop ---
 
+* feature: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
+* feature: The OpenAPI and proto descriptions list only the changes the calling account may make
 * issue: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
 * issue: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list

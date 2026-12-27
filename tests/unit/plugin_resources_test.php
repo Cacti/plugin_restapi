@@ -97,6 +97,29 @@ describe('plugin resources', function () {
 });
 
 describe('OpenAPI document', function () {
+	it('projects read-only and scoped contracts without changing resource identifiers', function () {
+		$GLOBALS['restapi_test_denied_realms'] = [163, 3];
+		$spec                                  = restapi_openapi_spec(9010);
+
+		foreach ($spec['paths'] as $methods) {
+			expect(array_keys($methods))->toBe(['get']);
+		}
+
+		$fields = $spec['components']['schemas']['Device']['properties'];
+		expect($fields)->toHaveKeys(['name', 'id', 'etag'])->not->toHaveKey('statusLastError');
+		expect(restapi_proto_spec(9010))->not->toContain('rpc CreateDevice(', 'rpc DeleteOperation(', 'rpc CancelOperation(');
+		expect(restapi_openapi_spec(9010, 'devices')['paths'])->not->toHaveKeys(['/graphs', '/devices/{id}/graphs']);
+	});
+
+	it('omits nested writes and custom methods when changes are switched off', function () {
+		$GLOBALS['restapi_test_settings']['restapi_writes_enabled'] = '';
+		$paths                                                      = restapi_openapi_spec(1)['paths'];
+
+		expect($paths['/trees/{id}/items'])->not->toHaveKey('post');
+		expect($paths)->not->toHaveKey('/devices/{id}:disable');
+		expect(restapi_proto_spec(1))->not->toContain('rpc UpdateDevice(');
+	});
+
 	it('describes core, built-in plugin and meta paths for the caller', function () {
 		$spec = restapi_openapi_spec(1);
 
