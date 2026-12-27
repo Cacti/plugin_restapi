@@ -1,5 +1,11 @@
 ## ChangeLog
 
+--- develop ---
+
+* issue#34: Deleting a device that has data sources but no graphs is refused with `DEVICE_HAS_DATA_SOURCES` unless `force=true`, instead of leaving its data sources disabled and without a device
+* issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables
+* issue#49: API > Plugin Resources lists resources awaiting approval even when the API looked up the approved ones earlier in the same request
+
 --- 1.3.2 ---
 
 * feature#39: The stat tiles of the Status cards (API Keys, Last Hour, Rate Limits, Plugin Resources) and of the Usage Summary panel on Intropage open the list behind their number: All Keys filtered to Active, Expiring Soon, In Grace Period or Revoked (30 Days), the Usage tab for the same window, the Limits tab's overrides or blocked users, and Plugin Resources by status; All Keys, Limits and Plugin Resources gain the matching filters, and the Plugin Resources card now counts the same rows the tab lists
