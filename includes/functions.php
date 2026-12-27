@@ -750,6 +750,25 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
 }
 
 /**
+ * The current time as strtotime() reads the database's clock.
+ *
+ * Expiry times are written with NOW().  PHP and the database can be set to
+ * different time zones, and time() would then be hours off.
+ *
+ * @return int
+ */
+function restapi_db_time(): int {
+	static $offset = null;
+
+	if ($offset === null) {
+		$now    = restapi_str(db_fetch_cell('SELECT NOW()'));
+		$offset = preg_match('/^\d{4}-/', $now) ? (int) strtotime($now) - time() : 0;
+	}
+
+	return time() + $offset;
+}
+
+/**
  * Lifecycle status of a key row.
  *
  * @param RestapiRow $key Key row.
@@ -758,11 +777,11 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
  * @return string active|expiring|grace|expired|revoked
  */
 function restapi_key_status(array $key, ?int $now = null): string {
-	$now = $now ?? time();
-
 	if (!empty($key['revoked'])) {
 		return 'revoked';
 	}
+
+	$now = $now ?? (empty($key['grace_until']) && empty($key['expires']) ? time() : restapi_db_time());
 
 	if (!empty($key['grace_until'])) {
 		return strtotime((string) $key['grace_until']) > $now ? 'grace' : 'expired';
@@ -958,7 +977,7 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
  * @return void
  */
 function restapi_key_touch(array $key, string $ip, string $path): void {
-	if (!empty($key['last_used']) && strtotime((string) $key['last_used']) > time() - 10 && $key['last_ip'] === $ip) {
+	if (!empty($key['last_used']) && strtotime((string) $key['last_used']) > restapi_db_time() - 10 && $key['last_ip'] === $ip) {
 		db_execute_prepared('UPDATE plugin_restapi_keys
 			SET use_count = use_count + 1
 			WHERE id = ?',

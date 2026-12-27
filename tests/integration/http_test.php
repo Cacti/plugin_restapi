@@ -728,6 +728,37 @@ describe('HTTP: changes', function () {
 		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
 	});
 
+	it('does not let a revoked key lock out its address', function () {
+		$old = restapi_e2e('/keys', [], 'POST', ['displayName' => 'e2e old', 'lifetimeDays' => 1])['json'];
+
+		restapi_e2e('/' . $old['name'] . ':revoke', [], 'POST');
+
+		db_execute("DELETE FROM plugin_restapi_buckets WHERE scope LIKE 'authfail:%'");
+
+		expect(restapi_e2e_reason(restapi_e2e('/version', ['Authorization' => 'Bearer ' . $old['key']])))->toBe('API_KEY_REVOKED');
+		expect((int) db_fetch_cell("SELECT COUNT(*) FROM plugin_restapi_buckets WHERE scope LIKE 'authfail:%'"))->toBe(0);
+
+		restapi_e2e('/version', ['Authorization' => 'Bearer cacti_00000000_' . str_repeat('A', 43)]);
+
+		expect((int) db_fetch_cell("SELECT COUNT(*) FROM plugin_restapi_buckets WHERE scope LIKE 'authfail:%'"))->toBe(1);
+
+		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$old['id']]);
+	});
+
+	it('finishes the reindex of a disabled device', function () {
+		$device  = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e disabled reindex', 'hostname' => '192.0.2.189', 'availabilityMethod' => 0, 'disabled' => true])['json'];
+		$reindex = restapi_e2e('/devices/' . $device['id'] . ':reindex', [], 'POST')['json'];
+
+		restapi_operations_run(60, false);
+
+		$done = restapi_e2e('/' . $reindex['name'])['json'];
+
+		expect($done['metadata']['state'])->toBe('succeeded');
+
+		db_execute_prepared('DELETE FROM plugin_restapi_operations WHERE target = ?', ['devices/' . $device['id']]);
+		restapi_e2e('/devices/' . $device['id'] . '?force=true', [], 'DELETE');
+	});
+
 	it('acts on a disabled device through its site while the user hides disabled devices', function () {
 		$site   = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e hidden'])['json'];
 		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e hidden', 'hostname' => '192.0.2.195', 'availabilityMethod' => 0, 'siteId' => $site['id'], 'disabled' => true])['json'];

@@ -1308,7 +1308,16 @@ function restapi_op_device_response(array $row, int $device_id): array {
 		return [];
 	}
 
-	$data = restapi_run_query($res, restapi_int($row['user_id'] ?? 0), [], [['id', 'eq', [$device_id]]], true)['data'];
+	// the work is done, also on a disabled device its owner hides
+	$hide = restapi_acl_hide_disabled();
+
+	restapi_acl_hide_disabled(false);
+
+	try {
+		$data = restapi_run_query($res, restapi_int($row['user_id'] ?? 0), [], [['id', 'eq', [$device_id]]], true)['data'];
+	} finally {
+		restapi_acl_hide_disabled($hide);
+	}
 
 	return ['@type' => 'type.googleapis.com/cacti.restapi.v1.Device'] + (is_array($data) ? $data : []);
 }

@@ -544,6 +544,11 @@ function restapi_poller_bottom(): void {
 		include_once(__DIR__ . '/includes/loader.php');
 
 		restapi_operations_run(60, true);
+
+		// a slow one must not hold up the poller
+		if (restapi_operations_waiting()) {
+			restapi_operations_kick();
+		}
 	} catch (Throwable $e) {
 		cacti_log('WARNING: RESTAPI operations failed: ' . $e->getMessage(), false, 'RESTAPI');
 	}

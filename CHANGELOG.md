@@ -16,6 +16,10 @@
 * issue: Maximum Keys per User counts keys the same way on the web pages, for renewals and through the API, and 0 stops users from creating or renewing keys; an expired key can no longer be renewed
 * issue: Approving a plugin resource holds for the definition shown on the page, and is logged only when it happened
 * issue: Nothing is changed through the API on a data collector that lost its connection, where the main server would not see it, and keys are not created, renewed or revoked there from the web pages or the command line either; keys are not created while the API is off
+* issue: Only unknown and malformed keys count as failed authentications, so a client that still uses a revoked or expired key no longer blocks other clients at its address
+* issue: Keys expire at the right time when PHP and the database are set to different time zones
+* issue: Reindexing a disabled device is no longer reported as failed to a user who hides disabled devices
+* issue: Queued reindexes run in the background instead of holding up the poller
 * issue: A required text field, such as the name of a site, may not be blank
 * issue: A key that was refused because of the key limit or another request can be asked for again with the same retry key
 * issue: The Usable filter of All Keys leaves out renewed keys whose grace period ended

@@ -385,7 +385,10 @@ function restapi_api_main(): never {
 		$auth = restapi_key_authenticate($token, $state['ip']);
 
 		if (!is_array($auth)) {
-			restapi_authfail_record($state['ip']);
+			// only guesses count: a client that still uses an old key would block every other client at its address
+			if ($auth === 'malformed' || $auth === 'invalid') {
+				restapi_authfail_record($state['ip']);
+			}
 
 			throw restapi_auth_error($auth);
 		}
