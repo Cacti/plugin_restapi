@@ -964,10 +964,6 @@ function restapi_plugin_resources(bool $include_unapproved = false): array {
 
 				$approved = !cacti_sizeof($errors) && $row['approved'] == 'on' && $row['approved_fp'] === $fingerprint;
 
-				if (!$approved && !$include_unapproved) {
-					continue;
-				}
-
 				$res['name']         = $name;
 				$res['plugin']       = $plugin;
 				$res['path']         = 'plugins/' . $plugin . '/' . $name;

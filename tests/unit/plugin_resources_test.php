@@ -41,6 +41,18 @@ describe('plugin resources', function () {
 		expect(restapi_plugin_resources())->not->toHaveKey('plugins/testplugin/boxes');
 	});
 
+	it('lists pending resources for an administrator whichever lookup runs first', function (string $order) {
+		// The lookup is cached for the whole process, so each order needs its own.
+		$code = 'require ' . var_export(dirname(__DIR__) . '/bootstrap-unit.php', true) . '; restapi_test_reset();'
+			. ($order === 'public first' ? ' restapi_plugin_resources();' : '')
+			. ' print json_encode([array_keys(restapi_plugin_resources(true)), array_keys(restapi_plugin_resources())]);';
+
+		exec(escapeshellarg(PHP_BINARY) . ' -d xdebug.mode=off -r ' . escapeshellarg($code) . ' 2>&1', $output, $status);
+
+		expect($status)->toBe(0);
+		expect(json_decode(implode("\n", $output), true))->toBe([['plugins/testplugin/boxes'], []]);
+	})->with(['admin first', 'public first']);
+
 	it('serves built-in resources of enabled plugins, fitted to the installed schema', function () {
 		$all = restapi_builtin_resources(true);
 
