@@ -94,7 +94,7 @@ function restapi_keys_post(string $action, int $user_id): never {
 
 				raise_message('restapi_ok', __('A replacement key was issued. The old key keeps working for %d days.', restapi_setting_int('restapi_key_grace_days', 0, 90), 'restapi'), MESSAGE_LEVEL_INFO);
 			} else {
-				raise_message('restapi_err', __('The key could not be renewed.', 'restapi'), MESSAGE_LEVEL_ERROR);
+				raise_message('restapi_err', __('The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}
 		}
 	}
@@ -127,7 +127,7 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	if (restapi_ui_active_key_count($user_id) >= restapi_setting_int('restapi_key_max_per_user', 0, 1000)) {
+	if (restapi_key_limit_reached($user_id)) {
 		raise_message('restapi_err', __('You already have the maximum number of active keys.', 'restapi'), MESSAGE_LEVEL_ERROR);
 
 		return;

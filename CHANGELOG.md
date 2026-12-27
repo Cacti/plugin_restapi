@@ -8,7 +8,7 @@
 * issue: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list
 * issue: `cli/restapi.php` refuses an option such as `--user`, `--days` or `--cidrs` given without a usable value, instead of reading it as id 1, one day or any network
-* issue: Maximum Keys per User of 0 stops users from creating keys through the API too, as it already did on the web pages
+* issue: Maximum Keys per User counts keys the same way on the web pages, for renewals and through the API, and 0 stops users from creating or renewing keys; an expired key can no longer be renewed
 * issue: Approving a plugin resource holds for the definition shown on the page, and is logged only when it happened
 * issue: Keys are not created, renewed or revoked on a data collector that lost its connection, where the main server would not see the change, and are not created while the API is off
 * issue: The Usable filter of All Keys leaves out renewed keys whose grace period ended

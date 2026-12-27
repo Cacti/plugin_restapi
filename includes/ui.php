@@ -273,23 +273,6 @@ function restapi_ui_absolute_base(): string {
 }
 
 /**
- * Count of a user's usable keys (not revoked, not expired, not replaced).
- *
- * @param int $user_id User id.
- *
- * @return int
- */
-function restapi_ui_active_key_count(int $user_id): int {
-	return (int) db_fetch_cell_prepared('SELECT COUNT(*)
-		FROM plugin_restapi_keys
-		WHERE user_id = ?
-		AND revoked = ""
-		AND rotated_to = 0
-		AND (expires IS NULL OR expires > NOW())',
-		[$user_id]);
-}
-
-/**
  * Lifetime choices limited by the maximum lifetime setting.
  *
  * @return array<int,string>
@@ -394,15 +377,12 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 	html_end_box();
 
-	$max    = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
-	$active = restapi_ui_active_key_count($user_id);
-
 	html_start_box(__('Create an API Key', 'restapi'), '100%', false, 3, 'center', '');
 
 	print "<tr class='even'><td>";
 
-	if ($active >= $max) {
-		print '<p>' . __('You already have the maximum of %d active keys. Revoke one to create another.', $max, 'restapi') . '</p>';
+	if (restapi_key_limit_reached($user_id)) {
+		print '<p>' . __('You already have the maximum of %d active keys. Revoke one to create another.', restapi_setting_int('restapi_key_max_per_user', 0, 1000), 'restapi') . '</p>';
 	} else {
 		$default_days = restapi_setting_int('restapi_key_default_days', 1, 3650);
 		$choices      = restapi_scope_choices($user_id);

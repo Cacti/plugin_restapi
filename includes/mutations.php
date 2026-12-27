@@ -1176,17 +1176,9 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		}
 	}
 
-	$active = (int) db_fetch_cell_prepared("SELECT COUNT(*)
-		FROM plugin_restapi_keys
-		WHERE user_id = ?
-		AND revoked = ''
-		AND (expires IS NULL OR expires > NOW())",
-		[$user_id]);
-
-	$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
-
-	if ($active >= $max) {
-		$e = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
+	if (restapi_key_limit_reached($user_id)) {
+		$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
+		$e   = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
 
 		$e->canonical = 'RESOURCE_EXHAUSTED';
 

@@ -890,3 +890,42 @@ describe('HTTP: batches', function () {
 		expect(restapi_e2e('/graphs:batchExport?format=csv&ids=' . $ids[0])['status'])->toBe(400);
 	});
 });
+
+describe('the key limit', function () {
+	it('counts live keys the same way for new and renewed keys, and never revives an expired one', function () {
+		$user  = 990001;
+		$limit = read_config_option('restapi_key_max_per_user', true);
+		$left  = function (int $id): bool {
+			return is_array(restapi_key_rotate($id, 990001));
+		};
+
+		try {
+			set_config_option('restapi_key_max_per_user', '2');
+
+			$a = restapi_key_create($user, 'limit a', 30, '*', '', $user)['id'];
+			$b = restapi_key_create($user, 'limit b', 30, '*', '', $user)['id'];
+			$c = restapi_key_create($user, 'limit c', 30, '*', '', $user)['id'];
+
+			db_execute_prepared('UPDATE plugin_restapi_keys SET expires = NOW() - INTERVAL 1 DAY WHERE id = ?', [$c]);
+
+			$full    = restapi_key_limit_reached($user);
+			$expired = $left($c);
+			$live    = $left($a);
+			$after   = restapi_key_limit_reached($user);
+
+			set_config_option('restapi_key_max_per_user', '1');
+
+			$lowered = $left($b);
+
+			set_config_option('restapi_key_max_per_user', '0');
+
+			$stopped = $left($b);
+
+			expect([$full, $expired, $live, $after, $lowered, $stopped])->toBe([true, false, true, true, false, false]);
+			expect(restapi_key_limit_reached(990002))->toBeTrue();
+		} finally {
+			set_config_option('restapi_key_max_per_user', (string) $limit);
+			db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE user_id = ?', [$user]);
+		}
+	});
+});

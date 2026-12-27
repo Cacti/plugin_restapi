@@ -414,7 +414,7 @@ function restapi_config_settings(): void {
 		],
 		'restapi_key_max_per_user' => [
 			'friendly_name' => __('Maximum Keys per User', 'restapi'),
-			'description'   => __('Active keys a user may hold at once. 0 stops users from creating keys, on the web pages and through the API.', 'restapi'),
+			'description'   => __('Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API.', 'restapi'),
 			'method'        => 'textbox',
 			'default'       => '5',
 			'max_length'    => '3',
