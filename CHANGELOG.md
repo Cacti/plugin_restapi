@@ -1,5 +1,36 @@
 ## ChangeLog
 
+--- develop ---
+
+* feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
+* feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
+* issue#54: A thold threshold that was disabled by itself is no longer reported as `enabled`, and one with a baseline alert no longer as `normal`
+* issue#54: `acknowledged` of a thold threshold was reversed: it is now false while an alert waits for someone to acknowledge it
+* issue#54: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
+* issue#54: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
+* issue#54: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list
+* issue#54: A graph created through the API is polled right away, as one created on the web pages is; until now its data sources were left out of the poller cache
+* issue#54: Creating a data query graph through the API works, and an index the device does not have is refused
+* issue#54: The key limit holds for keys created at the same moment, and counts a renewed key again once its replacement is revoked
+* issue#54: Enabling a device that has no poller items fills its poller cache instead of failing
+* issue#54: A request refused by the system wide rate limit no longer counts against the caller's own limit
+* issue#54: `cli/restapi.php` refuses an option such as `--user`, `--days` or `--cidrs` given without a usable value, instead of reading it as id 1, one day or any network
+* issue#54: Maximum Keys per User counts keys the same way on the web pages, for renewals and through the API, and 0 stops users from creating or renewing keys; an expired key can no longer be renewed
+* issue#54: Approving a plugin resource holds for the definition shown on the page, and is logged only when it happened
+* issue#54: Nothing is changed through the API on a data collector that lost its connection, where the main server would not see it, and keys are not created, renewed or revoked there from the web pages or the command line either; keys are not created while the API is off
+* issue#54: Only unknown and malformed keys count as failed authentications, so a client that still uses a revoked or expired key no longer blocks other clients at its address
+* issue#54: Keys expire at the right time when PHP and the database are set to different time zones
+* issue#54: Reindexing a disabled device is no longer reported as failed to a user who hides disabled devices
+* issue#54: Queued reindexes run in the background instead of holding up the poller
+* issue#54: Creating a key on the API Keys page without choosing a resource is refused; the key was given every resource
+* issue#54: A required text field, such as the name of a site, may not be blank
+* issue#54: A key that was refused because of the key limit or another request can be asked for again with the same retry key
+* issue#54: The Usable filter of All Keys leaves out renewed keys whose grace period ended
+* issue#54: Threshold Log follows graph permission like the Thresholds collection and thold's own log
+* issue#34: Deleting a device that has data sources but no graphs is refused with `DEVICE_HAS_DATA_SOURCES` unless `force=true`, instead of leaving its data sources disabled and without a device
+* issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables
+* issue#49: API > Plugin Resources lists resources awaiting approval even when the API looked up the approved ones earlier in the same request
+
 --- 1.3.2 ---
 
 * feature#39: The stat tiles of the Status cards (API Keys, Last Hour, Rate Limits, Plugin Resources) and of the Usage Summary panel on Intropage open the list behind their number: All Keys filtered to Active, Expiring Soon, In Grace Period or Revoked (30 Days), the Usage tab for the same window, the Limits tab's overrides or blocked users, and Plugin Resources by status; All Keys, Limits and Plugin Resources gain the matching filters, and the Plugin Resources card now counts the same rows the tab lists

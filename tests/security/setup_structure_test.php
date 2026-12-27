@@ -43,6 +43,39 @@ it('declares the plugin name, version and Cacti floor in INFO', function () use 
 	expect($info['compat'] ?? '')->toBe('1.2.32');
 });
 
+it('undoes its install on a Cacti older than the INFO floor, and only there', function (string $version, bool $refused) {
+	$running = $GLOBALS['config']['cacti_version'];
+
+	$GLOBALS['config']['cacti_version'] = $version;
+
+	ob_start();
+
+	try {
+		expect(restapi_refuse_old_cacti())->toBe($refused);
+
+		// The install stops there: it registers no hook and creates no table.
+		if ($refused) {
+			plugin_restapi_install();
+		}
+	} finally {
+		$output = ob_get_clean();
+
+		$GLOBALS['config']['cacti_version'] = $running;
+	}
+
+	$deletes = array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_starts_with($q[0], 'DELETE FROM plugin_config') && $q[1] === ['restapi']);
+
+	expect(count($deletes))->toBe($refused ? 2 : 0);
+	expect(in_array(['raise_message', 'restapi_compat'], $GLOBALS['restapi_test_calls'], true))->toBe($refused);
+	expect($output)->toBe($refused ? str_repeat("ERROR: The REST API plugin needs Cacti 1.2.32 or later. This is Cacti $version, so it was not installed." . PHP_EOL, 2) : '');
+	expect(count($GLOBALS['restapi_test_sql']))->toBe(count($deletes));
+	expect(count($GLOBALS['restapi_test_log']))->toBe($refused ? 2 : 0);
+})->with([
+	'1.2.31' => ['1.2.31', true],
+	'1.2.32' => ['1.2.32', false],
+	'1.3.0'  => ['1.3.0', false],
+]);
+
 it('protects the web pages with Cacti authentication', function () {
 	expect(plugin_test_read_source('restapi.php'))->toContain("include('./include/auth.php');");
 });

@@ -430,13 +430,29 @@ function restapi_key_hash(string $secret, string $pepper): string {
 }
 
 /**
- * Normalise a scope list. '*' means every resource the user may see.
+ * The scopes picked in the create form. Choosing nothing is refused rather
+ * than read as every scope.
+ *
+ * @param mixed                $requested Posted scopes.
+ * @param array<string,string> $choices   Scopes the user may pick, with their labels.
+ *
+ * @return string|false Comma separated scopes, or false when none is valid.
+ */
+function restapi_requested_scopes(mixed $requested, array $choices): string|false {
+	$requested = array_map('restapi_str', is_array($requested) ? $requested : []);
+
+	return restapi_scopes_normalize(in_array('*', $requested, true) ? ['*'] : array_values(array_intersect($requested, array_map('strval', array_keys($choices)))));
+}
+
+/**
+ * Normalise a scope list. '*' means every resource the user may see. An empty
+ * list or an entry that is no scope name is refused, not read as '*'.
  *
  * @param array<string>|string $scopes Scope names.
  *
- * @return string Comma separated list stored on the key.
+ * @return string|false Comma separated list stored on the key.
  */
-function restapi_scopes_normalize(array|string $scopes): string {
+function restapi_scopes_normalize(array|string $scopes): string|false {
 	if (is_string($scopes)) {
 		$scopes = explode(',', $scopes);
 	}
@@ -450,12 +466,14 @@ function restapi_scopes_normalize(array|string $scopes): string {
 			return '*';
 		}
 
-		if (preg_match('/^(plugin:)?[a-z0-9][a-zA-Z0-9_-]{0,63}$/', $scope)) {
-			$clean[$scope] = $scope;
+		if (!preg_match('/^(plugin:)?[a-z0-9][a-zA-Z0-9_-]{0,63}$/', $scope)) {
+			return false;
 		}
+
+		$clean[$scope] = $scope;
 	}
 
-	return count($clean) ? implode(',', $clean) : '*';
+	return count($clean) ? implode(',', $clean) : false;
 }
 
 /**
@@ -690,49 +708,30 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 }
 
 /**
- * Renew a key: issue a replacement with the same name, scopes and CIDRs, and
- * let the old key keep working until the grace period ends.
+ * Whether a user may hold no further key. A renewed key in its grace period
+ * is not counted while its replacement works, since that one is. A limit of
+ * 0 allows no keys at all.
  *
- * @param int $key_id Key to renew.
- * @param int $by     Acting user.
+ * @param int $user_id   User.
+ * @param int $replacing Key the new one replaces, 0 for none.
  *
- * @return array{id:int,token:string}|false
+ * @return bool
  */
-function restapi_key_rotate(int $key_id, int $by): array|false {
-	$old = restapi_row(db_fetch_row_prepared('SELECT *
-		FROM plugin_restapi_keys
-		WHERE id = ?
-		AND revoked = ""',
-		[$key_id]));
+function restapi_key_limit_reached(int $user_id, int $replacing = 0): bool {
+	$active = restapi_int(db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM plugin_restapi_keys AS k
+		LEFT JOIN plugin_restapi_keys AS r
+		ON r.id = k.rotated_to
+		AND r.revoked = ""
+		AND (COALESCE(r.grace_until, r.expires) IS NULL OR COALESCE(r.grace_until, r.expires) > NOW())
+		WHERE k.user_id = ?
+		AND k.id <> ?
+		AND k.revoked = ""
+		AND r.id IS NULL
+		AND (COALESCE(k.grace_until, k.expires) IS NULL OR COALESCE(k.grace_until, k.expires) > NOW())',
+		[$user_id, $replacing]));
 
-	if (!cacti_sizeof($old) || !empty($old['rotated_to'])) {
-		return false;
-	}
-
-	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id);
-
-	if ($new === false) {
-		return false;
-	}
-
-	$grace = restapi_setting_int('restapi_key_grace_days', 0, 90);
-
-	if ($grace > 0) {
-		db_execute_prepared('UPDATE plugin_restapi_keys
-			SET rotated_to = ?, grace_until = LEAST(COALESCE(expires, DATE_ADD(NOW(), INTERVAL ? DAY)), DATE_ADD(NOW(), INTERVAL ? DAY))
-			WHERE id = ?',
-			[$new['id'], $grace, $grace, $key_id]);
-	} else {
-		db_execute_prepared('UPDATE plugin_restapi_keys
-			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
-			WHERE id = ?',
-			[$new['id'], $by, 'renewed', $key_id]);
-	}
-
-	restapi_audit('key.renew', (int) $old['user_id'], $key_id, $by, ['new_key_id' => $new['id']]);
-
-	return $new;
+	return $active >= restapi_setting_int('restapi_key_max_per_user', 0, 1000);
 }
 
 /**
@@ -766,6 +765,25 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
 }
 
 /**
+ * The current time as strtotime() reads the database's clock.
+ *
+ * Expiry times are written with NOW().  PHP and the database can be set to
+ * different time zones, and time() would then be hours off.
+ *
+ * @return int
+ */
+function restapi_db_time(): int {
+	static $offset = null;
+
+	if ($offset === null) {
+		$now    = restapi_str(db_fetch_cell('SELECT NOW()'));
+		$offset = preg_match('/^\d{4}-/', $now) ? (int) strtotime($now) - time() : 0;
+	}
+
+	return time() + $offset;
+}
+
+/**
  * Lifecycle status of a key row.
  *
  * @param RestapiRow $key Key row.
@@ -774,11 +792,11 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
  * @return string active|expiring|grace|expired|revoked
  */
 function restapi_key_status(array $key, ?int $now = null): string {
-	$now = $now ?? time();
-
 	if (!empty($key['revoked'])) {
 		return 'revoked';
 	}
+
+	$now = $now ?? (empty($key['grace_until']) && empty($key['expires']) ? time() : restapi_db_time());
 
 	if (!empty($key['grace_until'])) {
 		return strtotime((string) $key['grace_until']) > $now ? 'grace' : 'expired';
@@ -974,7 +992,7 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
  * @return void
  */
 function restapi_key_touch(array $key, string $ip, string $path): void {
-	if (!empty($key['last_used']) && strtotime((string) $key['last_used']) > time() - 10 && $key['last_ip'] === $ip) {
+	if (!empty($key['last_used']) && strtotime((string) $key['last_used']) > restapi_db_time() - 10 && $key['last_ip'] === $ip) {
 		db_execute_prepared('UPDATE plugin_restapi_keys
 			SET use_count = use_count + 1
 			WHERE id = ?',
@@ -1022,20 +1040,7 @@ function restapi_audit(string $event, int $user_id, int $key_id, int $by, array 
  * @return bool
  */
 function restapi_request_is_https(): bool {
-	global $config;
-
-	if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') {
-		return true;
-	}
-
-	if (!empty($config['proxy_headers'])) {
-		$proto = strtolower(restapi_str($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
-		$ssl   = strtolower(restapi_str($_SERVER['HTTP_X_FORWARDED_SSL'] ?? ''));
-
-		return ($proto === 'https' || $ssl === 'on');
-	}
-
-	return false;
+	return cacti_is_https();
 }
 
 /**
@@ -1340,4 +1345,28 @@ function restapi_core_page_timer(): array {
 	}
 
 	return $timer;
+}
+
+/**
+ * Why the web pages may not make a change to the API's keys and settings
+ * now. A remote data collector that lost its connection would write to its
+ * own database: the main server would never know the new key, and a revoked
+ * key would keep working there.
+ *
+ * @param string $action create, renew, or another change.
+ *
+ * @return string Message for the user, '' when the change may be made.
+ */
+function restapi_change_blocked(string $action): string {
+	global $config;
+
+	if (restapi_int($config['poller_id'] ?? 1) > 1 && ($config['connection'] ?? 'online') !== 'online') {
+		return __('This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected.', 'restapi');
+	}
+
+	if (($action === 'create' || $action === 'renew') && restapi_setting('restapi_enabled') !== 'on') {
+		return __('The REST API is switched off, so no keys can be created.', 'restapi');
+	}
+
+	return '';
 }

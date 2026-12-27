@@ -298,18 +298,19 @@ describe('loosely typed input', function () {
 		expect(end($GLOBALS['restapi_test_sql'])[0])->not->toContain('last_used');
 	});
 
-	it('honours the forwarded protocol behind a trusted proxy', function () {
-		$config = $GLOBALS['config'];
-
-		$GLOBALS['config']['proxy_headers']  = true;
-		$_SERVER['HTTP_X_FORWARDED_PROTO']   = 'HTTPS';
+	it('takes Cacti\'s word for whether the request is secure, so an untrusted proxy header does not count', function () {
+		$_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
 
 		try {
+			$GLOBALS['restapi_test_https'] = false;
+
+			expect(restapi_request_is_https())->toBeFalse();
+
+			$GLOBALS['restapi_test_https'] = true;
+
 			expect(restapi_request_is_https())->toBeTrue();
 		} finally {
-			$GLOBALS['config'] = $config;
-
-			unset($_SERVER['HTTP_X_FORWARDED_PROTO']);
+			unset($_SERVER['HTTP_X_FORWARDED_PROTO'], $GLOBALS['restapi_test_https']);
 		}
 	});
 

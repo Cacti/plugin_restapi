@@ -36,19 +36,17 @@ This is what the REST API does not do yet, roughly in the order users are likely
 * users and user groups;
 * for plugins: threshold create and acknowledge (thold) and maintenance windows (maint). These depend on [plugin writes](#plugin-integration).
 
-### 4. Batch calls
+### 4. Large batches as long-running operations
 
-**Today:** onboarding 500 devices takes 500 `POST` requests, each charged against the rate limit, with no all-or-nothing option.
+**Today:** one request reads up to 100 objects or makes up to 50 changes (see [docs/BATCHES.md](docs/BATCHES.md)), and answers when all of them are done.
 
-**Direction:** `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete` ([AIP-231](https://google.aip.dev/231) to [AIP-235](https://google.aip.dev/235)) on the writable collections. Large batches run as long-running operations, and one rate-limit charge is scaled by the batch size.
+**Direction:** hundreds of changes in one request, run in the background as an operation.
 
-### 5. Graph data for many graphs at once
+### 5. The latest poller values
 
-**Today:** `/graphs/{id}:export` returns one graph per request.
+**Today:** `/graphs:batchExport` returns the data of up to 20 graphs.
 
-**Direction:**
-* a batch export, for example the latest value of a list of graphs in one call;
-* an optional Prometheus `/metrics` endpoint for the most recent poller values, protected by an API key.
+**Direction:** an optional Prometheus `/metrics` endpoint for the most recent poller values, protected by an API key.
 
 ## Expected soon after
 

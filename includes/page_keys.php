@@ -58,8 +58,12 @@ function restapi_keys_post(string $action, int $user_id): never {
 		$return = 'plugins/restapi/restapi.php?tab=mykeys';
 	}
 
+	$blocked = restapi_change_blocked($action);
+
 	if (!restapi_config_ready()) {
 		raise_message('restapi_err', __('The REST API is not configured yet.', 'restapi'), MESSAGE_LEVEL_ERROR);
+	} elseif ($blocked !== '') {
+		raise_message('restapi_err', $blocked, MESSAGE_LEVEL_ERROR);
 	} elseif ($action === 'create') {
 		restapi_keys_create($user_id);
 	} else {
@@ -90,7 +94,7 @@ function restapi_keys_post(string $action, int $user_id): never {
 
 				raise_message('restapi_ok', __('A replacement key was issued. The old key keeps working for %d days.', restapi_setting_int('restapi_key_grace_days', 0, 90), 'restapi'), MESSAGE_LEVEL_INFO);
 			} else {
-				raise_message('restapi_err', __('The key could not be renewed.', 'restapi'), MESSAGE_LEVEL_ERROR);
+				raise_message('restapi_err', __('The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}
 		}
 	}
@@ -108,8 +112,9 @@ function restapi_keys_post(string $action, int $user_id): never {
  * @return void
  */
 function restapi_keys_create(int $user_id): void {
-	$name = trim(restapi_str(get_nfilter_request_var('name')));
-	$days = restapi_int(get_filter_request_var('days'));
+	// the posted form only: a cookie of the same name must not change what a key may do
+	$name = trim(restapi_str($_POST['name'] ?? ''));
+	$days = filter_var($_POST['days'] ?? '', FILTER_VALIDATE_INT);
 
 	if ($name === '' || mb_strlen($name) > 64) {
 		raise_message('restapi_err', __('Give the key a name of up to 64 characters.', 'restapi'), MESSAGE_LEVEL_ERROR);
@@ -117,37 +122,28 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	if (!isset(restapi_ui_lifetimes()[$days])) {
+	if ($days === false || !isset(restapi_ui_lifetimes()[$days])) {
 		raise_message('restapi_err', __('Choose a valid lifetime.', 'restapi'), MESSAGE_LEVEL_ERROR);
 
 		return;
 	}
 
-	if (restapi_ui_active_key_count($user_id) >= restapi_setting_int('restapi_key_max_per_user', 0, 1000)) {
+	if (restapi_key_limit_reached($user_id)) {
 		raise_message('restapi_err', __('You already have the maximum number of active keys.', 'restapi'), MESSAGE_LEVEL_ERROR);
 
 		return;
 	}
 
-	$requested = isset($_POST['scopes']) && is_array($_POST['scopes']) ? $_POST['scopes'] : ['*'];
-	$choices   = restapi_scope_choices($user_id);
-	$scopes    = [];
+	$scopes = restapi_requested_scopes($_POST['scopes'] ?? null, restapi_scope_choices($user_id));
 
-	foreach ($requested as $scope) {
-		$scope = restapi_str($scope);
+	if ($scopes === false) {
+		raise_message('restapi_err', __('Select the resources the key may use.', 'restapi'), MESSAGE_LEVEL_ERROR);
 
-		if ($scope === '*') {
-			$scopes = ['*'];
-
-			break;
-		}
-
-		if (isset($choices[$scope])) {
-			$scopes[] = $scope;
-		}
+		return;
 	}
 
-	$cidrs = restapi_cidrs_normalize(restapi_str(get_nfilter_request_var('cidrs')));
+	$cidrs = $_POST['cidrs'] ?? '';
+	$cidrs = is_string($cidrs) ? restapi_cidrs_normalize($cidrs) : false;
 
 	if ($cidrs === false) {
 		raise_message('restapi_err', __('Allowed Networks must be IP addresses or CIDR ranges.', 'restapi'), MESSAGE_LEVEL_ERROR);
@@ -155,7 +151,19 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$new = restapi_key_create($user_id, $name, $days, restapi_scopes_normalize($scopes ?: ['*']), $cidrs, $user_id);
+	try {
+		$new = restapi_key_issue($user_id, 0, function () use ($user_id, $name, $days, $scopes, $cidrs): array|false {
+			return restapi_key_create($user_id, $name, $days, $scopes, $cidrs, $user_id);
+		});
+	} catch (RestApiError $e) {
+		$new = false;
+	}
+
+	if ($new === null) {
+		raise_message('restapi_err', __('You already have the maximum number of active keys.', 'restapi'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
 
 	if ($new === false) {
 		raise_message('restapi_err', __('The key could not be created. See the Cacti log.', 'restapi'), MESSAGE_LEVEL_ERROR);

@@ -52,7 +52,7 @@ parameters:
         RestapiItemRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, method?: string, parent?: array{res: RestapiResource, id: int|string, field: string, child: string}}'
         RestapiChildRoute: 'array{type: string, res: RestapiResource, id: int|string, child: string, cost: int, label: string, method?: string, parent: array{res: RestapiResource, id: int|string, field: string, child: string}}'
         # State of the current request (restapi_request_state()).
-        RestapiRequestState: 'array{key_id: int, user_id: int, label: string, ip: string, start: float, request_id: string, committed: bool}'
+        RestapiRequestState: 'array{key_id: int, user_id: int, label: string, ip: string, start: float, request_id: string, committed: bool, changed: bool}'
         # A writable field of a write definition (restapi_write_definitions()).
         RestapiWriteField: 'array{type: string, required?: bool, create_only?: bool, input_only?: bool, default?: scalar, max?: int, min?: int|float, max_value?: int|float, enum?: array<int|string>, pattern?: string, description?: string}'
         # A custom method of a write definition: a handler, or a long-running operation.

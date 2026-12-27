@@ -483,6 +483,20 @@ function restapi_device_delete(int $id, array $params, array $current, array $ct
 		throw $e;
 	}
 
+	// Without force Cacti would keep these, disabled and belonging to no device.
+	$sources = restapi_int(db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM data_local
+		WHERE host_id = ?',
+		[$id]));
+
+	if ($sources > 0 && !$force) {
+		$e = new RestApiError(400, 'DEVICE_HAS_DATA_SOURCES', 'The device has ' . $sources . ' data sources; delete with force=true to remove them too', ['dataSources' => $sources], [], 'force');
+
+		$e->canonical = 'FAILED_PRECONDITION';
+
+		throw $e;
+	}
+
 	api_device_remove_multi([$id], $force ? 2 : 1);
 }
 
@@ -500,6 +514,7 @@ function restapi_device_enable(int $id, array $body, array $current, array $ctx)
 	global $config;
 
 	include_once($config['base_path'] . '/lib/api_device.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	api_device_enable_devices([$id]);
 }
@@ -863,14 +878,47 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 	});
 
 	if (empty($id)) {
-		$e = new RestApiError(409, 'ALREADY_EXISTS', 'That graph, device or site is already on this branch');
-
-		$e->canonical = 'ALREADY_EXISTS';
-
-		throw $e;
+		throw restapi_tree_item_error($tree_id, $parent, $graph, $host, $site);
 	}
 
 	return restapi_int($id);
+}
+
+/**
+ * Why Cacti did not add a tree item. It answers false for a duplicate and for
+ * any failure to save, and only a duplicate is final. Nothing was added in
+ * either case, so a failed request is not kept for retries.
+ *
+ * @param int $tree_id Tree.
+ * @param int $parent  Parent branch, 0 for the tree itself.
+ * @param int $graph   Graph id, or 0.
+ * @param int $host    Device id, or 0.
+ * @param int $site    Site id, or 0.
+ *
+ * @return RestApiError
+ */
+function restapi_tree_item_error(int $tree_id, int $parent, int $graph, int $host, int $site): RestApiError {
+	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
+	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
+
+	$exists = $item > 0 ? db_fetch_cell_prepared('SELECT id
+		FROM graph_tree_items
+		WHERE `' . $column . '` = ?
+		AND parent = ?
+		AND graph_tree_id = ?',
+		[$item, $parent, $tree_id]) : false;
+
+	if (empty($exists)) {
+		restapi_request_committed(false);
+
+		return new RestApiError(500, 'SAVE_FAILED', 'Cacti could not save the tree item. See the Cacti log for details.');
+	}
+
+	$e = new RestApiError(409, 'ALREADY_EXISTS', 'That graph, device or site is already on this branch');
+
+	$e->canonical = 'ALREADY_EXISTS';
+
+	return $e;
 }
 
 /**
@@ -984,6 +1032,7 @@ function restapi_graph_create(array $values, array $ctx): int {
 
 	include_once($config['base_path'] . '/lib/template.php');
 	include_once($config['base_path'] . '/lib/api_graph.php');
+	include_once($config['base_path'] . '/lib/api_data_source.php');
 	include_once($config['base_path'] . '/lib/data_query.php');
 	include_once($config['base_path'] . '/lib/utility.php');
 
@@ -1021,6 +1070,10 @@ function restapi_graph_create(array $values, array $ctx): int {
 			throw new RestApiError(400, 'INVALID_REFERENCE', 'snmpQueryGraphId is not a graph type of data query ' . $query . ' using graph template ' . $template, ['field' => 'snmpQueryGraphId'], [], 'snmpQueryGraphId');
 		}
 
+		if (empty(db_fetch_cell_prepared('SELECT COUNT(*) FROM host_snmp_cache WHERE host_id = ? AND snmp_query_id = ? AND snmp_index = ?', [$host, $query, $index]))) {
+			throw new RestApiError(400, 'INVALID_REFERENCE', 'The device has no such snmpIndex for data query ' . $query . '; reindex the device if it is new', ['field' => 'snmpIndex'], [], 'snmpIndex');
+		}
+
 		$snmp = [
 			'snmp_query_id'       => $query,
 			'snmp_index_on'       => get_best_data_query_index_type($host, $query),
@@ -1044,6 +1097,11 @@ function restapi_graph_create(array $values, array $ctx): int {
 
 	if ($graph_id <= 0) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'Cacti could not create the graph. See the Cacti log for details.');
+	}
+
+	// as on Create Graphs: copy the device's values to the new data sources and have the poller collect them
+	foreach ((array) ($created['local_data_id'] ?? []) as $local_data_id) {
+		push_out_host($host, restapi_int($local_data_id));
 	}
 
 	return $graph_id;
@@ -1088,6 +1146,11 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 function restapi_key_create_api(array $values, array $ctx): array {
 	$user_id = restapi_int($ctx['user_id']);
 	$scopes  = restapi_scopes_normalize(restapi_str($values['scopes'] ?? '*'));
+
+	if ($scopes === false) {
+		throw new RestApiError(400, 'INVALID_VALUE', 'scopes must be * or a comma separated list of collections and plugin:<name> entries', ['field' => 'scopes'], [], 'scopes');
+	}
+
 	$mine    = restapi_str($ctx['scopes'] ?? '*');
 
 	if ($mine !== '*' && ($scopes === '*' || array_diff(explode(',', $scopes), explode(',', $mine)))) {
@@ -1124,26 +1187,26 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		}
 	}
 
-	$active = (int) db_fetch_cell_prepared("SELECT COUNT(*)
-		FROM plugin_restapi_keys
-		WHERE user_id = ?
-		AND revoked = ''
-		AND (expires IS NULL OR expires > NOW())",
-		[$user_id]);
+	$days = restapi_int($values['lifetime_days'] ?? 0);
+	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
 
-	$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
+	// until the key is made nothing has changed, so a refusal can be retried with the same retry key
+	restapi_request_committed(false);
 
-	if ($max > 0 && $active >= $max) {
-		$e = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
+	$key = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max): array|false {
+		restapi_request_committed();
+
+		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
+	});
+
+	if ($key === null) {
+		$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
+		$e   = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
 
 		$e->canonical = 'RESOURCE_EXHAUSTED';
 
 		throw $e;
 	}
-
-	$days = restapi_int($values['lifetime_days'] ?? 0);
-	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$key  = restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
 
 	if ($key === false) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be created. See the Cacti log for details.');
@@ -1245,7 +1308,16 @@ function restapi_op_device_response(array $row, int $device_id): array {
 		return [];
 	}
 
-	$data = restapi_run_query($res, restapi_int($row['user_id'] ?? 0), [], [['id', 'eq', [$device_id]]], true)['data'];
+	// the work is done, also on a disabled device its owner hides
+	$hide = restapi_acl_hide_disabled();
+
+	restapi_acl_hide_disabled(false);
+
+	try {
+		$data = restapi_run_query($res, restapi_int($row['user_id'] ?? 0), [], [['id', 'eq', [$device_id]]], true)['data'];
+	} finally {
+		restapi_acl_hide_disabled($hide);
+	}
 
 	return ['@type' => 'type.googleapis.com/cacti.restapi.v1.Device'] + (is_array($data) ? $data : []);
 }

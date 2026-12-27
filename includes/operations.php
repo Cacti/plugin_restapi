@@ -295,8 +295,8 @@ function restapi_operation_cancel(int $id): void {
 }
 
 /**
- * Run queued operations within a time budget. Called from poller_bottom
- * (after_poll true) and by the background worker a request starts.
+ * Run queued operations within a time budget. The poller runs those that
+ * wait for it (after_poll true), a background worker the others.
  *
  * @param int                                        $budget     Seconds to spend.
  * @param bool                                       $after_poll A poller cycle has just finished.
@@ -331,7 +331,7 @@ function restapi_operations_run(int $budget = 60, bool $after_poll = false, ?arr
 	}
 
 	$verbs = array_keys(array_filter($handlers, function (array $handler) use ($after_poll): bool {
-		return $after_poll || !$handler['after_poll'];
+		return $after_poll === $handler['after_poll'];
 	}));
 
 	if (!cacti_sizeof($verbs)) {

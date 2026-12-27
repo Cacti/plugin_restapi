@@ -1749,7 +1749,7 @@ Thresholds and their current state. Row permissions follow the graph the thresho
 |---|---|---|---|---|---|---|
 | `id` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Threshold id. |
 | `displayName` | string | yes | `=` `!=` `:` `:*` | yes | yes | Threshold name with variables substituted. |
-| `enabled` | bool | yes | `=` `:*` | yes |  | True when the threshold is enabled. |
+| `enabled` | bool | yes | `=` `:*` | yes |  | True when the threshold is enabled, by itself and by the template it follows. |
 | `hostId` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Device id. See `/devices`. |
 | `device` | string | yes | `=` `!=` `:` `:*` | yes | yes | Device description. |
 | `localGraphId` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Graph id. See `/graphs`. |
@@ -1777,14 +1777,14 @@ Thresholds and their current state. Row permissions follow the graph the thresho
 | `blFailCount` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Baseline consecutive breaches. |
 | `lastread` | string | yes | `=` `!=` `:` `:*` | yes |  | Last value read. |
 | `oldvalue` | string |  | `=` `!=` `:` `:*` | yes |  | Previous value. |
-| `lasttime` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Time of the last breach or restoral. |
+| `lasttime` | datetime | yes | `>` `>=` `<` `<=` `:*` | yes |  | Time of the last reading. |
 | `lastchanged` | datetime |  | `>` `>=` `<` `<=` `:*` | yes |  | Time the state last changed. |
 | `repeatAlert` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Re-alert cycle in polling intervals. |
-| `acknowledged` | bool |  | `=` `:*` | yes |  | True when the alert is acknowledged. |
-| `exempt` | bool |  | `=` `:*` | yes |  | True when exempt from weekend/holiday rules. |
+| `acknowledged` | bool |  | `=` `:*` | yes |  | False while an alert waits for someone to acknowledge it, true otherwise. |
+| `exempt` | bool |  | `=` `:*` | yes |  | True when the threshold is not checked on weekends. |
 | `notifyAlert` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Alert notification list id. See `/plugins/thold/notificationLists`. |
 | `notifyWarning` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Warning notification list id. See `/plugins/thold/notificationLists`. |
-| `dataType` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Data manipulation: 0 exact, 1 CDEF, 2 percentage, 3 RPN expression. |
+| `dataType` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Data manipulation: 0 exact, 1 CDEF, 2 percentage, 3 RPN expression, 4 upper and lower bytes. |
 | `cdef` | int |  | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | CDEF id when data_type is 1. |
 | `percentDs` | string |  | `=` `!=` `:` `:*` | yes |  | Data source used for percentages. |
 | `expression` | string |  | `=` `!=` `:` `:*` | yes |  | RPN expression when data_type is 3. |
@@ -1797,7 +1797,7 @@ Thresholds and their current state. Row permissions follow the graph the thresho
 
 `GET /plugins/thold/log` (List), `GET /plugins/thold/log/{id}` (Get)
 
-Threshold breach, notification and restoral history. Row permissions follow the device.
+Threshold breach, notification and restoral history. Row permissions follow the graph the threshold belongs to.
 
 | Field | Type | Default | Filters | Sort | Search | Description |
 |---|---|---|---|---|---|---|
@@ -1809,9 +1809,9 @@ Threshold breach, notification and restoral history. Row permissions follow the 
 | `thresholdId` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Threshold id. See `/plugins/thold/thresholds`. |
 | `thresholdValue` | string | yes | `=` `!=` `:` `:*` | yes |  | Threshold value that was crossed. |
 | `current` | string | yes | `=` `!=` `:` `:*` | yes |  | Measured value. |
-| `status` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Status code (thold ST_* constants). Values: 0, 1, 2, 3, 4, 5, 6, 7, 8. |
+| `status` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Status code (thold ST_* constants, 99 acknowledged). Values: 0, 1, 2, 3, 4, 5, 6, 7, 8, 99. |
 | `statusText` | string | yes | `=` `:*` | yes |  | Status as text. |
-| `type` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Threshold type code. |
+| `type` | int | yes | `=` `!=` `>` `>=` `<` `<=` `:*` | yes |  | Threshold type code, 99 for an acknowledgment. |
 | `description` | string | yes | `=` `!=` `:` `:*` | yes | yes | Event description. |
 
 ## Threshold Templates

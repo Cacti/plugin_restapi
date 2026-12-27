@@ -177,7 +177,7 @@ function restapi_write_mask(mixed $mask, array $writable, array $body = []): ?ar
 		$key = restapi_field_key($path, $writable);
 
 		if ($key === null) {
-			throw new RestApiError(400, 'INVALID_UPDATE_MASK', 'updateMask names "' . substr($path, 0, 64) . '", which cannot be changed. Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($path, 0, 64)], [], 'update_mask');
+			throw new RestApiError(400, 'INVALID_UPDATE_MASK', 'updateMask names "' . substr($path, 0, 64) . '", which cannot be changed. Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($path, 0, 64), 'changeable' => implode(', ', restapi_json_names(array_keys($writable)))], [], 'update_mask');
 		}
 
 		$out[] = $key;
@@ -212,7 +212,7 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 		if ($key !== null) {
 			$given[$key] = $value;
 		} elseif (!in_array($name, ['name', 'etag'], true) && restapi_field_key($name, array_flip($readable)) === null) {
-			throw new RestApiError(400, 'UNKNOWN_FIELD', 'Unknown field "' . substr($name, 0, 64) . '". Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($name, 0, 64)], [], substr($name, 0, 64));
+			throw new RestApiError(400, 'UNKNOWN_FIELD', 'Unknown field "' . substr($name, 0, 64) . '". Changeable fields: ' . implode(', ', restapi_json_names(array_keys($writable))), ['field' => substr($name, 0, 64), 'changeable' => implode(', ', restapi_json_names(array_keys($writable)))], [], substr($name, 0, 64));
 		}
 	}
 
@@ -236,6 +236,10 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 		}
 
 		$out[$key] = restapi_write_cast($given[$key], $field, $json);
+
+		if (!empty($field['required']) && is_string($out[$key]) && trim($out[$key]) === '') {
+			throw new RestApiError(400, 'REQUIRED_FIELD', $json . ' may not be blank', ['field' => $json], [], $json);
+		}
 	}
 
 	if ($create) {
@@ -492,6 +496,104 @@ function restapi_write_unlock(string $name, string $token): void {
 }
 
 /**
+ * Issue a key within the user's limit. Keys of one user are issued one at a
+ * time, so requests made at the same moment cannot pass the limit together.
+ *
+ * @param int                                           $user_id   Owner.
+ * @param int                                           $replacing Key the new one replaces, 0 for none.
+ * @param callable():(array{id:int,token:string}|false) $issue     Issues the key.
+ *
+ * @return array{id:int,token:string}|false|null Null when the limit is reached.
+ *
+ * @throws RestApiError When other requests keep the user's keys locked.
+ */
+function restapi_key_issue(int $user_id, int $replacing, callable $issue): array|false|null {
+	$name = 'keyLimits/' . $user_id;
+	$lock = restapi_write_lock($name);
+
+	try {
+		return restapi_key_limit_reached($user_id, $replacing) ? null : $issue();
+	} finally {
+		restapi_write_unlock($name, $lock);
+	}
+}
+
+/**
+ * Renew a key: issue a replacement with the same name, scopes and CIDRs, and
+ * let the old key keep working until the grace period ends. An expired key
+ * is not revived, and the replacement counts towards the key limit.
+ *
+ * @param int $key_id Key to renew.
+ * @param int $by     Acting user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_rotate(int $key_id, int $by): array|false {
+	$old = restapi_row(db_fetch_row_prepared('SELECT user_id
+		FROM plugin_restapi_keys
+		WHERE id = ?',
+		[$key_id]));
+
+	if (!cacti_sizeof($old)) {
+		return false;
+	}
+
+	try {
+		return restapi_key_issue(restapi_int($old['user_id']), $key_id, function () use ($key_id, $by): array|false {
+			return restapi_key_replace($key_id, $by);
+		}) ?? false;
+	} catch (RestApiError $e) {
+		return false;
+	}
+}
+
+/**
+ * Issue the replacement of a key; the caller holds the lock of its owner.
+ *
+ * @param int $key_id Key to renew.
+ * @param int $by     Acting user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_replace(int $key_id, int $by): array|false {
+	$old = restapi_row(db_fetch_row_prepared('SELECT *
+		FROM plugin_restapi_keys
+		WHERE id = ?
+		AND revoked = ""
+		AND (expires IS NULL OR expires > NOW())',
+		[$key_id]));
+
+	if (!cacti_sizeof($old) || !empty($old['rotated_to'])) {
+		return false;
+	}
+
+	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
+	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id);
+
+	if ($new === false) {
+		return false;
+	}
+
+	$grace = restapi_setting_int('restapi_key_grace_days', 0, 90);
+
+	if ($grace > 0) {
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET rotated_to = ?, grace_until = LEAST(COALESCE(expires, DATE_ADD(NOW(), INTERVAL ? DAY)), DATE_ADD(NOW(), INTERVAL ? DAY))
+			WHERE id = ?',
+			[$new['id'], $grace, $grace, $key_id]);
+	} else {
+		db_execute_prepared('UPDATE plugin_restapi_keys
+			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
+			WHERE id = ?',
+			[$new['id'], $by, 'renewed', $key_id]);
+	}
+
+	restapi_audit('key.renew', (int) $old['user_id'], $key_id, $by, ['new_key_id' => $new['id']]);
+
+	return $new;
+}
+
+/**
  * The retry key of a request (AIP-155): the Idempotency-Key header, or the
  * requestId parameter in the query or a custom method's body. '' when the
  * client sent none. A request that sends it in more than one place must
@@ -558,12 +660,15 @@ function restapi_request_id_from_body(array &$body): array {
  * it is, so a retry never repeats the change; a Create that fails before
  * writing anything then needs a new retry key.
  *
+ * @param bool $committed False when the handler finds that nothing was changed after all.
+ *
  * @return void
  */
-function restapi_request_committed(): void {
+function restapi_request_committed(bool $committed = true): void {
 	$state = &restapi_request_state();
 
-	$state['committed'] = true;
+	// changes a batch made before this one stay made
+	$state['committed'] = $committed || $state['changed'];
 }
 
 /**
@@ -767,6 +872,13 @@ function restapi_request_created(array $data, array $extra): array {
  * @throws RestApiError
  */
 function restapi_write_allowed(array $write, int $user_id): void {
+	// it would be saved in this collector's own database, where the main server never sees it
+	$offline = restapi_change_blocked('revoke');
+
+	if ($offline !== '') {
+		throw new RestApiError(503, 'COLLECTOR_OFFLINE', $offline);
+	}
+
 	if (restapi_setting('restapi_writes_enabled') != 'on') {
 		throw new RestApiError(403, 'API_WRITES_DISABLED', 'Changes through the API are disabled by the administrator');
 	}
@@ -780,4 +892,23 @@ function restapi_write_allowed(array $write, int $user_id): void {
 	if (cacti_sizeof($realms) && !restapi_user_has_realm($user_id, $realms)) {
 		throw new RestApiError(403, 'EDIT_PERMISSION_MISSING', 'Your account does not have the Cacti permission to change these objects', ['realm' => implode(',', $realms)]);
 	}
+}
+
+/**
+ * Only advertise methods the same caller could dispatch. Row permissions
+ * still depend on the specific object selected at request time.
+ *
+ * @param RestapiWrite $write   Resource write definition.
+ * @param int          $user_id Caller.
+ *
+ * @return bool
+ */
+function restapi_can_describe_writes(array $write, int $user_id): bool {
+	try {
+		restapi_write_allowed($write, $user_id);
+	} catch (RestApiError $error) {
+		return false;
+	}
+
+	return true;
 }

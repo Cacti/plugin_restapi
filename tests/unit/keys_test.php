@@ -40,6 +40,28 @@ describe('API keys', function () {
 		expect(restapi_key_hash('secret', str_repeat('a', 32)))->toBe($a);
 	});
 
+	it('reads the clock of the database, which can be in another time zone', function () {
+		// asked once per request, so in a process of its own
+		$code = 'function db_fetch_cell(string $sql) { return date("Y-m-d H:i:s", time() + 7200); } function restapi_str(mixed $v): string { return (string) $v; }'
+			. substr($source = (string) file_get_contents((string) (new ReflectionFunction('restapi_db_time'))->getFileName()), $start = (int) strpos($source, 'function restapi_db_time'), (int) strpos($source, "\n}\n", $start) + 3 - $start)
+			. 'print restapi_db_time() - time();';
+
+		expect((int) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code)))->toBeGreaterThanOrEqual(7199)->toBeLessThanOrEqual(7201);
+	});
+
+	it('takes only scopes the user may pick from the create form, and never all of them unasked', function (mixed $requested, string|false $scopes) {
+		expect(restapi_requested_scopes($requested, ['devices' => 'Devices', 'graphs' => 'Graphs']))->toBe($scopes);
+	})->with([
+		'one'              => [['devices'], 'devices'],
+		'all'              => [['devices', '*'], '*'],
+		'not a choice'     => [['devices', 'keys'], 'devices'],
+		'no valid choice'  => [['keys'], false],
+		'nothing'          => [[], false],
+		'field left out'   => [null, false],
+		'not a list'       => ['*', false],
+		'nested value'     => [[['*']], false],
+	]);
+
 	it('derives status from revocation, grace and expiry', function (array $key, string $status) {
 		expect(restapi_key_status($key, strtotime('2026-06-01 12:00:00')))->toBe($status);
 	})->with([
@@ -56,10 +78,18 @@ describe('scopes', function () {
 	it('normalises scope lists and keeps the wildcard exclusive', function () {
 		expect(restapi_scopes_normalize(['graphs', 'trees', 'graphs']))->toBe('graphs,trees');
 		expect(restapi_scopes_normalize(['graphs', '*']))->toBe('*');
-		expect(restapi_scopes_normalize(['plugin:apcupsd', 'bad scope!']))->toBe('plugin:apcupsd');
+		expect(restapi_scopes_normalize('graphs, plugin:apcupsd'))->toBe('graphs,plugin:apcupsd');
 		expect(restapi_scopes_normalize(['dataSources', 'graphTemplates']))->toBe('dataSources,graphTemplates');
-		expect(restapi_scopes_normalize([]))->toBe('*');
 	});
+
+	it('refuses a list it cannot read instead of granting more than was asked for', function (array|string $scopes) {
+		expect(restapi_scopes_normalize($scopes))->toBeFalse();
+	})->with([
+		'nothing'         => [''],
+		'no entries'      => [[]],
+		'wrong separator' => ['graphs;trees'],
+		'one bad entry'   => [['plugin:apcupsd', 'bad scope!']],
+	]);
 
 	it('grants only listed scopes', function () {
 		expect(restapi_scope_allows('*', 'devices'))->toBeTrue();

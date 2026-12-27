@@ -47,7 +47,7 @@ require_once $autoload;
 $GLOBALS['restapi_test_settings']     = [];
 $GLOBALS['restapi_test_db']           = [];
 $GLOBALS['config']                    = ['base_path' => $cacti_root, 'url_path' => '/cacti/', 'proxy_headers' => false, 'cacti_version' => $cacti_version];
-$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101, 'restapi_edit.php' => 163, 'tree.php' => 153, 'restapi_admin.php' => 106];
+$GLOBALS['user_auth_realm_filenames'] = ['host.php' => 3, 'sites.php' => 3, 'graphs.php' => 5, 'graph_view.php' => 7, 'example.php' => 120, 'backups.php' => 130, 'restapi_keys.php' => 140, 'restapi.php' => 141, 'data_sources.php' => 150, 'data_templates.php' => 151, 'plugins.php' => 101, 'restapi_edit.php' => 163, 'tree.php' => 153, 'restapi_admin.php' => 106];
 
 if (!function_exists('__')) {
 	function __(...$args) {
@@ -73,6 +73,12 @@ if (!function_exists('set_config_option')) {
 	}
 }
 
+if (!function_exists('cacti_is_https')) {
+	function cacti_is_https() {
+		return $GLOBALS['restapi_test_https'] ?? false;
+	}
+}
+
 if (!function_exists('get_current_page')) {
 	function get_current_page($basename = true) {
 		return $GLOBALS['restapi_test_page'] ?? 'index.php';
@@ -83,6 +89,22 @@ if (!function_exists('cacti_log')) {
 	function cacti_log($message, $output = false, $environ = 'CMDPHP', $level = '') {
 		$GLOBALS['restapi_test_log'][] = $message;
 	}
+}
+
+if (!function_exists('cacti_version_compare')) {
+	function cacti_version_compare($version1, $version2, $operator = '>') {
+		return version_compare($version1, $version2, $operator);
+	}
+}
+
+if (!function_exists('raise_message')) {
+	function raise_message($message_id, $message = '', $message_level = 0) {
+		$GLOBALS['restapi_test_calls'][] = ['raise_message', $message_id];
+	}
+}
+
+if (!defined('MESSAGE_LEVEL_ERROR')) {
+	define('MESSAGE_LEVEL_ERROR', 3);
 }
 
 if (!function_exists('cacti_sizeof')) {
@@ -441,6 +463,7 @@ if (!function_exists('restapi_test_reset')) {
 			'restapi_page_size_default' => '50',
 			'restapi_page_size_max'     => '500',
 			'restapi_builtin_plugins'   => 'on',
+			'restapi_writes_enabled'    => 'on',
 		];
 		$GLOBALS['restapi_test_db']    = [];
 		$GLOBALS['restapi_test_log']   = [];
@@ -471,6 +494,8 @@ require_once $includes . '/export.php';
 require_once $includes . '/write.php';
 require_once $includes . '/operations.php';
 require_once $includes . '/mutations.php';
+require_once $includes . '/batch.php';
+require_once $includes . '/dispatch.php';
 require_once $includes . '/manifest.php';
 require_once $includes . '/cards.php';
 require_once dirname(__DIR__) . '/setup.php';

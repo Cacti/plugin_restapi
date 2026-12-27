@@ -172,6 +172,39 @@ describe('key renewal', function () {
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, grace_until');
 	});
 
+	it('does not renew a key while its owner holds more than the limit allows', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_max_per_user'] = '2';
+		$GLOBALS['restapi_test_db']['row']                            = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+		$GLOBALS['restapi_test_db']['cell']                           = '2';
+
+		expect(restapi_key_rotate(9, 3))->toBeFalse();
+	});
+
+	it('revokes the old key at once without a grace period, and keeps it when the renewal fails', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_grace_days'] = '0';
+
+		$GLOBALS['restapi_test_db']['row'] = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+
+		$GLOBALS['restapi_test_insert_id'] = 0;
+
+		try {
+			expect(restapi_key_rotate(9, 3))->toBeFalse();
+			expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('SET rotated_to = ?');
+		} finally {
+			unset($GLOBALS['restapi_test_insert_id']);
+		}
+
+		expect(restapi_key_rotate(9, 3))->toBeArray();
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, revoked = "on"');
+	});
+
+	it('does not renew a key while another change to the owner\'s keys holds the lock', function () {
+		$GLOBALS['restapi_test_db']['row']  = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+		$GLOBALS['restapi_test_affected']   = 0;
+
+		expect(restapi_key_rotate(9, 3))->toBeFalse();
+	});
+
 	it('does not renew a key that is gone or already renewed', function () {
 		expect(restapi_key_rotate(9, 3))->toBeFalse();
 
@@ -189,5 +222,38 @@ describe('expiry reminders', function () {
 
 		expect($GLOBALS['restapi_test_mail'])->toBe([['ops@example.com', 'Cacti API key "Grafana" expires on 2027-01-01 00:00:00']]);
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET reminded = 1');
+	});
+});
+
+describe('scopes of a key made through the API', function () {
+	it('refuses a scope list it cannot read before anything is stored', function () {
+		$GLOBALS['restapi_test_db']['cell'] = '0';
+
+		try {
+			restapi_key_create_api(['display_name' => 'child', 'scopes' => 'graphs;trees'], ['user_id' => 3]);
+		} catch (RestApiError $e) {
+			expect([$e->status, $e->reason, $e->field])->toBe([400, 'INVALID_VALUE', 'scopes']);
+			expect(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], 'INSERT')))->toBe([]);
+
+			return;
+		}
+
+		throw new RuntimeException('expected a RestApiError');
+	});
+});
+
+describe('key revocation', function () {
+	it('revokes a key once and logs it', function () {
+		$GLOBALS['restapi_test_db']['cell'] = '3';
+
+		expect(restapi_key_revoke(9, 1, str_repeat('x', 300)))->toBeTrue();
+		expect($GLOBALS['restapi_test_sql'])->not->toBeEmpty();
+		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe([1, str_repeat('x', 255), 9]);
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(1);
+
+		$GLOBALS['restapi_test_db']['cell'] = false;
+
+		expect(restapi_key_revoke(9, 1))->toBeFalse();
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(1);
 	});
 });

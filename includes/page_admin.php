@@ -53,7 +53,14 @@ function restapi_admin_post(string $action, int $user_id): never {
 		exit;
 	}
 
-	$tab = 'usage';
+	$tab     = 'usage';
+	$blocked = restapi_change_blocked($action);
+
+	if ($blocked !== '') {
+		raise_message('restapi_err', $blocked, MESSAGE_LEVEL_ERROR);
+
+		$action = '';
+	}
 
 	switch ($action) {
 		case 'revoke_key':
@@ -127,35 +134,11 @@ function restapi_admin_post(string $action, int $user_id): never {
 			$plugin   = restapi_str(get_nfilter_request_var('plugin'));
 			$resource = restapi_str(get_nfilter_request_var('resource'));
 
-			$row = restapi_row(db_fetch_row_prepared('SELECT fingerprint, last_error
-				FROM plugin_restapi_plugin_resources
-				WHERE plugin = ?
-				AND resource = ?',
-				[$plugin, $resource]));
-
-			if (!cacti_sizeof($row)) {
-				break;
+			if (restapi_resource_review($action === 'approve', $plugin, $resource, restapi_str(get_nfilter_request_var('fingerprint')), $user_id)) {
+				raise_message('restapi_ok', $action === 'approve' ? __('Resource approved.', 'restapi') : __('Resource hidden from the API.', 'restapi'), MESSAGE_LEVEL_INFO);
+			} else {
+				raise_message('restapi_err', __('Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}
-
-			if ($action === 'approve' && $row['last_error'] === '') {
-				db_execute_prepared('UPDATE plugin_restapi_plugin_resources
-					SET approved = "on", approved_fp = fingerprint, approved_by = ?, approved_at = NOW()
-					WHERE plugin = ?
-					AND resource = ?',
-					[$user_id, $plugin, $resource]);
-
-				raise_message('restapi_ok', __('Resource approved.', 'restapi'), MESSAGE_LEVEL_INFO);
-			} elseif ($action === 'unapprove') {
-				db_execute_prepared('UPDATE plugin_restapi_plugin_resources
-					SET approved = "", approved_fp = "", approved_by = ?, approved_at = NOW()
-					WHERE plugin = ?
-					AND resource = ?',
-					[$user_id, $plugin, $resource]);
-
-				raise_message('restapi_ok', __('Resource hidden from the API.', 'restapi'), MESSAGE_LEVEL_INFO);
-			}
-
-			restapi_audit('resource.' . $action, 0, 0, $user_id, ['resource' => $plugin . '/' . $resource]);
 
 			break;
 		case 'builtin_hide':
@@ -885,7 +868,7 @@ function restapi_admin_keys(): void {
 	$params = [];
 
 	if ($status === 'usable') {
-		$where[] = 'k.revoked = "" AND (k.expires IS NULL OR k.expires > NOW() OR k.grace_until > NOW())';
+		$where[] = 'k.revoked = "" AND (COALESCE(k.grace_until, k.expires) IS NULL OR COALESCE(k.grace_until, k.expires) > NOW())';
 	} elseif ($status === 'revoked') {
 		$where[] = 'k.revoked = "on"';
 	} elseif ($status === 'recent') {
@@ -1251,7 +1234,7 @@ function restapi_admin_resources(): void {
 			$form   = ['plugin' => restapi_str($source['plugin']), 'resource' => restapi_str($source['resource'])];
 
 			if (in_array($row['status'], ['pending', 'changed'], true)) {
-				print restapi_ui_button_form($url, $form + ['action' => 'approve'], __('Approve', 'restapi'), __('Publish this resource through the API?', 'restapi'));
+				print restapi_ui_button_form($url, $form + ['action' => 'approve', 'fingerprint' => restapi_str($source['fingerprint'])], __('Approve', 'restapi'), __('Publish this resource through the API?', 'restapi'));
 			}
 
 			if ($source['approved'] === 'on') {

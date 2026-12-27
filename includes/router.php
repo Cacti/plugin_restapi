@@ -36,6 +36,7 @@ function &restapi_request_state(): array {
 		'start'      => 0.0,
 		'request_id' => '',
 		'committed'  => false,
+		'changed'    => false,
 	];
 
 	return $state;
@@ -223,7 +224,7 @@ function restapi_route(array $segments, string $http = 'GET'): array {
 
 	if (!cacti_sizeof($rest)) {
 		if ($method !== '') {
-			throw restapi_unknown_method($method);
+			return restapi_route_batch($route, $method, $http);
 		}
 
 		if ($read) {
@@ -497,7 +498,7 @@ function restapi_item_error(array $res): RestApiError {
  * @return RestApiError
  */
 function restapi_unknown_method(string $method): RestApiError {
-	return new RestApiError(404, 'UNKNOWN_METHOD', 'Unknown custom method ":' . substr($method, 0, 64) . '". Graphs support :render, :export and :listColumns; graph templates support :listColumns.');
+	return new RestApiError(404, 'UNKNOWN_METHOD', 'Unknown custom method ":' . substr($method, 0, 64) . '". Graphs support :render, :export and :listColumns, and graph templates :listColumns. The API description lists the methods and batches of each collection.');
 }
 
 /**

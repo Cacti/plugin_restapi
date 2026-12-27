@@ -172,12 +172,14 @@ function restapi_proto_document(array $resources, int $user_id): string {
 		}
 	}
 
-	$operations = false;
+	$operations      = false;
+	$operation_write = null;
 
 	foreach ($resources as $res) {
 		// operations are google.longrunning.Operation, described by the Operations rpcs below
 		if (!empty($res['row_format'])) {
-			$operations = true;
+			$operations      = true;
+			$operation_write = restapi_write_definition($res);
 
 			continue;
 		}
@@ -215,19 +217,22 @@ function restapi_proto_document(array $resources, int $user_id): string {
 			$messages .= "  string name = 1 [(google.api.field_behavior) = IDENTIFIER];\n";
 		}
 
-		$write    = restapi_write_definition($res);
-		$writable = $write !== null ? $write['fields'] : [];
+		$definition = restapi_write_definition($res);
+		$write      = $definition !== null && restapi_can_describe_writes($definition, $user_id) ? $definition : null;
+		$writable   = $write !== null ? $write['fields'] : [];
 
 		foreach ($fields as $fname => $field) {
 			$messages .= restapi_proto_comment($field['description'], '  ');
 			$messages .= '  optional ' . restapi_proto_type($field['type']) . ' ' . $fname . ' = ' . ($numbers[$fname] + 2) . restapi_proto_behavior($write, $writable[$fname] ?? null) . ";\n";
 		}
 
-		if ($write !== null) {
+		if ($definition !== null) {
 			$next = count($res['fields']) + 2;
 
 			$messages .= "  // AIP-154 etag: send it back with a change to make sure nothing changed in between.\n  string etag = " . $next . ";\n";
+		}
 
+		if ($write !== null) {
 			foreach ($writable as $fname => $field) {
 				if (!isset($res['fields'][$fname])) {
 					$next++;
@@ -263,6 +268,11 @@ function restapi_proto_document(array $resources, int $user_id): string {
 			$rpcs .= $write_rpcs;
 			$messages .= $write_messages;
 		}
+
+		[$batch_rpcs, $batch_messages] = restapi_proto_batches($res, $write, $msg, $plural);
+
+		$rpcs .= $batch_rpcs;
+		$messages .= $batch_messages;
 
 		foreach ($res['children'] as $child => $rel) {
 			$child_res = restapi_resource($rel['resource'], $res['plugin']);
@@ -328,15 +338,21 @@ function restapi_proto_document(array $resources, int $user_id): string {
 	if ($operations) {
 		$meta .= "  // AIP-151 long-running operations.\n" .
 			"  rpc ListOperations(ListOperationsRequest) returns (ListOperationsResponse) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/operations\" };\n  }\n\n" .
-			"  rpc GetOperation(google.longrunning.GetOperationRequest) returns (google.longrunning.Operation) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n" .
-			"  rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { post: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}:cancel\" body: \"*\" };\n  }\n\n" .
-			"  rpc DeleteOperation(google.longrunning.DeleteOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { delete: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n";
+			"  rpc GetOperation(google.longrunning.GetOperationRequest) returns (google.longrunning.Operation) {\n    option (google.api.http) = { get: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n";
 
-		$messages .= "// Metadata of a long-running operation.\nmessage OperationMetadata {\n  // What is done, such as device.reindex.\n  string verb = 1;\n  // Resource name acted on.\n  string target = 2;\n  // queued, running, succeeded, failed or cancelled.\n  string state = 3;\n  int32 progress_percent = 4;\n  bool cancel_requested = 5;\n  google.protobuf.Timestamp create_time = 6;\n  google.protobuf.Timestamp start_time = 7;\n  google.protobuf.Timestamp end_time = 8;\n}\n\n";
+		if ($operation_write !== null && restapi_can_describe_writes($operation_write, $user_id)) {
+			$meta .= "  rpc CancelOperation(google.longrunning.CancelOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { post: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}:cancel\" body: \"*\" };\n  }\n\n" .
+				"  rpc DeleteOperation(google.longrunning.DeleteOperationRequest) returns (google.protobuf.Empty) {\n    option (google.api.http) = { delete: \"/" . RESTAPI_API_VERSION . "/{name=operations/*}\" };\n  }\n\n";
+		}
 
 		// the list is paged and counted like every other collection, which google.longrunning's own messages cannot carry
 		$messages .= restapi_proto_list_request('ListOperationsRequest');
 		$messages .= "message ListOperationsResponse {\n  repeated google.longrunning.Operation operations = 1;\n  string next_page_token = 2;\n  int32 total_size = 3;\n}\n\n";
+	}
+
+	// A scoped key can start an operation without permission to list operations.
+	if ($operations || str_contains($rpcs, 'google.longrunning.operation_info')) {
+		$messages .= "// Metadata of a long-running operation.\nmessage OperationMetadata {\n  // What is done, such as device.reindex.\n  string verb = 1;\n  // Resource name acted on.\n  string target = 2;\n  // queued, running, succeeded, failed or cancelled.\n  string state = 3;\n  int32 progress_percent = 4;\n  bool cancel_requested = 5;\n  google.protobuf.Timestamp create_time = 6;\n  google.protobuf.Timestamp start_time = 7;\n  google.protobuf.Timestamp end_time = 8;\n}\n\n";
 	}
 
 	foreach (['Me' => 'me', 'Version' => 'version', 'Health' => 'health', 'Timespans' => 'timespans'] as $verb => $path) {

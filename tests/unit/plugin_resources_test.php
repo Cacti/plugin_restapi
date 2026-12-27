@@ -41,6 +41,18 @@ describe('plugin resources', function () {
 		expect(restapi_plugin_resources())->not->toHaveKey('plugins/testplugin/boxes');
 	});
 
+	it('lists pending resources for an administrator whichever lookup runs first', function (string $order) {
+		// The lookup is cached for the whole process, so each order needs its own.
+		$code = 'require ' . var_export(dirname(__DIR__) . '/bootstrap-unit.php', true) . '; restapi_test_reset();'
+			. ($order === 'public first' ? ' restapi_plugin_resources();' : '')
+			. ' print json_encode([array_keys(restapi_plugin_resources(true)), array_keys(restapi_plugin_resources())]);';
+
+		exec(escapeshellarg(PHP_BINARY) . ' -d xdebug.mode=off -r ' . escapeshellarg($code) . ' 2>&1', $output, $status);
+
+		expect($status)->toBe(0);
+		expect(json_decode(implode("\n", $output), true))->toBe([['plugins/testplugin/boxes'], []]);
+	})->with(['admin first', 'public first']);
+
 	it('serves built-in resources of enabled plugins, fitted to the installed schema', function () {
 		$all = restapi_builtin_resources(true);
 
@@ -85,6 +97,29 @@ describe('plugin resources', function () {
 });
 
 describe('OpenAPI document', function () {
+	it('projects read-only and scoped contracts without changing resource identifiers', function () {
+		$GLOBALS['restapi_test_denied_realms'] = [163, 3];
+		$spec                                  = restapi_openapi_spec(9010);
+
+		foreach ($spec['paths'] as $methods) {
+			expect(array_keys($methods))->toBe(['get']);
+		}
+
+		$fields = $spec['components']['schemas']['Device']['properties'];
+		expect($fields)->toHaveKeys(['name', 'id', 'etag'])->not->toHaveKey('statusLastError');
+		expect(restapi_proto_spec(9010))->not->toContain('rpc CreateDevice(', 'rpc DeleteOperation(', 'rpc CancelOperation(');
+		expect(restapi_openapi_spec(9010, 'devices')['paths'])->not->toHaveKeys(['/graphs', '/devices/{id}/graphs']);
+	});
+
+	it('omits nested writes and custom methods when changes are switched off', function () {
+		$GLOBALS['restapi_test_settings']['restapi_writes_enabled'] = '';
+		$paths                                                      = restapi_openapi_spec(1)['paths'];
+
+		expect($paths['/trees/{id}/items'])->not->toHaveKey('post');
+		expect($paths)->not->toHaveKey('/devices/{id}:disable');
+		expect(restapi_proto_spec(1))->not->toContain('rpc UpdateDevice(');
+	});
+
 	it('describes core, built-in plugin and meta paths for the caller', function () {
 		$spec = restapi_openapi_spec(1);
 
@@ -339,5 +374,50 @@ describe('user limits', function () {
 
 		expect($limits['override'])->toBeFalse();
 		expect($limits['rpm'])->toBeGreaterThan(0);
+	});
+});
+
+describe('changes from the web pages', function () {
+	it('are refused on a data collector that lost the main server, and new keys while the API is off', function (int $poller, string $connection, string $enabled, array $blocked) {
+		$config = $GLOBALS['config'];
+
+		$GLOBALS['config']['poller_id']                      = $poller;
+		$GLOBALS['config']['connection']                     = $connection;
+		$GLOBALS['restapi_test_settings']['restapi_enabled'] = $enabled;
+
+		$seen = array_values(array_filter(['create', 'renew', 'revoke'], function (string $action): bool {
+			return restapi_change_blocked($action) !== '';
+		}));
+
+		$GLOBALS['config'] = $config;
+
+		expect($seen)->toBe($blocked);
+	})->with([
+		'main server'                 => [1, 'online', 'on', []],
+		'connected collector'         => [2, 'online', 'on', []],
+		'collector on its own'        => [2, 'recovery', 'on', ['create', 'renew', 'revoke']],
+		'main server, API turned off' => [1, 'online', '', ['create', 'renew']],
+	]);
+});
+
+describe('approving a plugin resource', function () {
+	it('holds for the definition shown and is logged only when it happened', function () {
+		$GLOBALS['restapi_test_affected'] = [0, 1];
+
+		$stale = restapi_resource_review(true, 'example', 'items', 'old', 1);
+		$logs  = count($GLOBALS['restapi_test_log']);
+		$fresh = restapi_resource_review(true, 'example', 'items', 'new', 1);
+
+		expect([$stale, $logs, $fresh, count($GLOBALS['restapi_test_log'])])->toBe([false, 0, true, 1]);
+		expect(end($GLOBALS['restapi_test_sql'])[0])->toContain('AND fingerprint = ?');
+		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe([1, 'example', 'items', 'new']);
+	});
+
+	it('is withdrawn whatever the definition looks like now', function () {
+		$GLOBALS['restapi_test_affected'] = [1];
+
+		expect(restapi_resource_review(false, 'example', 'items', '', 1))->toBeTrue();
+		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe([1, 'example', 'items']);
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(1);
 	});
 });

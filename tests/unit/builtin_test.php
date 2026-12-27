@@ -41,6 +41,15 @@ function builtin_test_descriptors(): array {
 	return $out;
 }
 
+test('built-in resources share the device columns and the join they need', function () {
+	expect(array_map(fn (array $field): string => $field['sql'], restapi_builtin_device_fields('t')))->toBe(['host_id' => 't.host_id', 'device' => 'h.description']);
+	expect(restapi_builtin_device_fields('t')['host_id']['link'])->toBe('devices');
+	expect(restapi_builtin_device_fields('t', 'plugins/hmib/systems')['host_id']['link'])->toBe('plugins/hmib/systems');
+
+	expect(preg_replace('/\s+/', ' ', restapi_builtin_device_join('some_table', 't')))->toBe('some_table AS t INNER JOIN host AS h ON h.id = t.host_id');
+	expect(restapi_builtin_device_join('some_table', 't', 'LEFT'))->toContain('LEFT JOIN host AS h');
+});
+
 test('from clauses map aliases to tables', function () {
 	$from = 'plugin_hmib_hrSystem AS hs
 		INNER JOIN host AS h
@@ -174,3 +183,47 @@ test('hidden paths saved before the camelCase rename still hide their collection
 
 	expect(restapi_builtin_hidden())->toBe(['plugins/flow_view/dhcpLeases']);
 });
+
+it('gives threshold history the row permissions of the thresholds', function (): void {
+	$thold = restapi_builtin_descriptor('thold');
+
+	// thold's own log follows graph permission: one device can hold graphs a user may not see
+	expect($thold['resources']['thresholds']['acl'])->toBe(['graph' => 'td.local_graph_id'])
+		->and($thold['resources']['log']['acl'])->toBe(['graph' => 'tl.local_graph_id']);
+});
+
+it('does not call a threshold acknowledged while thold waits for someone', function (): void {
+	$field = restapi_builtin_descriptor('thold')['resources']['thresholds']['fields']['acknowledged'];
+
+	// thold sets the column to 'on' when it alerts and clears it when a user acknowledges the alert
+	expect($field['sql'])->toBe("td.acknowledgment <> 'on'")
+		->and($field['description'])->toStartWith('False while');
+});
+
+it('reads whether a threshold is enabled and in alert as thold does', function (): void {
+	$fields = restapi_builtin_descriptor('thold')['resources']['thresholds']['fields'];
+
+	$db = new PDO('sqlite::memory:');
+	$db->exec('CREATE TABLE thold_data (thold_per_enabled TEXT, thold_template_id INT, template_enabled TEXT, thold_enabled TEXT, thold_type INT, thold_alert INT, bl_alert INT)');
+
+	// per threshold switch, template id, follows the template, enabled by the template, type, alert, baseline alert
+	$cases = [
+		[['on', 0, '', 'on', 0, 0, 0], true, 'normal'],
+		[['', 0, '', 'on', 0, 2, 0], false, 'high'],
+		[['on', 0, '', 'off', 2, 1, 0], true, 'low'],
+		[['on', 5, 'on', 'off', 1, 0, 2], false, 'high'],
+		[['on', 5, '', 'off', 1, 0, 1], true, 'low'],
+		[['', 5, 'on', 'on', 1, 0, -1], false, 'normal'],
+		// was a baseline threshold in alert once
+		[['on', 0, '', 'on', 0, 0, 2], true, 'normal'],
+	];
+
+	foreach ($cases as [$row, $enabled, $state]) {
+		$db->exec('DELETE FROM thold_data');
+		$db->prepare('INSERT INTO thold_data VALUES (?, ?, ?, ?, ?, ?, ?)')->execute($row);
+
+		$found = $db->query('SELECT ' . $fields['enabled']['sql'] . ' AS enabled, ' . $fields['state']['sql'] . ' AS state FROM thold_data AS td')->fetch(PDO::FETCH_ASSOC);
+
+		expect([(bool) $found['enabled'], $found['state']])->toBe([$enabled, $state]);
+	}
+})->skip(!extension_loaded('pdo_sqlite'), 'needs pdo_sqlite');

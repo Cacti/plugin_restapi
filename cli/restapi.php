@@ -46,18 +46,40 @@ foreach ($parms as $parameter) {
 	$opts[ltrim($arg, '-')] = $value;
 }
 
-if (!cacti_sizeof($opts) || isset($opts['help']) || isset($opts['h'])) {
+// without a value these would be read as 1, which is a valid id; an empty one is usually an unset shell variable
+foreach (['user', 'name', 'days', 'scopes', 'cidrs', 'revoke-key', 'reason'] as $option) {
+	if (isset($opts[$option]) && ($opts[$option] === true || trim((string) $opts[$option]) === '')) {
+		restapi_cli_fail('--' . $option . ' needs a value, such as --' . $option . '=<value>');
+	}
+}
+
+foreach (['days', 'revoke-key'] as $option) {
+	if (isset($opts[$option]) && !ctype_digit((string) $opts[$option])) {
+		restapi_cli_fail('--' . $option . ' must be a whole number');
+	}
+}
+
+if (!cacti_sizeof($opts) || isset($opts['help']) || isset($opts['h']) || isset($opts['H'])) {
 	restapi_cli_usage();
 
 	exit(0);
 }
 
-if (isset($opts['version']) || isset($opts['V'])) {
+if (isset($opts['version']) || isset($opts['v']) || isset($opts['V'])) {
 	$info = plugin_restapi_version();
 
 	print 'Cacti REST API plugin ' . ($info['version'] ?? '?') . PHP_EOL;
 
 	exit(0);
+}
+
+if (isset($opts['create-key']) || isset($opts['revoke-key'])) {
+	// an administrator may prepare keys while the API is off, but not where the main server would not see them
+	$blocked = restapi_change_blocked('revoke');
+
+	if ($blocked !== '') {
+		restapi_cli_fail($blocked);
+	}
 }
 
 if (isset($opts['create-key'])) {
@@ -69,6 +91,10 @@ if (isset($opts['create-key'])) {
 
 	$scopes = restapi_scopes_normalize((string) ($opts['scopes'] ?? '*'));
 	$cidrs  = restapi_cidrs_normalize((string) ($opts['cidrs'] ?? ''));
+
+	if ($scopes === false) {
+		restapi_cli_fail('--scopes must be * or a comma separated list of collections and plugin:<name> entries');
+	}
 
 	if ($cidrs === false) {
 		restapi_cli_fail('--cidrs must be IP addresses or CIDR ranges');
@@ -190,6 +216,7 @@ exit(1);
 function restapi_cli_usage(): void {
 	print 'Cacti REST API plugin utility' . PHP_EOL . PHP_EOL;
 	print 'usage: restapi.php --create-key --user=<name|id> [--name=<label>] [--days=<n>] [--scopes=<a,b|*>] [--cidrs=<list>]' . PHP_EOL;
+	print '           For administrators: works while the API is off and is not held to Maximum Keys per User' . PHP_EOL;
 	print '       restapi.php --list-keys [--user=<name|id>]' . PHP_EOL;
 	print '       restapi.php --revoke-key=<id> [--reason=<text>]' . PHP_EOL;
 	print '       restapi.php --validate        Check plugin resources (hook published and built-in)' . PHP_EOL;
