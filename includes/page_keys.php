@@ -58,8 +58,12 @@ function restapi_keys_post(string $action, int $user_id): never {
 		$return = 'plugins/restapi/restapi.php?tab=mykeys';
 	}
 
+	$blocked = restapi_change_blocked($action);
+
 	if (!restapi_config_ready()) {
 		raise_message('restapi_err', __('The REST API is not configured yet.', 'restapi'), MESSAGE_LEVEL_ERROR);
+	} elseif ($blocked !== '') {
+		raise_message('restapi_err', $blocked, MESSAGE_LEVEL_ERROR);
 	} elseif ($action === 'create') {
 		restapi_keys_create($user_id);
 	} else {

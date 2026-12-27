@@ -109,14 +109,10 @@ function restapi_batch_cost(array $route, int $user_id): float {
 	if ($route['type'] === 'batch-get' || $route['type'] === 'batch-export') {
 		$count = min(substr_count(restapi_str($_GET['ids'] ?? ''), ',') + 1, RESTAPI_BATCH_MAX_GET);
 	} else {
-		try {
-			$requests = restapi_request_body()['requests'] ?? [];
-		} catch (RestApiError $e) {
-			// refused with this error once the request is served
-			$requests = [];
-		}
-
-		$count = min(is_array($requests) ? count($requests) : 1, RESTAPI_BATCH_MAX_WRITE);
+		// only counted here; a body that cannot be read is refused once the request is served
+		$body     = json_decode((string) file_get_contents('php://input', false, null, 0, RESTAPI_WRITE_MAX_BODY), true);
+		$requests = is_array($body) ? $body['requests'] ?? [] : [];
+		$count    = min(is_array($requests) ? count($requests) : 1, RESTAPI_BATCH_MAX_WRITE);
 	}
 
 	return (float) min(max(1, $count) * $route['cost'], restapi_user_limits($user_id)['burst'], restapi_system_limits()['burst']);

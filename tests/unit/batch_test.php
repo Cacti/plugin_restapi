@@ -45,6 +45,19 @@ function restapi_test_batch_error(callable $fn): RestApiError {
 	throw new RuntimeException('expected a RestApiError');
 }
 
+/**
+ * A delete handler that breaks for one device.
+ *
+ * @param int $id Device.
+ *
+ * @return void
+ */
+function restapi_test_batch_delete(int $id): void {
+	if ($id === 13) {
+		throw new RuntimeException('broken');
+	}
+}
+
 describe('batch routes', function () {
 	it('routes each method with the cost of one item', function (string $http, string $path, string $type, int $cost, string $label) {
 		expect(restapi_route([$path], $http))->type->toBe($type)->cost->toBe($cost)->label->toBe($label);
@@ -219,5 +232,80 @@ describe('batch methods in the descriptions', function () {
 			->toContain('repeated UpdateTreeItemRequest requests = 1')
 			->toContain('TreeItem tree_item = 3;')
 			->not->toContain('BatchCreateKeys');
+	});
+});
+
+describe('batches end to end on stubbed queries', function () {
+	it('charges a batch of changes at least one change', function () {
+		$GLOBALS['restapi_test_db']['row'] = ['rpm' => '600', 'burst' => '30', 'blocked' => ''];
+
+		expect(restapi_batch_cost(restapi_route(['devices:batchDelete'], 'POST'), 9202))->toBe(5.0);
+	});
+
+	it('gets the objects in the order asked for', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql, array $params): array {
+			return [['id' => end($params)]];
+		};
+
+		$data = restapi_batch_get((array) restapi_resource('graphTemplates'), 1, ['ids' => '9,4', 'read_mask' => 'id']);
+
+		expect($data)->toBe(['graph_templates' => [['name' => 'graphTemplates/9', 'id' => 9], ['name' => 'graphTemplates/4', 'id' => 4]]]);
+	});
+
+	it('replaces a replayed object the caller may no longer read with an error', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [];
+
+		$route = restapi_route(['devices:batchUpdate'], 'POST');
+		$body  = restapi_batch_replay_body($route, restapi_write_definition($route['res']) ?? [], 1, '{"results":[{"status":200,"device":{"id":12,"name":"devices/12","notes":"private"}},{"status":400,"error":{"code":400}}],"successCount":1,"failureCount":1}');
+		$data  = json_decode($body, true);
+
+		expect($body)->not->toContain('private');
+		expect(array_column($data['results'], 'status'))->toBe([404, 400]);
+	});
+
+	it('makes each change, and goes on after one that breaks', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => 12]];
+
+		$write = ['fields' => [], 'delete' => 'restapi_test_batch_delete'];
+		$route = restapi_route(['devices:batchDelete'], 'POST');
+		$state = &restapi_request_state();
+		$data  = restapi_batch_write($route, $write, ['user_id' => 1, 'key_id' => 1, 'username' => 'admin'], ['requests' => [['name' => 'devices/13'], ['name' => 'devices/12']]]);
+
+		$kept = $state['changed'];
+
+		$state['changed'] = $state['committed'] = false;
+
+		expect($data['results'][0]['error']['details'][0]['reason'])->toBe('INTERNAL_ERROR');
+		expect($data['results'][1])->toBe(['status' => 200]);
+		expect([$data['success_count'], $data['failure_count'], $kept])->toBe([1, 1, true]);
+	});
+
+	it('exports each graph, with an error only for the one that has no data', function () {
+		$lib = sys_get_temp_dir() . '/restapi-lib-' . bin2hex(random_bytes(4));
+
+		mkdir($lib);
+		file_put_contents($lib . '/rrd.php', '<?php
+			function rrdtool_function_xport($graph, $rra, $options, &$meta, $user) {
+				return $graph === 6 ? ["meta" => ["start" => 1800000000, "end" => 1800000060, "step" => 60, "rows" => 1, "columns" => 0, "legend" => [], "stacked_columns" => [], "title_cache" => "t", "vertical_label" => "v", "local_graph_id" => 6, "host_id" => 1], "data" => []] : false;
+			}');
+
+		$config = $GLOBALS['config'];
+
+		$GLOBALS['config']                  = ['library_path' => $lib, 'poller_id' => 1] + $config;
+		$GLOBALS['restapi_test_db']['cell'] = '1';
+		$GLOBALS['restapi_test_db']['row']  = ['local_graph_id' => 6, 'host_id' => 1, 'snmp_query_id' => 0, 'snmp_index' => ''];
+
+		try {
+			$data = restapi_batch_export((array) restapi_resource('graphs'), 1, ['ids' => '6,7', 'start' => '1800000000', 'end' => '1800000060']);
+		} finally {
+			$GLOBALS['config'] = $config;
+
+			unlink($lib . '/rrd.php');
+			rmdir($lib);
+		}
+
+		expect(array_column($data['results'], 'graph'))->toBe(['graphs/6', 'graphs/7']);
+		expect(array_column($data['results'], 'status'))->toBe([200, 500]);
+		expect($data['results'][0]['export']['title'])->toBe('t');
 	});
 });

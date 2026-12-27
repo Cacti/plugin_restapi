@@ -7,7 +7,11 @@
 * issue: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
 * issue: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list
-* issue: `cli/restapi.php` refuses an option such as `--user` or `--revoke-key` given without its value, instead of reading it as id 1
+* issue: `cli/restapi.php` refuses an option such as `--user`, `--days` or `--cidrs` given without a usable value, instead of reading it as id 1, one day or any network
+* issue: Maximum Keys per User of 0 stops users from creating keys through the API too, as it already did on the web pages
+* issue: Approving a plugin resource holds for the definition shown on the page, and is logged only when it happened
+* issue: Keys are not created, renewed or revoked on a data collector that lost its connection, where the main server would not see the change, and are not created while the API is off
+* issue: The Usable filter of All Keys leaves out renewed keys whose grace period ended
 * issue: Threshold Log follows graph permission like the Thresholds collection and thold's own log
 * issue#34: Deleting a device that has data sources but no graphs is refused with `DEVICE_HAS_DATA_SOURCES` unless `force=true`, instead of leaving its data sources disabled and without a device
 * issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables

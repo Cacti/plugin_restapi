@@ -495,6 +495,7 @@ require_once $includes . '/write.php';
 require_once $includes . '/operations.php';
 require_once $includes . '/mutations.php';
 require_once $includes . '/batch.php';
+require_once $includes . '/dispatch.php';
 require_once $includes . '/manifest.php';
 require_once $includes . '/cards.php';
 require_once dirname(__DIR__) . '/setup.php';

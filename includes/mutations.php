@@ -1185,7 +1185,7 @@ function restapi_key_create_api(array $values, array $ctx): array {
 
 	$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
 
-	if ($max > 0 && $active >= $max) {
+	if ($active >= $max) {
 		$e = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
 
 		$e->canonical = 'RESOURCE_EXHAUSTED';

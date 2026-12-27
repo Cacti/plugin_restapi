@@ -1331,3 +1331,27 @@ function restapi_core_page_timer(): array {
 
 	return $timer;
 }
+
+/**
+ * Why the web pages may not make a change to the API's keys and settings
+ * now. A remote data collector that lost its connection would write to its
+ * own database: the main server would never know the new key, and a revoked
+ * key would keep working there.
+ *
+ * @param string $action create, renew, or another change.
+ *
+ * @return string Message for the user, '' when the change may be made.
+ */
+function restapi_change_blocked(string $action): string {
+	global $config;
+
+	if (restapi_int($config['poller_id'] ?? 1) > 1 && ($config['connection'] ?? 'online') !== 'online') {
+		return __('This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected.', 'restapi');
+	}
+
+	if (($action === 'create' || $action === 'renew') && restapi_setting('restapi_enabled') !== 'on') {
+		return __('The REST API is switched off, so no keys can be created.', 'restapi');
+	}
+
+	return '';
+}
