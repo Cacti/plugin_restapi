@@ -112,8 +112,9 @@ function restapi_keys_post(string $action, int $user_id): never {
  * @return void
  */
 function restapi_keys_create(int $user_id): void {
-	$name = trim(restapi_str(get_nfilter_request_var('name')));
-	$days = restapi_int(get_filter_request_var('days'));
+	// the posted form only: a cookie of the same name must not change what a key may do
+	$name = trim(restapi_str($_POST['name'] ?? ''));
+	$days = filter_var($_POST['days'] ?? '', FILTER_VALIDATE_INT);
 
 	if ($name === '' || mb_strlen($name) > 64) {
 		raise_message('restapi_err', __('Give the key a name of up to 64 characters.', 'restapi'), MESSAGE_LEVEL_ERROR);
@@ -121,7 +122,7 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	if (!isset(restapi_ui_lifetimes()[$days])) {
+	if ($days === false || !isset(restapi_ui_lifetimes()[$days])) {
 		raise_message('restapi_err', __('Choose a valid lifetime.', 'restapi'), MESSAGE_LEVEL_ERROR);
 
 		return;
@@ -133,7 +134,6 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	// the posted form only: a cookie of the same name must not change what a key may do
 	$scopes = restapi_requested_scopes($_POST['scopes'] ?? null, restapi_scope_choices($user_id));
 
 	if ($scopes === false) {
@@ -142,7 +142,8 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$cidrs = restapi_cidrs_normalize(restapi_str($_POST['cidrs'] ?? ''));
+	$cidrs = $_POST['cidrs'] ?? '';
+	$cidrs = is_string($cidrs) ? restapi_cidrs_normalize($cidrs) : false;
 
 	if ($cidrs === false) {
 		raise_message('restapi_err', __('Allowed Networks must be IP addresses or CIDR ranges.', 'restapi'), MESSAGE_LEVEL_ERROR);
