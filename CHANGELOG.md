@@ -20,6 +20,7 @@
 * issue#54: Keys expire at the right time when PHP and the database are set to different time zones
 * issue#54: Reindexing a disabled device is no longer reported as failed to a user who hides disabled devices
 * issue#54: Queued reindexes run in the background instead of holding up the poller
+* issue#54: Creating a key on the API Keys page without choosing a resource is refused; the key was given every resource
 * issue#54: A required text field, such as the name of a site, may not be blank
 * issue#54: A key that was refused because of the key limit or another request can be asked for again with the same retry key
 * issue#54: The Usable filter of All Keys leaves out renewed keys whose grace period ended

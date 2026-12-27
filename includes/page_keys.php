@@ -133,25 +133,8 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$requested = isset($_POST['scopes']) && is_array($_POST['scopes']) ? $_POST['scopes'] : ['*'];
-	$choices   = restapi_scope_choices($user_id);
-	$scopes    = [];
-
-	foreach ($requested as $scope) {
-		$scope = restapi_str($scope);
-
-		if ($scope === '*') {
-			$scopes = ['*'];
-
-			break;
-		}
-
-		if (isset($choices[$scope])) {
-			$scopes[] = $scope;
-		}
-	}
-
-	$scopes = restapi_scopes_normalize($scopes);
+	// the posted form only: a cookie of the same name must not change what a key may do
+	$scopes = restapi_requested_scopes($_POST['scopes'] ?? null, restapi_scope_choices($user_id));
 
 	if ($scopes === false) {
 		raise_message('restapi_err', __('Select the resources the key may use.', 'restapi'), MESSAGE_LEVEL_ERROR);
@@ -159,7 +142,7 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$cidrs = restapi_cidrs_normalize(restapi_str(get_nfilter_request_var('cidrs')));
+	$cidrs = restapi_cidrs_normalize(restapi_str($_POST['cidrs'] ?? ''));
 
 	if ($cidrs === false) {
 		raise_message('restapi_err', __('Allowed Networks must be IP addresses or CIDR ranges.', 'restapi'), MESSAGE_LEVEL_ERROR);
