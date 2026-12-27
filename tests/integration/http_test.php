@@ -520,6 +520,25 @@ describe('HTTP: changes', function () {
 		expect((int) db_fetch_cell_prepared('SELECT COUNT(*) FROM graph_local WHERE host_id = ?', [$id]))->toBe(0);
 	});
 
+	it('refuses to delete a device that has data sources but no graphs unless forced', function () {
+		$id       = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e data source only', 'hostname' => '192.0.2.193', 'availabilityMethod' => 0])['json']['id'];
+		$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates WHERE id NOT IN (SELECT graph_template_id FROM snmp_query_graph)');
+		$graph    = restapi_e2e('/devices/' . $id . '/graphs', [], 'POST', ['graphTemplateId' => $template])['json']['id'];
+		$sources  = array_column(db_fetch_assoc_prepared('SELECT id FROM data_local WHERE host_id = ? ORDER BY id', [$id]), 'id');
+
+		expect($sources)->not->toBeEmpty();
+		expect(restapi_e2e('/graphs/' . $graph . '?keepDataSources=true', [], 'DELETE')['status'])->toBe(200);
+		expect(array_column(db_fetch_assoc_prepared('SELECT id FROM data_local WHERE host_id = ? ORDER BY id', [$id]), 'id'))->toBe($sources);
+
+		$refused = restapi_e2e('/devices/' . $id, [], 'DELETE');
+
+		expect([$refused['status'], $refused['json']['error']['status'], restapi_e2e_reason($refused)])->toBe([400, 'FAILED_PRECONDITION', 'DEVICE_HAS_DATA_SOURCES']);
+		expect(array_column(db_fetch_assoc_prepared('SELECT id FROM data_local WHERE host_id = ? ORDER BY id', [$id]), 'id'))->toBe($sources);
+
+		expect(restapi_e2e('/devices/' . $id . '?force=true', [], 'DELETE')['status'])->toBe(200);
+		expect((int) db_fetch_cell('SELECT COUNT(*) FROM data_local WHERE id IN (' . implode(',', $sources) . ')'))->toBe(0);
+	});
+
 	it('creates a key once with its secret, never with more scopes, and revokes it', function () {
 		$created = restapi_e2e('/keys', [], 'POST', ['displayName' => 'e2e child', 'scopes' => 'devices,keys', 'lifetimeDays' => 1]);
 

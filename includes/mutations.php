@@ -483,6 +483,20 @@ function restapi_device_delete(int $id, array $params, array $current, array $ct
 		throw $e;
 	}
 
+	// Without force Cacti would keep these, disabled and belonging to no device.
+	$sources = restapi_int(db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM data_local
+		WHERE host_id = ?',
+		[$id]));
+
+	if ($sources > 0 && !$force) {
+		$e = new RestApiError(400, 'DEVICE_HAS_DATA_SOURCES', 'The device has ' . $sources . ' data sources; delete with force=true to remove them too', ['dataSources' => $sources], [], 'force');
+
+		$e->canonical = 'FAILED_PRECONDITION';
+
+		throw $e;
+	}
+
 	api_device_remove_multi([$id], $force ? 2 : 1);
 }
 
