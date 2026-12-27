@@ -216,3 +216,19 @@ describe('scopes of a key made through the API', function () {
 		throw new RuntimeException('expected a RestApiError');
 	});
 });
+
+describe('key revocation', function () {
+	it('revokes a key once and logs it', function () {
+		$GLOBALS['restapi_test_db']['cell'] = '3';
+
+		expect(restapi_key_revoke(9, 1, str_repeat('x', 300)))->toBeTrue();
+		expect($GLOBALS['restapi_test_sql'])->not->toBeEmpty();
+		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe([1, str_repeat('x', 255), 9]);
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(1);
+
+		$GLOBALS['restapi_test_db']['cell'] = false;
+
+		expect(restapi_key_revoke(9, 1))->toBeFalse();
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(1);
+	});
+});

@@ -8,6 +8,8 @@
 * issue: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list
 * issue: A graph created through the API is polled right away, as one created on the web pages is; until now its data sources were left out of the poller cache
+* issue: Creating a data query graph through the API works, and an index the device does not have is refused
+* issue: The key limit holds for keys created at the same moment, and counts a renewed key again once its replacement is revoked
 * issue: Enabling a device that has no poller items fills its poller cache instead of failing
 * issue: A request refused by the system wide rate limit no longer counts against the caller's own limit
 * issue: `cli/restapi.php` refuses an option such as `--user`, `--days` or `--cidrs` given without a usable value, instead of reading it as id 1, one day or any network

@@ -1032,6 +1032,7 @@ function restapi_graph_create(array $values, array $ctx): int {
 
 	include_once($config['base_path'] . '/lib/template.php');
 	include_once($config['base_path'] . '/lib/api_graph.php');
+	include_once($config['base_path'] . '/lib/api_data_source.php');
 	include_once($config['base_path'] . '/lib/data_query.php');
 	include_once($config['base_path'] . '/lib/utility.php');
 
@@ -1067,6 +1068,10 @@ function restapi_graph_create(array $values, array $ctx): int {
 
 		if (empty(db_fetch_cell_prepared('SELECT id FROM snmp_query_graph WHERE id = ? AND snmp_query_id = ? AND graph_template_id = ?', [restapi_int($values['snmp_query_graph_id']), $query, $template]))) {
 			throw new RestApiError(400, 'INVALID_REFERENCE', 'snmpQueryGraphId is not a graph type of data query ' . $query . ' using graph template ' . $template, ['field' => 'snmpQueryGraphId'], [], 'snmpQueryGraphId');
+		}
+
+		if (empty(db_fetch_cell_prepared('SELECT COUNT(*) FROM host_snmp_cache WHERE host_id = ? AND snmp_query_id = ? AND snmp_index = ?', [$host, $query, $index]))) {
+			throw new RestApiError(400, 'INVALID_REFERENCE', 'The device has no such snmpIndex for data query ' . $query . '; reindex the device if it is new', ['field' => 'snmpIndex'], [], 'snmpIndex');
 		}
 
 		$snmp = [
@@ -1182,7 +1187,13 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		}
 	}
 
-	if (restapi_key_limit_reached($user_id)) {
+	$days = restapi_int($values['lifetime_days'] ?? 0);
+	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
+	$key  = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max): array|false {
+		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
+	});
+
+	if ($key === null) {
 		$max = restapi_setting_int('restapi_key_max_per_user', 0, 1000);
 		$e   = new RestApiError(429, 'KEY_LIMIT_REACHED', 'You already have the maximum number of keys (' . $max . '); revoke one first', ['max' => $max]);
 
@@ -1190,10 +1201,6 @@ function restapi_key_create_api(array $values, array $ctx): array {
 
 		throw $e;
 	}
-
-	$days = restapi_int($values['lifetime_days'] ?? 0);
-	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$key  = restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
 
 	if ($key === false) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be created. See the Cacti log for details.');

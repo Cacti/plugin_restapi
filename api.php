@@ -169,6 +169,9 @@ chdir(restapi_cacti_root());
 
 include('./include/global.php');
 
+// a PHP warning belongs in the log; printed before the answer it would break its JSON
+ini_set('display_errors', '0');
+
 if (session_status() === PHP_SESSION_ACTIVE) {
 	session_abort();
 }

@@ -167,7 +167,19 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
-	$new = restapi_key_create($user_id, $name, $days, $scopes, $cidrs, $user_id);
+	try {
+		$new = restapi_key_issue($user_id, 0, function () use ($user_id, $name, $days, $scopes, $cidrs): array|false {
+			return restapi_key_create($user_id, $name, $days, $scopes, $cidrs, $user_id);
+		});
+	} catch (RestApiError $e) {
+		$new = false;
+	}
+
+	if ($new === null) {
+		raise_message('restapi_err', __('You already have the maximum number of active keys.', 'restapi'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
 
 	if ($new === false) {
 		raise_message('restapi_err', __('The key could not be created. See the Cacti log.', 'restapi'), MESSAGE_LEVEL_ERROR);
