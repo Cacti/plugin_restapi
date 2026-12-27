@@ -180,6 +180,31 @@ describe('key renewal', function () {
 		expect(restapi_key_rotate(9, 3))->toBeFalse();
 	});
 
+	it('revokes the old key at once without a grace period, and keeps it when the renewal fails', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_grace_days'] = '0';
+
+		$GLOBALS['restapi_test_db']['row'] = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+
+		$GLOBALS['restapi_test_insert_id'] = 0;
+
+		try {
+			expect(restapi_key_rotate(9, 3))->toBeFalse();
+			expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('SET rotated_to = ?');
+		} finally {
+			unset($GLOBALS['restapi_test_insert_id']);
+		}
+
+		expect(restapi_key_rotate(9, 3))->toBeArray();
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, revoked = "on"');
+	});
+
+	it('does not renew a key while another change to the owner\'s keys holds the lock', function () {
+		$GLOBALS['restapi_test_db']['row']  = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+		$GLOBALS['restapi_test_affected']   = 0;
+
+		expect(restapi_key_rotate(9, 3))->toBeFalse();
+	});
+
 	it('does not renew a key that is gone or already renewed', function () {
 		expect(restapi_key_rotate(9, 3))->toBeFalse();
 

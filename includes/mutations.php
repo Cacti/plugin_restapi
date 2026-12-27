@@ -1189,7 +1189,13 @@ function restapi_key_create_api(array $values, array $ctx): array {
 
 	$days = restapi_int($values['lifetime_days'] ?? 0);
 	$days = $days > 0 ? $days : restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$key  = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max): array|false {
+
+	// until the key is made nothing has changed, so a refusal can be retried with the same retry key
+	restapi_request_committed(false);
+
+	$key = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max): array|false {
+		restapi_request_committed();
+
 		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
 	});
 

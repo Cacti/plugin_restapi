@@ -363,6 +363,8 @@ describe('retry keys', function () {
 	]);
 
 	it('marks the request as having made its change', function () {
+		restapi_request_committed(false);
+
 		$state = &restapi_request_state();
 
 		try {
@@ -574,6 +576,26 @@ describe('created objects', function () {
 	});
 });
 
+describe('refusals that change nothing', function () {
+	it('refuses a blank value for a required field', function () {
+		$e = restapi_test_write_error(fn () => restapi_write_values(['description' => ' '], restapi_test_writable(), [], false));
+
+		expect([$e->status, $e->reason])->toBe([400, 'REQUIRED_FIELD']);
+	});
+
+	it('lets a key refused by the limit be asked for again with the same retry key', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_max_per_user'] = '1';
+		$GLOBALS['restapi_test_db']['cell']                           = 1;
+
+		restapi_request_committed();
+
+		$e = restapi_test_write_error(fn () => restapi_key_create_api(['display_name' => 'ci'], ['user_id' => 1, 'key_id' => 0, 'scopes' => '*']));
+
+		expect($e->reason)->toBe('KEY_LIMIT_REACHED');
+		expect(restapi_request_state()['committed'])->toBeFalse();
+	});
+});
+
 describe('who may write', function () {
 	it('needs writes enabled, REST API Edit and the Cacti realm of the object', function () {
 		$write = ['realm' => ['tree.php']];
@@ -585,6 +607,17 @@ describe('who may write', function () {
 		$GLOBALS['restapi_test_settings']['restapi_writes_enabled'] = 'on';
 
 		restapi_write_allowed($write, 502);
+
+		$config            = $GLOBALS['config'] ?? [];
+		$GLOBALS['config'] = ['poller_id' => 2, 'connection' => 'offline'] + $config;
+
+		try {
+			$e = restapi_test_write_error(fn () => restapi_write_allowed($write, 502));
+
+			expect([$e->status, $e->reason])->toBe([503, 'COLLECTOR_OFFLINE']);
+		} finally {
+			$GLOBALS['config'] = $config;
+		}
 
 		$GLOBALS['restapi_test_denied_realms'] = [163];
 

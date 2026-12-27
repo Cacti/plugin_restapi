@@ -409,6 +409,7 @@ describe('approving a plugin resource', function () {
 		$fresh = restapi_resource_review(true, 'example', 'items', 'new', 1);
 
 		expect([$stale, $logs, $fresh, count($GLOBALS['restapi_test_log'])])->toBe([false, 0, true, 1]);
+		expect(end($GLOBALS['restapi_test_sql'])[0])->toContain('AND fingerprint = ?');
 		expect(end($GLOBALS['restapi_test_sql'])[1])->toBe([1, 'example', 'items', 'new']);
 	});
 

@@ -236,6 +236,10 @@ function restapi_write_values(array $body, array $writable, array $readable, boo
 		}
 
 		$out[$key] = restapi_write_cast($given[$key], $field, $json);
+
+		if (!empty($field['required']) && is_string($out[$key]) && trim($out[$key]) === '') {
+			throw new RestApiError(400, 'REQUIRED_FIELD', $json . ' may not be blank', ['field' => $json], [], $json);
+		}
 	}
 
 	if ($create) {
@@ -868,6 +872,13 @@ function restapi_request_created(array $data, array $extra): array {
  * @throws RestApiError
  */
 function restapi_write_allowed(array $write, int $user_id): void {
+	// it would be saved in this collector's own database, where the main server never sees it
+	$offline = restapi_change_blocked('revoke');
+
+	if ($offline !== '') {
+		throw new RestApiError(503, 'COLLECTOR_OFFLINE', $offline);
+	}
+
 	if (restapi_setting('restapi_writes_enabled') != 'on') {
 		throw new RestApiError(403, 'API_WRITES_DISABLED', 'Changes through the API are disabled by the administrator');
 	}
