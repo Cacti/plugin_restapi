@@ -59,13 +59,13 @@ foreach (['days', 'revoke-key'] as $option) {
 	}
 }
 
-if (!cacti_sizeof($opts) || isset($opts['help']) || isset($opts['h'])) {
+if (!cacti_sizeof($opts) || isset($opts['help']) || isset($opts['h']) || isset($opts['H'])) {
 	restapi_cli_usage();
 
 	exit(0);
 }
 
-if (isset($opts['version']) || isset($opts['V'])) {
+if (isset($opts['version']) || isset($opts['v']) || isset($opts['V'])) {
 	$info = plugin_restapi_version();
 
 	print 'Cacti REST API plugin ' . ($info['version'] ?? '?') . PHP_EOL;
