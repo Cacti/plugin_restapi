@@ -84,18 +84,16 @@ describe('batch routes', function () {
 		'operations'                             => ['GET', 'operations:batchGet', 404, 'UNKNOWN_METHOD'],
 	]);
 
-	it('costs as much as its items, up to a full bucket', function (string $ids, float $cost) {
+	it('costs as much as its items, each one', function (string $ids, float $cost) {
 		$_GET = ['ids' => $ids];
 
-		$GLOBALS['restapi_test_db']['row'] = ['rpm' => '600', 'burst' => '30', 'blocked' => ''];
-
-		expect(restapi_batch_cost(restapi_route(['graphs:batchExport'], 'GET'), 9201))->toBe($cost);
+		expect(restapi_batch_cost(restapi_route(['graphs:batchExport'], 'GET')))->toBe($cost);
 
 		$_GET = [];
-	})->with([['1', 5.0], ['1,2,3', 15.0], ['1,2,3,4,5,6,7,8,9', 30.0]]);
+	})->with([['1', 5.0], ['1,2,3', 15.0], ['1,2,3,4,5,6,7,8,9', 45.0]]);
 
 	it('leaves the cost of other requests alone', function () {
-		expect(restapi_batch_cost(restapi_route(['graphs'], 'GET'), 1))->toBe(1.0);
+		expect(restapi_batch_cost(restapi_route(['graphs'], 'GET')))->toBe(1.0);
 	});
 });
 
@@ -237,9 +235,50 @@ describe('batch methods in the descriptions', function () {
 
 describe('batches end to end on stubbed queries', function () {
 	it('charges a batch of changes at least one change', function () {
-		$GLOBALS['restapi_test_db']['row'] = ['rpm' => '600', 'burst' => '30', 'blocked' => ''];
+		expect(restapi_batch_cost(restapi_route(['devices:batchDelete'], 'POST')))->toBe(5.0);
+	});
 
-		expect(restapi_batch_cost(restapi_route(['devices:batchDelete'], 'POST'), 9202))->toBe(5.0);
+	it('refuses only a batch that could never be paid, and says what could', function (string $type, float $cost, int $burst, ?string $limit) {
+		$GLOBALS['restapi_test_db']['row'] = ['rpm' => '600', 'burst' => (string) $burst, 'blocked' => ''];
+
+		$e = restapi_batch_refusal(['type' => $type, 'cost' => 5] + restapi_route(['devices:batchDelete'], 'POST'), 1, $cost);
+
+		expect($e === null ? null : (string) $e->metadata['limit'])->toBe($limit);
+	})->with([
+		'within the limit'          => ['batch-delete', 30.0, 30, null],
+		'more than the limit'       => ['batch-delete', 35.0, 30, '6'],
+		'not even one item'         => ['batch-delete', 35.0, 4, null],
+		'a request without batches' => ['delete', 35.0, 30, null],
+	]);
+
+	it('refuses an object named twice and a name it does not know without repeating it', function () {
+		$GLOBALS['restapi_test_db']['assoc'] = [['id' => 12]];
+
+		$write = ['fields' => [], 'delete' => 'restapi_test_batch_delete'];
+		$route = restapi_route(['devices:batchDelete'], 'POST');
+		$ctx   = ['user_id' => 1, 'key_id' => 1, 'username' => 'admin'];
+
+		expect(fn () => restapi_batch_write($route, $write, $ctx, ['requests' => [['name' => 'devices/12'], ['name' => 'devices/12']]]))
+			->toThrow(RestApiError::class, 'devices/12 more than once');
+
+		$data = restapi_batch_write($route, $write, $ctx, ['requests' => [['name' => 'devices/12', 'pasted' => 1]]]);
+
+		expect((string) json_encode($data))->not->toContain('pasted')->toContain('Allowed: name');
+
+		$config = sys_get_temp_dir() . '/restapi-config-' . bin2hex(random_bytes(6)) . '.php';
+		$sites  = restapi_route(['sites:batchUpdate'], 'POST');
+
+		try {
+			file_put_contents($config, "<?php\nreturn ['current' => 1, 'peppers' => [1 => '" . base64_encode(str_repeat('b', 32)) . "']];\n");
+			restapi_config(true, $config);
+
+			$data = restapi_batch_write($sites, restapi_write_definition($sites['res']) ?? [], $ctx, ['requests' => [['site' => ['name' => 'sites/12', 'pasted' => 1]]]]);
+		} finally {
+			unlink($config);
+			restapi_config(true);
+		}
+
+		expect((string) json_encode($data))->not->toContain('pasted')->toContain('Changeable fields: ');
 	});
 
 	it('gets the objects in the order asked for', function () {
@@ -261,6 +300,7 @@ describe('batches end to end on stubbed queries', function () {
 
 		expect($body)->not->toContain('private');
 		expect(array_column($data['results'], 'status'))->toBe([404, 400]);
+		expect([$data['successCount'], $data['failureCount']])->toBe([0, 2]);
 	});
 
 	it('makes each change, and goes on after one that breaks', function () {

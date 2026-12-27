@@ -7,6 +7,9 @@
 * issue: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused
 * issue: A tree item Cacti could not save is reported as `SAVE_FAILED`, and can be retried with the same key, instead of as already existing
 * issue: The HTTPS requirement follows Cacti's `$trusted_proxies` setting and accepts a forwarded protocol list
+* issue: A graph created through the API is polled right away, as one created on the web pages is; until now its data sources were left out of the poller cache
+* issue: Enabling a device that has no poller items fills its poller cache instead of failing
+* issue: A request refused by the system wide rate limit no longer counts against the caller's own limit
 * issue: `cli/restapi.php` refuses an option such as `--user`, `--days` or `--cidrs` given without a usable value, instead of reading it as id 1, one day or any network
 * issue: Maximum Keys per User counts keys the same way on the web pages, for renewals and through the API, and 0 stops users from creating or renewing keys; an expired key can no longer be renewed
 * issue: Approving a plugin resource holds for the definition shown on the page, and is logged only when it happened

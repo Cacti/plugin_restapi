@@ -514,6 +514,7 @@ function restapi_device_enable(int $id, array $body, array $current, array $ctx)
 	global $config;
 
 	include_once($config['base_path'] . '/lib/api_device.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	api_device_enable_devices([$id]);
 }
@@ -1091,6 +1092,11 @@ function restapi_graph_create(array $values, array $ctx): int {
 
 	if ($graph_id <= 0) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'Cacti could not create the graph. See the Cacti log for details.');
+	}
+
+	// as on Create Graphs: copy the device's values to the new data sources and have the poller collect them
+	foreach ((array) ($created['local_data_id'] ?? []) as $local_data_id) {
+		push_out_host($host, restapi_int($local_data_id));
 	}
 
 	return $graph_id;

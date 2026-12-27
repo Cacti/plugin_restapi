@@ -71,3 +71,21 @@ describe('graph time window', function () {
 		expect(fn () => restapi_parse_time($value, 0, 1800000000))->toThrow(RestApiError::class);
 	})->with(['yesterday', '-1y', '+1d', '1; DROP TABLE host', '-']);
 });
+
+describe('the system limit', function () {
+	it('gives the caller back what a request it refused would have cost', function () {
+		$GLOBALS['restapi_test_affected'] = [1, 0, 1];
+
+		$result = restapi_rate_check(7, 40.0);
+		$costs  = [];
+
+		foreach ($GLOBALS['restapi_test_sql'] as [$sql, $params]) {
+			if (str_contains($sql, 'SET tokens')) {
+				$costs[] = [$params[5], $params[3]];
+			}
+		}
+
+		expect([$result['allowed'], $result['level']])->toBe([false, 'system']);
+		expect($costs)->toBe([['user:7', 40.0], ['system', 40.0], ['user:7', -40.0]]);
+	});
+});

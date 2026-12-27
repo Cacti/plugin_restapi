@@ -172,6 +172,14 @@ describe('key renewal', function () {
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, grace_until');
 	});
 
+	it('does not renew a key while its owner holds more than the limit allows', function () {
+		$GLOBALS['restapi_test_settings']['restapi_key_max_per_user'] = '2';
+		$GLOBALS['restapi_test_db']['row']                            = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+		$GLOBALS['restapi_test_db']['cell']                           = '2';
+
+		expect(restapi_key_rotate(9, 3))->toBeFalse();
+	});
+
 	it('does not renew a key that is gone or already renewed', function () {
 		expect(restapi_key_rotate(9, 3))->toBeFalse();
 

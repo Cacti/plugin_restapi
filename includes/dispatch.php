@@ -405,11 +405,19 @@ function restapi_api_main(): never {
 		$route          = restapi_route($segments, restapi_str($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 		$state['label'] = $route['label'];
 
-		$rate    = restapi_rate_check($user_id, restapi_batch_cost($route, $user_id));
+		$cost    = restapi_batch_cost($route);
+		$refusal = restapi_batch_refusal($route, $user_id, $cost);
+
+		// a refused batch still costs one of its items
+		$rate    = restapi_rate_check($user_id, $refusal === null ? $cost : (float) $route['cost']);
 		$headers = $rate['headers'];
 
 		if (!$rate['allowed']) {
 			throw new RestApiError(429, 'RATE_LIMIT_EXCEEDED', $rate['level'] === 'system' ? 'The API is busy; the system wide rate limit was reached' : 'Your rate limit was reached', ['limit' => $rate['level']], $headers);
+		}
+
+		if ($refusal !== null) {
+			throw $refusal;
 		}
 
 		if ($route['res'] !== null && (!restapi_resource_allowed($route['res'], $user_id, (string) $key['scopes']) || (isset($route['parent']) && !restapi_resource_allowed($route['parent']['res'], $user_id, (string) $key['scopes'])))) {
