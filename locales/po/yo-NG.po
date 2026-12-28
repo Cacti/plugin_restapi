@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Yoruba\n"
@@ -100,6 +100,14 @@ msgstr "Kọ́kọ́rọ́ API Cacti \"%s\" yóò parí ní %s"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Kọ́kọ́rọ́ API Cacti rẹ \"%s\" (cacti_%s_...) yóò parí ní %s. Ṣí profaili Cacti rẹ, táàbù Àwọn Kọ́kọ́rọ́ API, kí o sì yan Tunṣe láti gba kọ́kọ́rọ́ àrọ́pò."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -154,6 +162,10 @@ msgstr "A ti fọwọ́sí ohun èlò náà."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "A ti fi ohun èlò náà pamọ́ kúrò nínú API."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1104,8 +1116,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "A ti pèsè kọ́kọ́rọ́ àrọ́pò. Kọ́kọ́rọ́ àtijọ́ ń ṣiṣẹ́ síbẹ̀ fún ọjọ́ %d."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "A kò lè tun kọ́kọ́rọ́ náà ṣe."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1118,6 +1130,10 @@ msgstr "Yan ìgbà ayé tó wúlò."
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "O ti ní iye kọ́kọ́rọ́ tó ń ṣiṣẹ́ tó pọ̀ jùlọ."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1301,6 +1317,11 @@ msgid "All Keys"
 msgstr "Gbogbo Kọ́kọ́rọ́"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "Olùmúlò REST API"
 
@@ -1402,8 +1423,8 @@ msgid "Maximum Keys per User"
 msgstr "Kọ́kọ́rọ́ Tó Pọ̀ Jùlọ fún Olùlò Kọ̀ọ̀kan"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "Àwọn kọ́kọ́rọ́ tó ń ṣiṣẹ́ tí olùlò lè ní lẹ́ẹ̀kan náà."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1480,6 +1501,12 @@ msgstr "Àtìlẹ́yìn Plugin Tí A Ṣe Sínú"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Pèsè dátà àwọn plugin Cacti olókìkí (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap àti ọ̀pọ̀ mìíràn) ní kété tí a bá tàn wọ́n, ní lílo àwọn ìtumọ̀ tí ó wà pẹ̀lú plugin yìí. A lè fi àwọn ohun èlò kọ̀ọ̀kan pamọ́ ní abẹ́ API > Àwọn Ohun Èlò Plugin."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "A kò lè tun kọ́kọ́rọ́ náà ṣe."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "Àwọn kọ́kọ́rọ́ tó ń ṣiṣẹ́ tí olùlò lè ní lẹ́ẹ̀kan náà."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "per_page tàbí limit tó tóbi jùlọ tí oníbàárà lè béèrè."
