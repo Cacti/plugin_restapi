@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Turkish\n"
@@ -100,6 +100,14 @@ msgstr "Cacti API anahtarı \"%s\" %s tarihinde sona eriyor"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Cacti API anahtarınız \"%s\" (cacti_%s_...) %s tarihinde sona eriyor. Yeni bir anahtar almak için Cacti profilinizi açın, API Anahtarları sekmesine gidin ve Yenile'yi seçin."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -154,6 +162,10 @@ msgstr "Kaynak onaylandı."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "Kaynak API'den gizlendi."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1104,8 +1116,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "Yeni bir anahtar verildi. Eski anahtar %d gün boyunca çalışmaya devam eder."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "Anahtar yenilenemedi."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1118,6 +1130,10 @@ msgstr "Geçerli bir kullanım süresi seçin."
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "Zaten en fazla sayıda etkin anahtara sahipsiniz."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1301,6 +1317,11 @@ msgid "All Keys"
 msgstr "Tüm Anahtarlar"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "REST API Kullanıcısı"
 
@@ -1402,8 +1423,8 @@ msgid "Maximum Keys per User"
 msgstr "Kullanıcı Başına En Fazla Anahtar"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "Bir kullanıcının aynı anda sahip olabileceği etkin anahtar sayısı."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1480,6 +1501,12 @@ msgstr "Yerleşik Eklenti Desteği"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Tanınmış Cacti eklentilerinin (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap ve daha birçoğu) verilerini, bu eklentiyle birlikte gelen tanımları kullanarak, eklentiler etkinleştirilir etkinleştirilmez sun. Tek tek kaynaklar API > Eklenti Kaynakları altında gizlenebilir."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "Anahtar yenilenemedi."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "Bir kullanıcının aynı anda sahip olabileceği etkin anahtar sayısı."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "Bir istemcinin isteyebileceği en büyük per_page veya limit."
