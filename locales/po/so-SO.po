@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Somali\n"
@@ -100,6 +100,14 @@ msgstr "Furaha API ee Cacti \"%s\" wuxuu dhacayaa %s"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Furahaaga API ee Cacti \"%s\" (cacti_%s_...) wuxuu dhacayaa %s. Fur astaantaada Cacti, tabka Furayaasha API, oo dooro Cusboonaysii si laguugu siiyo furo beddel ah."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -154,6 +162,10 @@ msgstr "Kheyraadka waa la ansixiyay."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "Kheyraadka waa laga qariyay API-ga."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1104,8 +1116,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "Furo beddel ah ayaa la bixiyay. Furaha hore wuxuu sii shaqeynayaa %d maalmood."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "Furaha lama cusboonaysiin karin."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1118,6 +1130,10 @@ msgstr "Dooro cimri sax ah."
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "Waxaad horeba u haysataa tirada ugu badan ee furayaasha firfircoon."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1301,6 +1317,11 @@ msgid "All Keys"
 msgstr "Dhammaan Furayaasha"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "Isticmaalaha REST API"
 
@@ -1402,8 +1423,8 @@ msgid "Maximum Keys per User"
 msgstr "Furayaasha Ugu Badan Isticmaale Kasta"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "Furayaasha firfircoon ee isticmaale hal mar haysan karo."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1480,6 +1501,12 @@ msgstr "Taageerada Plugin-ka ee Ku Dhex Jirta"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Bixi xogta plugin-yada Cacti ee caanka ah (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap iyo kuwo kale oo badan) isla marka la shido, iyadoo la adeegsanayo qeexitaannada la socda plugin-kan. Kheyraad gaar ah waa laga qarin karaa hoosta API > Kheyraadka Plugin-ka."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "Furaha lama cusboonaysiin karin."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "Furayaasha firfircoon ee isticmaale hal mar haysan karo."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "per_page ama limit-ka ugu weyn ee macmiilku codsan karo."
