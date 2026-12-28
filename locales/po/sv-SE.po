@@ -1,6 +1,18 @@
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-13 18:06-0500\nPO-Revision-Date: 2026-12-26 12:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"PO-Revision-Date: 2026-12-26 12:23+0000\n"
+"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
+"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\n"
+"Language: sv-SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
@@ -89,6 +101,14 @@ msgstr "Cacti API-nyckel \"%s\" upphör %s"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Din Cacti API-nyckel \"%s\" (cacti_%s_...) upphör %s. Öppna din Cacti-profil, fliken API-nycklar, och välj Förnya för att utfärda en ersättning."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -143,6 +163,10 @@ msgstr "Resursen godkänd."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "Resursen dold från API:et."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1076,8 +1100,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "En ersättningsnyckel har utfärdats. Den gamla nyckeln fortsätter att fungera i %d dagar."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "Nyckeln kunde inte förnyas."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1090,6 +1114,10 @@ msgstr "Välj en giltig livslängd."
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "Du har redan maximalt antal aktiva nycklar."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1271,6 +1299,11 @@ msgid "All Keys"
 msgstr "Alla nycklar"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "REST API-användare"
 
@@ -1368,8 +1401,8 @@ msgid "Maximum Keys per User"
 msgstr "Maximalt antal nycklar per användare"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "Aktiva nycklar som en användare får ha samtidigt."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1446,6 +1479,12 @@ msgstr "Inbyggt stöd för insticksmoduler"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Tillhandahåll data från välkända Cacti-insticksmodul (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, med definitioner som levereras med detta plugin. Enskilda resurser kan döljas under API > Pluginresurser."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "Nyckeln kunde inte förnyas."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "Aktiva nycklar som en användare får ha samtidigt."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "Största per_page eller limit som en klient får begära."
