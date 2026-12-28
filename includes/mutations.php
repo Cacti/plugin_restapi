@@ -350,6 +350,19 @@ function restapi_device_defaults(): array {
 }
 
 /**
+ * Validate device references for both previews and saves.
+ *
+ * @param array<string,mixed> $v Device configuration.
+ *
+ * @return void
+ */
+function restapi_device_references(array $v): void {
+	restapi_write_reference('host_template', restapi_int($v['host_template_id']), 'hostTemplateId');
+	restapi_write_reference('sites', restapi_int($v['site_id']), 'siteId');
+	restapi_write_reference('poller', restapi_int($v['poller_id']), 'pollerId', false);
+}
+
+/**
  * Save a device through api_device_save().
  *
  * @param int                 $id Device id, 0 to create.
@@ -369,9 +382,7 @@ function restapi_device_save(int $id, array $v): int {
 	include_once($config['base_path'] . '/lib/snmp.php');
 	include_once($config['base_path'] . '/lib/data_query.php');
 
-	restapi_write_reference('host_template', restapi_int($v['host_template_id']), 'hostTemplateId');
-	restapi_write_reference('sites', restapi_int($v['site_id']), 'siteId');
-	restapi_write_reference('poller', restapi_int($v['poller_id']), 'pollerId', false);
+	restapi_device_references($v);
 
 	$saved = restapi_cacti_call(function () use ($id, $v): mixed {
 		$str = function (string $name) use ($v): string {

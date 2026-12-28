@@ -260,9 +260,15 @@ if (!function_exists('api_plugin_enable_hooks')) {
 	}
 }
 
+if (!function_exists('db_column_exists')) {
+	function db_column_exists($table, $column, $log = true, $db_conn = false) {
+		return $table === 'host' && $column === 'current_errors' && !empty($GLOBALS['restapi_test_errors']);
+	}
+}
+
 if (!function_exists('api_plugin_is_enabled')) {
 	function api_plugin_is_enabled($plugin) {
-		return in_array($plugin, ['restapi', 'testplugin', 'backup'], true);
+		return in_array($plugin, ['restapi', 'testplugin', 'backup'], true) || ($plugin === 'mcp' && !empty($GLOBALS['restapi_test_mcp']));
 	}
 }
 
@@ -495,6 +501,7 @@ require_once $includes . '/write.php';
 require_once $includes . '/operations.php';
 require_once $includes . '/mutations.php';
 require_once $includes . '/batch.php';
+require_once $includes . '/monitoring.php';
 require_once $includes . '/dispatch.php';
 require_once $includes . '/manifest.php';
 require_once $includes . '/cards.php';

@@ -42,4 +42,5 @@ require_once($restapi_include . '/operations.php');
 require_once($restapi_include . '/mutations.php');
 require_once($restapi_include . '/batch.php');
 require_once($restapi_include . '/router.php');
+require_once($restapi_include . '/monitoring.php');
 require_once($restapi_include . '/dispatch.php');
