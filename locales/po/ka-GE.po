@@ -1,6 +1,18 @@
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-13 18:06-0500\nPO-Revision-Date: 2026-12-15 11:18+0000\nLast-Translator: Ekaterine papava <papava.e@gtu.ge>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/restapi/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"PO-Revision-Date: 2026-12-15 11:18+0000\n"
+"Last-Translator: Ekaterine papava <papava.e@gtu.ge>\n"
+"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/restapi/ka/>\n"
+"Language: ka-GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
@@ -89,6 +101,14 @@ msgstr "Cacti-ის API გასაღებს \"%s\" ვადა გას�
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "თქვენს Cacti-ის API გასაღებს \"%s\" (cacti_%s_...) ვადა გასდის %s. ახალი გასაღების მისაღებად გახსენით თქვენი Cacti-ის პროფილი, ჩანართი API გასაღებები და აირჩიეთ განახლება."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -143,6 +163,10 @@ msgstr "რესურსი დამტკიცდა."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "რესურსი დაიმალა API-დან."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1087,8 +1111,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "გაიცა შემცვლელი გასაღები. ძველი გასაღები კიდევ %d დღე იმუშავებს."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "გასაღების განახლება ვერ მოხერხდა."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1101,6 +1125,10 @@ msgstr "აირჩიეთ სწორი მოქმედების ვ
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "უკვე გაქვთ აქტიური გასაღებების მაქსიმალური რაოდენობა."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1284,6 +1312,11 @@ msgid "All Keys"
 msgstr "ყველა გასაღები"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "REST API მომხმარებელი"
 
@@ -1383,8 +1416,8 @@ msgid "Maximum Keys per User"
 msgstr "გასაღებების მაქსიმუმი თითო მომხმარებელზე"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "აქტიური გასაღებები, რომლებიც მომხმარებელს ერთდროულად შეიძლება ჰქონდეს."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1461,6 +1494,12 @@ msgstr "დამატებების ჩაშენებული მხ�
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "ცნობილი Cacti-ის დამატებების (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap და მრავალი სხვა) მონაცემების მიწოდება, როგორც კი ისინი ჩაირთვება, ამ დამატებასთან ერთად მოწოდებული განსაზღვრებების გამოყენებით. ცალკეული რესურსების დამალვა შესაძლებელია აქ: API > დამატებების რესურსები."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "გასაღების განახლება ვერ მოხერხდა."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "აქტიური გასაღებები, რომლებიც მომხმარებელს ერთდროულად შეიძლება ჰქონდეს."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "უდიდესი per_page ან limit, რომელიც კლიენტს შეუძლია მოითხოვოს."
