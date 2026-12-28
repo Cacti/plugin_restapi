@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -100,6 +100,14 @@ msgstr "Cacti API 密钥“%s”将于 %s 过期"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "您的 Cacti API 密钥“%s”(cacti_%s_...) 将于 %s 过期。请打开您的 Cacti 个人资料中的 API 密钥选项卡，然后选择“续期”以签发替换密钥。"
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -154,6 +162,10 @@ msgstr "资源已批准。"
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "资源已从 API 中隐藏。"
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1104,8 +1116,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "已签发替换密钥。旧密钥将继续有效 %d 天。"
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "无法续期该密钥。"
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1118,6 +1130,10 @@ msgstr "请选择有效的有效期。"
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "您的活动密钥数量已达上限。"
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1301,6 +1317,11 @@ msgid "All Keys"
 msgstr "所有密钥"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "REST API 用户"
 
@@ -1402,8 +1423,8 @@ msgid "Maximum Keys per User"
 msgstr "每用户最大密钥数"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "用户可同时持有的活动密钥数。"
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1480,6 +1501,12 @@ msgstr "内置插件支持"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "一旦启用知名 Cacti 插件（Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap 等等），即使用本插件附带的定义提供其数据。可以在 API > 插件资源 下隐藏单个资源。"
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "无法续期该密钥。"
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "用户可同时持有的活动密钥数。"
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "客户端可请求的最大 per_page 或 limit。"
