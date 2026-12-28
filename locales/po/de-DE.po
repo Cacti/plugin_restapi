@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 18:06-0500\n"
+"POT-Creation-Date: 2026-12-27 07:36+0000\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: German\n"
@@ -100,6 +100,14 @@ msgstr "Cacti API-Schlüssel \"%s\" läuft am %s ab"
 msgid "Your Cacti API key \"%s\" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement."
 msgstr "Ihr Cacti API-Schlüssel \"%s\" (cacti_%s_...) läuft am %s ab. Öffnen Sie Ihr Cacti-Profil, Registerkarte API-Schlüssel, und wählen Sie Erneuern, um einen Ersatz auszustellen."
 
+#: includes/functions.php
+msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
+msgstr ""
+
+#: includes/functions.php
+msgid "The REST API is switched off, so no keys can be created."
+msgstr ""
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of API > Status."
@@ -154,6 +162,10 @@ msgstr "Ressource genehmigt."
 #: includes/page_admin.php
 msgid "Resource hidden from the API."
 msgstr "Ressource in der API ausgeblendet."
+
+#: includes/page_admin.php
+msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
+msgstr ""
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -1104,8 +1116,8 @@ msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "Ein Ersatzschlüssel wurde ausgestellt. Der alte Schlüssel funktioniert noch %d Tage."
 
 #: includes/page_keys.php
-msgid "The key could not be renewed."
-msgstr "Der Schlüssel konnte nicht erneuert werden."
+msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1118,6 +1130,10 @@ msgstr "Wählen Sie eine gültige Laufzeit."
 #: includes/page_keys.php
 msgid "You already have the maximum number of active keys."
 msgstr "Sie haben bereits die maximale Anzahl aktiver Schlüssel."
+
+#: includes/page_keys.php
+msgid "Select the resources the key may use."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1301,6 +1317,11 @@ msgid "All Keys"
 msgstr "Alle Schlüssel"
 
 #: setup.php
+#, php-format
+msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
+msgstr ""
+
+#: setup.php
 msgid "REST API User"
 msgstr "REST API-Benutzer"
 
@@ -1402,8 +1423,8 @@ msgid "Maximum Keys per User"
 msgstr "Maximale Schlüssel pro Benutzer"
 
 #: setup.php
-msgid "Active keys a user may hold at once."
-msgstr "Aktive Schlüssel, die ein Benutzer gleichzeitig besitzen darf."
+msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
+msgstr ""
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
@@ -1480,6 +1501,12 @@ msgstr "Integrierte Plugin-Unterstützung"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Die Daten bekannter Cacti-Plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap und viele mehr) bereitstellen, sobald sie aktiviert sind, mithilfe von Definitionen, die mit diesem Plugin ausgeliefert werden. Einzelne Ressourcen können unter API > Plugin-Ressourcen ausgeblendet werden."
+
+#~ msgid "The key could not be renewed."
+#~ msgstr "Der Schlüssel konnte nicht erneuert werden."
+
+#~ msgid "Active keys a user may hold at once."
+#~ msgstr "Aktive Schlüssel, die ein Benutzer gleichzeitig besitzen darf."
 
 #~ msgid "Largest per_page or limit a client may request."
 #~ msgstr "Größter per_page- oder limit-Wert, den ein Client anfordern darf."
