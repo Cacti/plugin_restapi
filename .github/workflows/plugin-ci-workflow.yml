@@ -159,7 +159,19 @@ jobs:
       matrix:
         php: ['8.2', '8.3', '8.4', '8.5', '8.6']
         os: [ubuntu-latest]
+        cacti: ['1.2.x']
         experimental: [false]
+        # Cacti develop on its oldest and newest supported PHP. These jobs
+        # block like the others: the plugin has to work on both Cacti lines.
+        include:
+          - php: '8.3'
+            os: ubuntu-latest
+            cacti: develop
+            experimental: false
+          - php: '8.6'
+            os: ubuntu-latest
+            cacti: develop
+            experimental: false
 
     services:
       mariadb:
@@ -177,7 +189,7 @@ jobs:
           --health-timeout=5s
           --health-retries=3
 
-    name: PHP ${{ matrix.php }} Integration Test on ${{ matrix.os }}
+    name: PHP ${{ matrix.php }} Integration Test on ${{ matrix.os }}${{ matrix.cacti != '1.2.x' && format(' (Cacti {0})', matrix.cacti) || '' }}
 
     steps:
     - name: Checkout Cacti
@@ -185,7 +197,7 @@ jobs:
       with:
         persist-credentials: false
         repository: Cacti/cacti
-        ref: ${{ env.CACTI }}
+        ref: ${{ matrix.cacti }}
         path: cacti
 
     - name: Checkout restapi Plugin
@@ -314,7 +326,9 @@ jobs:
         php tests/bin/check-i18n-pot.php "$BASE_REF"
 
     - name: Set expected Cacti version for unit tests
-      run: echo -n "${{ env.CACTI }}" | sudo tee ${{ github.workspace }}/cacti/plugins/restapi/tests/.cacti-version > /dev/null
+      env:
+        CACTI_BRANCH: ${{ matrix.cacti }}
+      run: echo -n "$CACTI_BRANCH" | sudo tee ${{ github.workspace }}/cacti/plugins/restapi/tests/.cacti-version > /dev/null
 
     - name: Run Pest Unit Tests
       run: |
@@ -339,7 +353,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: coverage-php${{ matrix.php }}
+        name: coverage-php${{ matrix.php }}-cacti-${{ matrix.cacti }}
         path: ${{ github.workspace }}/cacti/plugins/restapi/coverage/
         if-no-files-found: warn
 
@@ -404,6 +418,11 @@ jobs:
 
     - name: Check Cacti Logs for Errors
       if: always()
+      env:
+        # Cacti develop only: push_out_host() warns about a graph without a
+        # device, on Cacti's own pages too. Remove this once core is fixed.
+        KNOWN: >-
+          ${{ matrix.cacti == 'develop' && 'PHP WARNING: Undefined array key "poller_id" in file: [^ ]*/lib/utility\.php ' || '' }}
       run: |
         log="$GITHUB_WORKSPACE/cacti/log/cacti.log"
         if ! sudo test -f "$log"; then
@@ -411,7 +430,12 @@ jobs:
           exit 1
         fi
         status=0
-        sudo grep -E 'FATAL:|ERROR:|WARNING:' "$log" || status=$?
+        sudo grep -E 'FATAL:|ERROR:|WARNING:' "$log" > /tmp/cacti-errors.txt || status=$?
+        if [ "$status" -eq 0 ] && [ -n "$KNOWN" ]; then
+          grep -vE "$KNOWN" /tmp/cacti-errors.txt > /tmp/cacti-unexpected.txt || status=$?
+          mv /tmp/cacti-unexpected.txt /tmp/cacti-errors.txt
+        fi
+        cat /tmp/cacti-errors.txt
         case "$status" in
           0) echo "Found FATAL/ERROR/WARNING entries in Cacti log" >&2; exit 1 ;;
           1) exit 0 ;;
