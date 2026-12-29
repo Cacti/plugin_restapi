@@ -697,7 +697,7 @@ php plugins/restapi/cli/restapi.php --run-operations  # run queued long-running 
 
 * **Changes are opt-in and permissioned.** Nobody can change anything through the API without *REST API Edit*, which only the admin account holds after installation, plus Cacti's own edit permission for the object; *Allow Changes Through the API* turns every change off at once. Changes go through Cacti's own functions (`api_device_save()`, `api_tree_item_save()`, `create_complete_graph_from_template()`, ...) so they have the same effects as in the UI, and each is written to the Cacti log (`RESTAPI event=write action=... name=... user=... key=...`).
 * **Write-only secrets.** SNMP credentials can be set when creating or updating a device but are never returned.
-* **No CSRF exposure.** Cacti's CSRF check is deferred for `api.php` because API requests carry a bearer key and never a session cookie, so there is nothing for a forged cross-site request to ride on.
+* **No CSRF exposure.** `api.php` skips Cacti's CSRF check because it accepts a bearer key only, never a session cookie, so there is nothing for a forged cross-site request to ride on. The plugin's own pages keep the check.
 * **No sessions.** API requests use a no-op session handler and never create a Cacti session or cookie. A Cacti session cookie alone is rejected, so the API cannot be driven by cross-site requests.
 * **Allowlisted output.** Each resource lists its columns explicitly. Nothing is selected with `*`. Field names and SQL are checked against a sensitive-name pattern (passwords, passphrases, communities, tokens, secrets, privacy and auth protocol settings, SNMPv3 users and contexts, engine ids, database credentials, and similar). The response serializer also removes any member matching that pattern as a last line of defence.
 * **Injection safe.** Clients never supply SQL fragments. Field, operator and sort names are validated against the registry, and values are bound as prepared statement parameters.
@@ -753,7 +753,7 @@ php tests/bin/check-sql-indent.php
 pnpm install && pnpm run vendor
 ```
 
-`.github/workflows/plugin-ci-workflow.yml` runs all of the above. It lints on PHP 8.1. It installs the plugin into a real Cacti 1.2.x on PHP 8.2 to 8.6 and runs, against that install:
+`.github/workflows/plugin-ci-workflow.yml` runs all of the above. It lints on PHP 8.1. It installs the plugin into a real Cacti 1.2.x on PHP 8.2 to 8.6, and into Cacti develop on PHP 8.3 and 8.6, and runs, against each install:
 
 * the manifest and translation template checks;
 * the unit tests, requiring 100% coverage of the lines a pull request changes;

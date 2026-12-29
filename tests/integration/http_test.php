@@ -1194,3 +1194,221 @@ describe('HTTP: inventory and monitoring', function () {
 		expect(restapi_e2e('/devices/1:diagnose?name=devices/2')['status'])->toBe(400);
 	});
 });
+
+/**
+ * Send a form the way a browser does: cookies from a jar, no API key, and
+ * redirects reported rather than followed.
+ *
+ * @param CurlHandle               $browser Handle with a cookie jar.
+ * @param string                   $url     Address.
+ * @param array<string,mixed>|null $form    Form fields; null for a GET.
+ * @param array<string>            $headers Extra request header lines.
+ *
+ * @return array{status:int,location:string,body:string,json:mixed}
+ */
+function restapi_e2e_browse(CurlHandle $browser, string $url, ?array $form = null, array $headers = []): array {
+	curl_setopt_array($browser, [CURLOPT_URL => $url, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTPHEADER => $headers]);
+
+	if ($form === null) {
+		curl_setopt($browser, CURLOPT_HTTPGET, true);
+	} else {
+		curl_setopt_array($browser, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)]);
+	}
+
+	$body = (string) curl_exec($browser);
+
+	return ['status' => curl_getinfo($browser, CURLINFO_RESPONSE_CODE), 'location' => (string) curl_getinfo($browser, CURLINFO_REDIRECT_URL), 'body' => $body, 'json' => json_decode($body, true)];
+}
+
+/**
+ * The CSRF token of the first form on a page.
+ *
+ * @param string $html Page.
+ *
+ * @return string
+ */
+function restapi_e2e_csrf_token(string $html): string {
+	return preg_match('/name=[\'"]__csrf_magic[\'"] value=[\'"]([^\'"]+)[\'"]/', $html, $m) ? html_entity_decode($m[1]) : '';
+}
+
+describe('HTTP: cross-site requests', function () {
+	beforeEach(function (): void {
+		$cacti    = dirname((string) getenv('RESTAPI_E2E_BASE'), 4) . '/';
+		$name     = 'restapi-csrf-' . bin2hex(random_bytes(4));
+		$password = bin2hex(random_bytes(12));
+		$user_id  = restapi_it_user($name, 1, ['index.php', 'host.php', 'restapi.php', 'restapi_edit.php']);
+
+		db_execute_prepared("UPDATE user_auth
+			SET password = ?, must_change_password = '', login_opts = 1
+			WHERE id = ?",
+			[password_hash($password, PASSWORD_DEFAULT), $user_id]);
+
+		$browser = curl_init();
+
+		curl_setopt($browser, CURLOPT_COOKIEFILE, '');
+
+		$login = restapi_e2e_browse($browser, $cacti . 'index.php');
+
+		restapi_e2e_browse($browser, $cacti . 'index.php', ['action' => 'login', 'login_username' => $name, 'login_password' => $password, 'realm' => 'local', '__csrf_magic' => restapi_e2e_csrf_token($login['body'])]);
+
+		$this->cacti   = $cacti;
+		$this->browser = $browser;
+		$this->user_id = $user_id;
+		$this->keys    = $cacti . 'plugins/restapi/restapi.php?tab=mykeys';
+	});
+
+	afterEach(function (): void {
+		foreach (['user_auth' => 'id', 'user_auth_realm' => 'user_id', 'user_log' => 'user_id', 'plugin_restapi_keys' => 'user_id'] as $table => $column) {
+			db_execute_prepared("DELETE FROM $table WHERE $column = ?", [$this->user_id]);
+		}
+	});
+
+	it('refuses an API change from a signed-in browser without a key', function (array $headers) {
+		$name = 'forged ' . bin2hex(random_bytes(4));
+
+		// the session is live, so the refusal below is not for want of one
+		expect(restapi_e2e_browse($this->browser, $this->keys)['status'])->toBe(200);
+
+		$forged = restapi_e2e_browse($this->browser, getenv('RESTAPI_E2E_BASE') . '/sites', ['displayName' => $name], $headers);
+
+		expect([$forged['status'], restapi_e2e_reason($forged)])->toBe([401, 'API_KEY_MISSING']);
+		expect(db_fetch_cell_prepared('SELECT COUNT(*) FROM sites WHERE name = ?', [$name]))->toEqual(0);
+	})->with([
+		'form'               => [['Origin: https://attacker.example.com']],
+		'plain text'         => [['Origin: https://attacker.example.com', 'Content-Type: text/plain']],
+		'method override'    => [['Origin: https://attacker.example.com', 'X-HTTP-Method-Override: GET']],
+	]);
+
+	it('still requires Cacti\'s token on the plugin\'s own pages', function () {
+		$key  = restapi_key_create($this->user_id, 'csrf', 1, '*', '', $this->user_id);
+		$id   = is_array($key) ? $key['id'] : 0;
+		$url  = $this->cacti . 'plugins/restapi/restapi.php';
+		$form = ['action' => 'revoke', 'id' => $id];
+		$live = fn (): int => (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_restapi_keys WHERE id = ? AND revoked = \'\'', [$id]);
+
+		expect(restapi_e2e_browse($this->browser, $this->keys)['status'])->toBe(200);
+		expect($live())->toBe(1);
+
+		restapi_e2e_browse($this->browser, $url, $form, ['Origin: https://attacker.example.com']);
+
+		expect($live())->toBe(1);
+
+		// the same request with the token of the page goes through
+		$page = restapi_e2e_browse($this->browser, $this->keys);
+
+		expect(restapi_e2e_csrf_token($page['body']))->not->toBe('');
+
+		restapi_e2e_browse($this->browser, $url, $form + ['__csrf_magic' => restapi_e2e_csrf_token($page['body'])]);
+
+		expect($live())->toBe(0);
+	});
+});
+
+describe('HTTP: request methods', function () {
+	it('goes by the request line, not by an override header', function () {
+		$headers = ['X-HTTP-Method-Override' => 'POST', 'X-HTTP-Method' => 'DELETE', 'X-Method-Override' => 'PATCH'];
+
+		expect(restapi_e2e('/sites?pageSize=1', $headers)['json'])->toHaveKey('sites');
+
+		$response = restapi_e2e('/pollers', ['X-HTTP-Method-Override' => 'GET'], 'POST', []);
+
+		expect([$response['status'], restapi_e2e_reason($response)])->toBe([405, 'METHOD_NOT_ALLOWED']);
+	});
+
+	it('answers HEAD without a body and starts no session for a POST', function () {
+		$head = restapi_e2e('/version', [], 'HEAD');
+		$post = restapi_e2e('/pollers', ['Cookie' => 'Cacti=0123456789abcdef0123456789abcdef'], 'POST', []);
+
+		expect([$head['status'], $head['body']])->toBe([200, '']);
+		expect([$post['status'], restapi_e2e_reason($post)])->toBe([405, 'METHOD_NOT_ALLOWED']);
+		expect($post['headers'])->not->toHaveKey('set-cookie')->not->toHaveKey('location');
+	});
+
+	it('returns stored HTML unchanged', function () {
+		$notes   = '<html><head></head><form method="post"></form></html>';
+		$created = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e html', 'notes' => $notes]);
+		$read    = restapi_e2e('/sites/' . ($created['json']['id'] ?? 0));
+
+		restapi_e2e('/sites/' . ($created['json']['id'] ?? 0), [], 'DELETE');
+
+		expect($read['json']['notes'] ?? null)->toBe($notes);
+		expect($read['headers']['content-length'])->toBe((string) strlen($read['body']));
+	});
+});
+
+describe('HTTP: branches with the same title', function () {
+	beforeEach(function (): void {
+		$this->tree = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e titles ' . bin2hex(random_bytes(4))])['json']['id'];
+		$this->add  = fn (array $item): array => restapi_e2e('/trees/' . $this->tree . '/items', [], 'POST', $item);
+
+		// Cacti 1.3 keeps the titles below one parent apart, Cacti 1.2 does not
+		$this->unique = version_compare(CACTI_VERSION, '1.3', '>=');
+	});
+
+	afterEach(function (): void {
+		restapi_e2e('/trees/' . $this->tree, [], 'DELETE');
+	});
+
+	it('refuses a second one only where Cacti does', function () {
+		$first = ($this->add)(['title' => 'North', 'sortChildrenType' => 2]);
+
+		expect($first['status'])->toBe(200);
+
+		// the title column ignores case and trailing spaces
+		foreach (['North', 'NORTH', 'North '] as $title) {
+			$again = ($this->add)(['title' => $title, 'sortChildrenType' => 3]);
+
+			expect([$title, $again['status'], restapi_e2e_reason($again)])->toBe([$title, $this->unique ? 409 : 200, $this->unique ? 'ALREADY_EXISTS' : '']);
+		}
+
+		expect(($this->add)(['title' => ' North'])['status'])->toBe(200);
+		expect(($this->add)(['title' => 'North', 'parentId' => $first['json']['id']])['status'])->toBe(200);
+		expect(restapi_e2e('/treeItems/' . $first['json']['id'])['json']['sortChildrenType'])->toBe(2);
+		expect(restapi_e2e('/trees/' . $this->tree . '/items')['json']['totalSize'])->toBe($this->unique ? 3 : 6);
+	});
+
+	it('refuses a rename to a title in use only where Cacti does', function () {
+		$north  = ($this->add)(['title' => 'North'])['json']['id'];
+		$south  = ($this->add)(['title' => 'South'])['json']['id'];
+		$rename = fn (array $values): array => restapi_e2e('/treeItems/' . $south, [], 'PATCH', $values);
+		$taken  = $rename(['title' => 'north', 'sortChildrenType' => 3]);
+		$after  = restapi_e2e('/treeItems/' . $south)['json'];
+
+		expect([$taken['status'], restapi_e2e_reason($taken)])->toBe($this->unique ? [409, 'ALREADY_EXISTS'] : [200, '']);
+		expect([$after['title'], $after['sortChildrenType']])->toBe($this->unique ? ['South', 0] : ['north', 3]);
+
+		// its own title in another case is not a conflict, and a parent cannot be changed at all
+		expect($rename(['title' => 'SOUTH'])['status'])->toBe(200);
+		expect(restapi_e2e_reason($rename(['parentId' => $north])))->toBe('IMMUTABLE_FIELD');
+
+		// duplicates from before an upgrade stay editable
+		db_execute_prepared('UPDATE graph_tree_items SET title = ? WHERE id = ?', ['North', $south]);
+
+		expect($rename(['title' => 'North', 'sortChildrenType' => 4])['json'])->toMatchArray(['title' => 'North', 'sortChildrenType' => 4]);
+	});
+
+	it('creates one of several sent at the same moment', function () {
+		$multi = curl_multi_init();
+		$calls = [];
+
+		for ($i = 0; $i < 4; $i++) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/trees/' . $this->tree . '/items');
+
+			curl_setopt_array($call, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_POSTFIELDS => '{"title":"Same"}', CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $GLOBALS['restapi_e2e_key']]]);
+			curl_multi_add_handle($multi, $call);
+
+			$calls[] = $call;
+		}
+
+		do {
+			curl_multi_exec($multi, $running);
+			curl_multi_select($multi, 0.1);
+		} while ($running > 0);
+
+		$statuses = array_map(fn (CurlHandle $call): int => curl_getinfo($call, CURLINFO_RESPONSE_CODE), $calls);
+
+		sort($statuses);
+
+		expect($statuses)->toBe($this->unique ? [200, 409, 409, 409] : [200, 200, 200, 200]);
+	});
+});

@@ -478,6 +478,7 @@ function restapi_device_delete(int $id, array $params, array $current, array $ct
 	include_once($config['base_path'] . '/lib/api_device.php');
 	include_once($config['base_path'] . '/lib/api_data_source.php');
 	include_once($config['base_path'] . '/lib/api_graph.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	$graphs = (int) db_fetch_cell_prepared('SELECT COUNT(*)
 		FROM graph_local
@@ -884,15 +885,102 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 	// the type only decides whether Cacti requires a title, which only a branch (header) does
 	$type = $graph > 0 ? TREE_ITEM_TYPE_GRAPH : ($host > 0 || $site > 0 ? TREE_ITEM_TYPE_HOST : TREE_ITEM_TYPE_HEADER);
 
-	$id = restapi_cacti_call(function () use ($type, $tree_id, $parent, $title, $graph, $host, $site, $values): mixed {
-		return api_tree_item_save(0, $tree_id, $type, $parent, $title, $graph, $host, $site, restapi_int($values['host_grouping_type'] ?? 1), restapi_int($values['sort_children_type'] ?? 0), false);
+	$id = restapi_tree_locked($tree_id, function () use ($type, $tree_id, $parent, $title, $graph, $host, $site, $values): mixed {
+		// Cacti 1.3 answers a duplicate with the id of the existing item, Cacti 1.2 with false
+		if (restapi_tree_item_exists($tree_id, $parent, $graph, $host, $site, $title)) {
+			return false;
+		}
+
+		return restapi_cacti_call(function () use ($type, $tree_id, $parent, $title, $graph, $host, $site, $values): mixed {
+			return api_tree_item_save(0, $tree_id, $type, $parent, $title, $graph, $host, $site, restapi_int($values['host_grouping_type'] ?? 1), restapi_int($values['sort_children_type'] ?? 0), false);
+		});
 	});
 
 	if (empty($id)) {
-		throw restapi_tree_item_error($tree_id, $parent, $graph, $host, $site);
+		throw restapi_tree_item_error($tree_id, $parent, $graph, $host, $site, $title);
 	}
 
 	return restapi_int($id);
+}
+
+/**
+ * Whether Cacti keeps the titles of the branches below one parent apart, as
+ * api_tree_item_save() does since Cacti 1.3. The tree write lock came with
+ * that change. The file lib/api_tree.php must be loaded.
+ *
+ * @return bool
+ */
+function restapi_tree_titles_unique(): bool {
+	return function_exists('api_tree_acquire_write_lock');
+}
+
+/**
+ * Run a check and the change that depends on it under Cacti's write lock of
+ * the tree, which Cacti may take again inside. Cacti 1.2 has no such lock.
+ *
+ * @param int      $tree_id Tree.
+ * @param callable $fn      Check and change.
+ *
+ * @return mixed What the callable returns.
+ *
+ * @throws RestApiError When other requests keep the tree locked.
+ */
+function restapi_tree_locked(int $tree_id, callable $fn): mixed {
+	if (!function_exists('api_tree_acquire_write_lock') || !function_exists('api_tree_release_write_lock')) {
+		return $fn();
+	}
+
+	if (!api_tree_acquire_write_lock($tree_id)) {
+		restapi_request_committed(false);
+
+		throw new RestApiError(409, 'CONCURRENT_UPDATE', 'trees/' . $tree_id . ' is being changed by another request; retry', ['name' => 'trees/' . $tree_id], ['Retry-After' => '1']);
+	}
+
+	try {
+		return $fn();
+	} finally {
+		api_tree_release_write_lock($tree_id);
+	}
+}
+
+/**
+ * Whether a graph, device or site is already on a branch or, where Cacti
+ * keeps titles apart, whether the branch has another branch of that title.
+ *
+ * @param int    $tree_id Tree.
+ * @param int    $parent  Parent branch, 0 for the tree itself.
+ * @param int    $graph   Graph id, or 0.
+ * @param int    $host    Device id, or 0.
+ * @param int    $site    Site id, or 0.
+ * @param string $title   Title of a branch.
+ * @param int    $self    Item to leave out, 0 for none.
+ *
+ * @return bool
+ */
+function restapi_tree_item_exists(int $tree_id, int $parent, int $graph, int $host, int $site, string $title = '', int $self = 0): bool {
+	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
+	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
+
+	if ($item > 0) {
+		return !empty(db_fetch_cell_prepared('SELECT id
+			FROM graph_tree_items
+			WHERE `' . $column . '` = ?
+			AND parent = ?
+			AND graph_tree_id = ?',
+			[$item, $parent, $tree_id]));
+	}
+
+	// the comparison of api_tree_item_save(): the column's collation decides, and the title is not trimmed
+	return $title !== '' && restapi_tree_titles_unique() && !empty(db_fetch_cell_prepared('SELECT id
+		FROM graph_tree_items
+		WHERE graph_tree_id = ?
+		AND parent = ?
+		AND title = ?
+		AND local_graph_id = 0
+		AND host_id = 0
+		AND site_id = 0
+		AND id != ?',
+		[$tree_id, $parent, $title, $self]));
 }
 
 /**
@@ -900,32 +988,34 @@ function restapi_tree_item_create(array $values, array $ctx): int {
  * any failure to save, and only a duplicate is final. Nothing was added in
  * either case, so a failed request is not kept for retries.
  *
- * @param int $tree_id Tree.
- * @param int $parent  Parent branch, 0 for the tree itself.
- * @param int $graph   Graph id, or 0.
- * @param int $host    Device id, or 0.
- * @param int $site    Site id, or 0.
+ * @param int    $tree_id Tree.
+ * @param int    $parent  Parent branch, 0 for the tree itself.
+ * @param int    $graph   Graph id, or 0.
+ * @param int    $host    Device id, or 0.
+ * @param int    $site    Site id, or 0.
+ * @param string $title   Title of a branch.
  *
  * @return RestApiError
  */
-function restapi_tree_item_error(int $tree_id, int $parent, int $graph, int $host, int $site): RestApiError {
-	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
-	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
-
-	$exists = $item > 0 ? db_fetch_cell_prepared('SELECT id
-		FROM graph_tree_items
-		WHERE `' . $column . '` = ?
-		AND parent = ?
-		AND graph_tree_id = ?',
-		[$item, $parent, $tree_id]) : false;
-
-	if (empty($exists)) {
+function restapi_tree_item_error(int $tree_id, int $parent, int $graph, int $host, int $site, string $title = ''): RestApiError {
+	if (!restapi_tree_item_exists($tree_id, $parent, $graph, $host, $site, $title)) {
 		restapi_request_committed(false);
 
 		return new RestApiError(500, 'SAVE_FAILED', 'Cacti could not save the tree item. See the Cacti log for details.');
 	}
 
-	$e = new RestApiError(409, 'ALREADY_EXISTS', 'That graph, device or site is already on this branch');
+	return restapi_tree_item_conflict($graph + $host + $site === 0);
+}
+
+/**
+ * The answer for a tree item its branch already holds.
+ *
+ * @param bool $branch True for a branch, whose title is in use.
+ *
+ * @return RestApiError
+ */
+function restapi_tree_item_conflict(bool $branch): RestApiError {
+	$e = new RestApiError(409, 'ALREADY_EXISTS', $branch ? 'A branch with that title is already there' : 'That graph, device or site is already on this branch', [], [], $branch ? 'title' : '');
 
 	$e->canonical = 'ALREADY_EXISTS';
 
@@ -965,14 +1055,22 @@ function restapi_tree_item_update(int $id, array $values, array $current, array 
 
 	$params[] = $id;
 
-	db_execute_prepared('UPDATE graph_tree_items
-		SET ' . implode(', ', $sets) . '
-		WHERE id = ?',
-		$params);
-
 	include_once($config['base_path'] . '/lib/api_tree.php');
 
 	$tree_id = restapi_int($current['tree_id'] ?? 0);
+	$parent  = restapi_int($current['parent_id'] ?? 0);
+	$renamed = ($current['type'] ?? '') === 'branch' && array_key_exists('title', $values) && $values['title'] !== ($current['title'] ?? null) ? restapi_str($values['title']) : '';
+
+	restapi_tree_locked($tree_id, function () use ($id, $tree_id, $parent, $renamed, $sets, $params): void {
+		if (restapi_tree_item_exists($tree_id, $parent, 0, 0, 0, $renamed, $id)) {
+			throw restapi_tree_item_conflict(true);
+		}
+
+		db_execute_prepared('UPDATE graph_tree_items
+			SET ' . implode(', ', $sets) . '
+			WHERE id = ?',
+			$params);
+	});
 
 	// a new title moves the item among its siblings, a new child order reorders its children, as tree.php does
 	if (array_key_exists('title', $values) && $values['title'] !== ($current['title'] ?? null)) {
@@ -1134,6 +1232,7 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 
 	include_once($config['base_path'] . '/lib/api_graph.php');
 	include_once($config['base_path'] . '/lib/api_data_source.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	$graphs = [$id];
 
