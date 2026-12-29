@@ -957,12 +957,12 @@ function restapi_key_authenticate(string $token, string $ip): array|string {
 		return 'cidr';
 	}
 
-	$user = restapi_row(db_fetch_row_prepared('SELECT id, username, full_name, email_address, enabled
+	$user = restapi_row(db_fetch_row_prepared('SELECT id, username, full_name, email_address, enabled, locked
 		FROM user_auth
 		WHERE id = ?',
 		[$key['user_id']]));
 
-	if (!cacti_sizeof($user) || $user['enabled'] != 'on') {
+	if (!cacti_sizeof($user) || $user['enabled'] != 'on' || $user['locked'] == 'on') {
 		return 'user_disabled';
 	}
 

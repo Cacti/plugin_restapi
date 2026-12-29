@@ -266,7 +266,7 @@ The API never grants more than the Cacti UI does:
 | Check | Source | Result when it fails |
 |---|---|---|
 | Key valid, not expired, not revoked, allowed from this address | `plugin_restapi_keys` | `401` |
-| Owner enabled, not blocked, holds *REST API User* | `user_auth`, realms, Limits tab | `401` |
+| Owner enabled, not locked, not blocked, holds *REST API User* | `user_auth`, realms, Limits tab | `401` |
 | Resource realm (any of the listed realms) | `user_auth_realm`, group realms | `404` (the resource is hidden) |
 | Key scope covers the resource | key scopes | `404` |
 | Row permissions (devices, graphs, trees, sites) | `get_policies()`, `get_policy_where()`, `get_allowed_trees()`, the user's *hide disabled* setting | the row is not returned and not counted |
@@ -274,6 +274,8 @@ The API never grants more than the Cacti UI does:
 | Changes only: *Allow Changes Through the API* is on | Settings > REST API | `403` (`API_WRITES_DISABLED`) |
 | Changes only: holds *REST API Edit* (General Administration) | realms | `403` (`API_EDIT_REALM_MISSING`) |
 | Changes only: holds Cacti's edit permission for the object (Devices, Sites, Trees, Graphs) and, for trees, Cacti's per-tree authorization | realms, `cacti_authorize_resource()` | `403` (`EDIT_PERMISSION_MISSING`) |
+
+Keys of a locked account are refused like those of a disabled one, including an account Cacti locked after failed sign-ins, until the account is unlocked. Cacti's automatic unlock takes effect at the next sign-in, so an account used only through the API stays locked until its owner signs in or an administrator unlocks it.
 
 The interactive documentation and `/v1/openapi.json` use the same checks, so each user's documentation lists only what that user can call.
 
