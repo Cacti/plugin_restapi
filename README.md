@@ -275,7 +275,7 @@ The API never grants more than the Cacti UI does:
 | Changes only: holds *REST API Edit* (General Administration) | realms | `403` (`API_EDIT_REALM_MISSING`) |
 | Changes only: holds Cacti's edit permission for the object (Devices, Sites, Trees, Graphs) and, for trees, Cacti's per-tree authorization | realms, `cacti_authorize_resource()` | `403` (`EDIT_PERMISSION_MISSING`) |
 
-Keys of a locked account are refused like those of a disabled one, including an account Cacti locked after failed sign-ins, until the account is unlocked. Cacti's automatic unlock takes effect at the next sign-in, so an account used only through the API stays locked until its owner signs in or an administrator unlocks it.
+Keys of a locked account are refused like those of a disabled one, including an account Cacti locked after failed sign-ins. Once the *Auto Unlock* time of such a lock has passed, the keys work again without a sign-in; the account itself still shows as locked until its owner signs in or an administrator unlocks it. A lock set by an administrator does not expire for the API. Cacti does not record who set a lock, so the keys also stay refused when the account's failed sign-ins do not equal the current *Lock Accounts* setting, for example because the setting was changed after the lock. To stop access for certain, revoke the key or disable the account.
 
 The interactive documentation and `/v1/openapi.json` use the same checks, so each user's documentation lists only what that user can call.
 
