@@ -140,10 +140,8 @@ session_cache_limiter('');
 session_set_save_handler(new RestApiNullSession(), true);
 
 /**
- * Cacti's CSRF protection (csrf-magic) refuses any POST without a form
- * token. API requests carry a bearer key and never use a session cookie,
- * so there are no ambient credentials for a forged request to ride on;
- * Cacti's own startup runs, and then the check is deferred (not run).
+ * Startup function of csrf-magic, the CSRF library of Cacti 1.2.x: Cacti's
+ * own, and then no token is written into the output.
  *
  * @return void
  */
@@ -153,7 +151,6 @@ function restapi_csrf_startup(): void {
 	}
 
 	if (function_exists('csrf_conf')) {
-		csrf_conf('defer', true);
 		csrf_conf('rewrite', false);
 	}
 }
@@ -165,9 +162,27 @@ $GLOBALS['csrf']         = $restapi_csrf;
 unset($restapi_csrf);
 
 include_once(__DIR__ . '/includes/root.php');
+include_once(__DIR__ . '/includes/csrf.php');
 chdir(restapi_cacti_root());
 
+restapi_csrf_hide_post($_SERVER);
+
+// for when Cacti ends the request while it loads; runs before the shutdown functions Cacti registers
+register_shutdown_function(function (): void {
+	restapi_csrf_restore_post($_SERVER);
+});
+
+$restapi_ob_level = ob_get_level();
+
 include('./include/global.php');
+
+restapi_csrf_restore_post($_SERVER);
+
+// Cacti 1.3 adds an output filter that writes its CSRF token into HTML; a JSON value may contain HTML
+while (ob_get_level() > $restapi_ob_level && ob_end_clean()) {
+}
+
+unset($restapi_ob_level);
 
 // a PHP warning belongs in the log; printed before the answer it would break its JSON
 ini_set('display_errors', '0');

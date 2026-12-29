@@ -483,6 +483,7 @@ if (!function_exists('restapi_test_reset')) {
 
 $includes = dirname(__DIR__) . '/includes';
 
+require_once $includes . '/csrf.php';
 require_once $includes . '/functions.php';
 require_once $includes . '/database.php';
 require_once $includes . '/response.php';

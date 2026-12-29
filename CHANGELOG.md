@@ -5,6 +5,7 @@
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
 * feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
 * feature#56: Preview and synchronize inventory, scrape device metrics and read monitoring results from MCP (docs/MONITORING.md)
+* issue#NNN: On Cacti develop, creating objects and every other POST request works again instead of being redirected, deleting a device or graph no longer fails, adding a graph, device or site to a branch twice is refused, and HTML stored in Cacti no longer breaks a response
 * issue#54: A thold threshold that was disabled by itself is no longer reported as `enabled`, and one with a baseline alert no longer as `normal`
 * issue#54: `acknowledged` of a thold threshold was reversed: it is now false while an alert waits for someone to acknowledge it
 * issue#54: A key is no longer created with every scope when the requested scope list is empty or cannot be read; the request is refused

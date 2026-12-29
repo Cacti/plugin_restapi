@@ -80,10 +80,11 @@ it('protects the web pages with Cacti authentication', function () {
 	expect(plugin_test_read_source('restapi.php'))->toContain("include('./include/auth.php');");
 });
 
-it('refuses anything but GET, HEAD and OPTIONS before loading Cacti', function () {
-	$api = plugin_test_read_source('api.php');
+it('refuses methods the API never uses before loading Cacti', function () {
+	$api   = plugin_test_read_source('api.php');
+	$check = strpos($api, "['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS']");
 
-	expect(strpos($api, "['GET', 'HEAD', 'OPTIONS']"))->toBeLessThan(strpos($api, "include('./include/global.php');"));
+	expect($check)->toBeInt()->toBeLessThan(strpos($api, "include('./include/global.php');"));
 });
 
 it('keeps includes/functions.php self-contained for the hooks that load it alone', function () {
