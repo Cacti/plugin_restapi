@@ -478,6 +478,7 @@ function restapi_device_delete(int $id, array $params, array $current, array $ct
 	include_once($config['base_path'] . '/lib/api_device.php');
 	include_once($config['base_path'] . '/lib/api_data_source.php');
 	include_once($config['base_path'] . '/lib/api_graph.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	$graphs = (int) db_fetch_cell_prepared('SELECT COUNT(*)
 		FROM graph_local
@@ -881,6 +882,11 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 		restapi_write_visible('sites', $site, $user_id, 'siteId');
 	}
 
+	// Cacti 1.3 answers a duplicate with the id of the existing item, Cacti 1.2 with false
+	if (restapi_tree_item_exists($tree_id, $parent, $graph, $host, $site)) {
+		throw restapi_tree_item_error($tree_id, $parent, $graph, $host, $site);
+	}
+
 	// the type only decides whether Cacti requires a title, which only a branch (header) does
 	$type = $graph > 0 ? TREE_ITEM_TYPE_GRAPH : ($host > 0 || $site > 0 ? TREE_ITEM_TYPE_HOST : TREE_ITEM_TYPE_HEADER);
 
@@ -893,6 +899,29 @@ function restapi_tree_item_create(array $values, array $ctx): int {
 	}
 
 	return restapi_int($id);
+}
+
+/**
+ * Whether a graph, device or site is already on a branch.
+ *
+ * @param int $tree_id Tree.
+ * @param int $parent  Parent branch, 0 for the tree itself.
+ * @param int $graph   Graph id, or 0.
+ * @param int $host    Device id, or 0.
+ * @param int $site    Site id, or 0.
+ *
+ * @return bool False for a branch, which holds none of them.
+ */
+function restapi_tree_item_exists(int $tree_id, int $parent, int $graph, int $host, int $site): bool {
+	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
+	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
+
+	return $item > 0 && !empty(db_fetch_cell_prepared('SELECT id
+		FROM graph_tree_items
+		WHERE `' . $column . '` = ?
+		AND parent = ?
+		AND graph_tree_id = ?',
+		[$item, $parent, $tree_id]));
 }
 
 /**
@@ -909,17 +938,7 @@ function restapi_tree_item_create(array $values, array $ctx): int {
  * @return RestApiError
  */
 function restapi_tree_item_error(int $tree_id, int $parent, int $graph, int $host, int $site): RestApiError {
-	$column = $graph > 0 ? 'local_graph_id' : ($site > 0 ? 'site_id' : 'host_id');
-	$item   = $graph > 0 ? $graph : ($site > 0 ? $site : $host);
-
-	$exists = $item > 0 ? db_fetch_cell_prepared('SELECT id
-		FROM graph_tree_items
-		WHERE `' . $column . '` = ?
-		AND parent = ?
-		AND graph_tree_id = ?',
-		[$item, $parent, $tree_id]) : false;
-
-	if (empty($exists)) {
+	if (!restapi_tree_item_exists($tree_id, $parent, $graph, $host, $site)) {
 		restapi_request_committed(false);
 
 		return new RestApiError(500, 'SAVE_FAILED', 'Cacti could not save the tree item. See the Cacti log for details.');
@@ -1134,6 +1153,7 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 
 	include_once($config['base_path'] . '/lib/api_graph.php');
 	include_once($config['base_path'] . '/lib/api_data_source.php');
+	include_once($config['base_path'] . '/lib/utility.php');
 
 	$graphs = [$id];
 

@@ -105,7 +105,13 @@ describe('row permissions', function () {
 		$core = $match[0];
 
 		// the fragments must still be there as Cacti writes them, and none may be left once they are removed
-		expect($core)->toContain('(gt.enabled="on") AND ')->toContain("WHERE enabled='on'");
+		expect($core)->toContain('(gt.enabled="on") AND ');
+
+		// only Cacti 1.2.x has a second query, for installs without authentication
+		if (version_compare($GLOBALS['config']['cacti_version'], '1.3', '<')) {
+			expect($core)->toContain("WHERE enabled='on'");
+		}
+
 		expect(preg_match_all('/(?<!uag\.)\benabled\s*=\s*[\'"]on/', $core))->toBeGreaterThan(0);
 		expect(preg_match_all('/(?<!uag\.)\benabled\s*=\s*[\'"]on/', restapi_acl_tree_unpublished($core)))->toBe(0);
 	});
