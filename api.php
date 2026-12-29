@@ -141,7 +141,10 @@ session_set_save_handler(new RestApiNullSession(), true);
 
 /**
  * Startup function of csrf-magic, the CSRF library of Cacti 1.2.x: Cacti's
- * own, and then no token is written into the output.
+ * own, and then no check and no token in the output. The method gets its
+ * name back here, so what Cacti logs from now on names the real one. Before
+ * this point, and on Cacti 1.3 until it has loaded, a log entry about a
+ * refused request value can say RESTAPI_POST.
  *
  * @return void
  */
@@ -151,7 +154,9 @@ function restapi_csrf_startup(): void {
 	}
 
 	if (function_exists('csrf_conf')) {
+		csrf_conf('defer', true);
 		csrf_conf('rewrite', false);
+		restapi_csrf_restore_post($_SERVER);
 	}
 }
 
@@ -178,7 +183,8 @@ include('./include/global.php');
 
 restapi_csrf_restore_post($_SERVER);
 
-// Cacti 1.3 adds an output filter that writes its CSRF token into HTML; a JSON value may contain HTML
+// Drop every output buffer opened while Cacti loaded, by Cacti or a plugin, with what it holds. Cacti 1.3
+// opens one that writes its CSRF token into HTML, and a JSON value may contain HTML.
 while (ob_get_level() > $restapi_ob_level && ob_end_clean()) {
 }
 

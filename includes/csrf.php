@@ -28,9 +28,10 @@
  *
  * While include/global.php loads, Cacti refuses every POST that carries no
  * form token, and an API client has none to send. Cacti 1.2.x (csrf-magic)
- * has a setting that skips the check; Cacti 1.3 does not. Both check only
- * a request whose method is exactly POST, so api.php gives a POST another
- * name while Cacti loads.
+ * has a setting that skips the check, which api.php uses; Cacti 1.3 does
+ * not. Both check only a request whose method is exactly POST, so api.php
+ * gives a POST another name while Cacti loads, on 1.2.x until csrf-magic
+ * has read that setting.
  *
  * This is for api.php alone. It accepts a bearer key and nothing else, never
  * a session or another cookie, so a forged request from a browser has no

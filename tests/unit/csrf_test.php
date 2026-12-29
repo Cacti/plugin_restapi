@@ -115,6 +115,15 @@ describe('the request method while Cacti loads', function () {
 		expect(restapi_run_front_controller('RESTAPI_POST', ''))->toContain('METHOD_NOT_ALLOWED')->not->toContain('loading:');
 	});
 
+	it('gives it back as soon as csrf-magic starts, with the check deferred', function () {
+		$global = "function csrf_startup() { print 'startup;'; }\n"
+			. "function csrf_conf(\$key, \$value) { print \$key . '=' . var_export(\$value, true) . ';'; }\n"
+			. "\$GLOBALS['csrf']['startup']();\n"
+			. "print 'later:' . \$_SERVER['REQUEST_METHOD'] . ';';";
+
+		expect(restapi_run_front_controller('POST', $global))->toBe('loading:RESTAPI_POST;startup;defer=true;rewrite=false;later:POST;serving:POST;');
+	});
+
 	it('takes off the output filter Cacti adds for its web pages', function () {
 		$global = "ob_start(fn (\$buffer) => str_replace('serving', 'rewritten', \$buffer));";
 
