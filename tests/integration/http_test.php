@@ -1335,3 +1335,80 @@ describe('HTTP: request methods', function () {
 		expect($read['headers']['content-length'])->toBe((string) strlen($read['body']));
 	});
 });
+
+describe('HTTP: branches with the same title', function () {
+	beforeEach(function (): void {
+		$this->tree = restapi_e2e('/trees', [], 'POST', ['displayName' => 'e2e titles ' . bin2hex(random_bytes(4))])['json']['id'];
+		$this->add  = fn (array $item): array => restapi_e2e('/trees/' . $this->tree . '/items', [], 'POST', $item);
+
+		// Cacti 1.3 keeps the titles below one parent apart, Cacti 1.2 does not
+		$this->unique = version_compare(CACTI_VERSION, '1.3', '>=');
+	});
+
+	afterEach(function (): void {
+		restapi_e2e('/trees/' . $this->tree, [], 'DELETE');
+	});
+
+	it('refuses a second one only where Cacti does', function () {
+		$first = ($this->add)(['title' => 'North', 'sortChildrenType' => 2]);
+
+		expect($first['status'])->toBe(200);
+
+		// the title column ignores case and trailing spaces
+		foreach (['North', 'NORTH', 'North '] as $title) {
+			$again = ($this->add)(['title' => $title, 'sortChildrenType' => 3]);
+
+			expect([$title, $again['status'], restapi_e2e_reason($again)])->toBe([$title, $this->unique ? 409 : 200, $this->unique ? 'ALREADY_EXISTS' : '']);
+		}
+
+		expect(($this->add)(['title' => ' North'])['status'])->toBe(200);
+		expect(($this->add)(['title' => 'North', 'parentId' => $first['json']['id']])['status'])->toBe(200);
+		expect(restapi_e2e('/treeItems/' . $first['json']['id'])['json']['sortChildrenType'])->toBe(2);
+		expect(restapi_e2e('/trees/' . $this->tree . '/items')['json']['totalSize'])->toBe($this->unique ? 3 : 6);
+	});
+
+	it('refuses a rename to a title in use only where Cacti does', function () {
+		$north  = ($this->add)(['title' => 'North'])['json']['id'];
+		$south  = ($this->add)(['title' => 'South'])['json']['id'];
+		$rename = fn (array $values): array => restapi_e2e('/treeItems/' . $south, [], 'PATCH', $values);
+		$taken  = $rename(['title' => 'north', 'sortChildrenType' => 3]);
+		$after  = restapi_e2e('/treeItems/' . $south)['json'];
+
+		expect([$taken['status'], restapi_e2e_reason($taken)])->toBe($this->unique ? [409, 'ALREADY_EXISTS'] : [200, '']);
+		expect([$after['title'], $after['sortChildrenType']])->toBe($this->unique ? ['South', 0] : ['north', 3]);
+
+		// its own title in another case is not a conflict, and a parent cannot be changed at all
+		expect($rename(['title' => 'SOUTH'])['status'])->toBe(200);
+		expect(restapi_e2e_reason($rename(['parentId' => $north])))->toBe('IMMUTABLE_FIELD');
+
+		// duplicates from before an upgrade stay editable
+		db_execute_prepared('UPDATE graph_tree_items SET title = ? WHERE id = ?', ['North', $south]);
+
+		expect($rename(['title' => 'North', 'sortChildrenType' => 4])['json'])->toMatchArray(['title' => 'North', 'sortChildrenType' => 4]);
+	});
+
+	it('creates one of several sent at the same moment', function () {
+		$multi = curl_multi_init();
+		$calls = [];
+
+		for ($i = 0; $i < 4; $i++) {
+			$call = curl_init(getenv('RESTAPI_E2E_BASE') . '/trees/' . $this->tree . '/items');
+
+			curl_setopt_array($call, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_POSTFIELDS => '{"title":"Same"}', CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $GLOBALS['restapi_e2e_key']]]);
+			curl_multi_add_handle($multi, $call);
+
+			$calls[] = $call;
+		}
+
+		do {
+			curl_multi_exec($multi, $running);
+			curl_multi_select($multi, 0.1);
+		} while ($running > 0);
+
+		$statuses = array_map(fn (CurlHandle $call): int => curl_getinfo($call, CURLINFO_RESPONSE_CODE), $calls);
+
+		sort($statuses);
+
+		expect($statuses)->toBe($this->unique ? [200, 409, 409, 409] : [200, 200, 200, 200]);
+	});
+});
