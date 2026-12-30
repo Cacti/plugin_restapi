@@ -135,7 +135,7 @@ function restapi_auth_error(string $reason): RestApiError {
 		'expired'       => ['API_KEY_EXPIRED', 'The API key has expired'],
 		'revoked'       => ['API_KEY_REVOKED', 'The API key has been revoked'],
 		'cidr'          => ['API_KEY_ADDRESS_DENIED', 'The API key may not be used from this address'],
-		'user_disabled' => ['ACCOUNT_DISABLED', 'The account that owns this key is disabled'],
+		'user_disabled' => ['ACCOUNT_DISABLED', 'The account that owns this key is disabled or locked'],
 		'blocked'       => ['ACCOUNT_BLOCKED', 'API access for this account is blocked by the administrator'],
 		'no_realm'      => ['API_REALM_MISSING', 'The account that owns this key does not have API Access'],
 		'unconfigured'  => ['API_NOT_CONFIGURED', 'The REST API is not configured'],

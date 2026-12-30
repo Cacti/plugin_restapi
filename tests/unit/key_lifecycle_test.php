@@ -37,7 +37,14 @@ afterEach(function (): void {
  */
 function key_lifecycle_db(array $key, array $user): void {
 	$GLOBALS['restapi_test_db']['row'] = function (string $sql) use ($key, $user): array {
-		return str_contains($sql, 'FROM user_auth') ? $user : $key;
+		if (!str_contains($sql, 'FROM user_auth')) {
+			return $key;
+		}
+
+		// like the database, answer only with the columns the query asked for
+		preg_match('/SELECT (.+?)\s+FROM/s', $sql, $match);
+
+		return array_intersect_key($user, array_flip(array_map('trim', explode(',', $match[1]))));
 	};
 
 	$GLOBALS['restapi_test_db']['cell'] = function (string $sql): string {
@@ -64,7 +71,7 @@ describe('key authentication', function () {
 	it('accepts a valid key of an enabled user with API access', function () {
 		$new   = restapi_key_generate();
 		$key   = ['id' => 5, 'user_id' => 3, 'pepper_id' => 1, 'secret_hash' => restapi_key_hash($new['secret'], (string) restapi_pepper(1)), 'allowed_cidrs' => '', 'revoked' => '', 'expires' => null, 'grace_until' => null];
-		$user  = ['id' => 3, 'username' => 'api', 'enabled' => 'on'];
+		$user  = ['id' => 3, 'username' => 'api', 'enabled' => 'on', 'locked' => ''];
 
 		key_lifecycle_db($key, $user);
 
@@ -87,6 +94,67 @@ describe('key authentication', function () {
 		key_lifecycle_db(['allowed_cidrs' => '10.0.0.0/8'] + $key, ['id' => 3, 'enabled' => 'on']);
 		expect(restapi_key_authenticate($new['token'], '192.0.2.1'))->toBe('cidr');
 	});
+
+	it('refuses a locked user like a disabled one and accepts the user again once unlocked', function () {
+		$new = restapi_key_generate();
+		$key = ['id' => 5, 'user_id' => 3, 'pepper_id' => 1, 'secret_hash' => restapi_key_hash($new['secret'], (string) restapi_pepper(1)), 'allowed_cidrs' => '', 'revoked' => '', 'expires' => null, 'grace_until' => null];
+
+		key_lifecycle_db($key, ['id' => 3, 'username' => 'api', 'enabled' => 'on', 'locked' => 'on', 'failed_attempts' => '0', 'lastfail' => '0']);
+		expect(restapi_key_authenticate($new['token'], '192.0.2.1'))->toBe('user_disabled');
+
+		key_lifecycle_db($key, ['id' => 3, 'username' => 'api', 'enabled' => '', 'locked' => '']);
+		expect(restapi_key_authenticate($new['token'], '192.0.2.1'))->toBe('user_disabled');
+
+		key_lifecycle_db($key, ['id' => 3, 'username' => 'api', 'enabled' => 'on', 'locked' => '']);
+		expect(restapi_key_authenticate($new['token'], '192.0.2.1'))->toBeArray();
+	});
+
+	it('accepts the owner of a key again once a lock from failed sign-ins has expired', function (array $account, array $settings, bool $accepted) {
+		$new = restapi_key_generate();
+		$key = ['id' => 5, 'user_id' => 3, 'pepper_id' => 1, 'secret_hash' => restapi_key_hash($new['secret'], (string) restapi_pepper(1)), 'allowed_cidrs' => '', 'revoked' => '', 'expires' => null, 'grace_until' => null];
+
+		// seconds since the last failed sign-in, or null when none is on record
+		$account['lastfail'] = $account['lastfail'] === null ? 0 : time() - $account['lastfail'];
+
+		$GLOBALS['restapi_test_settings'] = $settings + ['secpass_lockfailed' => '3', 'secpass_unlocktime' => '10'];
+		key_lifecycle_db($key, $account + ['id' => 3, 'username' => 'api', 'enabled' => 'on', 'locked' => 'on', 'failed_attempts' => '3']);
+
+		$result = restapi_key_authenticate($new['token'], '192.0.2.1');
+
+		expect(is_array($result) ? 'accepted' : $result)->toBe($accepted ? 'accepted' : 'user_disabled');
+
+		// the account itself stays as it is: only a sign-in or an administrator unlocks it
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('UPDATE');
+	})->with([
+		'unlock time passed'                      => [['lastfail' => 660], [], true],
+		'unlock time not reached'                 => [['lastfail' => 540], [], false],
+		'last failure in the future'              => [['lastfail' => -86400], [], false],
+		'unlock time above one day, day passed'   => [['lastfail' => 86460], ['secpass_unlocktime' => '99999'], true],
+		'unlock time above one day, not passed'   => [['lastfail' => 86340], ['secpass_unlocktime' => '99999'], false],
+		'automatic unlock disabled'               => [['lastfail' => 660], ['secpass_unlocktime' => '0'], false],
+		'account locking disabled'                => [['lastfail' => 660, 'failed_attempts' => '0'], ['secpass_lockfailed' => '0'], false],
+		'settings missing'                        => [['lastfail' => 660, 'failed_attempts' => '0'], ['secpass_lockfailed' => '', 'secpass_unlocktime' => ''], false],
+		'administrator, no failure'               => [['lastfail' => null, 'failed_attempts' => '0'], [], false],
+		'administrator, count reached, no time'   => [['lastfail' => null], [], false],
+		'administrator, after a few failures'     => [['lastfail' => 660, 'failed_attempts' => '2'], [], false],
+		'more failures than the limit'            => [['lastfail' => 660, 'failed_attempts' => '4'], [], false],
+		'disabled account'                        => [['lastfail' => 660, 'enabled' => ''], [], false],
+	]);
+
+	it('reports a wrong secret, a revoked key or a denied address before it looks at the lock', function (array $change, string $reason) {
+		$new = restapi_key_generate();
+		$key = ['id' => 5, 'user_id' => 3, 'pepper_id' => 1, 'secret_hash' => restapi_key_hash($new['secret'], (string) restapi_pepper(1)), 'allowed_cidrs' => '', 'revoked' => '', 'expires' => null, 'grace_until' => null];
+
+		$GLOBALS['restapi_test_settings'] = ['secpass_lockfailed' => '3', 'secpass_unlocktime' => '10'];
+		key_lifecycle_db($change + $key, ['id' => 3, 'username' => 'api', 'enabled' => 'on', 'locked' => 'on', 'failed_attempts' => '3', 'lastfail' => time() - 660]);
+
+		expect(restapi_key_authenticate($new['token'], '192.0.2.1'))->toBe($reason);
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('user_auth')->not->toContain('UPDATE');
+	})->with([
+		'wrong secret'   => [['secret_hash' => str_repeat('0', 64)], 'invalid'],
+		'revoked'        => [['revoked' => 'on'], 'revoked'],
+		'denied address' => [['allowed_cidrs' => '10.0.0.0/8'], 'cidr'],
+	]);
 
 	it('reports an unknown prefix as invalid without revealing it', function () {
 		key_lifecycle_db([], []);
