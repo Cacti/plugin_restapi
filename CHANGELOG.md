@@ -33,8 +33,6 @@
 * issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables
 * issue#49: API > Plugin Resources lists resources awaiting approval even when the API looked up the approved ones earlier in the same request
 * issue#58: Refuse the API keys of a locked account, including one locked by failed sign-ins, as those of a disabled account are, until the *Auto Unlock* time of a lock from failed sign-ins has passed
-* issue#66: Updating a device through the API keeps its SNMP retries and SNMP options on Cacti versions that have them
-* issue#66: An API key expiry reminder that could not be sent is tried again on the next maintenance run
 
 --- 1.3.2 ---
 
