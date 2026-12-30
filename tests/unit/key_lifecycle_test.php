@@ -293,6 +293,18 @@ describe('expiry reminders', function () {
 	});
 });
 
+describe('device settings the API does not offer', function () {
+	it('are passed on with their stored values when the save function takes them', function (Closure $save, int $id, array $expected) {
+		$GLOBALS['restapi_test_db']['row'] = ['id' => '7', 'snmp_retries' => '6', 'snmp_options' => '2', 'bulk_walk_size' => '10'];
+
+		expect(restapi_device_kept($id, $save))->toBe($expected);
+	})->with([
+		'newer Cacti'  => [fn (int $id, int $bulk_walk_size = -1, int $snmp_options = 0, int $snmp_retries = 3): int => $id, 7, ['snmp_options' => 2, 'snmp_retries' => 6]],
+		'older Cacti'  => [fn (int $id, int $bulk_walk_size = -1): int => $id, 7, []],
+		'a new device' => [fn (int $id, int $snmp_options = 0, int $snmp_retries = 3): int => $id, 0, []],
+	]);
+});
+
 describe('scopes of a key made through the API', function () {
 	it('refuses a scope list it cannot read before anything is stored', function () {
 		$GLOBALS['restapi_test_db']['cell'] = '0';

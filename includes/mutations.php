@@ -363,6 +363,39 @@ function restapi_device_references(array $v): void {
 }
 
 /**
+ * Stored values of the device settings the API does not offer and that newer
+ * versions of api_device_save() take, by parameter name. The function resets
+ * a setting it is not given to its default.
+ *
+ * @param int      $id   Device id, 0 for a new device.
+ * @param callable $save The save function.
+ *
+ * @return array<string,int>
+ */
+function restapi_device_kept(int $id, callable $save): array {
+	$kept = [];
+
+	if ($id <= 0) {
+		return $kept;
+	}
+
+	$row = restapi_row(db_fetch_row_prepared('SELECT *
+		FROM host
+		WHERE id = ?',
+		[$id]));
+
+	foreach ((new ReflectionFunction(Closure::fromCallable($save)))->getParameters() as $param) {
+		$name = $param->getName();
+
+		if (in_array($name, ['snmp_options', 'snmp_retries'], true) && isset($row[$name])) {
+			$kept[$name] = restapi_int($row[$name]);
+		}
+	}
+
+	return $kept;
+}
+
+/**
  * Save a device through api_device_save().
  *
  * @param int                 $id Device id, 0 to create.
@@ -404,7 +437,7 @@ function restapi_device_save(int $id, array $v): int {
 			$str('snmp_priv_passphrase'),
 			$str('snmp_priv_protocol'), // @phpstan-ignore argument.type
 			$str('snmp_context'), $str('snmp_engine_id'),
-			$int('max_oids'), $int('device_threads'), $int('poller_id'), $int('site_id'), $str('external_id'), $str('location'), $int('bulk_walk_size'));
+			$int('max_oids'), $int('device_threads'), $int('poller_id'), $int('site_id'), $str('external_id'), $str('location'), $int('bulk_walk_size'), ...restapi_device_kept($id, 'api_device_save'));
 	});
 
 	if (empty($saved) || !is_numeric($saved)) {
