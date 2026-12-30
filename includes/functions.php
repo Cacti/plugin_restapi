@@ -871,6 +871,11 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = '', bool $ret
 	$done = [];
 	$ok   = true;
 
+	// the replacement may have been renewed and revoked since; ids only grow, so this ends
+	while (isset($keys[$next]) && !empty($keys[$next]['revoked']) && (int) $keys[$next]['rotated_to'] > $next) {
+		$next = (int) $keys[$next]['rotated_to'];
+	}
+
 	if ($retire && isset($keys[$next]) && empty($keys[$next]['revoked'])) {
 		$ok   = restapi_keys_hand_over($key_id, $next);
 		$tree = [$key_id];

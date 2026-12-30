@@ -462,19 +462,23 @@ describe('key revocation', function () {
 		'commit'      => ['restapi_test_commit_ok', [['begin'], ['commit']]],
 	]);
 
-	it('ends a grace period, handing the keys created with the old key to a replacement that works', function (string $state, array $expected, bool $handed) use ($revoked) {
+	it('ends a grace period, handing the keys created with the old key to a replacement that works', function (array $rows, array $expected, ?int $heir) use ($revoked) {
 		$GLOBALS['restapi_test_db']['cell']  = '3';
-		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql) use ($state): array {
-			return str_contains($sql, 'grace_until < NOW()') ? [['id' => '9']] : (str_contains($sql, 'FOR UPDATE') ? key_lifecycle_rows([9 => ['rotated_to' => '14'], 10 => ['created_by_key' => '9'], 14 => ['revoked' => $state]]) : []);
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql) use ($rows): array {
+			return str_contains($sql, 'grace_until < NOW()') ? [['id' => '9']] : (str_contains($sql, 'FOR UPDATE') ? key_lifecycle_rows([9 => ['rotated_to' => '14'], 10 => ['created_by_key' => '9']] + $rows) : []);
 		};
 
 		restapi_maintenance(true);
 
 		expect($revoked())->toBe($expected);
-		expect(str_contains(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)), 'SET created_by_key = ?'))->toBe($handed);
+
+		$handed = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $call): bool => str_contains($call[0], 'SET created_by_key = ?')));
+
+		expect(array_column($handed, 1))->toBe($heir === null ? [] : [[$heir, 9]]);
 	})->with([
-		'works'   => ['', [9 => 'renewed, grace period ended'], true],
-		'revoked' => ['on', [9 => 'renewed, grace period ended', 10 => 'revoked with key 9'], false],
+		'works'         => [[14 => []], [9 => 'renewed, grace period ended'], 14],
+		'renewed again' => [[14 => ['revoked' => 'on', 'rotated_to' => '15'], 15 => []], [9 => 'renewed, grace period ended'], 15],
+		'revoked'       => [[14 => ['revoked' => 'on']], [9 => 'renewed, grace period ended', 10 => 'revoked with key 9'], null],
 	]);
 
 	it('revokes a key once and logs it', function () {
