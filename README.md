@@ -110,7 +110,7 @@ To see what it looks like, take [a tour of the API tab](#a-tour-of-the-api-tab).
 4. Grant the **REST API User** realm (under *Normal User* in the user's permissions) to every user or group that should use the API. Grant **REST API Admin** (under *System Administration*) to administrators. The admin account receives both on install.
 5. Review **Console > Configuration > Settings > REST API**. HTTPS is required by default.
 
-Upgrades: replace the plugin files and **keep `config.php`**. It is not part of the release and losing it invalidates every key. Schema changes are applied automatically when the version in `INFO` changes.
+Upgrades: replace the plugin files and **keep `config.php`**. It is not part of the release and losing it invalidates every key. Schema changes are applied automatically when someone next opens the Console, Plugins or a REST API page. Until then keys can be used, revoked, renewed and created on the web pages, but not created through the API (`UPGRADE_PENDING`). The database user of Cacti needs the `ALTER` and `INDEX` privileges.
 
 ## The pepper file: config.php
 

@@ -1318,6 +1318,12 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		throw $e;
 	}
 
+	if ($key === false && !db_column_exists('plugin_restapi_keys', 'created_by_key')) {
+		restapi_request_committed(false);
+
+		throw new RestApiError(503, 'UPGRADE_PENDING', 'Keys cannot be created through the API until the plugin tables are updated. An administrator has to open the Cacti Console once; the Cacti log shows any error.');
+	}
+
 	if ($key === false) {
 		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be created. See the Cacti log for details.');
 	}

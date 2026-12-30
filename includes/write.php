@@ -626,7 +626,7 @@ function restapi_key_replace_locked(int $key_id, int $by): array|false {
 		$ok = db_execute_prepared('UPDATE plugin_restapi_keys
 			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
 			WHERE id = ?',
-			[$new['id'], $by, 'renewed', $key_id]) && restapi_keys_hand_over($key_id, $new['id']);
+			[$new['id'], $by, 'renewed', $key_id]) && (!array_key_exists('created_by_key', $old) || restapi_keys_hand_over($key_id, $new['id']));
 	}
 
 	return $ok ? $new : false;

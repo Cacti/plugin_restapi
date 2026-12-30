@@ -2,7 +2,7 @@
 
 --- develop ---
 
-* security#64: Revoking a key also revokes the keys created with it through the API, and the log names the key that created a key; keys created before this version have no such record, so review them under All Keys and revoke them one by one where needed
+* security#64: Revoking a key also revokes the keys created with it through the API, and the log names the key that created a key; keys created before this version have no such record, so review them under All Keys and revoke them one by one where needed; open the Console once after replacing the files so that the tables are updated, and until then keys cannot be created through the API
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
 * feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
 * feature#56: Preview and synchronize inventory, scrape device metrics and read monitoring results from MCP (docs/MONITORING.md)

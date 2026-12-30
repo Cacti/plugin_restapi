@@ -453,6 +453,32 @@ describe('keys created by a key', function () {
 		expect(($this->live)($renewed, $child))->toBe([false, false]);
 	});
 
+	it('and the keys of 1.3.2 can be managed before the tables are updated, and the next page load updates them', function () {
+		$other = restapi_key_create($this->user, 'other', 30, '*', '', $this->user)['id'];
+		$code  = 'chdir(' . var_export($GLOBALS['config']['base_path'], true) . '); require "include/cli_check.php"; require_once "plugins/restapi/setup.php"; require_once "plugins/restapi/includes/loader.php";
+			$user = ' . $this->user . '; $key = ' . $this->root . '; $out = [];
+			$out[] = restapi_key_create($user, "web", 1, "*", "", $user) !== false;
+			$out[] = restapi_key_rotate(' . $other . ', $user) !== false;
+			try { restapi_key_create_api(["display_name" => "api"], ["user_id" => $user, "key_id" => $key, "scopes" => "*"]); } catch (RestApiError $e) { $out[] = $e->reason; }
+			$out[] = restapi_key_revoke($key, $user);
+			print json_encode($out);';
+		$check = 'chdir(' . var_export($GLOBALS['config']['base_path'], true) . '); require "include/cli_check.php"; require_once "plugins/restapi/setup.php"; $_SERVER["PHP_SELF"] = "/cacti/index.php"; restapi_check_upgrade();';
+		$run   = fn (string $code): string => (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -d xdebug.mode=off -r ' . escapeshellarg($code));
+		$found = fn (): int => cacti_sizeof(db_fetch_assoc("SHOW COLUMNS FROM plugin_restapi_keys LIKE 'created_by_key'"));
+
+		db_execute('ALTER TABLE plugin_restapi_keys DROP INDEX created_by_key, DROP COLUMN created_by_key');
+
+		try {
+			expect(json_decode($run($code), true))->toBe([true, true, 'UPGRADE_PENDING', true]);
+			expect($found())->toBe(0);
+		} finally {
+			$run($check);
+		}
+
+		expect($found())->toBe(1);
+		expect(($this->live)($this->root, $other))->toBe([false, true]);
+	});
+
 	it('stay reachable from a key that expired long ago while they are in use', function () {
 		$child   = ($this->make)($this->root);
 		$renewed = restapi_key_rotate(($this->make)($child), $this->user)['id'];

@@ -634,6 +634,8 @@ function restapi_cidrs_within(string $cidrs, string $outer): bool {
  * Lock the keys of a user until the current transaction ends, so that a key
  * is not issued by another key while that one is being revoked. Revoking,
  * renewing and issuing start with this one query and so lock in the same order.
+ * It names no columns: until the tables are updated created_by_key is missing,
+ * and a key must be revocable then too.
  *
  * @param int $user_id Owner.
  *
@@ -642,7 +644,7 @@ function restapi_cidrs_within(string $cidrs, string $outer): bool {
 function restapi_keys_lock(int $user_id): array|false {
 	$keys = [];
 
-	$rows = db_fetch_assoc_prepared('SELECT id, created_by_key, rotated_to, revoked
+	$rows = db_fetch_assoc_prepared('SELECT *
 		FROM plugin_restapi_keys
 		WHERE user_id = ?
 		FOR UPDATE',
@@ -672,7 +674,7 @@ function restapi_key_tree(array $keys, int $key_id): array {
 
 	for ($i = 0; isset($tree[$i]); $i++) {
 		foreach ($keys as $id => $key) {
-			if ((int) $key['created_by_key'] === $tree[$i] && !in_array($id, $tree, true)) {
+			if ((int) ($key['created_by_key'] ?? 0) === $tree[$i] && !in_array($id, $tree, true)) {
 				$tree[] = $id;
 			}
 		}
@@ -703,7 +705,16 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 		}
 
 		$keys = restapi_keys_lock($user_id);
-		$new  = isset($keys[$created_by_key]) && empty($keys[$created_by_key]['revoked'])
+
+		if (isset($keys[$created_by_key]) && !array_key_exists('created_by_key', $keys[$created_by_key])) {
+			db_rollback_transaction();
+
+			cacti_log('ERROR: RESTAPI cannot create a key through the API: plugin_restapi_keys has no created_by_key column. Open the Console or REST API page to update the tables; the database user of Cacti needs the ALTER and INDEX privileges for it.', false, 'RESTAPI');
+
+			return false;
+		}
+
+		$new = isset($keys[$created_by_key]) && empty($keys[$created_by_key]['revoked'])
 			? restapi_key_store($user_id, $name, $days, $scopes, $cidrs, $created_by, 0, $expires_max, $created_by_key)
 			: false;
 
@@ -789,11 +800,15 @@ function restapi_key_store(int $user_id, string $name, int $days, string $scopes
 	}
 
 	$params[] = $rotated_from;
-	$params[] = $created_by_key;
+
+	// a user's key leaves the column out, as it is missing until the tables are updated
+	if ($created_by_key > 0) {
+		$params[] = $created_by_key;
+	}
 
 	$stored = db_execute_prepared('INSERT INTO plugin_restapi_keys
-		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from, created_by_key)
-		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?, ?)',
+		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from' . ($created_by_key > 0 ? ', created_by_key' : '') . ')
+		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?' . ($created_by_key > 0 ? ', ?' : '') . ')',
 		$params);
 
 	$id = $stored ? (int) db_fetch_insert_id() : 0;
@@ -877,7 +892,7 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = '', bool $ret
 	}
 
 	if ($retire && isset($keys[$next]) && empty($keys[$next]['revoked'])) {
-		$ok   = restapi_keys_hand_over($key_id, $next);
+		$ok   = !array_key_exists('created_by_key', $keys[$key_id]) || restapi_keys_hand_over($key_id, $next);
 		$tree = [$key_id];
 	}
 
@@ -1357,13 +1372,16 @@ function restapi_maintenance(bool $force = false): void {
 	}
 
 	// keep revoked and expired keys for 90 days for the audit trail, and longer while a key created with one is in use
+	$tracked = db_column_exists('plugin_restapi_keys', 'created_by_key');
+
 	db_execute('DELETE k
-		FROM plugin_restapi_keys AS k
+		FROM plugin_restapi_keys AS k' . ($tracked ? '
 		LEFT JOIN plugin_restapi_keys AS c
 		ON c.created_by_key = k.id
 		AND c.revoked = ""
 		WHERE c.id IS NULL
-		AND ((k.revoked = "on" AND k.revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
+		AND ' : '
+		WHERE ') . '((k.revoked = "on" AND k.revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
 		OR (k.expires IS NOT NULL AND k.expires < DATE_SUB(NOW(), INTERVAL 90 DAY)))');
 
 	// retry keys answer repeats for a day; finished operations stay a week
