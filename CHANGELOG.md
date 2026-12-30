@@ -4,6 +4,7 @@
 
 * security#62: Alarm Manager events, states and episodes follow device permission like Alarm Manager's own page; its administrators see all, and an alarm without a device is listed for them only
 * security: Revoking a key also revokes the keys created with it through the API, and the log names the key that created a key; keys created before this version have no such record, so review them under All Keys and revoke them one by one where needed; open the Console once after replacing the files so that the tables are updated, and until then keys cannot be created through the API
+* security#68: A list of allowed networks that does not fit in the database is refused when a key is created. A stored entry without a valid prefix length, and the last entry of a list that was cut, match no address; the key pages mark such lists, and their keys are not renewed with a copy of the list
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
 * feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
 * feature#56: Preview and synchronize inventory, scrape device metrics and read monitoring results from MCP (docs/MONITORING.md)
