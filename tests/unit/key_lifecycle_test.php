@@ -291,6 +291,17 @@ describe('expiry reminders', function () {
 		expect($GLOBALS['restapi_test_mail'])->toBe([['ops@example.com', 'Cacti API key "Grafana" expires on 2027-01-01 00:00:00']]);
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET reminded = 1');
 	});
+
+	it('leaves the key for the next run when the email is not sent', function () {
+		$GLOBALS['restapi_test_mail_error']  = ['SMTP connect() failed', ''];
+		$GLOBALS['restapi_test_db']['assoc'] = array_map(fn (int $id): array => ['id' => $id, 'name' => 'Grafana', 'prefix' => 'abcd1234', 'expires' => '2027-01-01 00:00:00', 'email_address' => 'ops@example.com'], [4, 5]);
+
+		restapi_send_reminders();
+
+		$marked = array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], 'SET reminded = 1'));
+
+		expect(array_column($marked, 1))->toBe([[5]]);
+	});
 });
 
 describe('device settings the API does not offer', function () {
