@@ -82,17 +82,19 @@ function restapi_keys_post(string $action, int $user_id): never {
 				raise_message('restapi_err', __('The key could not be revoked.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}
 		} else {
-			$name = db_fetch_cell_prepared('SELECT name
+			$old = restapi_row(db_fetch_row_prepared('SELECT name, allowed_cidrs
 				FROM plugin_restapi_keys
 				WHERE id = ?',
-				[$id]);
+				[$id]));
 
 			$new = restapi_key_rotate($id, $user_id);
 
 			if ($new !== false) {
-				$_SESSION['restapi_new_key'] = ['name' => $name, 'token' => $new['token']];
+				$_SESSION['restapi_new_key'] = ['name' => restapi_str($old['name'] ?? ''), 'token' => $new['token']];
 
 				raise_message('restapi_ok', __('A replacement key was issued. The old key keeps working for %d days.', restapi_setting_int('restapi_key_grace_days', 0, 90), 'restapi'), MESSAGE_LEVEL_INFO);
+			} elseif (strlen(restapi_str($old['allowed_cidrs'] ?? '')) > RESTAPI_CIDRS_MAX) {
+				raise_message('restapi_err', __('The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			} else {
 				raise_message('restapi_err', __('The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}

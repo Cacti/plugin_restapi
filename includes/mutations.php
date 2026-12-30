@@ -1282,7 +1282,7 @@ function restapi_key_create_api(array $values, array $ctx): array {
 	$expires_max = '';
 
 	if (restapi_int($ctx['key_id'] ?? 0) > 0) {
-		$outer = restapi_str($ctx['allowed_cidrs'] ?? '');
+		$outer = restapi_cidrs_usable(restapi_str($ctx['allowed_cidrs'] ?? ''));
 
 		if ($cidrs === '') {
 			$cidrs = $outer;

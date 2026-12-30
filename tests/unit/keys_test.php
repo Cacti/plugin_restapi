@@ -163,8 +163,24 @@ describe('network allowlists', function () {
 	]);
 
 	it('marks a list that fills the column as possibly incomplete', function (int $length, bool $marked) {
-		expect(str_contains(restapi_networks_label(str_repeat('1', $length)), 'may be incomplete'))->toBe($marked);
+		expect(str_contains(restapi_networks_label(str_repeat('1', $length)), 'last entry is not used'))->toBe($marked);
 	})->with([[1023, false], [1024, true]]);
+
+	it('does not use the last entry of a list that fills the column', function (string $last) {
+		// 1024 characters: 10.0.0.0/8, then addresses, then the entry under test
+		$list = '10.0.0.0/8,' . str_repeat('192.168.100.100/32,', 52);
+		$list .= str_pad('', 1024 - strlen($list) - strlen($last) - 1, '0') . ',' . $last;
+
+		expect(strlen($list))->toBe(1024)
+			->and(restapi_ip_allowed('203.0.113.9', $list))->toBeFalse()
+			->and(restapi_ip_allowed('10.1.2.3', $list))->toBeTrue()
+			->and(restapi_ip_allowed('192.168.100.100', $list))->toBeTrue()
+			->and(restapi_cidrs_within('203.0.113.0/24', $list))->toBeFalse()
+			->and(restapi_cidrs_within('10.1.0.0/16', $list))->toBeTrue();
+
+		// one character less is a complete list
+		expect(restapi_ip_allowed('203.0.113.9', substr($list, 1)))->toBe(str_contains($last, '/'));
+	})->with(['203.0.113.9/3', '203.0.113.9/32', '203.0.113.9', '0.0.0.0/0']);
 
 	it('shows a list, or that there is none', function () {
 		expect(restapi_networks_label('10.0.0.0/8,192.168.1.20/32'))->toBe('10.0.0.0/8, 192.168.1.20/32')

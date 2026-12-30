@@ -519,7 +519,7 @@ msgid "Anywhere"
 msgstr ""
 
 #: includes/functions.php
-msgid "This list may be incomplete. Create a new key with a shorter list and revoke this one."
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php
@@ -1128,6 +1128,10 @@ msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
 msgstr ""
 
 #: includes/page_keys.php
