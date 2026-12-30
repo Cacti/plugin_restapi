@@ -300,6 +300,12 @@ describe('AIP-160 filters in MariaDB', function () {
 
 describe('keys created by a key', function () {
 	beforeEach(function (): void {
+		// these tests make queries fail on purpose, here and in child processes: keep that out of Cacti's log
+		$this->log_path = db_fetch_row("SELECT value FROM settings WHERE name = 'path_cactilog'");
+		$this->log_file = (string) tempnam(sys_get_temp_dir(), 'restapi-it-log');
+
+		set_config_option('path_cactilog', $this->log_file);
+
 		$this->user = $GLOBALS['restapi_it']['full'];
 		$this->root = restapi_key_create($this->user, 'root', 30, '*', '', $this->user)['id'];
 		$this->make = function (int $key_id): int {
@@ -318,6 +324,15 @@ describe('keys created by a key', function () {
 	afterEach(function (): void {
 		set_config_option('restapi_key_max_per_user', $this->limit);
 		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE user_id = ? AND id >= ?', [$this->user, $this->root]);
+
+		if (isset($this->log_path['value'])) {
+			set_config_option('path_cactilog', $this->log_path['value']);
+		} else {
+			db_execute("DELETE FROM settings WHERE name = 'path_cactilog'");
+			$GLOBALS['config']['config_options_array'] = [];
+		}
+
+		unlink($this->log_file);
 	});
 
 	it('are revoked with it at every level, and no other key is', function () {
