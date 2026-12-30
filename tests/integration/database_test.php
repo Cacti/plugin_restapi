@@ -244,6 +244,77 @@ describe('AIP-160 filters in MariaDB', function () {
 	});
 });
 
+describe('alarms of Alarm Manager', function () {
+	beforeEach(function (): void {
+		$it          = $GLOBALS['restapi_it'];
+		[$a, $b]     = $it['devices'];
+		$this->realm = 0;
+
+		// tables of this connection only; they hide those of an installed Alarm Manager
+		db_execute("CREATE TEMPORARY TABLE plugin_alarmmanager_events (id INT PRIMARY KEY, resource_id VARCHAR(32), alarm_key VARCHAR(32) DEFAULT '', source VARCHAR(8) DEFAULT 'thold', transition VARCHAR(8) DEFAULT 'raised',
+			severity VARCHAR(8) DEFAULT 'major', occurred_at DATETIME DEFAULT NOW(), stream_key CHAR(8), episode_id VARCHAR(8), device_id INT NULL)");
+		db_execute("INSERT INTO plugin_alarmmanager_events (id, resource_id, stream_key, episode_id, device_id) VALUES
+			(1, 'a1', 'sa', 'e1', $a), (2, 'b1', 'sb', 'e1', $b), (3, 'a2', 'sa', 'e2', $a), (4, 'none', 'sn', 'e1', NULL), (5, 'b2', 'sb', 'e2', $b), (6, 'gone', 'sg', 'e1', 2000000001)");
+		db_execute("CREATE TEMPORARY TABLE plugin_alarmmanager_states (stream_key CHAR(8) PRIMARY KEY, episode_id VARCHAR(8) DEFAULT 'e2', active INT DEFAULT 1, acknowledged INT DEFAULT 0,
+			severity VARCHAR(8) DEFAULT 'major', summary VARCHAR(32) DEFAULT '', last_sequence INT DEFAULT 1, last_event_id INT, updated_at DATETIME DEFAULT NOW())");
+		db_execute("INSERT INTO plugin_alarmmanager_states (stream_key, last_event_id) VALUES ('sa', 3), ('sb', 5), ('sn', 4)");
+		db_execute("CREATE TEMPORARY TABLE plugin_alarmmanager_episodes (stream_key CHAR(8), episode_id VARCHAR(8), status VARCHAR(8) DEFAULT 'active', raised_at DATETIME DEFAULT NOW(), ended_at DATETIME NULL)");
+		db_execute("INSERT INTO plugin_alarmmanager_episodes (stream_key, episode_id) VALUES ('sa', 'e1'), ('sa', 'e2'), ('sb', 'e1'), ('sb', 'e2'), ('sn', 'e1'), ('sx', 'e1')");
+
+		if (empty(db_fetch_cell("SELECT id FROM plugin_realms WHERE plugin = 'alarmmanager' AND file = 'alarmmanager_admin.php'"))) {
+			db_execute("INSERT INTO plugin_realms (plugin, file, display) VALUES ('alarmmanager', 'alarmmanager_admin.php', 'test')");
+
+			$this->realm = (int) db_fetch_insert_id();
+		}
+
+		$this->list = function (string $name, int $user_id, array $params = []): array {
+			$res = restapi_normalize_resource(['name' => $name, 'plugin' => 'alarmmanager'] + restapi_builtin_descriptor('alarmmanager')['resources'][$name]);
+
+			return restapi_run_query($res, $user_id, $params, [], false, $name);
+		};
+	});
+
+	afterEach(function (): void {
+		foreach (['events', 'states', 'episodes'] as $table) {
+			db_execute('DROP TEMPORARY TABLE plugin_alarmmanager_' . $table);
+		}
+
+		db_execute_prepared('DELETE FROM plugin_realms WHERE id = ?', [$this->realm]);
+	});
+
+	it('lists, counts and pages only those of the devices the caller may see', function () {
+		$user   = $GLOBALS['restapi_it']['restricted'];
+		$events = ($this->list)('events', $user, ['page_size' => '1']);
+
+		expect([array_column($events['data'], 'id'), $events['total']])->toBe([[3], 2]);
+
+		$next = ($this->list)('events', $user, ['page_size' => '1', 'page_token' => $events['next_page_token']]);
+
+		expect([array_column($next['data'], 'id'), $next['next_page_token']])->toBe([[1], '']);
+
+		$states   = ($this->list)('states', $user);
+		$episodes = ($this->list)('episodes', $user, ['order_by' => 'episode_id']);
+
+		expect([array_column($states['data'], 'stream_key'), $states['total']])->toBe([['sa'], 1]);
+		expect([array_column($episodes['data'], 'episode_id'), array_unique(array_column($episodes['data'], 'stream_key')), $episodes['total']])->toBe([['e1', 'e2'], ['sa'], 2]);
+	});
+
+	it('leaves out those without a device for a viewer who may see every device, and nothing for an administrator', function () {
+		$totals = fn (int $user_id): array => array_map(fn (string $name): int => ($this->list)($name, $user_id)['total'], ['events', 'states', 'episodes']);
+		$admin  = restapi_it_user($GLOBALS['restapi_it']['tag'] . '-alarms', 2, ['user_admin.php', 'alarmmanager_admin.php']);
+
+		try {
+			db_execute_prepared('REPLACE INTO user_auth_realm (realm_id, user_id) VALUES (1, ?)', [$admin]);
+
+			expect($totals($GLOBALS['restapi_it']['full']))->toBe([4, 2, 4]);
+			expect($totals($admin))->toBe([6, 3, 6]);
+		} finally {
+			db_execute_prepared('DELETE FROM user_auth_realm WHERE user_id = ?', [$admin]);
+			db_execute_prepared('DELETE FROM user_auth WHERE id = ?', [$admin]);
+		}
+	});
+});
+
 describe('plugins and statistics', function () {
 	it('lists this plugin by its directory', function () {
 		$it     = $GLOBALS['restapi_it'];

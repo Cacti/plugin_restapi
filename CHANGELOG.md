@@ -2,6 +2,7 @@
 
 --- develop ---
 
+* security#62: Alarm Manager events, states and episodes follow device permission like Alarm Manager's own page; its administrators see all, and an alarm without a device is listed for them only
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
 * feature#54: The OpenAPI and proto descriptions list only the changes the calling account may make
 * feature#56: Preview and synchronize inventory, scrape device metrics and read monitoring results from MCP (docs/MONITORING.md)

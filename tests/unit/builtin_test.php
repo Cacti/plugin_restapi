@@ -173,6 +173,30 @@ test('per user row filters are scoped to the caller', function () {
 	expect(restapi_builtin_intropage_acl(7))->toBe('t.user_id IN (0, 7)');
 });
 
+test('alarms follow the device permissions of the caller, except for Alarm Manager administrators', function (array $settings, bool $all, array $denied = [], int $user_id = 7) {
+	$resources = restapi_builtin_descriptor('alarmmanager')['resources'];
+
+	$GLOBALS['restapi_test_settings']        = $settings + ['auth_method' => '1'] + $GLOBALS['restapi_test_settings'];
+	$GLOBALS['restapi_test_db']['cell']      = '7';
+	$GLOBALS['restapi_test_denied_realms']   = $denied;
+
+	foreach (['events' => 'e.device_id IN (', 'states' => 'e.id = s.last_event_id', 'episodes' => 'e.episode_id = ep.episode_id'] as $name => $link) {
+		$rule = $resources[$name]['acl_callback']($user_id);
+
+		if ($all) {
+			expect($rule)->toBe('1 = 1');
+		} else {
+			expect($rule)->toContain($link)->toContain('e.device_id IN (' . restapi_acl_device_sql($user_id) . ')');
+		}
+	}
+})->with([
+	'administrator'          => [[], true],
+	'guest account'          => [['guest_user' => 7], false],
+	'without authentication' => [['auth_method' => '0'], false],
+	'without realm 1'        => [[], false, [1]],
+	'without its admin page' => [[], false, [107], 8], // the realms of user 7 are remembered
+]);
+
 test('hidden paths saved before the camelCase rename still hide their collection', function () {
 	$GLOBALS['restapi_test_settings']['restapi_builtin_hidden'] = 'plugins/thold/notification-lists, plugins/syslog/alert-rules,plugins/syslog/alertRules,plugins/backup/backups';
 

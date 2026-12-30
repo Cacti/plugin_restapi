@@ -305,6 +305,12 @@ if (!function_exists('is_realm_allowed')) {
 	}
 }
 
+if (!function_exists('get_guest_account')) {
+	function get_guest_account() {
+		return $GLOBALS['restapi_test_settings']['guest_user'] ?? 0;
+	}
+}
+
 if (!function_exists('get_simple_device_perms')) {
 	function get_simple_device_perms($user) {
 		return false;
