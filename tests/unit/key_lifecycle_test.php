@@ -314,6 +314,44 @@ describe('device settings the API does not offer', function () {
 		'older Cacti'  => [fn (int $id, int $bulk_walk_size = -1): int => $id, 7, []],
 		'a new device' => [fn (int $id, int $snmp_options = 0, int $snmp_retries = 3): int => $id, 0, []],
 	]);
+
+	it('reach Cacti when a device is updated', function () {
+		$root = $GLOBALS['config']['base_path'];
+		$lib  = sys_get_temp_dir() . '/restapi-lib-' . bin2hex(random_bytes(4));
+
+		mkdir($lib . '/lib', 0700, true);
+
+		foreach (['api_device', 'api_data_source', 'api_graph', 'utility', 'snmp', 'data_query'] as $name) {
+			file_put_contents($lib . '/lib/' . $name . '.php', '<?php');
+		}
+
+		// the last parameters of Cacti's own function, in a version that has the new settings
+		file_put_contents($lib . '/lib/api_device.php', '<?php
+			function api_device_save($id, $template, $description, $hostname, $community, $version, $username, $password, $port, $timeout, $disabled, $availability,
+				$ping_method, $ping_port, $ping_timeout, $ping_retries, $notes, $auth_protocol, $priv_passphrase, $priv_protocol, $context, $engine_id,
+				$max_oids = 5, $device_threads = 1, $poller_id = 1, $site_id = 1, $external_id = "", $location = "", $bulk_walk_size = -1, $snmp_options = 0, $snmp_retries = 3) {
+				$GLOBALS["restapi_test_calls"][] = compact("id", "description", "bulk_walk_size", "snmp_options", "snmp_retries");
+
+				return $id;
+			}');
+
+		$GLOBALS['restapi_test_db']['cell'] = '1';
+		$GLOBALS['restapi_test_db']['row']  = ['id' => '7', 'description' => 'old', 'bulk_walk_size' => '10', 'poller_id' => '1', 'snmp_retries' => '6', 'snmp_options' => '2'];
+
+		try {
+			$GLOBALS['config']['base_path'] = $lib;
+
+			restapi_device_update(7, ['description' => 'new'], [], []);
+		} finally {
+			$GLOBALS['config']['base_path'] = $root;
+
+			array_map('unlink', glob($lib . '/lib/*'));
+			rmdir($lib . '/lib');
+			rmdir($lib);
+		}
+
+		expect($GLOBALS['restapi_test_calls'])->toBe([['id' => 7, 'description' => 'new', 'bulk_walk_size' => 10, 'snmp_options' => 2, 'snmp_retries' => 6]]);
+	});
 });
 
 describe('scopes of a key made through the API', function () {
