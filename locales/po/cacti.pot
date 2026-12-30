@@ -514,8 +514,12 @@ msgstr ""
 msgid "No keys found."
 msgstr ""
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
+msgstr ""
+
+#: includes/functions.php
+msgid "This list may be incomplete. Create a new key with a shorter list and revoke this one."
 msgstr ""
 
 #: includes/page_admin.php includes/ui.php
@@ -1124,6 +1128,10 @@ msgstr ""
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
 msgstr ""
 
 #: includes/page_keys.php

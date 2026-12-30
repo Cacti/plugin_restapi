@@ -31,6 +31,10 @@ if (!defined('RESTAPI_API_VERSION')) {
 	define('RESTAPI_PAGE_SIZE_CEILING', 10000);
 	define('RESTAPI_OFFSET_CEILING', 1000000000);
 
+	// Widths of the columns that hold the scopes and allowed networks of a key.
+	define('RESTAPI_SCOPES_MAX', 2048);
+	define('RESTAPI_CIDRS_MAX', 1024);
+
 	// ErrorInfo.domain of every error (AIP-193).
 	define('RESTAPI_ERROR_DOMAIN', 'restapi.cacti.net');
 
@@ -537,6 +541,49 @@ function restapi_cidrs_normalize(string $cidrs): string|false {
 }
 
 /**
+ * Split one stored network into its packed address and prefix length. Lists
+ * are stored with a prefix length on every entry, single addresses included,
+ * so an entry without a valid one is incomplete and matches nothing.
+ *
+ * @param string $cidr Entry of a normalised list.
+ *
+ * @return array{0:string,1:int}|null Null when the entry is not a network.
+ */
+function restapi_cidr_parse(string $cidr): ?array {
+	[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+
+	$net = @inet_pton($net);
+
+	if ($net === false || !ctype_digit($bits) || (int) $bits > strlen($net) * 8) {
+		return null;
+	}
+
+	return [$net, (int) $bits];
+}
+
+/**
+ * The allowed networks of a key as shown on the key pages. A list that fills
+ * the column may have been longer when it was entered.
+ *
+ * @param string $cidrs Stored list.
+ *
+ * @return string HTML.
+ */
+function restapi_networks_label(string $cidrs): string {
+	if ($cidrs === '') {
+		return html_escape(__('Anywhere', 'restapi'));
+	}
+
+	$label = html_escape(str_replace(',', ', ', $cidrs));
+
+	if (strlen($cidrs) >= RESTAPI_CIDRS_MAX) {
+		$label .= "<br><span class='textError'>" . __('This list may be incomplete. Create a new key with a shorter list and revoke this one.', 'restapi') . '</span>';
+	}
+
+	return $label;
+}
+
+/**
  * True when the IP matches one of the CIDRs, or the list is empty.
  *
  * @param string $ip    Client address.
@@ -556,15 +603,12 @@ function restapi_ip_allowed(string $ip, string $cidrs): bool {
 	}
 
 	foreach (explode(',', $cidrs) as $cidr) {
-		[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+		[$net, $bits] = restapi_cidr_parse($cidr) ?? ['', 0];
 
-		$net = @inet_pton($net);
-
-		if ($net === false || strlen($net) !== strlen($addr)) {
+		if (strlen($net) !== strlen($addr)) {
 			continue;
 		}
 
-		$bits  = (int) $bits;
 		$bytes = intdiv($bits, 8);
 		$rem   = $bits % 8;
 
@@ -607,15 +651,18 @@ function restapi_cidrs_within(string $cidrs, string $outer): bool {
 	}
 
 	foreach (explode(',', $cidrs) as $cidr) {
-		[$net, $bits] = array_pad(explode('/', trim($cidr), 2), 2, '');
+		$network = restapi_cidr_parse($cidr);
+		$inside  = false;
 
-		$inside = false;
+		if ($network === null) {
+			return false;
+		}
 
 		foreach (explode(',', $outer) as $range) {
-			$range_bits = (int) array_pad(explode('/', trim($range), 2), 2, '')[1];
+			$bits = restapi_cidr_parse($range)[1] ?? PHP_INT_MAX;
 
 			// a network at least as narrow whose address falls in the range lies wholly inside it
-			if ((int) $bits >= $range_bits && restapi_ip_allowed($net, $range)) {
+			if ($network[1] >= $bits && restapi_ip_allowed((string) inet_ntop($network[0]), $range)) {
 				$inside = true;
 
 				break;
@@ -649,6 +696,13 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 	$pepper = restapi_pepper();
 
 	if ($pepper === false) {
+		return false;
+	}
+
+	// the database would cut a longer value and report success
+	if (strlen($cidrs) > RESTAPI_CIDRS_MAX || strlen($scopes) > RESTAPI_SCOPES_MAX) {
+		cacti_log('ERROR: RESTAPI did not create a key: its list of networks or scopes is too long', false, 'RESTAPI');
+
 		return false;
 	}
 

@@ -151,6 +151,12 @@ function restapi_keys_create(int $user_id): void {
 		return;
 	}
 
+	if (strlen($cidrs) > RESTAPI_CIDRS_MAX) {
+		raise_message('restapi_err', __('Allowed Networks is too long. Use fewer or wider networks.', 'restapi'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
+
 	try {
 		$new = restapi_key_issue($user_id, 0, function () use ($user_id, $name, $days, $scopes, $cidrs): array|false {
 			return restapi_key_create($user_id, $name, $days, $scopes, $cidrs, $user_id);

@@ -133,6 +133,16 @@ describe('network allowlists', function () {
 		'ipv6 in'               => ['2001:db8:1::5', '2001:db8::/32', true],
 		'ipv4 vs ipv6 list'     => ['10.0.0.1', '2001:db8::/32', false],
 		'garbage address'       => ['nope', '10.0.0.0/8', false],
+		'any network'           => ['203.0.113.9', '0.0.0.0/0', true],
+		'no prefix'             => ['203.0.113.9', '10.0.0.1', false],
+		'no prefix, same host'  => ['10.0.0.1', '10.0.0.1', false],
+		'empty prefix'          => ['203.0.113.9', '10.0.0.1/', false],
+		'prefix with text'      => ['10.0.0.1', '10.0.0.1/3x', false],
+		'negative prefix'       => ['10.0.0.1', '10.0.0.1/-1', false],
+		'prefix too large'      => ['10.0.0.1', '10.0.0.1/33', false],
+		'ipv6 without prefix'   => ['2001:db8::1', 'fe80::1', false],
+		'ipv6 prefix too large' => ['2001:db8::1', '2001:db8::1/129', false],
+		'later entry'           => ['10.0.0.1', '10.0.0,192.168.0.1/,10.0.0.0/8', true],
 	]);
 
 	it('tells whether every network of a list lies inside another list', function (string $cidrs, string $outer, bool $within) {
@@ -148,7 +158,18 @@ describe('network allowlists', function () {
 		'second outer range'   => ['192.168.1.0/24', '10.0.0.0/8,192.168.0.0/16', true],
 		'ipv6 inside'          => ['2001:db8:1::/48', '2001:db8::/32', true],
 		'ipv4 in ipv6 outer'   => ['10.0.0.0/8', '2001:db8::/32', false],
+		'outer without prefix' => ['10.0.0.0/8', '10.0.0.1', false],
+		'inner without prefix' => ['10.0.0.1', '0.0.0.0/0', false],
 	]);
+
+	it('marks a list that fills the column as possibly incomplete', function (int $length, bool $marked) {
+		expect(str_contains(restapi_networks_label(str_repeat('1', $length)), 'may be incomplete'))->toBe($marked);
+	})->with([[1023, false], [1024, true]]);
+
+	it('shows a list, or that there is none', function () {
+		expect(restapi_networks_label('10.0.0.0/8,192.168.1.20/32'))->toBe('10.0.0.0/8, 192.168.1.20/32')
+			->and(restapi_networks_label(''))->toBe('Anywhere');
+	});
 });
 
 describe('key download', function () {
