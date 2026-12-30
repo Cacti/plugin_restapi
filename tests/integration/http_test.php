@@ -625,6 +625,24 @@ describe('HTTP: changes', function () {
 		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id = ?', [$created['json']['id']]);
 	});
 
+	it('stops the keys a key created when that key is revoked', function (string $method, string $suffix) {
+		$first  = restapi_e2e('/keys', [], 'POST', ['displayName' => 'e2e first', 'lifetimeDays' => 1])['json'];
+		$second = restapi_e2e('/keys', ['Authorization' => 'Bearer ' . $first['key']], 'POST', ['displayName' => 'e2e second'])['json'];
+		$with   = ['Authorization' => 'Bearer ' . $second['key']];
+
+		try {
+			expect(restapi_e2e('/me', $with)['status'])->toBe(200);
+			expect(restapi_e2e('/keys/' . $first['id'] . $suffix, [], $method, $method === 'POST' ? [] : null)['status'])->toBe(200);
+
+			$refused = restapi_e2e('/me', $with);
+
+			expect([$refused['status'], restapi_e2e_reason($refused)])->toBe([401, 'API_KEY_REVOKED']);
+			expect(restapi_e2e('/me')['status'])->toBe(200);
+		} finally {
+			db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE id IN (?, ?)', [$first['id'], $second['id']]);
+		}
+	})->with(['delete' => ['DELETE', ''], 'revoke' => ['POST', ':revoke']]);
+
 	it('guards a change to the calling key with the etag read just before', function () {
 		$name = '/keys/' . $GLOBALS['restapi_e2e_id'];
 		$read = restapi_e2e($name);

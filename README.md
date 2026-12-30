@@ -291,7 +291,7 @@ Under **Profile > API Keys** (or **API > My API Keys**) a user can:
 
 * **Create** a key with a name, a lifetime (up to the configured maximum), optional **scopes** (all resources, or a subset such as `graphs,trees` or `plugin:apcupsd`; the `trees` scope also covers tree items and `dataSources` covers data source items) and an optional **network allowlist** (IP addresses or CIDR ranges). The key is shown **once**, with **Copy** and **Download** buttons. *Download* saves a `cacti-api-key-<name>.env` file holding `CACTI_API_URL` and `CACTI_API_KEY`. The browser builds the file, so the key is not sent to the server again. Cacti stores only a hash of the key and cannot show it again. Keep it in a password manager or a secrets store. If it is lost, renew the key.
 * **Renew** a key. This issues a replacement with the same name, scopes and networks, shown once in the same way. The old key keeps working for the *Renewal Grace Period* (default 7 days) so clients can switch over, then it is revoked automatically.
-* **Revoke** a key immediately.
+* **Revoke** a key immediately. The keys created with it through the API, and those created with them, are revoked with it. Its replacement, if it was renewed, is not. When a renewed key's grace period ends, the replacement takes over the keys it created, so revoke a key, rather than renew it, to stop those too.
 
 Renew, Revoke and other changes made from the API tab ask for confirmation in a dialog first.
 
@@ -491,7 +491,7 @@ Accounts that hold **REST API Edit** (under General Administration in User Manag
 | `trees` | yes | yes | yes, with its items | | Trees, and Cacti's per-tree authorization |
 | `treeItems` | yes, usually as `/trees/{id}/items` | title, sorting, grouping | yes (a branch with its contents) | | Trees |
 | `graphs` | yes, also `/devices/{id}/graphs` | | yes; `keepDataSources=true` keeps its data sources | | Graphs |
-| `keys` | yes, for yourself, never with more scopes or networks than the calling key nor outliving it; the secret is returned once | name | revokes | `:revoke` | REST API User |
+| `keys` | yes, for yourself, never with more scopes or networks than the calling key, nor with a later expiry; the secret is returned once | name | revokes, with the keys created with it | `:revoke` | REST API User |
 | `operations` | | | yes, once done | `:cancel` | REST API User |
 
 ```sh

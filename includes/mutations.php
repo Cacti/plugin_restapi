@@ -174,7 +174,7 @@ function restapi_write_definitions(): array {
 			'update'  => 'restapi_key_update_api',
 			'delete'  => 'restapi_key_revoke_api',
 			'methods' => [
-				'revoke' => ['handler' => 'restapi_key_revoke_api', 'description' => 'Revoke the key at once.'],
+				'revoke' => ['handler' => 'restapi_key_revoke_api', 'description' => 'Revoke the key, and the keys created with it, at once.'],
 			],
 			// every request with a key counts its use, so these would make the caller's own guard stale at once
 			'etag_ignore'  => ['last_used', 'last_ip', 'use_count'],
@@ -1303,10 +1303,10 @@ function restapi_key_create_api(array $values, array $ctx): array {
 	// until the key is made nothing has changed, so a refusal can be retried with the same retry key
 	restapi_request_committed(false);
 
-	$key = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max): array|false {
+	$key = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max, $ctx): array|false {
 		restapi_request_committed();
 
-		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max);
+		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max, restapi_int($ctx['key_id'] ?? 0));
 	});
 
 	if ($key === null) {
@@ -1346,7 +1346,7 @@ function restapi_key_update_api(int $id, array $values, array $current, array $c
 }
 
 /**
- * Revoke one of the caller's keys (Delete and :revoke).
+ * Revoke one of the caller's keys, with the keys created with it (Delete and :revoke).
  *
  * @param int                 $id      Key id.
  * @param array<string,mixed> $params  Query parameters or body.
@@ -1354,9 +1354,13 @@ function restapi_key_update_api(int $id, array $values, array $current, array $c
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_key_revoke_api(int $id, array $params, array $current, array $ctx): void {
-	restapi_key_revoke($id, restapi_int($ctx['user_id']), 'Revoked through the API');
+	if (!restapi_key_revoke($id, restapi_int($ctx['user_id']), 'Revoked through the API') && db_fetch_cell_prepared('SELECT revoked FROM plugin_restapi_keys WHERE id = ?', [$id]) === '') {
+		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be revoked. See the Cacti log for details.');
+	}
 }
 
 // ------------------------------------------------------------- operations

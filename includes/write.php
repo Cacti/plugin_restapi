@@ -568,7 +568,7 @@ function restapi_key_replace(int $key_id, int $by): array|false {
 	}
 
 	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id);
+	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id, '', (int) ($old['created_by_key'] ?? 0));
 
 	if ($new === false) {
 		return false;
@@ -586,6 +586,8 @@ function restapi_key_replace(int $key_id, int $by): array|false {
 			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
 			WHERE id = ?',
 			[$new['id'], $by, 'renewed', $key_id]);
+
+		restapi_keys_hand_over($key_id, $new['id']);
 	}
 
 	restapi_audit('key.renew', (int) $old['user_id'], $key_id, $by, ['new_key_id' => $new['id']]);

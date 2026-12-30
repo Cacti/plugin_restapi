@@ -204,6 +204,30 @@ if (!function_exists('db_execute_prepared')) {
 	function db_execute_prepared($sql, $params = [], $log = true, $db_conn = false) {
 		$GLOBALS['restapi_test_sql'][] = [$sql, $params];
 
+		return $GLOBALS['restapi_test_execute_ok'] ?? true;
+	}
+}
+
+if (!function_exists('db_begin_transaction')) {
+	function db_begin_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['begin'];
+
+		return true;
+	}
+}
+
+if (!function_exists('db_commit_transaction')) {
+	function db_commit_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['commit'];
+
+		return $GLOBALS['restapi_test_commit_ok'] ?? true;
+	}
+}
+
+if (!function_exists('db_rollback_transaction')) {
+	function db_rollback_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['rollback'];
+
 		return true;
 	}
 }
@@ -477,7 +501,7 @@ if (!function_exists('restapi_test_reset')) {
 		$GLOBALS['restapi_test_calls'] = [];
 		$GLOBALS['restapi_test_mail']  = [];
 
-		unset($GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry'], $GLOBALS['restapi_test_alive'], $GLOBALS['restapi_test_register_realm']);
+		unset($GLOBALS['restapi_test_execute_ok'], $GLOBALS['restapi_test_commit_ok'], $GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry'], $GLOBALS['restapi_test_alive'], $GLOBALS['restapi_test_register_realm']);
 	}
 }
 

@@ -244,6 +244,88 @@ describe('AIP-160 filters in MariaDB', function () {
 	});
 });
 
+describe('keys created by a key', function () {
+	beforeEach(function (): void {
+		$this->user = $GLOBALS['restapi_it']['full'];
+		$this->root = restapi_key_create($this->user, 'root', 30, '*', '', $this->user)['id'];
+		$this->make = function (int $key_id): int {
+			$ctx = db_fetch_row_prepared('SELECT user_id, id AS key_id, scopes, allowed_cidrs, expires, grace_until FROM plugin_restapi_keys WHERE id = ?', [$key_id]);
+
+			return restapi_key_create_api(['display_name' => 'child', 'lifetime_days' => 1], $ctx)['id'];
+		};
+		$this->live = function (int ...$ids): array {
+			return array_map(fn (int $id): bool => db_fetch_cell_prepared('SELECT revoked FROM plugin_restapi_keys WHERE id = ?', [$id]) === '', $ids);
+		};
+		$this->limit = (string) read_config_option('restapi_key_max_per_user', true);
+
+		set_config_option('restapi_key_max_per_user', '100');
+	});
+
+	afterEach(function (): void {
+		set_config_option('restapi_key_max_per_user', $this->limit);
+		db_execute_prepared('DELETE FROM plugin_restapi_keys WHERE user_id = ? AND id >= ?', [$this->user, $this->root]);
+	});
+
+	it('are revoked with it at every level, and no other key is', function () {
+		$child = ($this->make)($this->root);
+		$grand = ($this->make)($child);
+		$other = restapi_key_create($this->user, 'other', 30, '*', '', $this->user)['id'];
+
+		expect(restapi_key_revoke($this->root, $this->user, 'test'))->toBeTrue();
+		expect(($this->live)($this->root, $child, $grand, $other))->toBe([false, false, false, true]);
+		expect(db_fetch_cell_prepared('SELECT revoked_reason FROM plugin_restapi_keys WHERE id = ?', [$grand]))->toBe('revoked with key ' . $this->root);
+		expect(fn () => ($this->make)($child))->toThrow(RestApiError::class);
+		expect(restapi_key_revoke($this->root, $this->user))->toBeFalse();
+	});
+
+	it('keep working while the key that made them is renewed, and end with its replacement', function (string $grace) {
+		$before = (string) read_config_option('restapi_key_grace_days', true);
+
+		set_config_option('restapi_key_grace_days', $grace);
+
+		try {
+			$child = ($this->make)($this->root);
+			$new   = restapi_key_rotate($this->root, $this->user)['id'];
+
+			db_execute_prepared('UPDATE plugin_restapi_keys SET grace_until = NOW() - INTERVAL 1 MINUTE WHERE id = ? AND grace_until IS NOT NULL', [$this->root]);
+			restapi_maintenance(true);
+
+			expect(($this->live)($this->root, $child, $new))->toBe([false, true, true]);
+
+			restapi_key_revoke($new, $this->user);
+
+			expect(($this->live)($child, $new))->toBe([false, false]);
+		} finally {
+			set_config_option('restapi_key_grace_days', $before);
+		}
+	})->with(['with a grace period' => '7', 'without one' => '0']);
+
+	it('do not include the replacement of the revoked key, but do include that of a created key', function () {
+		$child   = ($this->make)($this->root);
+		$renewed = restapi_key_rotate($child, $this->user)['id'];
+		$new     = restapi_key_rotate($this->root, $this->user)['id'];
+
+		restapi_key_revoke($this->root, $this->user);
+
+		expect(($this->live)($this->root, $child, $renewed, $new))->toBe([false, false, false, true]);
+	});
+
+	it('stay reachable from a key that expired long ago while they are in use', function () {
+		$child   = ($this->make)($this->root);
+		$renewed = restapi_key_rotate(($this->make)($child), $this->user)['id'];
+
+		db_execute_prepared('UPDATE plugin_restapi_keys SET expires = NOW() - INTERVAL 100 DAY WHERE id = ?', [$child]);
+		restapi_maintenance(true);
+		restapi_key_revoke($this->root, $this->user);
+
+		expect(($this->live)($renewed))->toBe([false]);
+
+		restapi_maintenance(true);
+
+		expect(db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_restapi_keys WHERE id = ?', [$child]))->toEqual(0);
+	});
+});
+
 describe('plugins and statistics', function () {
 	it('lists this plugin by its directory', function () {
 		$it     = $GLOBALS['restapi_it'];

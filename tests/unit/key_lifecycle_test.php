@@ -163,7 +163,28 @@ describe('key authentication', function () {
 	});
 });
 
+/**
+ * Rows of a user's keys as the locking query reads them.
+ *
+ * @param array<int,array<string,mixed>> $keys Changed columns by key id.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function key_lifecycle_rows(array $keys): array {
+	$rows = [];
+
+	foreach ($keys as $id => $key) {
+		$rows[] = $key + ['id' => (string) $id, 'created_by_key' => '0', 'rotated_to' => '0', 'revoked' => ''];
+	}
+
+	return $rows;
+}
+
 describe('keys created by a key', function () {
+	beforeEach(function (): void {
+		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([5 => []]);
+	});
+
 	it('gives the new key the networks of the calling key and caps its expiry at that key\'s', function () {
 		$ctx = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '10.0.0.0/8', 'expires' => '2027-01-01 00:00:00', 'grace_until' => null];
 
@@ -174,7 +195,7 @@ describe('keys created by a key', function () {
 		expect($insert['cidrs'])->toBe('10.0.0.0/8');
 		expect($insert['sql'])->toContain('LEAST(DATE_ADD(NOW(), INTERVAL ? DAY), CAST(? AS DATETIME))');
 		// the administrator maximum (365 days by default) applies first, then the calling key's expiry
-		expect(array_slice($insert['params'], -3))->toBe([365, '2027-01-01 00:00:00', 0]);
+		expect(array_slice($insert['params'], -4))->toBe([365, '2027-01-01 00:00:00', 0, 5]);
 	});
 
 	it('accepts networks within the calling key\'s and refuses wider ones', function (string $cidrs, ?string $reason) {
@@ -212,8 +233,45 @@ describe('keys created by a key', function () {
 		$insert = key_lifecycle_insert();
 
 		expect($insert['cidrs'])->toBe('');
-		expect($insert['params'][count($insert['params']) - 2])->toBe('2026-12-15 00:00:00');
+		expect($insert['params'][count($insert['params']) - 3])->toBe('2026-12-15 00:00:00');
 	});
+
+	it('records the calling key with the new one, in the database and in the log', function (array $ctx, int $by, string $log) {
+		restapi_key_create_api(['display_name' => 'child'], ['user_id' => 3] + $ctx);
+
+		$insert = key_lifecycle_insert();
+
+		expect($insert['sql'])->toContain('rotated_from, created_by_key)');
+		expect(array_slice($insert['params'], -2))->toBe([0, $by]);
+		expect(end($GLOBALS['restapi_test_log']))->toEndWith($log);
+	})->with([
+		'made by a key' => [['key_id' => 5], 5, 'by=3 created_by_key=5'],
+		'made by hand'  => [['key_id' => 0], 0, 'by=3'],
+	]);
+
+	it('stores no key once the calling key is revoked or gone, or when the change is not kept', function (array $keys, bool $kept) {
+		$GLOBALS['restapi_test_db']['assoc']  = key_lifecycle_rows($keys);
+		$GLOBALS['restapi_test_commit_ok']    = $kept;
+
+		$e = null;
+
+		try {
+			restapi_key_create_api(['display_name' => 'child'], ['user_id' => 3, 'key_id' => 5]);
+		} catch (RestApiError $e) {
+		}
+
+		expect($e?->reason)->toBe('SAVE_FAILED');
+		expect($GLOBALS['restapi_test_log'])->toBe([]);
+
+		if ($kept) {
+			expect($GLOBALS['restapi_test_calls'])->toBe([['begin'], ['rollback']]);
+			expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('INSERT INTO plugin_restapi_keys');
+		}
+	})->with([
+		'revoked'     => [[5 => ['revoked' => 'on']], true],
+		'gone'        => [[6 => []], true],
+		'not kept'    => [[5 => []], false],
+	]);
 
 	it('leaves a key made without a calling key, or by one without limits, as asked', function (array $ctx) {
 		restapi_key_create_api(['display_name' => 'ui', 'allowed_cidrs' => '192.168.0.0/24'], $ctx);
@@ -229,6 +287,10 @@ describe('keys created by a key', function () {
 });
 
 describe('key renewal', function () {
+	beforeEach(function (): void {
+		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([9 => []]);
+	});
+
 	it('issues a replacement and keeps the old key for the grace period', function () {
 		$GLOBALS['restapi_test_settings']['restapi_key_grace_days'] = '7';
 		$GLOBALS['restapi_test_db']['row']                          = ['id' => 9, 'user_id' => 3, 'name' => 'Grafana', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
@@ -264,6 +326,11 @@ describe('key renewal', function () {
 
 		expect(restapi_key_rotate(9, 3))->toBeArray();
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, revoked = "on"');
+
+		// the replacement takes over the keys made with the old one
+		$moved = array_values(array_filter($GLOBALS['restapi_test_sql'], fn (array $q): bool => str_contains($q[0], 'SET created_by_key = ?')));
+
+		expect(array_column($moved, 1))->toBe([[42, 9]]);
 	});
 
 	it('does not renew a key while another change to the owner\'s keys holds the lock', function () {
@@ -311,6 +378,69 @@ describe('scopes of a key made through the API', function () {
 });
 
 describe('key revocation', function () {
+	/**
+	 * Ids and reasons of the keys revoked, in order.
+	 *
+	 * @return array<int,string>
+	 */
+	$revoked = function (): array {
+		$out = [];
+
+		foreach ($GLOBALS['restapi_test_sql'] as [$sql, $params]) {
+			if (str_contains($sql, 'SET revoked = "on"')) {
+				$out[$params[2]] = $params[1];
+			}
+		}
+
+		return $out;
+	};
+
+	it('revokes the keys created with it, at every level, and logs each', function () use ($revoked) {
+		$GLOBALS['restapi_test_db']['cell']  = '3';
+		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([
+			9  => ['rotated_to' => '14'],
+			10 => ['created_by_key' => '9'],
+			11 => ['created_by_key' => '10', 'revoked' => 'on'],
+			12 => ['created_by_key' => '11'],
+			13 => ['created_by_key' => '8'],
+			14 => [],
+		]);
+
+		expect(restapi_key_revoke(9, 1, 'leaked'))->toBeTrue();
+		expect($revoked())->toBe([9 => 'leaked', 10 => 'revoked with key 9', 12 => 'revoked with key 9']);
+		expect($GLOBALS['restapi_test_calls'])->toBe([['begin'], ['commit']]);
+		expect($GLOBALS['restapi_test_log'])->toHaveCount(3);
+		expect($GLOBALS['restapi_test_log'][2])->toContain('event=key.revoke key_id=12 owner=3 by=1 reason=revoked with key 9');
+	});
+
+	it('revokes nothing and logs nothing when a change fails', function (string $switch, array $calls) {
+		$GLOBALS['restapi_test_db']['cell']  = '3';
+		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([9 => [], 10 => ['created_by_key' => '9']]);
+		$GLOBALS[$switch]                    = false;
+
+		expect(restapi_key_revoke(9, 1))->toBeFalse();
+		expect($GLOBALS['restapi_test_calls'])->toBe($calls);
+		expect($GLOBALS['restapi_test_log'])->toBe([]);
+	})->with([
+		'update' => ['restapi_test_execute_ok', [['begin'], ['rollback']]],
+		'commit' => ['restapi_test_commit_ok', [['begin'], ['commit']]],
+	]);
+
+	it('ends a grace period, handing the keys created with the old key to a replacement that works', function (string $state, array $expected, bool $handed) use ($revoked) {
+		$GLOBALS['restapi_test_db']['cell']  = '3';
+		$GLOBALS['restapi_test_db']['assoc'] = function (string $sql) use ($state): array {
+			return str_contains($sql, 'grace_until < NOW()') ? [['id' => '9']] : (str_contains($sql, 'FOR UPDATE') ? key_lifecycle_rows([9 => ['rotated_to' => '14'], 10 => ['created_by_key' => '9'], 14 => ['revoked' => $state]]) : []);
+		};
+
+		restapi_maintenance(true);
+
+		expect($revoked())->toBe($expected);
+		expect(str_contains(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)), 'SET created_by_key = ?'))->toBe($handed);
+	})->with([
+		'works'   => ['', [9 => 'renewed, grace period ended'], true],
+		'revoked' => ['on', [9 => 'renewed, grace period ended', 10 => 'revoked with key 9'], false],
+	]);
+
 	it('revokes a key once and logs it', function () {
 		$GLOBALS['restapi_test_db']['cell'] = '3';
 
