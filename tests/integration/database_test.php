@@ -244,6 +244,38 @@ describe('AIP-160 filters in MariaDB', function () {
 	});
 });
 
+describe('plugins and statistics', function () {
+	it('lists this plugin by its directory', function () {
+		$it     = $GLOBALS['restapi_it'];
+		$result = restapi_run_query(restapi_resource('plugins'), $it['full'], [], [['id', 'eq', ['restapi']]], true);
+
+		expect($result['data'])->toMatchArray(['name' => 'plugins/restapi', 'id' => 'restapi', 'enabled' => true, 'status_text' => 'active']);
+	});
+
+	it('averages recorded usage over the poller interval for the script server', function () {
+		$it  = $GLOBALS['restapi_it'];
+		$now = time();
+
+		// the last full minute is inside the window for any poller interval
+		db_execute_prepared("INSERT INTO plugin_restapi_usage
+			(ts_minute, key_id, user_id, resource, ip, requests, throttled, errors, bytes, msecs)
+			VALUES (?, ?, ?, '/devices', '127.0.0.1', 1000000, 0, 0, 0, 0)",
+			[date('Y-m-d H:i:00', $now - 60), $it['keys']['full'], $it['full']]);
+
+		$values = [];
+
+		foreach (explode(' ', ss_restapi_stats($now)) as $pair) {
+			[$name, $value] = explode(':', $pair);
+			$values[$name]  = $value;
+		}
+
+		$minutes = (int) round(max(60, (int) read_config_option('poller_interval')) / 60);
+
+		expect((float) $values['requests'])->toBeGreaterThanOrEqual(round(1000000 / $minutes, 2));
+		expect((int) $values['active_keys'])->toBeGreaterThanOrEqual(2);
+	});
+});
+
 describe('alarms of Alarm Manager', function () {
 	beforeEach(function (): void {
 		$it          = $GLOBALS['restapi_it'];
@@ -312,37 +344,5 @@ describe('alarms of Alarm Manager', function () {
 			db_execute_prepared('DELETE FROM user_auth_realm WHERE user_id = ?', [$admin]);
 			db_execute_prepared('DELETE FROM user_auth WHERE id = ?', [$admin]);
 		}
-	});
-});
-
-describe('plugins and statistics', function () {
-	it('lists this plugin by its directory', function () {
-		$it     = $GLOBALS['restapi_it'];
-		$result = restapi_run_query(restapi_resource('plugins'), $it['full'], [], [['id', 'eq', ['restapi']]], true);
-
-		expect($result['data'])->toMatchArray(['name' => 'plugins/restapi', 'id' => 'restapi', 'enabled' => true, 'status_text' => 'active']);
-	});
-
-	it('averages recorded usage over the poller interval for the script server', function () {
-		$it  = $GLOBALS['restapi_it'];
-		$now = time();
-
-		// the last full minute is inside the window for any poller interval
-		db_execute_prepared("INSERT INTO plugin_restapi_usage
-			(ts_minute, key_id, user_id, resource, ip, requests, throttled, errors, bytes, msecs)
-			VALUES (?, ?, ?, '/devices', '127.0.0.1', 1000000, 0, 0, 0, 0)",
-			[date('Y-m-d H:i:00', $now - 60), $it['keys']['full'], $it['full']]);
-
-		$values = [];
-
-		foreach (explode(' ', ss_restapi_stats($now)) as $pair) {
-			[$name, $value] = explode(':', $pair);
-			$values[$name]  = $value;
-		}
-
-		$minutes = (int) round(max(60, (int) read_config_option('poller_interval')) / 60);
-
-		expect((float) $values['requests'])->toBeGreaterThanOrEqual(round(1000000 / $minutes, 2));
-		expect((int) $values['active_keys'])->toBeGreaterThanOrEqual(2);
 	});
 });
