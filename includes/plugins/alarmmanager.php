@@ -160,18 +160,24 @@ function restapi_builtin_alarmmanager_states_acl(int $user_id): string {
 }
 
 /**
- * Episodes the caller may see, through the events that belong to each.
+ * Episodes the caller may see, through the events that belong to each. The
+ * devices are read first: with the query for them inside the condition, the
+ * database runs it once for every episode.
  *
  * @param int $user_id Caller.
  *
  * @return string SQL condition.
  */
 function restapi_builtin_alarmmanager_episodes_acl(int $user_id): string {
-	$rule = restapi_builtin_alarmmanager_device_rule($user_id);
+	if (restapi_builtin_alarmmanager_device_rule($user_id) === '') {
+		return '1 = 1';
+	}
 
-	return $rule === '' ? '1 = 1' : 'EXISTS (SELECT 1
+	$devices = array_map(restapi_int(...), array_column(restapi_rows(db_fetch_assoc(restapi_acl_device_sql($user_id))), 'id'));
+
+	return $devices === [] ? '1 = 0' : 'EXISTS (SELECT 1
 		FROM plugin_alarmmanager_events AS e
 		WHERE e.stream_key = ep.stream_key
 		AND e.episode_id = ep.episode_id
-		AND ' . $rule . ')';
+		AND e.device_id IN (' . implode(',', $devices) . '))';
 }

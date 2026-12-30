@@ -178,6 +178,7 @@ test('alarms follow the device permissions of the caller, except for Alarm Manag
 
 	$GLOBALS['restapi_test_settings']        = $settings + ['auth_method' => '1'] + $GLOBALS['restapi_test_settings'];
 	$GLOBALS['restapi_test_db']['cell']      = '7';
+	$GLOBALS['restapi_test_db']['assoc']     = [['id' => '3'], ['id' => '12']];
 	$GLOBALS['restapi_test_denied_realms']   = $denied;
 
 	foreach (['events' => 'e.device_id IN (', 'states' => 'e.id = s.last_event_id', 'episodes' => 'e.episode_id = ep.episode_id'] as $name => $link) {
@@ -185,6 +186,8 @@ test('alarms follow the device permissions of the caller, except for Alarm Manag
 
 		if ($all) {
 			expect($rule)->toBe('1 = 1');
+		} elseif ($name === 'episodes') {
+			expect($rule)->toContain($link)->toContain('e.device_id IN (3,12)');
 		} else {
 			expect($rule)->toContain($link)->toContain('e.device_id IN (' . restapi_acl_device_sql($user_id) . ')');
 		}
@@ -196,6 +199,16 @@ test('alarms follow the device permissions of the caller, except for Alarm Manag
 	'without realm 1'        => [[], false, [1]],
 	'without its admin page' => [[], false, [107], 8], // the realms of user 7 are remembered
 ]);
+
+test('a caller who may see no device gets no alarm episode', function () {
+	$resources = restapi_builtin_descriptor('alarmmanager')['resources'];
+
+	$GLOBALS['restapi_test_settings']        = ['guest_user' => 7, 'auth_method' => '1'] + $GLOBALS['restapi_test_settings'];
+	$GLOBALS['restapi_test_db']['cell']      = '7';
+	$GLOBALS['restapi_test_db']['assoc']     = [];
+
+	expect($resources['episodes']['acl_callback'](7))->toBe('1 = 0');
+});
 
 test('hidden paths saved before the camelCase rename still hide their collection', function () {
 	$GLOBALS['restapi_test_settings']['restapi_builtin_hidden'] = 'plugins/thold/notification-lists, plugins/syslog/alert-rules,plugins/syslog/alertRules,plugins/backup/backups';
