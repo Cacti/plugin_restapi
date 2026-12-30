@@ -510,6 +510,9 @@ function restapi_device_delete(int $id, array $params, array $current, array $ct
 	}
 
 	api_device_remove_multi([$id], $force ? 2 : 1);
+
+	// Cacti does not tell whether the device is gone
+	restapi_require_saved(empty(db_fetch_cell_prepared("SELECT id FROM host WHERE id = ? AND deleted = ''", [$id])), 'The device was not deleted.');
 }
 
 /**
@@ -558,7 +561,7 @@ function restapi_device_disable(int $id, array $body, array $current, array $ctx
  *
  * @return array<string,int> Operation parameters.
  *
- * @throws RestApiError When the device is disabled: no cycle would collect it.
+ * @throws RestApiError When the device is disabled, as no cycle would collect it, or the request was not stored.
  */
 function restapi_device_poll_prepare(int $id): array {
 	$host = restapi_row(db_fetch_row_prepared('SELECT disabled, poller_id, total_polls, UNIX_TIMESTAMP() AS now
@@ -574,10 +577,10 @@ function restapi_device_poll_prepare(int $id): array {
 		throw $e;
 	}
 
-	db_execute_prepared('UPDATE poller_item
+	restapi_require_saved(db_execute_prepared('UPDATE poller_item
 		SET rrd_next_step = 0
 		WHERE host_id = ?',
-		[$id]);
+		[$id]), 'The poll was not requested.');
 
 	return [
 		'collector' => restapi_int($host['poller_id'] ?? 1),
@@ -671,11 +674,12 @@ function restapi_site_update(int $id, array $values, array $current, array $ctx)
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_site_delete(int $id, array $params, array $current, array $ctx): void {
 	global $config;
 
-	include_once($config['base_path'] . '/lib/api_tree.php');
 	include_once($config['base_path'] . '/lib/utility.php');
 
 	$devices = restapi_rows(db_fetch_assoc_prepared("SELECT id
@@ -684,28 +688,22 @@ function restapi_site_delete(int $id, array $params, array $current, array $ctx)
 		AND deleted = ''",
 		[$id]));
 
-	$items = restapi_rows(db_fetch_assoc_prepared('SELECT id, graph_tree_id
-		FROM graph_tree_items
-		WHERE site_id = ?',
-		[$id]));
+	$networks = db_table_exists('automation_networks');
 
-	db_execute_prepared('DELETE FROM sites WHERE id = ?', [$id]);
-
-	foreach ($items as $item) {
-		api_tree_delete_node(restapi_int($item['graph_tree_id']), 'tbranch:' . restapi_int($item['id']) . '_tsite:' . $id);
-	}
-
-	db_execute_prepared('UPDATE host SET site_id = 0 WHERE site_id = ?', [$id]);
-
-	if (db_table_exists('automation_networks')) {
-		db_execute_prepared('UPDATE automation_networks SET site_id = 0 WHERE site_id = ?', [$id]);
-	}
+	// the site goes last, so what belongs to it never names a site that is gone
+	restapi_change_all(function () use ($id, $networks): bool {
+		return db_execute_prepared('DELETE FROM graph_tree_items WHERE site_id = ?', [$id])
+			&& db_execute_prepared('UPDATE host SET site_id = 0 WHERE site_id = ?', [$id])
+			&& (!$networks || db_execute_prepared('UPDATE automation_networks SET site_id = 0 WHERE site_id = ?', [$id]))
+			&& db_execute_prepared('DELETE FROM sites WHERE id = ?', [$id]);
+	}, 'The site was not deleted.');
 
 	foreach ($devices as $device) {
 		update_data_source_title_cache_from_host(restapi_int($device['id']));
 		update_graph_title_cache_from_host(restapi_int($device['id']));
 	}
 
+	set_config_option('time_last_change_branch', time());
 	set_config_option('time_last_change_site', time());
 	set_config_option('time_last_change_site_device', time());
 }
@@ -813,10 +811,14 @@ function restapi_tree_update(int $id, array $values, array $current, array $ctx)
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_tree_delete(int $id, array $params, array $current, array $ctx): void {
-	db_execute_prepared('DELETE FROM graph_tree WHERE id = ?', [$id]);
-	db_execute_prepared('DELETE FROM graph_tree_items WHERE graph_tree_id = ?', [$id]);
+	restapi_change_all(function () use ($id): bool {
+		return db_execute_prepared('DELETE FROM graph_tree_items WHERE graph_tree_id = ?', [$id])
+			&& db_execute_prepared('DELETE FROM graph_tree WHERE id = ?', [$id]);
+	}, 'The tree was not deleted.');
 
 	set_config_option('time_last_change_branch', time());
 }
@@ -1066,10 +1068,10 @@ function restapi_tree_item_update(int $id, array $values, array $current, array 
 			throw restapi_tree_item_conflict(true);
 		}
 
-		db_execute_prepared('UPDATE graph_tree_items
+		restapi_require_saved(db_execute_prepared('UPDATE graph_tree_items
 			SET ' . implode(', ', $sets) . '
 			WHERE id = ?',
-			$params);
+			$params), 'The tree item was not changed.');
 	});
 
 	// a new title moves the item among its siblings, a new child order reorders its children, as tree.php does
@@ -1095,6 +1097,49 @@ function restapi_tree_item_update(int $id, array $values, array $current, array 
 }
 
 /**
+ * The items below a tree item, at every level.
+ *
+ * @param int $tree_id Tree.
+ * @param int $id      Tree item id.
+ *
+ * @return array<int>|false False when they cannot be read.
+ */
+function restapi_tree_item_contents(int $tree_id, int $id): array|false {
+	$found = [];
+	$level = [$id];
+
+	while (cacti_sizeof($level)) {
+		$next = [];
+
+		foreach (array_chunk($level, 1000) as $parents) {
+			$rows = db_fetch_assoc_prepared('SELECT id
+				FROM graph_tree_items
+				WHERE graph_tree_id = ?
+				AND parent IN (' . implode(',', $parents) . ')',
+				[$tree_id]);
+
+			if (!is_array($rows)) {
+				return false;
+			}
+
+			foreach (restapi_rows($rows) as $row) {
+				$item = restapi_int($row['id']);
+
+				// an item that is its own ancestor is visited once
+				if ($item !== $id && !isset($found[$item])) {
+					$found[$item] = $item;
+					$next[]       = $item;
+				}
+			}
+		}
+
+		$level = $next;
+	}
+
+	return array_values($found);
+}
+
+/**
  * Delete a tree item; a branch takes its contents with it.
  *
  * @param int                 $id      Tree item id.
@@ -1103,22 +1148,30 @@ function restapi_tree_item_update(int $id, array $values, array $current, array 
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_tree_item_delete(int $id, array $params, array $current, array $ctx): void {
-	global $config;
-
-	include_once($config['base_path'] . '/lib/api_tree.php');
-
 	$tree_id = restapi_int($current['tree_id'] ?? 0);
 
-	if (($current['type'] ?? '') === 'branch') {
-		api_tree_delete_node_content($tree_id, $id, false);
-	}
+	restapi_change_all(function () use ($id, $tree_id): bool {
+		$items = restapi_tree_item_contents($tree_id, $id);
 
-	db_execute_prepared('DELETE FROM graph_tree_items
-		WHERE graph_tree_id = ?
-		AND id = ?',
-		[$tree_id, $id]);
+		if ($items === false) {
+			return false;
+		}
+
+		foreach (array_chunk(array_merge($items, [$id]), 1000) as $ids) {
+			if (!db_execute_prepared('DELETE FROM graph_tree_items
+				WHERE graph_tree_id = ?
+				AND id IN (' . implode(',', $ids) . ')',
+				[$tree_id])) {
+				return false;
+			}
+		}
+
+		return true;
+	}, 'The tree item was not deleted.');
 
 	set_config_option('time_last_change_branch', time());
 }
@@ -1226,6 +1279,8 @@ function restapi_graph_create(array $values, array $ctx): int {
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_graph_delete(int $id, array $params, array $current, array $ctx): void {
 	global $config;
@@ -1237,6 +1292,9 @@ function restapi_graph_delete(int $id, array $params, array $current, array $ctx
 	$graphs = [$id];
 
 	api_delete_graphs($graphs, filter_var($params['keep_data_sources'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 1 : 2);
+
+	// Cacti does not tell whether the graph is gone
+	restapi_require_saved(empty(db_fetch_cell_prepared('SELECT id FROM graph_local WHERE id = ?', [$id])), 'The graph was not deleted.');
 }
 
 // ------------------------------------------------------------------- keys
@@ -1334,14 +1392,16 @@ function restapi_key_create_api(array $values, array $ctx): array {
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_key_update_api(int $id, array $values, array $current, array $ctx): void {
 	if (isset($values['display_name'])) {
-		db_execute_prepared('UPDATE plugin_restapi_keys
+		restapi_require_saved(db_execute_prepared('UPDATE plugin_restapi_keys
 			SET name = ?
 			WHERE id = ?
 			AND user_id = ?',
-			[$values['display_name'], $id, restapi_int($ctx['user_id'])]);
+			[$values['display_name'], $id, restapi_int($ctx['user_id'])]), 'The key was not renamed.');
 	}
 }
 
@@ -1370,6 +1430,8 @@ function restapi_key_revoke_api(int $id, array $params, array $current, array $c
  * @param array<string,mixed> $ctx     Caller.
  *
  * @return void
+ *
+ * @throws RestApiError
  */
 function restapi_operation_cancel_api(int $id, array $body, array $current, array $ctx): void {
 	restapi_operation_cancel($id);
@@ -1396,7 +1458,7 @@ function restapi_operation_delete_api(int $id, array $params, array $current, ar
 		throw $e;
 	}
 
-	db_execute_prepared('DELETE FROM plugin_restapi_operations WHERE id = ?', [$id]);
+	restapi_require_saved(db_execute_prepared('DELETE FROM plugin_restapi_operations WHERE id = ?', [$id]), 'The operation was not deleted.');
 }
 
 // ------------------------------------------------- operation handlers

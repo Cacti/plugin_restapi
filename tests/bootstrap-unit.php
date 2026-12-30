@@ -204,6 +204,30 @@ if (!function_exists('db_execute_prepared')) {
 	function db_execute_prepared($sql, $params = [], $log = true, $db_conn = false) {
 		$GLOBALS['restapi_test_sql'][] = [$sql, $params];
 
+		return $GLOBALS['restapi_test_execute_ok'] ?? true;
+	}
+}
+
+if (!function_exists('db_begin_transaction')) {
+	function db_begin_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['begin'];
+
+		return $GLOBALS['restapi_test_begin_ok'] ?? true;
+	}
+}
+
+if (!function_exists('db_commit_transaction')) {
+	function db_commit_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['commit'];
+
+		return $GLOBALS['restapi_test_commit_ok'] ?? true;
+	}
+}
+
+if (!function_exists('db_rollback_transaction')) {
+	function db_rollback_transaction($db_conn = false) {
+		$GLOBALS['restapi_test_calls'][] = ['rollback'];
+
 		return true;
 	}
 }

@@ -858,6 +858,38 @@ describe('HTTP: changes', function () {
 		restapi_e2e('/trees/' . $tree['id'], [], 'DELETE');
 	});
 
+	it('answers a delete that failed with an error, and runs it again for the same retry key', function () {
+		$site  = restapi_e2e('/sites', [], 'POST', ['displayName' => 'e2e refused'])['json'];
+		$retry = ['Idempotency-Key' => 'e2e-refused-' . bin2hex(random_bytes(6))];
+		$path  = db_fetch_row("SELECT value FROM settings WHERE name = 'path_cactilog'");
+		$log   = (string) tempnam(sys_get_temp_dir(), 'restapi-it-log');
+
+		// the database error is intended: keep it out of Cacti's log, which the web server's user writes
+		chmod($log, 0666);
+		set_config_option('path_cactilog', $log);
+		db_execute("CREATE TRIGGER restapi_it_block BEFORE DELETE ON sites FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by a test'");
+
+		try {
+			$failed = restapi_e2e('/sites/' . $site['id'], $retry, 'DELETE');
+		} finally {
+			db_execute('DROP TRIGGER restapi_it_block');
+
+			if (isset($path['value'])) {
+				set_config_option('path_cactilog', $path['value']);
+			} else {
+				db_execute("DELETE FROM settings WHERE name = 'path_cactilog'");
+				$GLOBALS['config']['config_options_array'] = [];
+			}
+
+			unlink($log);
+		}
+
+		expect($failed['status'])->toBe(500);
+		expect(restapi_e2e('/sites/' . $site['id'])['status'])->toBe(200);
+		expect(restapi_e2e('/sites/' . $site['id'], $retry, 'DELETE')['status'])->toBe(200);
+		expect(restapi_e2e('/sites/' . $site['id'])['status'])->toBe(404);
+	});
+
 	it('keeps a device\'s etag while the poller updates the device', function () {
 		$device = restapi_e2e('/devices', [], 'POST', ['description' => 'e2e etag', 'hostname' => '192.0.2.198', 'availabilityMethod' => 0])['json'];
 

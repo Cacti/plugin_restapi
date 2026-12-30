@@ -672,6 +672,50 @@ function restapi_request_committed(bool $committed = true): void {
 }
 
 /**
+ * Refuse to report a change the database did not make. The request is not
+ * marked as committed, so a retry with the same retry key runs it again.
+ *
+ * @param mixed  $saved   Result of the statement, false when it failed.
+ * @param string $problem What was not done, as a sentence.
+ *
+ * @return void
+ *
+ * @throws RestApiError When the statement failed.
+ */
+function restapi_require_saved(mixed $saved, string $problem): void {
+	if ($saved === false) {
+		throw new RestApiError(500, 'SAVE_FAILED', $problem . ' See the Cacti log for details.');
+	}
+}
+
+/**
+ * Make the changes of one request together: all of them, or none when one
+ * fails. Statements run by the callback must not end the transaction.
+ *
+ * @param callable(): bool $change  The changes; false when one failed.
+ * @param string           $problem What was not done, as a sentence.
+ *
+ * @return void
+ *
+ * @throws RestApiError When a change or the commit failed.
+ */
+function restapi_change_all(callable $change, string $problem): void {
+	restapi_require_saved(db_begin_transaction(), $problem);
+
+	$done = false;
+
+	try {
+		$done = $change() && db_commit_transaction();
+	} finally {
+		if (!$done) {
+			db_rollback_transaction();
+		}
+	}
+
+	restapi_require_saved($done, $problem);
+}
+
+/**
  * What a retry must repeat exactly to be answered from the stored result.
  *
  * @param string              $method HTTP method.

@@ -773,6 +773,58 @@ describe('long-running operations', function () {
 		expect(restapi_operation_row(9))->toBe([]);
 	});
 
+	it('does not report an operation, a cancel or a poll request that was not stored', function (callable $change) {
+		$GLOBALS['restapi_test_execute_ok'] = false;
+		$GLOBALS['restapi_test_insert_id']  = 0;
+		$GLOBALS['restapi_test_db']['row']  = ['disabled' => '', 'poller_id' => 1, 'total_polls' => 1, 'now' => 1000];
+
+		try {
+			$e = restapi_test_write_error($change);
+
+			expect([$e->status, $e->reason])->toBe([500, 'SAVE_FAILED']);
+		} finally {
+			unset($GLOBALS['restapi_test_execute_ok']);
+		}
+	})->with([
+		'create' => [fn () => restapi_operation_create(1, 2, 'device.reindex', 'devices/3')],
+		'cancel' => [fn () => restapi_operation_cancel(9)],
+		'delete' => [fn () => restapi_operation_delete_api(9, [], ['done' => true], [])],
+		'poll'   => [fn () => restapi_device_poll_prepare(12)],
+		'rename' => [fn () => restapi_key_update_api(5, ['display_name' => 'x'], [], ['user_id' => 3])],
+	]);
+
+	it('makes all changes of a delete, or none', function (array $fails, bool|string $change, array $calls, bool $done) {
+		foreach ($fails as $name) {
+			$GLOBALS[$name] = false;
+		}
+
+		$delete = fn () => restapi_change_all(function () use ($change): bool {
+			return is_bool($change) ? $change : throw new RuntimeException($change);
+		}, 'The site was not deleted.');
+
+		try {
+			if ($done) {
+				$delete();
+			} elseif (is_string($change)) {
+				expect($delete)->toThrow(RuntimeException::class, $change);
+			} else {
+				$e = restapi_test_write_error($delete);
+
+				expect([$e->status, $e->reason, $e->getMessage()])->toBe([500, 'SAVE_FAILED', 'The site was not deleted. See the Cacti log for details.']);
+			}
+
+			expect($GLOBALS['restapi_test_calls'])->toBe($calls);
+		} finally {
+			unset($GLOBALS['restapi_test_begin_ok'], $GLOBALS['restapi_test_commit_ok']);
+		}
+	})->with([
+		'all made'             => [[], true, [['begin'], ['commit']], true],
+		'one fails'            => [[], false, [['begin'], ['rollback']], false],
+		'one throws'           => [[], 'boom', [['begin'], ['rollback']], false],
+		'no transaction'       => [['restapi_test_begin_ok'], true, [['begin']], false],
+		'commit fails'         => [['restapi_test_commit_ok'], true, [['begin'], ['commit'], ['rollback']], false],
+	]);
+
 	it('runs queued operations, keeping poll operations for after a poller run', function () {
 		$GLOBALS['restapi_test_ops'] = [['id' => 1, 'verb' => 'test.ok', 'params' => '{"n":2}'], ['id' => 2, 'verb' => 'test.fail', 'params' => ''], ['id' => 3, 'verb' => 'test.crash', 'params' => '']];
 
