@@ -632,23 +632,27 @@ function restapi_cidrs_within(string $cidrs, string $outer): bool {
 
 /**
  * Lock the keys of a user until the current transaction ends, so that a key
- * is not issued by another key while that one is being revoked. Revoking and
- * issuing take the locks with this one query and so in the same order.
+ * is not issued by another key while that one is being revoked. Revoking,
+ * renewing and issuing start with this one query and so lock in the same order.
  *
  * @param int $user_id Owner.
  *
- * @return array<int,RestapiRow> Rows by key id.
+ * @return array<int,RestapiRow>|false Rows by key id, false when they could not be locked.
  */
-function restapi_keys_lock(int $user_id): array {
+function restapi_keys_lock(int $user_id): array|false {
 	$keys = [];
 
-	$rows = restapi_rows(db_fetch_assoc_prepared('SELECT id, created_by_key, rotated_to, revoked
+	$rows = db_fetch_assoc_prepared('SELECT id, created_by_key, rotated_to, revoked
 		FROM plugin_restapi_keys
 		WHERE user_id = ?
 		FOR UPDATE',
-		[$user_id]));
+		[$user_id]);
 
-	foreach ($rows as $row) {
+	if (!is_array($rows)) {
+		return false;
+	}
+
+	foreach (restapi_rows($rows) as $row) {
 		$keys[(int) $row['id']] = $row;
 	}
 
@@ -678,8 +682,8 @@ function restapi_key_tree(array $keys, int $key_id): array {
 }
 
 /**
- * Create and store a new key for a user. A key renewed from, or created by,
- * another key is only stored while that one is not revoked.
+ * Create a new key for a user. A key created by another key is only stored
+ * while that one is not revoked.
  *
  * @param int    $user_id        Owner.
  * @param string $name           Label.
@@ -687,13 +691,59 @@ function restapi_key_tree(array $keys, int $key_id): array {
  * @param string $scopes         Normalised scopes.
  * @param string $cidrs          Normalised CIDR allowlist.
  * @param int    $created_by     Acting user.
- * @param int    $rotated_from   Previous key id when renewing.
  * @param string $expires_max    Latest expiry (Y-m-d H:i:s), '' for none.
  * @param int    $created_by_key Key that made the request, 0 for a user.
  *
  * @return array{id:int,token:string}|false
  */
-function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0, string $expires_max = '', int $created_by_key = 0): array|false {
+function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, string $expires_max = '', int $created_by_key = 0): array|false {
+	if ($created_by_key > 0) {
+		if (!db_begin_transaction()) {
+			return false;
+		}
+
+		$keys = restapi_keys_lock($user_id);
+		$new  = isset($keys[$created_by_key]) && empty($keys[$created_by_key]['revoked'])
+			? restapi_key_store($user_id, $name, $days, $scopes, $cidrs, $created_by, 0, $expires_max, $created_by_key)
+			: false;
+
+		if ($new === false) {
+			db_rollback_transaction();
+
+			return false;
+		}
+
+		if (!db_commit_transaction()) {
+			return false;
+		}
+	} else {
+		$new = restapi_key_store($user_id, $name, $days, $scopes, $cidrs, $created_by, 0, $expires_max, 0);
+	}
+
+	if ($new !== false) {
+		restapi_audit('key.create', $user_id, $new['id'], $created_by, $created_by_key > 0 ? ['created_by_key' => $created_by_key] : []);
+	}
+
+	return $new;
+}
+
+/**
+ * Store a new key. A key renewed from, or created by, another key is stored
+ * in the caller's transaction, which holds the lock of the owner's keys.
+ *
+ * @param int    $user_id        Owner.
+ * @param string $name           Label.
+ * @param int    $days           Lifetime in days.
+ * @param string $scopes         Normalised scopes.
+ * @param string $cidrs          Normalised CIDR allowlist.
+ * @param int    $created_by     Acting user.
+ * @param int    $rotated_from   Previous key id when renewing, 0 for none.
+ * @param string $expires_max    Latest expiry (Y-m-d H:i:s), '' for none.
+ * @param int    $created_by_key Key that created it, 0 for a user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_store(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from, string $expires_max, int $created_by_key): array|false {
 	$cfg    = restapi_config();
 	$pepper = restapi_pepper();
 
@@ -741,36 +791,16 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 	$params[] = $rotated_from;
 	$params[] = $created_by_key;
 
-	$source = $rotated_from > 0 ? $rotated_from : $created_by_key;
-
-	if ($source > 0) {
-		db_begin_transaction();
-
-		$keys = restapi_keys_lock($user_id);
-
-		if (!isset($keys[$source]) || !empty($keys[$source]['revoked'])) {
-			db_rollback_transaction();
-
-			return false;
-		}
-	}
-
-	db_execute_prepared('INSERT INTO plugin_restapi_keys
+	$stored = db_execute_prepared('INSERT INTO plugin_restapi_keys
 		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from, created_by_key)
 		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?, ?)',
 		$params);
 
-	$id = (int) db_fetch_insert_id();
-
-	if ($source > 0 && !db_commit_transaction()) {
-		return false;
-	}
+	$id = $stored ? (int) db_fetch_insert_id() : 0;
 
 	if ($id <= 0) {
 		return false;
 	}
-
-	restapi_audit('key.create', $user_id, $id, $created_by, $created_by_key > 0 ? ['created_by_key' => $created_by_key] : []);
 
 	return ['id' => $id, 'token' => $key['token']];
 }
@@ -824,11 +854,20 @@ function restapi_key_revoke(int $key_id, int $by, string $reason = '', bool $ret
 		return false;
 	}
 
-	db_begin_transaction();
+	if (!db_begin_transaction()) {
+		return false;
+	}
 
 	$keys = restapi_keys_lock($owner);
+
+	if (!isset($keys[$key_id])) {
+		db_rollback_transaction();
+
+		return false;
+	}
+
 	$tree = restapi_key_tree($keys, $key_id);
-	$next = (int) ($keys[$key_id]['rotated_to'] ?? 0);
+	$next = (int) $keys[$key_id]['rotated_to'];
 	$done = [];
 	$ok   = true;
 

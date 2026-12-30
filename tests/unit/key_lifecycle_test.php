@@ -249,9 +249,10 @@ describe('keys created by a key', function () {
 		'made by hand'  => [['key_id' => 0], 0, 'by=3'],
 	]);
 
-	it('stores no key once the calling key is revoked or gone, or when the change is not kept', function (array $keys, bool $kept) {
-		$GLOBALS['restapi_test_db']['assoc']  = key_lifecycle_rows($keys);
+	it('stores no key once the calling key is revoked or gone, or when the change is not kept', function (array|false $keys, bool $kept, bool $begun = true) {
+		$GLOBALS['restapi_test_db']['assoc']  = $keys === false ? false : key_lifecycle_rows($keys);
 		$GLOBALS['restapi_test_commit_ok']    = $kept;
+		$GLOBALS['restapi_test_begin_ok']     = $begun;
 
 		$e = null;
 
@@ -264,12 +265,14 @@ describe('keys created by a key', function () {
 		expect($GLOBALS['restapi_test_log'])->toBe([]);
 
 		if ($kept) {
-			expect($GLOBALS['restapi_test_calls'])->toBe([['begin'], ['rollback']]);
+			expect($GLOBALS['restapi_test_calls'])->toBe($begun ? [['begin'], ['rollback']] : [['begin']]);
 			expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('INSERT INTO plugin_restapi_keys');
 		}
 	})->with([
 		'revoked'     => [[5 => ['revoked' => 'on']], true],
 		'gone'        => [[6 => []], true],
+		'not locked'  => [false, true],
+		'not begun'   => [[5 => []], true, false],
 		'not kept'    => [[5 => []], false],
 	]);
 
@@ -289,6 +292,36 @@ describe('keys created by a key', function () {
 describe('key renewal', function () {
 	beforeEach(function (): void {
 		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([9 => []]);
+		$GLOBALS['restapi_test_db']['cell']  = fn (string $sql): string|false => str_contains($sql, 'SELECT user_id') ? '3' : false;
+	});
+
+	it('issues nothing when the transaction, the lock or the commit fails', function (string $fails, array $calls) {
+		$GLOBALS['restapi_test_db']['row'] = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0];
+
+		if ($fails === 'lock') {
+			$GLOBALS['restapi_test_db']['assoc'] = false;
+		} else {
+			$GLOBALS[$fails] = false;
+		}
+
+		expect(restapi_key_rotate(9, 3))->toBeFalse();
+		expect($GLOBALS['restapi_test_calls'])->toBe($calls);
+		expect($GLOBALS['restapi_test_log'])->toBe([]);
+	})->with([
+		'transaction' => ['restapi_test_begin_ok', [['begin']]],
+		'lock'        => ['lock', [['begin'], ['rollback']]],
+		'commit'      => ['restapi_test_commit_ok', [['begin'], ['commit']]],
+	]);
+
+	it('takes the creator of the key from the row read after the lock', function () {
+		$GLOBALS['restapi_test_db']['row'] = function (): array {
+			$locked = str_contains(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)), 'FOR UPDATE');
+
+			return ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => '', 'rotated_to' => 0, 'created_by_key' => $locked ? 14 : 5];
+		};
+
+		expect(restapi_key_rotate(9, 3))->toBeArray();
+		expect(array_slice(key_lifecycle_insert()['params'], -2))->toBe([9, 14]);
 	});
 
 	it('issues a replacement and keeps the old key for the grace period', function () {
@@ -413,17 +446,20 @@ describe('key revocation', function () {
 		expect($GLOBALS['restapi_test_log'][2])->toContain('event=key.revoke key_id=12 owner=3 by=1 reason=revoked with key 9');
 	});
 
-	it('revokes nothing and logs nothing when a change fails', function (string $switch, array $calls) {
+	it('revokes nothing and logs nothing when a step fails', function (string $switch, array $calls, array|false $keys = [9 => [], 10 => ['created_by_key' => '9']]) {
 		$GLOBALS['restapi_test_db']['cell']  = '3';
-		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([9 => [], 10 => ['created_by_key' => '9']]);
+		$GLOBALS['restapi_test_db']['assoc'] = $keys === false ? false : key_lifecycle_rows($keys);
 		$GLOBALS[$switch]                    = false;
 
 		expect(restapi_key_revoke(9, 1))->toBeFalse();
 		expect($GLOBALS['restapi_test_calls'])->toBe($calls);
 		expect($GLOBALS['restapi_test_log'])->toBe([]);
 	})->with([
-		'update' => ['restapi_test_execute_ok', [['begin'], ['rollback']]],
-		'commit' => ['restapi_test_commit_ok', [['begin'], ['commit']]],
+		'transaction' => ['restapi_test_begin_ok', [['begin']]],
+		'lock'        => ['', [['begin'], ['rollback']], false],
+		'key gone'    => ['', [['begin'], ['rollback']], [10 => []]],
+		'update'      => ['restapi_test_execute_ok', [['begin'], ['rollback']]],
+		'commit'      => ['restapi_test_commit_ok', [['begin'], ['commit']]],
 	]);
 
 	it('ends a grace period, handing the keys created with the old key to a replacement that works', function (string $state, array $expected, bool $handed) use ($revoked) {
@@ -442,7 +478,8 @@ describe('key revocation', function () {
 	]);
 
 	it('revokes a key once and logs it', function () {
-		$GLOBALS['restapi_test_db']['cell'] = '3';
+		$GLOBALS['restapi_test_db']['cell']  = '3';
+		$GLOBALS['restapi_test_db']['assoc'] = key_lifecycle_rows([9 => []]);
 
 		expect(restapi_key_revoke(9, 1, str_repeat('x', 300)))->toBeTrue();
 		expect($GLOBALS['restapi_test_sql'])->not->toBeEmpty();

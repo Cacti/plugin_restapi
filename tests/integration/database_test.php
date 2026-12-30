@@ -113,6 +113,60 @@ function restapi_it_error(callable $fn): RestApiError {
 	throw new RuntimeException('expected a RestApiError');
 }
 
+/**
+ * A second connection to the Cacti database.
+ *
+ * @return PDO
+ */
+function restapi_it_connection(): PDO {
+	global $database_hostname, $database_port, $database_default, $database_username, $database_password;
+
+	return new PDO('mysql:host=' . $database_hostname . ';port=' . $database_port . ';dbname=' . $database_default, $database_username, $database_password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+}
+
+/**
+ * Run a call while another connection holds the row of one key, so that a
+ * query that needs the row is ended by the server after a moment.
+ *
+ * @param int      $key_id Key to hold.
+ * @param callable $fn     Call.
+ *
+ * @return mixed
+ */
+function restapi_it_held(int $key_id, callable $fn): mixed {
+	$other = restapi_it_connection();
+	$other->beginTransaction();
+	$other->query('SELECT id FROM plugin_restapi_keys WHERE id = ' . $key_id . ' FOR UPDATE')->fetchAll();
+
+	db_execute('SET SESSION max_statement_time = 0.5');
+
+	try {
+		return $fn();
+	} finally {
+		db_execute('SET SESSION max_statement_time = 0');
+		$other->rollBack();
+	}
+}
+
+/**
+ * Run a call while the server refuses changes to one column of the keys.
+ *
+ * @param string   $column Column.
+ * @param callable $fn     Call.
+ *
+ * @return mixed
+ */
+function restapi_it_refused(string $column, callable $fn): mixed {
+	db_execute("CREATE TRIGGER restapi_it_refused BEFORE UPDATE ON plugin_restapi_keys
+		FOR EACH ROW IF NOT NEW.$column <=> OLD.$column THEN SIGNAL SQLSTATE '45000'; END IF");
+
+	try {
+		return $fn();
+	} finally {
+		db_execute('DROP TRIGGER restapi_it_refused');
+	}
+}
+
 beforeAll(function (): void {
 	$tag      = 'restapi-it-' . bin2hex(random_bytes(3));
 	$template = (int) db_fetch_cell('SELECT MIN(id) FROM graph_templates');
@@ -308,6 +362,95 @@ describe('keys created by a key', function () {
 		restapi_key_revoke($this->root, $this->user);
 
 		expect(($this->live)($this->root, $child, $renewed, $new))->toBe([false, false, false, true]);
+	});
+
+	it('and the key itself are kept, and the failure reported, when the keys cannot be locked', function () {
+		$child = ($this->make)($this->root);
+		$row   = restapi_row(db_fetch_row_prepared('SELECT * FROM plugin_restapi_keys WHERE id = ?', [$this->root]));
+
+		expect(restapi_it_held($child, fn (): bool => restapi_key_revoke($this->root, $this->user)))->toBeFalse();
+		expect(($this->live)($this->root, $child))->toBe([true, true]);
+
+		$e = restapi_it_held($child, fn (): RestApiError => restapi_it_error(fn () => restapi_key_revoke_api($this->root, [], $row, ['user_id' => $this->user])));
+
+		expect([$e->status, $e->reason])->toBe([500, 'SAVE_FAILED']);
+		expect(($this->live)($this->root, $child))->toBe([true, true]);
+		expect(restapi_key_revoke($this->root, $this->user))->toBeTrue();
+		expect(($this->live)($this->root, $child))->toBe([false, false]);
+	});
+
+	it('are left as they were, and no key is issued, when a step of the renewal fails', function (string $grace, string $step) {
+		$before = (string) read_config_option('restapi_key_grace_days', true);
+		$state  = fn (): array => db_fetch_assoc_prepared('SELECT id, created_by_key, rotated_to, grace_until, revoked FROM plugin_restapi_keys WHERE user_id = ? ORDER BY id', [$this->user]);
+
+		set_config_option('restapi_key_grace_days', $grace);
+
+		try {
+			$child = ($this->make)($this->root);
+			$old   = $state();
+			$renew = fn (): array|false => restapi_key_rotate($this->root, $this->user);
+
+			expect($step === 'lock' ? restapi_it_held($child, $renew) : restapi_it_refused($step, $renew))->toBeFalse();
+			expect($state())->toBe($old);
+			expect($renew())->toBeArray();
+			expect(($this->live)($this->root, $child))->toBe([$grace !== '0', true]);
+		} finally {
+			set_config_option('restapi_key_grace_days', $before);
+		}
+	})->with([
+		'lock, without a grace period'            => ['0', 'lock'],
+		'lock, with a grace period'               => ['7', 'lock'],
+		'hand-over'                               => ['0', 'created_by_key'],
+		'link to the new key, without a period'   => ['0', 'rotated_to'],
+		'link to the new key, with a period'      => ['7', 'rotated_to'],
+	]);
+
+	it('are handed over by the next maintenance run when one could not', function () {
+		$child = ($this->make)($this->root);
+		$new   = restapi_key_rotate($this->root, $this->user)['id'];
+
+		db_execute_prepared('UPDATE plugin_restapi_keys SET grace_until = NOW() - INTERVAL 1 MINUTE WHERE id = ?', [$this->root]);
+
+		restapi_it_refused('created_by_key', fn () => restapi_maintenance(true));
+		restapi_it_held($child, fn () => restapi_maintenance(true));
+
+		expect(($this->live)($this->root, $child, $new))->toBe([true, true, true]);
+
+		restapi_maintenance(true);
+
+		expect(($this->live)($this->root, $child, $new))->toBe([false, true, true]);
+		expect(restapi_key_revoke($new, $this->user))->toBeTrue();
+		expect(($this->live)($child))->toBe([false]);
+	});
+
+	it('stay under the replacement of their creator when both are renewed at the same moment', function () {
+		$child = ($this->make)($this->root);
+		$new   = restapi_key_create($this->user, 'new root', 30, '*', '', $this->user)['id'];
+		$code  = 'chdir(' . var_export($GLOBALS['config']['base_path'], true) . '); require "include/cli_check.php"; require_once "plugins/restapi/setup.php"; require_once "plugins/restapi/includes/loader.php";
+			print json_encode(restapi_key_replace(' . $child . ', ' . $this->user . '));';
+
+		// the creator is being renewed: its keys are locked and not handed over yet
+		db_begin_transaction();
+		restapi_keys_lock($this->user);
+
+		$process = proc_open([PHP_BINARY, '-d', 'xdebug.mode=off', '-r', $code], [1 => ['pipe', 'w']], $pipes);
+		$waiting = "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE USER = SUBSTRING_INDEX(CURRENT_USER(), '@', 1) AND INFO LIKE '%plugin_restapi_keys%FOR UPDATE%' AND INFO NOT LIKE '%PROCESSLIST%'";
+
+		for ($i = 0; $i < 200 && (int) db_fetch_cell($waiting) === 0; $i++) {
+			usleep(50000);
+		}
+
+		expect($i)->toBeLessThan(200);
+		expect(restapi_keys_hand_over($this->root, $new))->toBeTrue();
+		expect(db_commit_transaction())->toBeTrue();
+
+		$renewed = json_decode((string) stream_get_contents($pipes[1]), true)['id'] ?? 0;
+
+		proc_close($process);
+
+		expect($renewed)->toBeGreaterThan($child);
+		expect(restapi_key_revoke($new, $this->user))->toBeTrue();
+		expect(($this->live)($renewed, $child))->toBe([false, false]);
 	});
 
 	it('stay reachable from a key that expired long ago while they are in use', function () {

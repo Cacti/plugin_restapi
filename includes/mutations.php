@@ -1306,7 +1306,7 @@ function restapi_key_create_api(array $values, array $ctx): array {
 	$key = restapi_key_issue($user_id, 0, function () use ($user_id, $values, $days, $scopes, $cidrs, $expires_max, $ctx): array|false {
 		restapi_request_committed();
 
-		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, 0, $expires_max, restapi_int($ctx['key_id'] ?? 0));
+		return restapi_key_create($user_id, restapi_str($values['display_name']), $days, $scopes, $cidrs, $user_id, $expires_max, restapi_int($ctx['key_id'] ?? 0));
 	});
 
 	if ($key === null) {
@@ -1358,7 +1358,7 @@ function restapi_key_update_api(int $id, array $values, array $current, array $c
  * @throws RestApiError
  */
 function restapi_key_revoke_api(int $id, array $params, array $current, array $ctx): void {
-	if (!restapi_key_revoke($id, restapi_int($ctx['user_id']), 'Revoked through the API') && db_fetch_cell_prepared('SELECT revoked FROM plugin_restapi_keys WHERE id = ?', [$id]) === '') {
+	if (!restapi_key_revoke($id, restapi_int($ctx['user_id']), 'Revoked through the API') && db_fetch_cell_prepared('SELECT revoked FROM plugin_restapi_keys WHERE id = ?', [$id]) !== 'on') {
 		throw new RestApiError(500, 'SAVE_FAILED', 'The key could not be revoked. See the Cacti log for details.');
 	}
 }

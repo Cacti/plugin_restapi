@@ -549,6 +549,9 @@ function restapi_key_rotate(int $key_id, int $by): array|false {
 
 /**
  * Issue the replacement of a key; the caller holds the lock of its owner.
+ * The new key, the link to it and, without a grace period, the end of the
+ * old key and the hand-over of the keys it created are stored together or
+ * not at all.
  *
  * @param int $key_id Key to renew.
  * @param int $by     Acting user.
@@ -556,6 +559,44 @@ function restapi_key_rotate(int $key_id, int $by): array|false {
  * @return array{id:int,token:string}|false
  */
 function restapi_key_replace(int $key_id, int $by): array|false {
+	$owner = restapi_int(db_fetch_cell_prepared('SELECT user_id
+		FROM plugin_restapi_keys
+		WHERE id = ?',
+		[$key_id]));
+
+	if ($owner <= 0 || !db_begin_transaction()) {
+		return false;
+	}
+
+	$new = restapi_keys_lock($owner) === false ? false : restapi_key_replace_locked($key_id, $by);
+
+	if ($new === false) {
+		db_rollback_transaction();
+
+		return false;
+	}
+
+	if (!db_commit_transaction()) {
+		return false;
+	}
+
+	restapi_audit('key.create', $owner, $new['id'], $by);
+	restapi_audit('key.renew', $owner, $key_id, $by, ['new_key_id' => $new['id']]);
+
+	return $new;
+}
+
+/**
+ * The changes of a renewal, in the transaction of restapi_key_replace(). The
+ * old key is read after the lock: a renewal of the key that created it may
+ * have changed it a moment ago.
+ *
+ * @param int $key_id Key to renew.
+ * @param int $by     Acting user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_replace_locked(int $key_id, int $by): array|false {
 	$old = restapi_row(db_fetch_row_prepared('SELECT *
 		FROM plugin_restapi_keys
 		WHERE id = ?
@@ -568,7 +609,7 @@ function restapi_key_replace(int $key_id, int $by): array|false {
 	}
 
 	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
-	$new  = restapi_key_create((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id, '', (int) ($old['created_by_key'] ?? 0));
+	$new  = restapi_key_store((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id, '', (int) ($old['created_by_key'] ?? 0));
 
 	if ($new === false) {
 		return false;
@@ -577,22 +618,18 @@ function restapi_key_replace(int $key_id, int $by): array|false {
 	$grace = restapi_setting_int('restapi_key_grace_days', 0, 90);
 
 	if ($grace > 0) {
-		db_execute_prepared('UPDATE plugin_restapi_keys
+		$ok = db_execute_prepared('UPDATE plugin_restapi_keys
 			SET rotated_to = ?, grace_until = LEAST(COALESCE(expires, DATE_ADD(NOW(), INTERVAL ? DAY)), DATE_ADD(NOW(), INTERVAL ? DAY))
 			WHERE id = ?',
 			[$new['id'], $grace, $grace, $key_id]);
 	} else {
-		db_execute_prepared('UPDATE plugin_restapi_keys
+		$ok = db_execute_prepared('UPDATE plugin_restapi_keys
 			SET rotated_to = ?, revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
 			WHERE id = ?',
-			[$new['id'], $by, 'renewed', $key_id]);
-
-		restapi_keys_hand_over($key_id, $new['id']);
+			[$new['id'], $by, 'renewed', $key_id]) && restapi_keys_hand_over($key_id, $new['id']);
 	}
 
-	restapi_audit('key.renew', (int) $old['user_id'], $key_id, $by, ['new_key_id' => $new['id']]);
-
-	return $new;
+	return $ok ? $new : false;
 }
 
 /**
