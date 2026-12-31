@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-27 07:36+0000\nPO-Revision-Date: 2026-12-30 16:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-27 07:36+0000\nPO-Revision-Date: 2026-12-31 05:03+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
@@ -91,11 +91,11 @@ msgstr "Din Cacti API-nyckel \"%s\" (cacti_%s_...) upphör %s. Öppna din Cacti-
 
 #: includes/functions.php
 msgid "This data collector cannot reach the main Cacti server. Make the change there, or try again once it is connected."
-msgstr ""
+msgstr "Den här datainsamlaren når inte Cactis huvudserver. Gör ändringen där eller försök igen när anslutningen har återupprättats."
 
 #: includes/functions.php
 msgid "The REST API is switched off, so no keys can be created."
-msgstr ""
+msgstr "REST API är avstängt, så inga nycklar kan skapas."
 
 #: includes/intropage.php
 #, php-format
@@ -154,7 +154,7 @@ msgstr "Resursen dold från API:et."
 
 #: includes/page_admin.php
 msgid "Nothing was changed. The definition is invalid or changed since the page was loaded; look at it again."
-msgstr ""
+msgstr "Inget ändrades. Definitionen är ogiltig eller har ändrats sedan sidan lästes in. Kontrollera den igen."
 
 #: includes/page_admin.php
 msgid "Resource published."
@@ -485,7 +485,7 @@ msgstr "Skapad"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Expires"
-msgstr "Upphör"
+msgstr "Upphör att gälla"
 
 #: includes/page_admin.php includes/ui.php
 msgid "Last Used"
@@ -1089,7 +1089,7 @@ msgstr "En ersättningsnyckel har utfärdats. Den gamla nyckeln fortsätter att 
 
 #: includes/page_keys.php
 msgid "The key could not be renewed. It has expired or was already renewed, or you have more active keys than allowed."
-msgstr ""
+msgstr "Nyckeln kunde inte förnyas. Den har löpt ut eller redan förnyats, eller så har du fler aktiva nycklar än vad som tillåts."
 
 #: includes/page_keys.php
 msgid "Give the key a name of up to 64 characters."
@@ -1105,7 +1105,7 @@ msgstr "Du har redan maximalt antal aktiva nycklar."
 
 #: includes/page_keys.php
 msgid "Select the resources the key may use."
-msgstr ""
+msgstr "Välj vilka resurser nyckeln får använda."
 
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
@@ -1289,7 +1289,7 @@ msgstr "Alla nycklar"
 #: setup.php
 #, php-format
 msgid "The REST API plugin needs Cacti %s or later. This is Cacti %s, so it was not installed."
-msgstr ""
+msgstr "Insticksmodulen för REST API kräver Cacti %s eller senare. Den här installationen kör Cacti %s, så modulen installerades inte."
 
 #: setup.php
 msgid "REST API User"
@@ -1390,7 +1390,7 @@ msgstr "Maximalt antal nycklar per användare"
 
 #: setup.php
 msgid "Active keys a user may hold at once. 0 stops users from creating or renewing keys, on the web pages and through the API."
-msgstr ""
+msgstr "Antal aktiva nycklar en användare får ha samtidigt. Värdet 0 hindrar användare från att skapa eller förnya nycklar på webbsidorna och via API:et."
 
 #: setup.php
 msgid "Renewal Grace Period (Days)"
