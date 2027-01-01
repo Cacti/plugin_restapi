@@ -351,7 +351,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 
 			print "<td class='nowrap'>" . html_escape($key['name']) . '</td>';
 			print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', (string) $key['scopes'])) . '</td>';
-			print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', (string) $key['allowed_cidrs'])) . '</td>';
+			print '<td>' . restapi_networks_label((string) $key['allowed_cidrs']) . '</td>';
 			print "<td class='nowrap'>" . restapi_ui_date($key['created']) . '</td>';
 			print "<td class='nowrap'>" . restapi_ui_date($status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
 			print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], (string) $key['last_ip']) . '</td>';

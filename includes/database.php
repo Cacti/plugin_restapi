@@ -38,8 +38,8 @@ function restapi_table_definitions(): array {
 	$data['columns'][]     = ['name' => 'prefix',         'type' => 'char(8)',       'NULL' => false, 'default' => ''];
 	$data['columns'][]     = ['name' => 'secret_hash',    'type' => 'char(64)',      'NULL' => false, 'default' => ''];
 	$data['columns'][]     = ['name' => 'pepper_id',      'type' => 'smallint(5)',   'unsigned' => true, 'NULL' => false, 'default' => 1];
-	$data['columns'][]     = ['name' => 'scopes',         'type' => 'varchar(2048)', 'NULL' => false, 'default' => '*'];
-	$data['columns'][]     = ['name' => 'allowed_cidrs',  'type' => 'varchar(1024)', 'NULL' => false, 'default' => ''];
+	$data['columns'][]     = ['name' => 'scopes',         'type' => 'varchar(' . RESTAPI_SCOPES_MAX . ')', 'NULL' => false, 'default' => '*'];
+	$data['columns'][]     = ['name' => 'allowed_cidrs',  'type' => 'varchar(' . (RESTAPI_CIDRS_MAX + 1) . ')', 'NULL' => false, 'default' => ''];
 	$data['columns'][]     = ['name' => 'created',        'type' => 'timestamp',     'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'];
 	$data['columns'][]     = ['name' => 'created_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][]     = ['name' => 'created_by_key', 'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];

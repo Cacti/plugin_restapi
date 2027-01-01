@@ -166,8 +166,8 @@ function restapi_write_definitions(): array {
 			'realm'  => ['restapi.php'],
 			'fields' => [
 				'display_name'   => ['type' => 'string', 'required' => true, 'max' => 64, 'description' => 'Key name.'],
-				'scopes'         => ['type' => 'string', 'default' => '*', 'create_only' => true, 'max' => 2048, 'description' => 'Collections the key may use, comma separated, or *. Never more than the key making the request.'],
-				'allowed_cidrs'  => ['type' => 'string', 'create_only' => true, 'max' => 1024, 'description' => 'Networks the key may be used from, comma separated; empty for any. Never more than the key making the request, whose networks are the default.'],
+				'scopes'         => ['type' => 'string', 'default' => '*', 'create_only' => true, 'max' => RESTAPI_SCOPES_MAX, 'description' => 'Collections the key may use, comma separated, or *. Never more than the key making the request.'],
+				'allowed_cidrs'  => ['type' => 'string', 'create_only' => true, 'max' => RESTAPI_CIDRS_MAX, 'description' => 'Networks the key may be used from, comma separated; empty for any. Never more than the key making the request, whose networks are the default.'],
 				'lifetime_days'  => ['type' => 'int', 'create_only' => true, 'input_only' => true, 'min' => 1, 'description' => 'Lifetime in days, up to the administrator\'s maximum. Default: the configured default. Never past the expiry of the key making the request.'],
 			],
 			'create'  => 'restapi_key_create_api',
@@ -1306,11 +1306,16 @@ function restapi_key_create_api(array $values, array $ctx): array {
 		throw new RestApiError(400, 'INVALID_VALUE', 'allowedCidrs must be IP addresses or CIDR ranges', ['field' => 'allowedCidrs'], [], 'allowedCidrs');
 	}
 
+	// entries without a prefix length got one, so the list can be longer than the text sent
+	if (strlen($cidrs) > RESTAPI_CIDRS_MAX) {
+		throw new RestApiError(400, 'VALUE_TOO_LONG', 'allowedCidrs may be at most ' . RESTAPI_CIDRS_MAX . ' characters, counting a prefix length for every address', ['field' => 'allowedCidrs', 'max' => RESTAPI_CIDRS_MAX], [], 'allowedCidrs');
+	}
+
 	// a key made by another key is never usable from more networks, or for longer, than that key
 	$expires_max = '';
 
 	if (restapi_int($ctx['key_id'] ?? 0) > 0) {
-		$outer = restapi_str($ctx['allowed_cidrs'] ?? '');
+		$outer = restapi_cidrs_usable(restapi_str($ctx['allowed_cidrs'] ?? ''));
 
 		if ($cidrs === '') {
 			$cidrs = $outer;

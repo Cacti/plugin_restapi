@@ -225,6 +225,45 @@ describe('keys created by a key', function () {
 		'elsewhere'  => ['192.168.0.0/24', 'CIDR_ESCALATION'],
 	]);
 
+	it('stores a list of networks only when it fits', function (int $hosts, bool $fits) {
+		// 12 characters each as entered and 15 with the prefix length that is added
+		$list = implode(',', array_map(fn (int $i): string => '10.100.' . (100 + $i) . '.1', range(1, $hosts)));
+		$make = fn (): array => restapi_key_create_api(['display_name' => 'long', 'allowed_cidrs' => $list], ['user_id' => 3]);
+
+		if ($fits) {
+			$make();
+
+			expect(strlen(key_lifecycle_insert()['cidrs']))->toBeLessThanOrEqual(1024);
+
+			return;
+		}
+
+		expect(fn () => $make())->toThrow(fn (RestApiError $e) => expect([$e->status, $e->reason, $e->field])->toBe([400, 'VALUE_TOO_LONG', 'allowedCidrs']));
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('INSERT INTO plugin_restapi_keys');
+	})->with([
+		'fits'                   => [64, true],
+		'too long when prefixed' => [66, false],
+	]);
+
+	it('makes no key with networks or scopes that would be cut', function (string $scopes, string $cidrs) {
+		expect(restapi_key_create(3, 'long', 30, $scopes, $cidrs, 3))->toBeFalse();
+		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->not->toContain('INSERT INTO plugin_restapi_keys');
+	})->with([
+		'networks' => ['*', str_repeat('1', 1024)],
+		'scopes'   => [str_repeat('a', 2049), ''],
+	]);
+
+	it('gives a new key the entries that count of a calling key whose list fills the column', function () {
+		$list = '10.0.0.0/8,' . str_repeat('192.168.100.100/32,', 53);
+		$list = str_pad($list, 1022, '0') . '/3';
+		$ctx  = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => $list, 'expires' => '2027-01-01 00:00:00', 'grace_until' => null];
+
+		restapi_key_create_api(['display_name' => 'child'], $ctx);
+
+		expect(strlen($list))->toBe(1024)
+			->and(key_lifecycle_insert()['cidrs'])->toBe('10.0.0.0/8,' . implode(',', array_fill(0, 53, '192.168.100.100/32')));
+	});
+
 	it('ends the new key with the grace period of a renewed calling key', function () {
 		$ctx = ['user_id' => 3, 'key_id' => 5, 'scopes' => '*', 'allowed_cidrs' => '', 'expires' => '2027-01-01 00:00:00', 'grace_until' => '2026-12-15 00:00:00'];
 
@@ -334,6 +373,13 @@ describe('key renewal', function () {
 		expect($new['id'])->toBe(42);
 		expect(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)))->toContain('SET rotated_to = ?, grace_until');
 	});
+
+	it('is not renewed with a list of networks that may be incomplete', function (int $length, bool $renewed) {
+		$GLOBALS['restapi_test_db']['row'] = ['id' => 9, 'user_id' => 3, 'name' => 'x', 'scopes' => '*', 'allowed_cidrs' => str_pad('10.0.0.0/8,', $length, '1'), 'rotated_to' => 0];
+
+		expect(restapi_key_rotate(9, 3) !== false)->toBe($renewed);
+		expect(str_contains(implode("\n", array_column($GLOBALS['restapi_test_sql'], 0)), 'INSERT INTO plugin_restapi_keys'))->toBe($renewed);
+	})->with([[1023, true], [1024, false]]);
 
 	it('does not renew a key while its owner holds more than the limit allows', function () {
 		$GLOBALS['restapi_test_settings']['restapi_key_max_per_user'] = '2';

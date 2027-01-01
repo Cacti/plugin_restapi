@@ -928,7 +928,7 @@ function restapi_admin_keys(): void {
 		print '<td>' . html_escape($key['username'] ?? '#' . $key['user_id']) . '</td>';
 		print '<td>' . html_escape($key['name']) . '</td>';
 		print '<td>' . html_escape($key['scopes'] === '*' ? __('All', 'restapi') : str_replace(',', ', ', (string) $key['scopes'])) . '</td>';
-		print '<td>' . html_escape($key['allowed_cidrs'] === '' ? __('Anywhere', 'restapi') : str_replace(',', ', ', (string) $key['allowed_cidrs'])) . '</td>';
+		print '<td>' . restapi_networks_label((string) $key['allowed_cidrs']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($key['created']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_date($key_status === 'grace' ? $key['grace_until'] : $key['expires']) . '</td>';
 		print "<td class='nowrap'>" . restapi_ui_last_used($key['last_used'], (string) $key['last_ip'], (string) $key['last_path']) . '</td>';

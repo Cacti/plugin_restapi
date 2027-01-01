@@ -100,6 +100,10 @@ if (isset($opts['create-key'])) {
 		restapi_cli_fail('--cidrs must be IP addresses or CIDR ranges');
 	}
 
+	if (strlen($cidrs) > RESTAPI_CIDRS_MAX) {
+		restapi_cli_fail('--cidrs is too long; use fewer or wider networks');
+	}
+
 	$new = restapi_key_create((int) $user['id'], (string) ($opts['name'] ?? 'CLI key'), (int) ($opts['days'] ?? restapi_setting('restapi_key_default_days')), $scopes, $cidrs, 0);
 
 	if ($new === false) {

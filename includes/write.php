@@ -608,6 +608,11 @@ function restapi_key_replace_locked(int $key_id, int $by): array|false {
 		return false;
 	}
 
+	// a list that may be incomplete is entered again, not copied
+	if (strlen((string) $old['allowed_cidrs']) > RESTAPI_CIDRS_MAX) {
+		return false;
+	}
+
 	$days = restapi_setting_int('restapi_key_default_days', 1, 3650);
 	$new  = restapi_key_store((int) $old['user_id'], (string) $old['name'], $days, (string) $old['scopes'], (string) $old['allowed_cidrs'], $by, $key_id, '', (int) ($old['created_by_key'] ?? 0));
 
