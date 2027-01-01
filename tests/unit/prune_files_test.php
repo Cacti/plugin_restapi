@@ -230,4 +230,46 @@ describe('upgrade', function () {
 
 		expect($GLOBALS['restapi_test_calls'])->toBe([]);
 	});
+
+	it('adds a missing column of the keys table although the version is unchanged', function (bool $ok, string $log) {
+		$_SERVER['PHP_SELF']                  = '/cacti/index.php';
+		$GLOBALS['restapi_test_db']['cell']   = plugin_restapi_version()['version'];
+		$GLOBALS['restapi_test_key_column']   = false;
+		$GLOBALS['restapi_test_update_ok']    = $ok;
+
+		restapi_check_upgrade();
+
+		// the tables only: hooks, realms and files belong to a new version
+		expect(array_values(array_unique(array_column($GLOBALS['restapi_test_calls'], 0))))->toBe(['db_update_table']);
+		expect(end($GLOBALS['restapi_test_log']))->toContain($log);
+	})->with([
+		'done'   => [true, 'NOTE: RESTAPI tables were updated'],
+		'failed' => [false, 'WARNING: RESTAPI tables could not be updated'],
+	]);
+
+	it('does not touch the own database of a data collector that is cut off', function () {
+		global $config;
+
+		$before = $config;
+
+		$config['poller_id']                = 2;
+		$config['connection']               = 'offline';
+		$_SERVER['PHP_SELF']                = '/cacti/index.php';
+		$GLOBALS['restapi_test_db']['cell'] = plugin_restapi_version()['version'];
+		$GLOBALS['restapi_test_key_column'] = false;
+
+		try {
+			restapi_check_upgrade();
+
+			expect($GLOBALS['restapi_test_calls'])->toBe([]);
+
+			$config['connection'] = 'online';
+
+			restapi_check_upgrade();
+
+			expect(array_column($GLOBALS['restapi_test_calls'], 0))->toContain('db_update_table');
+		} finally {
+			$config = $before;
+		}
+	});
 });

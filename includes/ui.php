@@ -364,7 +364,7 @@ function restapi_ui_keys_panel(int $user_id, string $return): void {
 			}
 
 			if (in_array($status, ['active', 'expiring', 'grace'], true)) {
-				print restapi_ui_button_form($action_url, ['action' => 'revoke', 'id' => (string) $key['id'], 'return' => $return], __('Revoke', 'restapi'), __('Revoke this key now? Clients using it will stop working immediately.', 'restapi'), 'restapiDanger');
+				print restapi_ui_button_form($action_url, ['action' => 'revoke', 'id' => (string) $key['id'], 'return' => $return], __('Revoke', 'restapi'), __('Revoke this key now? Clients using it, or a key created with it, will stop working immediately.', 'restapi'), 'restapiDanger');
 			}
 
 			print '</td>';

@@ -144,7 +144,7 @@ if (isset($opts['list-keys'])) {
 
 if (isset($opts['revoke-key'])) {
 	if (!restapi_key_revoke((int) $opts['revoke-key'], 0, (string) ($opts['reason'] ?? 'revoked from the command line'))) {
-		restapi_cli_fail('no active key with that id');
+		restapi_cli_fail('the key was not revoked: no active key has that id, or the change could not be saved');
 	}
 
 	print 'Key ' . (int) $opts['revoke-key'] . ' revoked' . PHP_EOL;

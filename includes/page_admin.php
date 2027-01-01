@@ -68,6 +68,8 @@ function restapi_admin_post(string $action, int $user_id): never {
 
 			if (restapi_key_revoke(restapi_int(get_filter_request_var('id')), $user_id, 'revoked by administrator')) {
 				raise_message('restapi_ok', __('The key was revoked.', 'restapi'), MESSAGE_LEVEL_INFO);
+			} else {
+				raise_message('restapi_err', __('The key could not be revoked.', 'restapi'), MESSAGE_LEVEL_ERROR);
 			}
 
 			break;
@@ -935,7 +937,7 @@ function restapi_admin_keys(): void {
 		print "<td class='nowrap'>";
 
 		if (in_array($key_status, ['active', 'expiring', 'grace'], true)) {
-			print restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'revoke_key', 'id' => (string) $key['id']], __('Revoke', 'restapi'), __('Revoke this key now?', 'restapi'), 'restapiDanger');
+			print restapi_ui_button_form(restapi_ui_url('restapi.php'), ['action' => 'revoke_key', 'id' => (string) $key['id']], __('Revoke', 'restapi'), __('Revoke this key now? Clients using it, or a key created with it, will stop working immediately.', 'restapi'), 'restapiDanger');
 		}
 
 		print '</td>';

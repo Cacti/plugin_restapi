@@ -42,6 +42,7 @@ function restapi_table_definitions(): array {
 	$data['columns'][]     = ['name' => 'allowed_cidrs',  'type' => 'varchar(1024)', 'NULL' => false, 'default' => ''];
 	$data['columns'][]     = ['name' => 'created',        'type' => 'timestamp',     'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'];
 	$data['columns'][]     = ['name' => 'created_by',     'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
+	$data['columns'][]     = ['name' => 'created_by_key', 'type' => 'int(10)',       'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][]     = ['name' => 'expires',        'type' => 'datetime',      'NULL' => true];
 	$data['columns'][]     = ['name' => 'last_used',      'type' => 'datetime',      'NULL' => true];
 	$data['columns'][]     = ['name' => 'last_ip',        'type' => 'varchar(45)',   'NULL' => false, 'default' => ''];
@@ -58,6 +59,7 @@ function restapi_table_definitions(): array {
 	$data['primary']       = ['id'];
 	$data['unique_keys'][] = ['name' => 'prefix', 'columns' => ['prefix']];
 	$data['keys'][]        = ['name' => 'user_id', 'columns' => ['user_id']];
+	$data['keys'][]        = ['name' => 'created_by_key', 'columns' => ['created_by_key']];
 	$data['type']          = 'InnoDB';
 	$data['comment']       = 'REST API keys (secrets stored as HMAC only)';
 

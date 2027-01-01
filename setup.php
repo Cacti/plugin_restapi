@@ -208,8 +208,38 @@ function plugin_restapi_version(): array {
 }
 
 /**
- * Reconcile tables, settings and hooks when the INFO version changes. Runs
- * only on plugin pages to keep other page loads cheap.
+ * Update the tables when the newest column is missing although the version
+ * is the installed one, as after files were replaced without a new version.
+ * A data collector that is cut off sees only its own database, which is not
+ * the one the keys are in.
+ *
+ * @return void
+ */
+function restapi_check_tables(): void {
+	global $config;
+
+	if (($config['poller_id'] ?? 1) > 1 && ($config['connection'] ?? 'online') !== 'online') {
+		return;
+	}
+
+	if (db_column_exists('plugin_restapi_keys', 'created_by_key')) {
+		return;
+	}
+
+	include_once(__DIR__ . '/includes/functions.php');
+	include_once(__DIR__ . '/includes/database.php');
+
+	if (restapi_setup_tables()) {
+		cacti_log('NOTE: RESTAPI tables were updated', false, 'RESTAPI');
+	} else {
+		cacti_log('WARNING: RESTAPI tables could not be updated; will retry. The database user of Cacti needs the ALTER and INDEX privileges.', false, 'RESTAPI');
+	}
+}
+
+/**
+ * Reconcile tables, settings and hooks when the INFO version changes, and
+ * tables also when they lack a column. Runs only on plugin pages to keep
+ * other page loads cheap.
  *
  * @param string|null $plugin_dir Plugin directory to prune; defaults to this one.
  *
@@ -230,6 +260,10 @@ function restapi_check_upgrade(?string $plugin_dir = null): void {
 		FROM plugin_config
 		WHERE directory = ?',
 		['restapi']);
+
+	if ($current !== '' && $current == $old) {
+		restapi_check_tables();
+	}
 
 	if ($current === '' || $current == $old) {
 		return;

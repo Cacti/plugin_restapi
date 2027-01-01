@@ -631,20 +631,130 @@ function restapi_cidrs_within(string $cidrs, string $outer): bool {
 }
 
 /**
- * Create and store a new key for a user.
+ * Lock the keys of a user until the current transaction ends, so that a key
+ * is not issued by another key while that one is being revoked. Revoking,
+ * renewing and issuing start with this one query and so lock in the same order.
+ * It names no columns: until the tables are updated created_by_key is missing,
+ * and a key must be revocable then too.
  *
- * @param int    $user_id      Owner.
- * @param string $name         Label.
- * @param int    $days         Lifetime in days.
- * @param string $scopes       Normalised scopes.
- * @param string $cidrs        Normalised CIDR allowlist.
- * @param int    $created_by   Acting user.
- * @param int    $rotated_from Previous key id when renewing.
- * @param string $expires_max  Latest expiry (Y-m-d H:i:s), '' for none.
+ * @param int $user_id Owner.
+ *
+ * @return array<int,RestapiRow>|false Rows by key id, false when they could not be locked.
+ */
+function restapi_keys_lock(int $user_id): array|false {
+	$keys = [];
+
+	$rows = db_fetch_assoc_prepared('SELECT *
+		FROM plugin_restapi_keys
+		WHERE user_id = ?
+		FOR UPDATE',
+		[$user_id]);
+
+	if (!is_array($rows)) {
+		return false;
+	}
+
+	foreach (restapi_rows($rows) as $row) {
+		$keys[(int) $row['id']] = $row;
+	}
+
+	return $keys;
+}
+
+/**
+ * A key and every key created with it, directly or through another key.
+ *
+ * @param array<int,RestapiRow> $keys   Keys of one user by id.
+ * @param int                   $key_id Key to start from.
+ *
+ * @return array<int> Key ids, the given one first.
+ */
+function restapi_key_tree(array $keys, int $key_id): array {
+	$tree = [$key_id];
+
+	for ($i = 0; isset($tree[$i]); $i++) {
+		foreach ($keys as $id => $key) {
+			if ((int) ($key['created_by_key'] ?? 0) === $tree[$i] && !in_array($id, $tree, true)) {
+				$tree[] = $id;
+			}
+		}
+	}
+
+	return $tree;
+}
+
+/**
+ * Create a new key for a user. A key created by another key is only stored
+ * while that one is not revoked.
+ *
+ * @param int    $user_id        Owner.
+ * @param string $name           Label.
+ * @param int    $days           Lifetime in days.
+ * @param string $scopes         Normalised scopes.
+ * @param string $cidrs          Normalised CIDR allowlist.
+ * @param int    $created_by     Acting user.
+ * @param string $expires_max    Latest expiry (Y-m-d H:i:s), '' for none.
+ * @param int    $created_by_key Key that made the request, 0 for a user.
  *
  * @return array{id:int,token:string}|false
  */
-function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from = 0, string $expires_max = ''): array|false {
+function restapi_key_create(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, string $expires_max = '', int $created_by_key = 0): array|false {
+	if ($created_by_key > 0) {
+		if (!db_begin_transaction()) {
+			return false;
+		}
+
+		$keys = restapi_keys_lock($user_id);
+
+		if (isset($keys[$created_by_key]) && !array_key_exists('created_by_key', $keys[$created_by_key])) {
+			db_rollback_transaction();
+
+			cacti_log('ERROR: RESTAPI cannot create a key through the API: plugin_restapi_keys has no created_by_key column. Open the Console or REST API page to update the tables; the database user of Cacti needs the ALTER and INDEX privileges for it.', false, 'RESTAPI');
+
+			return false;
+		}
+
+		$new = isset($keys[$created_by_key]) && empty($keys[$created_by_key]['revoked'])
+			? restapi_key_store($user_id, $name, $days, $scopes, $cidrs, $created_by, 0, $expires_max, $created_by_key)
+			: false;
+
+		if ($new === false) {
+			db_rollback_transaction();
+
+			return false;
+		}
+
+		if (!db_commit_transaction()) {
+			return false;
+		}
+	} else {
+		$new = restapi_key_store($user_id, $name, $days, $scopes, $cidrs, $created_by, 0, $expires_max, 0);
+	}
+
+	if ($new !== false) {
+		restapi_audit('key.create', $user_id, $new['id'], $created_by, $created_by_key > 0 ? ['created_by_key' => $created_by_key] : []);
+	}
+
+	return $new;
+}
+
+/**
+ * Store a new key. A key renewed from, or created by, another key is stored
+ * in the caller's transaction, which holds the lock of the owner's keys.
+ *
+ * @param int    $user_id        Owner.
+ * @param string $name           Label.
+ * @param int    $days           Lifetime in days.
+ * @param string $scopes         Normalised scopes.
+ * @param string $cidrs          Normalised CIDR allowlist.
+ * @param int    $created_by     Acting user.
+ * @param int    $rotated_from   Previous key id when renewing, 0 for none.
+ * @param string $expires_max    Latest expiry (Y-m-d H:i:s), '' for none.
+ * @param int    $created_by_key Key that created it, 0 for a user.
+ *
+ * @return array{id:int,token:string}|false
+ */
+function restapi_key_store(int $user_id, string $name, int $days, string $scopes, string $cidrs, int $created_by, int $rotated_from, string $expires_max, int $created_by_key): array|false {
 	$cfg    = restapi_config();
 	$pepper = restapi_pepper();
 
@@ -691,18 +801,21 @@ function restapi_key_create(int $user_id, string $name, int $days, string $scope
 
 	$params[] = $rotated_from;
 
-	db_execute_prepared('INSERT INTO plugin_restapi_keys
-		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from)
-		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?)',
+	// a user's key leaves the column out, as it is missing until the tables are updated
+	if ($created_by_key > 0) {
+		$params[] = $created_by_key;
+	}
+
+	$stored = db_execute_prepared('INSERT INTO plugin_restapi_keys
+		(user_id, name, prefix, secret_hash, pepper_id, scopes, allowed_cidrs, created, created_by, expires, rotated_from' . ($created_by_key > 0 ? ', created_by_key' : '') . ')
+		VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ' . $expires . ', ?' . ($created_by_key > 0 ? ', ?' : '') . ')',
 		$params);
 
-	$id = (int) db_fetch_insert_id();
+	$id = $stored ? (int) db_fetch_insert_id() : 0;
 
 	if ($id <= 0) {
 		return false;
 	}
-
-	restapi_audit('key.create', $user_id, $id, $created_by);
 
 	return ['id' => $id, 'token' => $key['token']];
 }
@@ -735,33 +848,96 @@ function restapi_key_limit_reached(int $user_id, int $replacing = 0): bool {
 }
 
 /**
- * Revoke a key immediately.
+ * Revoke a key immediately, with every key created with it. All of them are
+ * revoked or none, and each is logged. The replacement of a renewed key is
+ * not one of them and keeps working.
  *
  * @param int    $key_id Key id.
  * @param int    $by     Acting user.
  * @param string $reason Free text reason.
+ * @param bool   $retire The key was renewed: a replacement that still works takes over the keys it created.
  *
- * @return bool
+ * @return bool True when a key was revoked.
  */
-function restapi_key_revoke(int $key_id, int $by, string $reason = ''): bool {
-	$owner = db_fetch_cell_prepared('SELECT user_id
+function restapi_key_revoke(int $key_id, int $by, string $reason = '', bool $retire = false): bool {
+	$owner = restapi_int(db_fetch_cell_prepared('SELECT user_id
 		FROM plugin_restapi_keys
-		WHERE id = ?
-		AND revoked = ""',
-		[$key_id]);
+		WHERE id = ?',
+		[$key_id]));
 
-	if (empty($owner)) {
+	if ($owner <= 0) {
 		return false;
 	}
 
-	db_execute_prepared('UPDATE plugin_restapi_keys
-		SET revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
-		WHERE id = ?',
-		[$by, mb_substr($reason, 0, 255), $key_id]);
+	if (!db_begin_transaction()) {
+		return false;
+	}
 
-	restapi_audit('key.revoke', (int) $owner, $key_id, $by, ['reason' => $reason]);
+	$keys = restapi_keys_lock($owner);
 
-	return true;
+	if (!isset($keys[$key_id])) {
+		db_rollback_transaction();
+
+		return false;
+	}
+
+	$tree = restapi_key_tree($keys, $key_id);
+	$next = (int) $keys[$key_id]['rotated_to'];
+	$done = [];
+	$ok   = true;
+
+	// the replacement may have been renewed and revoked since; ids only grow, so this ends
+	while (isset($keys[$next]) && !empty($keys[$next]['revoked']) && (int) $keys[$next]['rotated_to'] > $next) {
+		$next = (int) $keys[$next]['rotated_to'];
+	}
+
+	if ($retire && isset($keys[$next]) && empty($keys[$next]['revoked'])) {
+		$ok   = !array_key_exists('created_by_key', $keys[$key_id]) || restapi_keys_hand_over($key_id, $next);
+		$tree = [$key_id];
+	}
+
+	foreach ($tree as $id) {
+		if ($ok && empty($keys[$id]['revoked'])) {
+			$done[$id] = $id === $key_id ? $reason : 'revoked with key ' . $key_id;
+
+			$ok = (bool) db_execute_prepared('UPDATE plugin_restapi_keys
+				SET revoked = "on", revoked_at = NOW(), revoked_by = ?, revoked_reason = ?
+				WHERE id = ?',
+				[$by, mb_substr($done[$id], 0, 255), $id]);
+		}
+	}
+
+	if (!$ok) {
+		db_rollback_transaction();
+
+		return false;
+	}
+
+	if (!db_commit_transaction()) {
+		return false;
+	}
+
+	foreach ($done as $id => $why) {
+		restapi_audit('key.revoke', $owner, $id, $by, ['reason' => $why]);
+	}
+
+	return cacti_sizeof($done) > 0;
+}
+
+/**
+ * Let the replacement of a renewed key take over the keys created with it,
+ * so that revoking the replacement revokes them.
+ *
+ * @param int $from Renewed key.
+ * @param int $to   Its replacement.
+ *
+ * @return bool
+ */
+function restapi_keys_hand_over(int $from, int $to): bool {
+	return (bool) db_execute_prepared('UPDATE plugin_restapi_keys
+		SET created_by_key = ?
+		WHERE created_by_key = ?',
+		[$to, $from]);
 }
 
 /**
@@ -1185,16 +1361,28 @@ function restapi_maintenance(bool $force = false): void {
 	db_execute('DELETE FROM plugin_restapi_buckets
 		WHERE updated < UNIX_TIMESTAMP() - 86400');
 
-	db_execute('UPDATE plugin_restapi_keys
-		SET revoked = "on", revoked_at = NOW(), revoked_reason = "renewed, grace period ended"
+	$ended = restapi_rows(db_fetch_assoc('SELECT id
+		FROM plugin_restapi_keys
 		WHERE revoked = ""
 		AND grace_until IS NOT NULL
-		AND grace_until < NOW()');
+		AND grace_until < NOW()'));
 
-	// keep revoked and expired keys for 90 days for the audit trail
-	db_execute('DELETE FROM plugin_restapi_keys
-		WHERE (revoked = "on" AND revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
-		OR (expires IS NOT NULL AND expires < DATE_SUB(NOW(), INTERVAL 90 DAY))');
+	foreach ($ended as $key) {
+		restapi_key_revoke((int) $key['id'], 0, 'renewed, grace period ended', true);
+	}
+
+	// keep revoked and expired keys for 90 days for the audit trail, and longer while a key created with one is in use
+	$tracked = db_column_exists('plugin_restapi_keys', 'created_by_key');
+
+	db_execute('DELETE k
+		FROM plugin_restapi_keys AS k' . ($tracked ? '
+		LEFT JOIN plugin_restapi_keys AS c
+		ON c.created_by_key = k.id
+		AND c.revoked = ""
+		WHERE c.id IS NULL
+		AND ' : '
+		WHERE ') . '((k.revoked = "on" AND k.revoked_at < DATE_SUB(NOW(), INTERVAL 90 DAY))
+		OR (k.expires IS NOT NULL AND k.expires < DATE_SUB(NOW(), INTERVAL 90 DAY)))');
 
 	// retry keys answer repeats for a day; finished operations stay a week
 	db_execute('DELETE FROM plugin_restapi_requests
