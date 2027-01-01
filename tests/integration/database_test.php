@@ -82,6 +82,25 @@ function restapi_it_device(string $name, int $template_id): array {
 }
 
 /**
+ * Run a callback while the database refuses one kind of change to a table.
+ *
+ * @param string   $table Table.
+ * @param string   $event DELETE or UPDATE.
+ * @param callable $fn    Callback.
+ *
+ * @return mixed What the callback returns.
+ */
+function restapi_it_blocked(string $table, string $event, callable $fn): mixed {
+	db_execute("CREATE TRIGGER restapi_it_block BEFORE $event ON `$table` FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by a test'");
+
+	try {
+		return $fn();
+	} finally {
+		db_execute('DROP TRIGGER restapi_it_block');
+	}
+}
+
+/**
  * Run a List and return the ids of the rows.
  *
  * @param string              $collection Collection path.
@@ -258,6 +277,114 @@ describe('row level permissions with Cacti policies', function () {
 		$e = restapi_it_error(fn () => restapi_run_query(restapi_resource('keys'), $it['restricted'], [], [['id', 'eq', [$it['keys']['full']]]], true));
 
 		expect($e->reason)->toBe('RESOURCE_NOT_FOUND');
+	});
+});
+
+describe('deletes in MariaDB', function () {
+	beforeEach(function (): void {
+		// these tests make queries fail on purpose: keep that out of Cacti's log
+		$this->log_path = db_fetch_row("SELECT value FROM settings WHERE name = 'path_cactilog'");
+		$this->log_file = (string) tempnam(sys_get_temp_dir(), 'restapi-it-log');
+
+		set_config_option('path_cactilog', $this->log_file);
+
+		$this->ctx  = ['user_id' => $GLOBALS['restapi_it']['full'], 'key_id' => 0];
+		$this->host = $GLOBALS['restapi_it']['devices'][0];
+		$this->site = restapi_site_create(['display_name' => 'restapi-it delete'], $this->ctx);
+		$this->tree = restapi_tree_create(['display_name' => 'restapi-it delete'], $this->ctx);
+		$this->item = function (int $parent, int $site = 0): int {
+			db_execute_prepared("INSERT INTO graph_tree_items (graph_tree_id, parent, site_id, title) VALUES (?, ?, ?, 'x')", [$this->tree, $parent, $site]);
+
+			return (int) db_fetch_insert_id();
+		};
+
+		$this->branch = ($this->item)(0);
+		$this->below  = ($this->item)($this->branch);
+
+		($this->item)($this->below);
+		($this->item)($this->below, $this->site);
+
+		$this->other = ($this->item)(0);
+
+		db_execute_prepared('UPDATE host SET site_id = ? WHERE id = ?', [$this->site, $this->host]);
+		db_execute_prepared("INSERT INTO automation_networks (name, site_id, subnet_range) VALUES ('restapi-it delete', ?, '192.0.2.0/30')", [$this->site]);
+
+		// what the deletes change: rows of the site, devices and networks in it, the tree and its items
+		$this->state = fn (): array => array_map('intval', [
+			db_fetch_cell_prepared('SELECT COUNT(*) FROM sites WHERE id = ?', [$this->site]),
+			db_fetch_cell_prepared('SELECT COUNT(*) FROM host WHERE site_id = ?', [$this->site]),
+			db_fetch_cell_prepared('SELECT COUNT(*) FROM automation_networks WHERE site_id = ?', [$this->site]),
+			db_fetch_cell_prepared('SELECT COUNT(*) FROM graph_tree WHERE id = ?', [$this->tree]),
+			db_fetch_cell_prepared('SELECT COUNT(*) FROM graph_tree_items WHERE graph_tree_id = ?', [$this->tree]),
+		]);
+
+		$this->delete = fn (string $what) => match ($what) {
+			'site'   => restapi_site_delete($this->site, [], [], $this->ctx),
+			'tree'   => restapi_tree_delete($this->tree, [], [], $this->ctx),
+			'branch' => restapi_tree_item_delete($this->branch, [], ['tree_id' => $this->tree, 'type' => 'branch'], $this->ctx),
+			'item'   => restapi_tree_item_delete($this->other, [], ['tree_id' => $this->tree, 'type' => 'branch'], $this->ctx),
+		};
+	});
+
+	afterEach(function (): void {
+		db_execute_prepared('UPDATE host SET site_id = 0 WHERE id = ?', [$this->host]);
+		db_execute_prepared('DELETE FROM sites WHERE id = ?', [$this->site]);
+		db_execute_prepared('DELETE FROM graph_tree WHERE id = ?', [$this->tree]);
+		db_execute_prepared('DELETE FROM graph_tree_items WHERE graph_tree_id = ?', [$this->tree]);
+		db_execute("DELETE FROM automation_networks WHERE name = 'restapi-it delete'");
+
+		if (isset($this->log_path['value'])) {
+			set_config_option('path_cactilog', $this->log_path['value']);
+		} else {
+			db_execute("DELETE FROM settings WHERE name = 'path_cactilog'");
+			$GLOBALS['config']['config_options_array'] = [];
+		}
+
+		unlink($this->log_file);
+	});
+
+	it('take everything that belongs to the object, and nothing else', function (string $what, array $left) {
+		expect(($this->state)())->toBe([1, 1, 1, 1, 5]);
+
+		($this->delete)($what);
+
+		expect(($this->state)())->toBe($left);
+	})->with([
+		'site'         => ['site', [0, 0, 0, 1, 4]],
+		'tree'         => ['tree', [1, 1, 1, 0, 0]],
+		'branch'       => ['branch', [1, 1, 1, 1, 1]],
+		'empty branch' => ['item', [1, 1, 1, 1, 4]],
+	]);
+
+	it('change nothing and say so when one step fails, and work when repeated', function (string $what, string $table, string $event) {
+		$before = ($this->state)();
+		$e      = restapi_it_blocked($table, $event, fn (): RestApiError => restapi_it_error(fn () => ($this->delete)($what)));
+
+		expect([$e->status, $e->reason])->toBe([500, 'SAVE_FAILED']);
+		expect(($this->state)())->toBe($before);
+
+		($this->delete)($what);
+
+		expect(($this->state)())->not->toBe($before);
+	})->with([
+		'site, its tree items' => ['site', 'graph_tree_items', 'DELETE'],
+		'site, its devices'    => ['site', 'host', 'UPDATE'],
+		'site, its networks'   => ['site', 'automation_networks', 'UPDATE'],
+		'site itself'          => ['site', 'sites', 'DELETE'],
+		'tree, its items'      => ['tree', 'graph_tree_items', 'DELETE'],
+		'tree itself'          => ['tree', 'graph_tree', 'DELETE'],
+		'branch'               => ['branch', 'graph_tree_items', 'DELETE'],
+	]);
+
+	it('say so when a tree item keeps its old values or a graph is still there', function () {
+		$e = restapi_it_blocked('graph_tree_items', 'UPDATE', fn (): RestApiError => restapi_it_error(fn () => restapi_tree_item_update($this->branch, ['title' => 'new'], ['tree_id' => $this->tree, 'parent_id' => 0, 'type' => 'branch', 'title' => 'x'], $this->ctx)));
+
+		expect([$e->status, $e->reason])->toBe([500, 'SAVE_FAILED']);
+
+		$graph = $GLOBALS['restapi_it']['graphs'][1];
+		$e     = restapi_it_blocked('graph_local', 'DELETE', fn (): RestApiError => restapi_it_error(fn () => restapi_graph_delete($graph, ['keep_data_sources' => 'true'], [], $this->ctx)));
+
+		expect([$e->status, $e->reason])->toBe([500, 'SAVE_FAILED']);
 	});
 });
 

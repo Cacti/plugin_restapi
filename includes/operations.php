@@ -63,12 +63,14 @@ function restapi_operation_handlers(): array {
  * @param array<string,mixed> $params  Parameters for the handler.
  *
  * @return int Operation id.
+ *
+ * @throws RestApiError When it cannot be stored.
  */
 function restapi_operation_create(int $user_id, int $key_id, string $verb, string $target, array $params = []): int {
-	db_execute_prepared("INSERT INTO plugin_restapi_operations
+	restapi_require_saved(db_execute_prepared("INSERT INTO plugin_restapi_operations
 		(user_id, key_id, verb, target, params, state, created)
 		VALUES (?, ?, ?, ?, ?, 'queued', NOW())",
-		[$user_id, $key_id, $verb, $target, json_encode($params)]);
+		[$user_id, $key_id, $verb, $target, json_encode($params)]), 'The operation was not queued.');
 
 	return (int) db_fetch_insert_id();
 }
@@ -279,19 +281,21 @@ function restapi_operation_progress(int $id, int $percent): bool {
  * @param int $id Operation id.
  *
  * @return void
+ *
+ * @throws RestApiError When the cancel cannot be stored.
  */
 function restapi_operation_cancel(int $id): void {
 	$error = json_encode(['code' => 1, 'message' => 'The operation was cancelled']);
 
 	// one statement, so a worker putting a running operation back in the queue cannot slip in between; state is set last, as MySQL assigns left to right
-	db_execute_prepared("UPDATE plugin_restapi_operations
+	restapi_require_saved(db_execute_prepared("UPDATE plugin_restapi_operations
 		SET cancel_requested = IF(state = 'running', 'on', cancel_requested),
 			error = IF(state = 'queued', ?, error),
 			ended = IF(state = 'queued', NOW(), ended),
 			state = IF(state = 'queued', 'cancelled', state)
 		WHERE id = ?
 		AND state IN ('queued', 'running')",
-		[$error, $id]);
+		[$error, $id]), 'The operation was not cancelled.');
 }
 
 /**
