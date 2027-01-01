@@ -23,8 +23,9 @@
 */
 
 /**
- * Built-in resources for the alarmmanager plugin. Event payloads and
- * ingestion tokens are never published.
+ * Built-in resources for the alarmmanager plugin. Callers see the alarms of
+ * the devices they may see; Alarm Manager administrators see all. Event
+ * payloads and ingestion tokens are never published.
  *
  * @return array<string,mixed>
  */
@@ -34,13 +35,14 @@ function restapi_builtin_alarmmanager(): array {
 	$r = [];
 
 	$r['events'] = [
-		'title'       => 'Alarm Events',
-		'description' => 'Alarm transitions received by the Alarm Manager (metadata; payloads are not published).',
-		'realm'       => $realm,
-		'from'        => 'plugin_alarmmanager_events AS e',
-		'id'          => 'e.id',
-		'cost'        => 2,
-		'fields'      => [
+		'title'        => 'Alarm Events',
+		'description'  => 'Alarm transitions received by the Alarm Manager (metadata; payloads are not published).',
+		'realm'        => $realm,
+		'from'         => 'plugin_alarmmanager_events AS e',
+		'id'           => 'e.id',
+		'acl_callback' => 'restapi_builtin_alarmmanager_events_acl',
+		'cost'         => 2,
+		'fields'       => [
 			'id'                   => ['sql' => 'e.id',                   'type' => 'int',      'description' => 'Event id.'],
 			'event_id'             => ['sql' => 'e.event_id',             'type' => 'string',   'description' => 'Producer event id.'],
 			'source'               => ['sql' => 'e.source',               'type' => 'string',   'description' => 'Producer (thold, syslog, monitor, ...).'],
@@ -62,13 +64,14 @@ function restapi_builtin_alarmmanager(): array {
 	];
 
 	$r['states'] = [
-		'title'       => 'Alarm States',
-		'description' => 'Current state of each alarm stream. Use filter=active=true for open alarms.',
-		'realm'       => $realm,
-		'item'        => false,
-		'from'        => 'plugin_alarmmanager_states AS s',
-		'id'          => 's.stream_key',
-		'fields'      => [
+		'title'        => 'Alarm States',
+		'description'  => 'Current state of each alarm stream. Use filter=active=true for open alarms.',
+		'realm'        => $realm,
+		'item'         => false,
+		'from'         => 'plugin_alarmmanager_states AS s',
+		'id'           => 's.stream_key',
+		'acl_callback' => 'restapi_builtin_alarmmanager_states_acl',
+		'fields'       => [
 			'stream_key'    => ['sql' => 's.stream_key',    'type' => 'string',   'description' => 'Alarm stream key.'],
 			'episode_id'    => ['sql' => 's.episode_id',    'type' => 'string',   'description' => 'Current episode.'],
 			'active'        => ['sql' => 's.active = 1',    'type' => 'bool',     'description' => 'True while the alarm is open.'],
@@ -83,14 +86,15 @@ function restapi_builtin_alarmmanager(): array {
 	];
 
 	$r['episodes'] = [
-		'title'       => 'Alarm Episodes',
-		'description' => 'Alarm episodes from raise to clear.',
-		'realm'       => $realm,
-		'item'        => false,
-		'from'        => 'plugin_alarmmanager_episodes AS ep',
-		'id'          => 'ep.stream_key',
-		'key'         => ['ep.episode_id'],
-		'fields'      => [
+		'title'        => 'Alarm Episodes',
+		'description'  => 'Alarm episodes from raise to clear.',
+		'realm'        => $realm,
+		'item'         => false,
+		'from'         => 'plugin_alarmmanager_episodes AS ep',
+		'id'           => 'ep.stream_key',
+		'acl_callback' => 'restapi_builtin_alarmmanager_episodes_acl',
+		'key'          => ['ep.episode_id'],
+		'fields'       => [
 			'stream_key' => ['sql' => 'ep.stream_key', 'type' => 'string',   'description' => 'Alarm stream key.'],
 			'episode_id' => ['sql' => 'ep.episode_id', 'type' => 'string',   'description' => 'Episode id.'],
 			'status'     => ['sql' => 'ep.status',     'type' => 'string',   'description' => 'Status.'],
@@ -104,4 +108,76 @@ function restapi_builtin_alarmmanager(): array {
 		'tag'       => 'Alarm Manager',
 		'resources' => $r,
 	];
+}
+
+/**
+ * Condition on the events (alias e) a caller may see, as Alarm Manager's own
+ * page applies it: every event for its administrators, and for others those
+ * of the devices they may see. An event without a device is for
+ * administrators only.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition, '' when the caller may see every event.
+ */
+function restapi_builtin_alarmmanager_device_rule(int $user_id): string {
+	$admin = (int) get_guest_account() !== $user_id
+		&& restapi_int(read_config_option('auth_method')) > 0
+		&& is_realm_allowed(1, $user_id)
+		&& restapi_user_has_realm($user_id, ['alarmmanager_admin.php']);
+
+	return $admin ? '' : 'e.device_id IN (' . restapi_acl_device_sql($user_id) . ')';
+}
+
+/**
+ * Events the caller may see.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_builtin_alarmmanager_events_acl(int $user_id): string {
+	$rule = restapi_builtin_alarmmanager_device_rule($user_id);
+
+	return $rule === '' ? '1 = 1' : $rule;
+}
+
+/**
+ * States the caller may see, through the last event of each: that is how
+ * Alarm Manager finds the device of an active condition.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_builtin_alarmmanager_states_acl(int $user_id): string {
+	$rule = restapi_builtin_alarmmanager_device_rule($user_id);
+
+	return $rule === '' ? '1 = 1' : 'EXISTS (SELECT 1
+		FROM plugin_alarmmanager_events AS e
+		WHERE e.id = s.last_event_id
+		AND ' . $rule . ')';
+}
+
+/**
+ * Episodes the caller may see, through the events that belong to each. The
+ * devices are read first: with the query for them inside the condition, the
+ * database runs it once for every episode.
+ *
+ * @param int $user_id Caller.
+ *
+ * @return string SQL condition.
+ */
+function restapi_builtin_alarmmanager_episodes_acl(int $user_id): string {
+	if (restapi_builtin_alarmmanager_device_rule($user_id) === '') {
+		return '1 = 1';
+	}
+
+	$devices = array_map(restapi_int(...), array_column(restapi_rows(db_fetch_assoc(restapi_acl_device_sql($user_id))), 'id'));
+
+	return $devices === [] ? '1 = 0' : 'EXISTS (SELECT 1
+		FROM plugin_alarmmanager_events AS e
+		WHERE e.stream_key = ep.stream_key
+		AND e.episode_id = ep.episode_id
+		AND e.device_id IN (' . implode(',', $devices) . '))';
 }
