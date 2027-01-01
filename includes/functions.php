@@ -1427,7 +1427,10 @@ function restapi_send_reminders(): void {
 		$subject = __('Cacti API key "%s" expires on %s', $key['name'], $key['expires'], 'restapi');
 		$body    = __('Your Cacti API key "%s" (cacti_%s_...) expires on %s. Open your Cacti profile, API Keys tab, and choose Renew to issue a replacement.', $key['name'], $key['prefix'], $key['expires'], 'restapi');
 
-		send_mail($key['email_address'], '', $subject, $body);
+		// send_mail() returns the error text; a key left unmarked is tried again on the next run
+		if (restapi_str(send_mail($key['email_address'], '', $subject, $body)) !== '') {
+			continue;
+		}
 
 		db_execute_prepared('UPDATE plugin_restapi_keys
 			SET reminded = 1

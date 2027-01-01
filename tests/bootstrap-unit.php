@@ -375,7 +375,7 @@ if (!function_exists('send_mail')) {
 	function send_mail($to, $from, $subject, $body) {
 		$GLOBALS['restapi_test_mail'][] = [$to, $subject];
 
-		return '';
+		return array_shift($GLOBALS['restapi_test_mail_error']) ?? '';
 	}
 }
 
@@ -505,11 +505,12 @@ if (!function_exists('restapi_test_reset')) {
 			'restapi_builtin_plugins'   => 'on',
 			'restapi_writes_enabled'    => 'on',
 		];
-		$GLOBALS['restapi_test_db']    = [];
-		$GLOBALS['restapi_test_log']   = [];
-		$GLOBALS['restapi_test_sql']   = [];
-		$GLOBALS['restapi_test_calls'] = [];
-		$GLOBALS['restapi_test_mail']  = [];
+		$GLOBALS['restapi_test_db']         = [];
+		$GLOBALS['restapi_test_log']        = [];
+		$GLOBALS['restapi_test_sql']        = [];
+		$GLOBALS['restapi_test_calls']      = [];
+		$GLOBALS['restapi_test_mail']       = [];
+		$GLOBALS['restapi_test_mail_error'] = [];
 
 		unset($GLOBALS['restapi_test_key_column'], $GLOBALS['restapi_test_execute_ok'], $GLOBALS['restapi_test_begin_ok'], $GLOBALS['restapi_test_commit_ok'], $GLOBALS['restapi_test_tables'], $GLOBALS['restapi_test_update_ok'], $GLOBALS['restapi_test_tree_sql'], $GLOBALS['restapi_test_denied_realms'], $GLOBALS['restapi_test_affected'], $GLOBALS['restapi_test_registry'], $GLOBALS['restapi_test_alive'], $GLOBALS['restapi_test_register_realm']);
 	}
