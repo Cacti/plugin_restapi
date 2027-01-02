@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Hebrew (Israel)\n"
@@ -133,6 +133,10 @@ msgstr ""
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "המפתח בוטל."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "לא ניתן היה לבטל את המפתח."
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -512,17 +516,23 @@ msgstr "פעולות"
 msgid "No keys found."
 msgstr "לא נמצאו מפתחות."
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "בכל מקום"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "בטל"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "לבטל מפתח זה כעת?"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "לבטל מפתח זה כעת? לקוחות המשתמשים בו יפסיקו לעבוד מיד."
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1107,10 +1117,6 @@ msgid "That key does not exist."
 msgstr "מפתח זה אינו קיים."
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "לא ניתן היה לבטל את המפתח."
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "הונפק מפתח חלופי. המפתח הישן ממשיך לעבוד במשך %d ימים."
@@ -1138,6 +1144,14 @@ msgstr ""
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "רשתות מורשות חייבות להיות כתובות IP או טווחי CIDR."
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1209,10 +1223,6 @@ msgstr "להנפיק מפתח חלופי? המפתח הנוכחי ממשיך ל�
 #: includes/ui.php
 msgid "Renew"
 msgstr "חדש"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "לבטל מפתח זה כעת? לקוחות המשתמשים בו יפסיקו לעבוד מיד."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1501,6 +1511,9 @@ msgstr "תמיכה מובנית בתוספים"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "הגש את הנתונים של תוספי Cacti מוכרים (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap ועוד רבים) ברגע שהם מופעלים, באמצעות הגדרות המגיעות עם תוסף זה. ניתן להסתיר משאבים בודדים תחת API > משאבי תוספים."
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "לבטל מפתח זה כעת?"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "לא ניתן היה לחדש את המפתח."
