@@ -1,6 +1,18 @@
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti restapi plugin 1.2.1\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-27 07:36+0000\nPO-Revision-Date: 2026-12-31 05:03+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: Cacti restapi plugin 1.2.1\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
+"PO-Revision-Date: 2026-12-31 05:03+0000\n"
+"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
+"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/restapi/sv/>\n"
+"Language: sv-SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/builtin.php
 #, php-format
@@ -122,6 +134,10 @@ msgstr "Denna karta är för stor för ett panel i dashboard. Öppna den på API
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "Nyckeln har återkallats."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "Nyckeln kunde inte återkallas."
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -499,17 +515,23 @@ msgstr "Åtgärder"
 msgid "No keys found."
 msgstr "Inga nycklar hittades."
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "Var som helst"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "Återkalla"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "Återkalla denna nyckel nu?"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "Återkalla denna nyckel nu? Klienter som använder den slutar fungera omedelbart."
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1079,10 +1101,6 @@ msgid "That key does not exist."
 msgstr "Den nyckeln finns inte."
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "Nyckeln kunde inte återkallas."
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "En ersättningsnyckel har utfärdats. Den gamla nyckeln fortsätter att fungera i %d dagar."
@@ -1110,6 +1128,14 @@ msgstr "Välj vilka resurser nyckeln får använda."
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "Tillåtna nätverk måste vara IP-adresser eller CIDR-intervall."
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1179,10 +1205,6 @@ msgstr "Utfärda en ersättningsnyckel? Den aktuella nyckeln fortsätter att fun
 #: includes/ui.php
 msgid "Renew"
 msgstr "Förnya"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Återkalla denna nyckel nu? Klienter som använder den slutar fungera omedelbart."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1467,6 +1489,9 @@ msgstr "Inbyggt stöd för insticksmoduler"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Tillhandahåll data från välkända Cacti-insticksmodul (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap och många fler) så snart de aktiveras, med definitioner som levereras med detta plugin. Enskilda resurser kan döljas under API > Pluginresurser."
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "Återkalla denna nyckel nu?"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "Nyckeln kunde inte förnyas."
