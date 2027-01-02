@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Chinese (Simplified Han script)\n"
@@ -133,6 +133,10 @@ msgstr ""
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "密钥已撤销。"
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "无法撤销该密钥。"
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -512,17 +516,23 @@ msgstr "操作"
 msgid "No keys found."
 msgstr "未找到密钥。"
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "任何位置"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "撤销"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "立即撤销此密钥？"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "立即撤销此密钥？使用该密钥的客户端将立即停止工作。"
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1107,10 +1117,6 @@ msgid "That key does not exist."
 msgstr "该密钥不存在。"
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "无法撤销该密钥。"
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "已签发替换密钥。旧密钥将继续有效 %d 天。"
@@ -1138,6 +1144,14 @@ msgstr ""
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "允许的网络必须是 IP 地址或 CIDR 范围。"
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1209,10 +1223,6 @@ msgstr "签发替换密钥？当前密钥将在宽限期内继续有效。"
 #: includes/ui.php
 msgid "Renew"
 msgstr "续期"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "立即撤销此密钥？使用该密钥的客户端将立即停止工作。"
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1501,6 +1511,9 @@ msgstr "内置插件支持"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "一旦启用知名 Cacti 插件（Thold、Syslog、Monitor、Apcupsd、HMIB、MacTrack、Weathermap 等等），即使用本插件附带的定义提供其数据。可以在 API > 插件资源 下隐藏单个资源。"
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "立即撤销此密钥？"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "无法续期该密钥。"
