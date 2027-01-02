@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Dutch\n"
@@ -133,6 +133,10 @@ msgstr ""
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "De sleutel is ingetrokken."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "De sleutel kon niet worden ingetrokken."
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -512,17 +516,23 @@ msgstr "Acties"
 msgid "No keys found."
 msgstr "Geen sleutels gevonden."
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "Overal"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "Intrekken"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "Deze sleutel nu intrekken?"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "Deze sleutel nu intrekken? Clients die hem gebruiken, werken onmiddellijk niet meer."
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1107,10 +1117,6 @@ msgid "That key does not exist."
 msgstr "Die sleutel bestaat niet."
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "De sleutel kon niet worden ingetrokken."
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "Er is een vervangende sleutel uitgegeven. De oude sleutel blijft nog %d dagen werken."
@@ -1138,6 +1144,14 @@ msgstr ""
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "Toegestane netwerken moeten IP-adressen of CIDR-bereiken zijn."
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1209,10 +1223,6 @@ msgstr "Een vervangende sleutel uitgeven? De huidige sleutel blijft werken tijde
 #: includes/ui.php
 msgid "Renew"
 msgstr "Vernieuwen"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Deze sleutel nu intrekken? Clients die hem gebruiken, werken onmiddellijk niet meer."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1501,6 +1511,9 @@ msgstr "Ingebouwde pluginondersteuning"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "De gegevens van bekende Cacti-plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap en vele andere) aanbieden zodra ze zijn ingeschakeld, met definities die met deze plugin worden meegeleverd. Afzonderlijke bronnen kunnen worden verborgen onder API > Pluginbronnen."
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "Deze sleutel nu intrekken?"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "De sleutel kon niet worden vernieuwd."
