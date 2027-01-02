@@ -9,14 +9,14 @@ importers:
   .:
     devDependencies:
       rapidoc:
-        specifier: 15.1.0
-        version: 15.1.0
+        specifier: 15.4.0
+        version: 15.4.0
 
 packages:
 
-  rapidoc@15.1.0:
-    resolution: {integrity: sha512-1u2oHLm+xh/o/J43/ivwbj6ABfYyRs9M6vGB01UUM1qv825Z5S8pJ3Ay/aH6d/M8yLQyvKnujvBqqLcVaoggyQ==}
+  rapidoc@15.4.0:
+    resolution: {integrity: sha512-GHLEDfAG93gpCr0eA9cGInpnmKmWDpJ+9cqoUw2EWcYUNULbdbOQ3XIXnl1X4kwWyXyu/xrPmOj2YfqxrUF8Qw==}
 
 snapshots:
 
-  rapidoc@15.1.0: {}
+  rapidoc@15.4.0: {}
