@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
 "PO-Revision-Date: 2026-12-06 19:34-0500\n"
 "Last-Translator: Machine translation (review in Weblate)\n"
 "Language-Team: Portuguese (Portugal)\n"
@@ -133,6 +133,10 @@ msgstr ""
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "A chave foi revogada."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "Não foi possível revogar a chave."
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -512,17 +516,23 @@ msgstr "Ações"
 msgid "No keys found."
 msgstr "Nenhuma chave encontrada."
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "Qualquer lugar"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "Revogar"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "Revogar esta chave agora?"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "Revogar esta chave agora? Os clientes que a utilizam deixarão de funcionar imediatamente."
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1107,10 +1117,6 @@ msgid "That key does not exist."
 msgstr "Essa chave não existe."
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "Não foi possível revogar a chave."
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "Foi emitida uma chave de substituição. A chave antiga continua a funcionar durante %d dias."
@@ -1138,6 +1144,14 @@ msgstr ""
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "As redes permitidas têm de ser endereços IP ou intervalos CIDR."
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1209,10 +1223,6 @@ msgstr "Emitir uma chave de substituição? A chave atual continua a funcionar d
 #: includes/ui.php
 msgid "Renew"
 msgstr "Renovar"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "Revogar esta chave agora? Os clientes que a utilizam deixarão de funcionar imediatamente."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1501,6 +1511,9 @@ msgstr "Suporte integrado de plugins"
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "Servir os dados de plugins do Cacti conhecidos (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap e muitos mais) assim que forem ativados, usando definições incluídas com este plugin. Os recursos individuais podem ser ocultados em API > Recursos de plugins."
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "Revogar esta chave agora?"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "Não foi possível renovar a chave."
