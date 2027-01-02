@@ -1,9 +1,9 @@
 ## ChangeLog
 
---- develop ---
+--- 1.4 ---
 
 * security#62: Alarm Manager events, states and episodes follow device permission like Alarm Manager's own page; its administrators see all, and an alarm without a device is listed for them only
-* security: Revoking a key also revokes the keys created with it through the API, and the log names the key that created a key; keys created before this version have no such record, so review them under All Keys and revoke them one by one where needed; open the Console once after replacing the files so that the tables are updated, and until then keys cannot be created through the API
+* security#64: Revoking a key also revokes the keys created with it through the API, and the log names the key that created a key; keys created before this version have no such record, so review them under All Keys and revoke them one by one where needed; open the Console once after replacing the files so that the tables are updated, and until then keys cannot be created through the API
 * security#68: A list of allowed networks that does not fit in the database is refused when a key is created. A stored entry without a valid prefix length, and the last entry of a list that was cut, match no address; the key pages mark such lists, and their keys are not renewed with a copy of the list
 * issue#70: A site, tree or tree item is deleted completely or not at all, and the API answers with an error instead of success when the database refused a delete or another change; a repeat with the same retry key then runs it again
 * feature#54: Read, create, update or delete several objects in one request with `:batchGet`, `:batchCreate`, `:batchUpdate` and `:batchDelete`, and export several graphs over one time range with `/graphs:batchExport` (docs/BATCHES.md)
@@ -37,8 +37,8 @@
 * issue#40: On a Cacti older than 1.2.32 the plugin says which version it needs and undoes its install, instead of failing to create its tables
 * issue#49: API > Plugin Resources lists resources awaiting approval even when the API looked up the approved ones earlier in the same request
 * issue#58: Refuse the API keys of a locked account, including one locked by failed sign-ins, as those of a disabled account are, until the *Auto Unlock* time of a lock from failed sign-ins has passed
-* issue: Updating a device through the API keeps its SNMP retries and SNMP options on Cacti versions that have them
-* issue: An API key expiry reminder that could not be sent is tried again on the next maintenance run
+* issue#66: Updating a device through the API keeps its SNMP retries and SNMP options on Cacti versions that have them
+* issue#66: An API key expiry reminder that could not be sent is tried again on the next maintenance run
 
 --- 1.3.2 ---
 
