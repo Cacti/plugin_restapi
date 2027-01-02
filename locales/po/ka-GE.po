@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti restapi plugin 1.2.1\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 07:36+0000\n"
+"POT-Creation-Date: 2026-12-29 18:47-0800\n"
 "PO-Revision-Date: 2026-12-15 11:18+0000\n"
 "Last-Translator: Ekaterine papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <https://translate.cacti.net/projects/cacti/restapi/ka/>\n"
@@ -134,6 +134,10 @@ msgstr ""
 #: includes/page_admin.php includes/page_keys.php
 msgid "The key was revoked."
 msgstr "გასაღები გაუქმდა."
+
+#: includes/page_admin.php includes/page_keys.php
+msgid "The key could not be revoked."
+msgstr "გასაღების გაუქმება ვერ მოხერხდა."
 
 #: includes/page_admin.php
 msgid "Choose a user and non negative limits."
@@ -513,17 +517,23 @@ msgstr "ქმედებები"
 msgid "No keys found."
 msgstr "გასაღებები ვერ მოიძებნა."
 
-#: includes/page_admin.php includes/ui.php
+#: includes/functions.php
 msgid "Anywhere"
 msgstr "ნებისმიერი ადგილიდან"
+
+#: includes/functions.php
+msgid "This list may be incomplete, so its last entry is not used. Create a new key with a shorter list and revoke this one."
+msgstr ""
 
 #: includes/page_admin.php includes/ui.php
 msgid "Revoke"
 msgstr "გაუქმება"
 
-#: includes/page_admin.php
-msgid "Revoke this key now?"
-msgstr "გავაუქმოთ ეს გასაღები ახლავე?"
+#: includes/page_admin.php includes/ui.php
+#, fuzzy
+#| msgid "Revoke this key now? Clients using it will stop working immediately."
+msgid "Revoke this key now? Clients using it, or a key created with it, will stop working immediately."
+msgstr "გავაუქმოთ ეს გასაღები ახლავე? მისი გამომყენებელი კლიენტები მაშინვე შეწყვეტენ მუშაობას."
 
 #: includes/page_admin.php
 msgid "Rows per Request"
@@ -1102,10 +1112,6 @@ msgid "That key does not exist."
 msgstr "ეს გასაღები არ არსებობს."
 
 #: includes/page_keys.php
-msgid "The key could not be revoked."
-msgstr "გასაღების გაუქმება ვერ მოხერხდა."
-
-#: includes/page_keys.php
 #, php-format
 msgid "A replacement key was issued. The old key keeps working for %d days."
 msgstr "გაიცა შემცვლელი გასაღები. ძველი გასაღები კიდევ %d დღე იმუშავებს."
@@ -1133,6 +1139,14 @@ msgstr ""
 #: includes/page_keys.php
 msgid "Allowed Networks must be IP addresses or CIDR ranges."
 msgstr "დაშვებული ქსელები უნდა იყოს IP მისამართები ან CIDR დიაპაზონები."
+
+#: includes/page_keys.php
+msgid "The key was not renewed, because its list of allowed networks may be incomplete. Create a new key, enter the networks again, and revoke this one."
+msgstr ""
+
+#: includes/page_keys.php
+msgid "Allowed Networks is too long. Use fewer or wider networks."
+msgstr ""
 
 #: includes/page_keys.php
 msgid "The key could not be created. See the Cacti log."
@@ -1204,10 +1218,6 @@ msgstr "გავცეთ შემცვლელი გასაღები?
 #: includes/ui.php
 msgid "Renew"
 msgstr "განახლება"
-
-#: includes/ui.php
-msgid "Revoke this key now? Clients using it will stop working immediately."
-msgstr "გავაუქმოთ ეს გასაღები ახლავე? მისი გამომყენებელი კლიენტები მაშინვე შეწყვეტენ მუშაობას."
 
 #: includes/ui.php
 msgid "You have no API keys yet."
@@ -1494,6 +1504,9 @@ msgstr "დამატებების ჩაშენებული მხ�
 #: setup.php
 msgid "Serve the data of well known Cacti plugins (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap and many more) as soon as they are enabled, using definitions that ship with this plugin. Individual resources can be hidden under API > Plugin Resources."
 msgstr "ცნობილი Cacti-ის დამატებების (Thold, Syslog, Monitor, Apcupsd, HMIB, MacTrack, Weathermap და მრავალი სხვა) მონაცემების მიწოდება, როგორც კი ისინი ჩაირთვება, ამ დამატებასთან ერთად მოწოდებული განსაზღვრებების გამოყენებით. ცალკეული რესურსების დამალვა შესაძლებელია აქ: API > დამატებების რესურსები."
+
+#~ msgid "Revoke this key now?"
+#~ msgstr "გავაუქმოთ ეს გასაღები ახლავე?"
 
 #~ msgid "The key could not be renewed."
 #~ msgstr "გასაღების განახლება ვერ მოხერხდა."
